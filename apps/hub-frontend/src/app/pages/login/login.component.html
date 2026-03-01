@@ -1,0 +1,26 @@
+<div class="container">
+  <div class="card panel">
+    <div class="h1">Login</div>
+    <div class="small">Accesso unico per tutti i progetti.</div>
+
+    <div class="hr"></div>
+
+    <div class="form">
+      <label class="small">Email</label>
+      <input [(ngModel)]="email" type="email" placeholder="email@..." />
+
+      <label class="small">Password</label>
+      <input [(ngModel)]="password" type="password" placeholder="••••••" />
+
+      <button class="btn primary" (click)="login()" [disabled]="loading">
+        {{ loading ? 'Accesso…' : 'Entra' }}
+      </button>
+
+      <div class="small" style="color: var(--danger)" *ngIf="error">{{ error }}</div>
+
+      <div class="small" style="margin-top:10px">
+        Non hai un account? <a routerLink="/register"><b>Registrati</b></a>
+      </div>
+    </div>
+  </div>
+</div>

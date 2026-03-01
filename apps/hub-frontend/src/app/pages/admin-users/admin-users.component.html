@@ -1,0 +1,43 @@
+<div class="card panel">
+  <div class="h1">Admin utenti</div>
+  <div class="small">Assegna progetti e ruolo.</div>
+
+  <div class="hr"></div>
+
+  <div class="small" style="color: var(--danger)" *ngIf="!isAdmin">
+    Non sei admin (il backend bloccherà comunque).
+  </div>
+
+  <div class="small" *ngIf="loading">Caricamento…</div>
+  <div class="small" style="color: var(--danger)" *ngIf="error">{{ error }}</div>
+
+  <div class="list" *ngIf="!loading && users.length">
+    <div class="user-row" *ngFor="let u of users">
+      <div class="user-main">
+        <div>
+          <div class="email">{{ u.email }}</div>
+          <div class="meta">
+            <span class="badge">role: {{ u.role }}</span>
+            <span class="badge">id: {{ u._id }}</span>
+          </div>
+        </div>
+
+        <div class="role-actions">
+          <button class="btn" (click)="setRole(u, 'user')">User</button>
+          <button class="btn" (click)="setRole(u, 'admin')">Admin</button>
+        </div>
+      </div>
+
+      <div class="pills">
+        <button
+          class="pill"
+          *ngFor="let p of projects"
+          [class.on]="hasProject(u, p.key)"
+          (click)="toggleProject(u, p.key)"
+        >
+          {{ p.label }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

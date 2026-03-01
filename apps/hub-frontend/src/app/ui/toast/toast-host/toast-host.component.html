@@ -1,0 +1,16 @@
+<div class="toast-wrap" aria-live="polite" aria-atomic="true">
+    <div
+            class="toast"
+            *ngFor="let t of toast.toasts; trackBy: trackById"
+            [class.success]="t.type === 'success'"
+            [class.error]="t.type === 'error'"
+            [class.info]="t.type === 'info'"
+            [class.warning]="t.type === 'warning'"
+    >
+        <div class="toast-head">
+            <div class="toast-title" *ngIf="t.title">{{ t.title }}</div>
+            <button class="toast-x" (click)="toast.dismiss(t.id)">×</button>
+        </div>
+        <div class="toast-msg">{{ t.message }}</div>
+    </div>
+</div>

@@ -1,0 +1,43 @@
+<div class="card panel">
+  <div class="h1">Hub</div>
+  <div class="small">Scegli un progetto (vedi solo quelli abilitati).</div>
+  <div class="hr"></div>
+  <a class="btn" routerLink="/admin/users" *ngIf="isAdmin">Admin utenti</a>
+</div>
+
+<div style="height:14px"></div>
+
+<div class="grid">
+  <a class="tile" routerLink="/sanremo" *ngIf="can('sanremo')">
+    <div class="tile-title">Sanremo</div>
+    <div class="small">Rotte: /sanremo/*</div>
+    <div style="height:10px"></div>
+    <span class="badge">key: sanremo</span>
+  </a>
+
+  <a class="tile" routerLink="/regali" *ngIf="can('regali')">
+    <div class="tile-title">Sito regali</div>
+    <div class="small">Rotte: /regali/*</div>
+    <div style="height:10px"></div>
+    <span class="badge">key: regali</span>
+  </a>
+
+  <a class="tile" routerLink="/spese" *ngIf="can('spese')">
+    <div class="tile-title">Spese</div>
+    <div class="small">Rotte: /spese/*</div>
+    <div style="height:10px"></div>
+    <span class="badge">key: spese</span>
+  </a>
+
+  <a class="tile" routerLink="/pingpong" *ngIf="can('pingpong')">
+    <div class="tile-title">Pingpong</div>
+    <div class="small">Rotte: /pingpong/*</div>
+    <div style="height:10px"></div>
+    <span class="badge">key: pingpong</span>
+  </a>
+
+  <div class="tile" *ngIf="!can('sanremo') && !can('regali') && !can('spese') && !can('pingpong')">
+    <div class="tile-title">Nessun progetto abilitato</div>
+    <div class="small">Chiedi a un admin di assegnarti un progetto.</div>
+  </div>
+</div>

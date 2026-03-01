@@ -1,0 +1,26 @@
+<div class="container">
+  <div class="card panel">
+    <div class="h1">Registrazione</div>
+    <div class="small">Crea un account unico (poi un admin abilita i progetti).</div>
+
+    <div class="hr"></div>
+
+    <div class="form">
+      <label class="small">Email</label>
+      <input [(ngModel)]="email" type="email" placeholder="email@..." />
+
+      <label class="small">Password</label>
+      <input [(ngModel)]="password" type="password" placeholder="min 6 char" />
+
+      <button class="btn primary" (click)="register()" [disabled]="loading">
+        {{ loading ? 'Creazione…' : 'Crea account' }}
+      </button>
+
+      <div class="small" style="color: var(--danger)" *ngIf="error">{{ error }}</div>
+
+      <div class="small" style="margin-top:10px">
+        Hai già un account? <a routerLink="/login"><b>Login</b></a>
+      </div>
+    </div>
+  </div>
+</div>

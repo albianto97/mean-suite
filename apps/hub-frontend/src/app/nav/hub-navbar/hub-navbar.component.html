@@ -1,0 +1,16 @@
+<header class="topbar">
+  <div class="brand">
+    <div class="logo"></div>
+    <div>
+      <div class="brand-title">MEAN Suite</div>
+      <div class="brand-sub">Navbar dedicata</div>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+
+    <a class="btn" routerLink="/">Hub</a>
+    <a class="btn" routerLink="/admin/users">Admin utenti</a>
+
+  <button class="btn danger" (click)="logout()" *ngIf="loggedIn">Logout</button>
+</header>
