@@ -37,6 +37,7 @@ export class AuthService {
         this.tokenStore.set(res.accessToken);
         this.userStore.set(normalizeUser(res.user));
         this.socketInit.initOnce();
+        this.socketInit.afterLogin();
       }));
   }
 
@@ -50,6 +51,7 @@ export class AuthService {
       .pipe(tap(() => {
         this.tokenStore.clear();
         this.userStore.clear();
+        this.socketInit.afterLogout();
       }));
   }
 

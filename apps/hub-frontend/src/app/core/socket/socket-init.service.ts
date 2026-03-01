@@ -16,4 +16,12 @@ export class SocketInitService {
             this.toast.error(e.message, 'Socket');
         });
     }
+
+    afterLogin() {
+        this.sockets.reconnectWithLatestToken();
+    }
+
+    afterLogout() {
+        this.sockets.disconnect();
+    }
 }

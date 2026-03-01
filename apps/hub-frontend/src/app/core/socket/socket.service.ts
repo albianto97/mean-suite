@@ -1,20 +1,20 @@
 import { Injectable, inject } from '@angular/core';
 import { io, Socket } from 'socket.io-client';
 import { environment } from '../../../environments/environment';
-import { AuthService } from '../auth/auth.service';
+import { TokenStore } from '../auth/token-store.service';
 
 type JoinedPayload = { projectKey: string };
 type ErrorMsg = { message: string; projectKey?: string };
 
 @Injectable({ providedIn: 'root' })
 export class SocketService {
-    private auth = inject(AuthService);
+    private tokenStore = inject(TokenStore);
     private socket: Socket | null = null;
 
     connect() {
         if (this.socket?.connected) return;
 
-        const token = this.auth.getToken();
+        const token = this.tokenStore.get();
         if (!token) return;
 
         this.socket = io(environment.apiBaseUrl, {
@@ -23,9 +23,14 @@ export class SocketService {
             withCredentials: true,
         });
 
-        // base listeners
         this.socket.on('connect', () => console.log('[socket] connected', this.socket?.id));
         this.socket.on('disconnect', (r) => console.log('[socket] disconnected', r));
+    }
+
+    reconnectWithLatestToken() {
+        // utile quando fai login/logout
+        this.disconnect();
+        this.connect();
     }
 
     disconnect() {
@@ -44,11 +49,13 @@ export class SocketService {
 
     onJoined(cb: (p: JoinedPayload) => void) {
         this.connect();
+        this.socket?.off('joinedProject'); // evita duplicati
         this.socket?.on('joinedProject', cb);
     }
 
     onError(cb: (e: ErrorMsg) => void) {
         this.connect();
+        this.socket?.off('errorMsg'); // evita duplicati
         this.socket?.on('errorMsg', cb);
     }
 
@@ -59,6 +66,7 @@ export class SocketService {
 
     onPong(cb: (p: any) => void) {
         this.connect();
+        this.socket?.off('pong');
         this.socket?.on('pong', cb);
     }
 }
