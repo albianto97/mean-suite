@@ -19,9 +19,13 @@ export class SocketInitService {
 
     afterLogin() {
         this.sockets.reconnectWithLatestToken();
+        this.sockets.onConnect(() => this.toast.success('Connesso', 'Socket'));
     }
 
+
     afterLogout() {
+        this.sockets.onDisconnect(() => this.toast.warning('Disconnesso', 'Socket'));
         this.sockets.disconnect();
+
     }
 }

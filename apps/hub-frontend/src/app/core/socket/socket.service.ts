@@ -18,9 +18,13 @@ export class SocketService {
         if (!token) return;
 
         this.socket = io(environment.apiBaseUrl, {
-            transports: ['websocket'],
+            transports: ['websocket', 'polling'],
             auth: { token },
             withCredentials: true,
+            reconnection: true,
+            reconnectionAttempts: 5,
+            reconnectionDelay: 400,
+            timeout: 8000,
         });
 
         this.socket.on('connect', () => console.log('[socket] connected', this.socket?.id));
@@ -28,8 +32,22 @@ export class SocketService {
     }
 
     reconnectWithLatestToken() {
-        // utile quando fai login/logout
-        this.disconnect();
+        // se non esiste socket -> connect e basta
+        if (!this.socket) {
+            this.connect();
+            return;
+        }
+
+        // se socket già connesso, aggiorniamo auth rifacendo connect pulito
+        if (this.socket.connected) {
+            this.socket.disconnect();
+            this.socket = null;
+            this.connect();
+            return;
+        }
+
+        // se esiste ma non connesso (stato intermedio), non fare double-close
+        this.socket = null;
         this.connect();
     }
 
@@ -68,5 +86,17 @@ export class SocketService {
         this.connect();
         this.socket?.off('pong');
         this.socket?.on('pong', cb);
+    }
+
+    onConnect(cb: () => void) {
+        this.connect();
+        this.socket?.off('connect');
+        this.socket?.on('connect', cb);
+    }
+
+    onDisconnect(cb: (reason: string) => void) {
+        this.connect();
+        this.socket?.off('disconnect');
+        this.socket?.on('disconnect', cb);
     }
 }
