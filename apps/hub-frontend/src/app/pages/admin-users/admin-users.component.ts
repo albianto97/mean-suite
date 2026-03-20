@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/auth/auth.service';
+import {PROJECTS} from "../../core/projects/project.config";
 
 type UserRow = {
   _id: string;
@@ -27,14 +28,11 @@ export class AdminUsersComponent {
   loading = false;
   error = '';
 
-  projects = [
-    { key: 'sanremo', label: 'Sanremo' },
-    { key: 'regali', label: 'Sito regali' },
-    { key: 'spese', label: 'Spese' },
-    { key: 'pingpong', label: 'Pingpong' },
-  ];
+  projects = PROJECTS.map((p: { key: any; label: any; }) => ({ key: p.key, label: p.label }));
 
-  ngOnInit() { this.load(); }
+  ngOnInit() {
+    this.load();
+  }
 
   get isAdmin(): boolean {
     return this.auth.getUser()?.role === 'admin';
@@ -43,9 +41,16 @@ export class AdminUsersComponent {
   load() {
     this.error = '';
     this.loading = true;
+
     this.http.get<{ users: UserRow[] }>(`${environment.apiBaseUrl}/api/admin/users`).subscribe({
-      next: (res) => { this.users = res.users; this.loading = false; },
-      error: (e) => { this.loading = false; this.error = e?.error?.error || 'Errore caricamento utenti'; },
+      next: (res) => {
+        this.users = res.users;
+        this.loading = false;
+      },
+      error: (e) => {
+        this.loading = false;
+        this.error = e?.error?.error || 'Errore caricamento utenti';
+      },
     });
   }
 
@@ -58,27 +63,38 @@ export class AdminUsersComponent {
     curr.has(key) ? curr.delete(key) : curr.add(key);
     const allowedProjects = Array.from(curr);
 
-    const prev = u.allowedProjects;
+    const prev = [...u.allowedProjects];
     u.allowedProjects = allowedProjects;
 
     this.http.patch<{ user: UserRow }>(
-      `${environment.apiBaseUrl}/api/admin/users/${u._id}/projects`,
-      { allowedProjects }
+        `${environment.apiBaseUrl}/api/admin/users/${u._id}/projects`,
+        { allowedProjects }
     ).subscribe({
-      next: (res) => { u.allowedProjects = res.user.allowedProjects || []; },
-      error: () => { u.allowedProjects = prev; this.error = 'Salvataggio fallito'; }
+      next: (res) => {
+        u.allowedProjects = res.user.allowedProjects || [];
+      },
+      error: () => {
+        u.allowedProjects = prev;
+        this.error = 'Salvataggio fallito';
+      }
     });
   }
 
   setRole(u: UserRow, role: 'user' | 'admin') {
     const prev = u.role;
     u.role = role;
+
     this.http.patch<{ user: UserRow }>(
-      `${environment.apiBaseUrl}/api/admin/users/${u._id}/role`,
-      { role }
+        `${environment.apiBaseUrl}/api/admin/users/${u._id}/role`,
+        { role }
     ).subscribe({
-      next: (res) => { u.role = res.user.role; },
-      error: () => { u.role = prev; this.error = 'Cambio ruolo fallito'; }
+      next: (res) => {
+        u.role = res.user.role;
+      },
+      error: () => {
+        u.role = prev;
+        this.error = 'Cambio ruolo fallito';
+      }
     });
   }
 }

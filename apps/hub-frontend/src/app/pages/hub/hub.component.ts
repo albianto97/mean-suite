@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import {PROJECTS} from "../../core/projects/project.config";
 
 @Component({
   selector: 'app-hub',
@@ -12,6 +13,8 @@ import { AuthService } from '../../core/auth/auth.service';
 })
 export class HubComponent {
   private auth = inject(AuthService);
+
+  projects = PROJECTS;
 
   can(projectKey: string): boolean {
     const u = this.auth.getUser();

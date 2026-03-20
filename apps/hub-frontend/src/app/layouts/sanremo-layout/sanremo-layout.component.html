@@ -1,4 +1,10 @@
-<app-sanremo-navbar></app-sanremo-navbar>
 <div class="container">
-  <router-outlet></router-outlet>
+    <app-topbar
+            [title]="project.label"
+            [subtitle]="'Area dedicata'"
+            [links]="links"
+            [project]="project"
+    ></app-topbar>
+
+    <router-outlet></router-outlet>
 </div>

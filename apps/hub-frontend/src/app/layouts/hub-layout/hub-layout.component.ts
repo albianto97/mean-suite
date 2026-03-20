@@ -1,12 +1,14 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { HubNavbarComponent } from '../../nav/hub-navbar/hub-navbar.component';
+import {TopbarComponent} from "../../ui/topbar/topbar/topbar.component";
 
 @Component({
   selector: 'app-hub-layout',
   standalone: true,
-  imports: [RouterOutlet, HubNavbarComponent],
+  imports: [RouterOutlet, TopbarComponent],
   templateUrl: './hub-layout.component.html',
   styleUrls: ['./hub-layout.component.css'],
 })
-export class HubLayoutComponent {}
+export class HubLayoutComponent {
+  links = [];
+}

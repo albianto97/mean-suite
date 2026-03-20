@@ -1,4 +1,10 @@
-<app-hub-navbar></app-hub-navbar>
 <div class="container">
-  <router-outlet></router-outlet>
+    <app-topbar
+            [title]="'Hub'"
+            [subtitle]="'Accesso centrale ai progetti'"
+            [links]="links"
+            [showAdminLink]="true"
+    ></app-topbar>
+
+    <router-outlet></router-outlet>
 </div>
