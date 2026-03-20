@@ -1,0 +1,84 @@
+.topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    padding: 16px 0;
+}
+
+.left{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    min-width: 0;
+}
+
+.hub-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-width:64px;
+    height:40px;
+    padding: 0 14px;
+    border-radius:14px;
+    border:1px solid var(--border);
+    background: linear-gradient(135deg, var(--accent), rgba(124,92,255,.55));
+    color: var(--text);
+    font-weight:800;
+    box-shadow: var(--shadow);
+}
+
+.brand-copy{
+    min-width:0;
+}
+
+.brand-title{
+    font-weight:800;
+    line-height:1.1;
+}
+
+.brand-sub{
+    color:var(--muted);
+    font-size:13px;
+    margin-top:2px;
+}
+
+.desktop-links{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.mobile-wrap{
+    display:none;
+}
+
+.theme-violet .hub-btn{
+    background: linear-gradient(135deg, #7c5cff, rgba(124,92,255,.55));
+}
+
+.theme-green .hub-btn{
+    background: linear-gradient(135deg, #2ce2a2, rgba(44,226,162,.45));
+}
+
+.theme-blue .hub-btn{
+    background: linear-gradient(135deg, #4da3ff, rgba(77,163,255,.45));
+}
+
+.theme-orange .hub-btn{
+    background: linear-gradient(135deg, #ff9f43, rgba(255,159,67,.45));
+}
+
+@media (max-width: 820px){
+    .desktop-links{
+        display:none;
+    }
+
+    .mobile-wrap{
+        display:block;
+    }
+
+    .brand-sub{
+        display:none;
+    }
+}

@@ -1,0 +1,38 @@
+<div class="mobile-menu">
+    <button class="menu-btn" (click)="toggle()" aria-label="Apri menu">
+        ☰
+    </button>
+
+    <div class="drawer" *ngIf="open">
+        <div class="drawer-head">
+            <div class="drawer-title">{{ title }}</div>
+            <button class="close-btn" (click)="close()">×</button>
+        </div>
+
+        <div class="drawer-links">
+            <a class="drawer-link" routerLink="/" (click)="close()">Hub</a>
+
+            <a
+                    class="drawer-link"
+                    *ngFor="let link of links"
+                    [routerLink]="link.route"
+                    (click)="close()"
+            >
+                {{ link.label }}
+            </a>
+
+            <a
+                    class="drawer-link"
+                    routerLink="/admin/users"
+                    *ngIf="showAdminLink"
+                    (click)="close()"
+            >
+                Admin utenti
+            </a>
+
+            <button class="drawer-link logout" (click)="logout()">
+                Logout
+            </button>
+        </div>
+    </div>
+</div>
