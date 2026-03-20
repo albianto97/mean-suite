@@ -1,8 +1,7 @@
 import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
 import { AuthService } from './auth.service';
-import {ToastService} from "../../ui/toast/toast.service";
-
+import { ToastService } from '../../ui/toast/toast.service';
 
 export const projectGuard: CanActivateFn = (route) => {
     const auth = inject(AuthService);

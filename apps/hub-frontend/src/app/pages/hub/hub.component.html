@@ -21,7 +21,7 @@
         </a>
     </ng-container>
 
-    <div class="tile" *ngIf="!projects.some(p => can(p.key))">
+    <div class="tile" *ngIf="!hasAnyProject">
         <div class="tile-title">Nessun progetto abilitato</div>
         <div class="small">Chiedi a un admin di assegnarti un progetto.</div>
     </div>

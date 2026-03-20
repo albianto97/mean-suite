@@ -26,4 +26,8 @@ export class HubComponent {
   get isAdmin(): boolean {
     return this.auth.getUser()?.role === 'admin';
   }
+
+  get hasAnyProject(): boolean {
+    return this.projects.some((p) => this.can(p.key));
+  }
 }

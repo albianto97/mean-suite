@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/auth/auth.guard';
 import { adminGuard } from './core/auth/admin.guard';
 import { projectGuard } from './core/auth/project.guard';
+import {authGuard} from "./core/auth/auth.guard";
 
 export const routes: Routes = [
   {
