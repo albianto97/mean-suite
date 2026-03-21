@@ -42,7 +42,7 @@ export const PROJECTS: ProjectConfig[] = [
         label: 'Frigo',
         route: '/frigo',
         dashboardRoute: '/frigo/dashboard',
-        theme: 'yellow',
+        theme: 'orange',
     }
 ];
 
