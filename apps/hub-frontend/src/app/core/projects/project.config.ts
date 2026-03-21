@@ -49,3 +49,6 @@ export const PROJECTS: ProjectConfig[] = [
 export function getProjectByKey(key: string | null | undefined) {
     return PROJECTS.find(p => p.key === key);
 }
+export function getProjectLabel(key: string | null | undefined) {
+    return PROJECTS.find(p => p.key === key)?.label || key || '';
+}

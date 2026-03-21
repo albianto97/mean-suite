@@ -15,9 +15,15 @@ export class UserStore {
     const raw = localStorage.getItem(KEY);
     return raw ? (JSON.parse(raw) as AppUser) : null;
   }
+
   set(user: AppUser) {
     localStorage.setItem(KEY, JSON.stringify(user));
   }
+
+  update(user: AppUser) {
+    this.set(user);
+  }
+
   clear() {
     localStorage.removeItem(KEY);
   }

@@ -6,10 +6,11 @@ import { initSocket } from "./socket.js";
 
 async function main() {
   await connectDb();
-  const app = buildApp();
 
+  const app = buildApp();
   const httpServer = http.createServer(app);
-  initSocket(httpServer);
+
+  initSocket(httpServer, app);
 
   httpServer.listen(env.port, () => {
     console.log(`[server] listening on :${env.port}`);

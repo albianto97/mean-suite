@@ -6,6 +6,24 @@ import { TokenStore } from '../auth/token-store.service';
 type JoinedPayload = { projectKey: string };
 type ErrorMsg = { message: string; projectKey?: string };
 
+type UserPayload = {
+    sub: string;
+    email: string;
+    role: 'user' | 'admin' | string;
+    allowedProjects: string[];
+};
+
+type UserProjectsUpdatedPayload = {
+    user: UserPayload;
+    addedProjects: string[];
+    removedProjects: string[];
+};
+
+type UserRoleUpdatedPayload = {
+    user: UserPayload;
+    role: 'user' | 'admin' | string;
+};
+
 @Injectable({ providedIn: 'root' })
 export class SocketService {
     private tokenStore = inject(TokenStore);
@@ -32,13 +50,11 @@ export class SocketService {
     }
 
     reconnectWithLatestToken() {
-        // se non esiste socket -> connect e basta
         if (!this.socket) {
             this.connect();
             return;
         }
 
-        // se socket già connesso, aggiorniamo auth rifacendo connect pulito
         if (this.socket.connected) {
             this.socket.disconnect();
             this.socket = null;
@@ -46,7 +62,6 @@ export class SocketService {
             return;
         }
 
-        // se esiste ma non connesso (stato intermedio), non fare double-close
         this.socket = null;
         this.connect();
     }
@@ -67,25 +82,14 @@ export class SocketService {
 
     onJoined(cb: (p: JoinedPayload) => void) {
         this.connect();
-        this.socket?.off('joinedProject'); // evita duplicati
+        this.socket?.off('joinedProject');
         this.socket?.on('joinedProject', cb);
     }
 
     onError(cb: (e: ErrorMsg) => void) {
         this.connect();
-        this.socket?.off('errorMsg'); // evita duplicati
+        this.socket?.off('errorMsg');
         this.socket?.on('errorMsg', cb);
-    }
-
-    ping() {
-        this.connect();
-        this.socket?.emit('ping');
-    }
-
-    onPong(cb: (p: any) => void) {
-        this.connect();
-        this.socket?.off('pong');
-        this.socket?.on('pong', cb);
     }
 
     onConnect(cb: () => void) {
@@ -98,5 +102,28 @@ export class SocketService {
         this.connect();
         this.socket?.off('disconnect');
         this.socket?.on('disconnect', cb);
+    }
+
+    onUserProjectsUpdated(cb: (payload: UserProjectsUpdatedPayload) => void) {
+        this.connect();
+        this.socket?.off('user:projects-updated');
+        this.socket?.on('user:projects-updated', cb);
+    }
+
+    onUserRoleUpdated(cb: (payload: UserRoleUpdatedPayload) => void) {
+        this.connect();
+        this.socket?.off('user:role-updated');
+        this.socket?.on('user:role-updated', cb);
+    }
+
+    ping() {
+        this.connect();
+        this.socket?.emit('ping');
+    }
+
+    onPong(cb: (p: any) => void) {
+        this.connect();
+        this.socket?.off('pong');
+        this.socket?.on('pong', cb);
     }
 }
