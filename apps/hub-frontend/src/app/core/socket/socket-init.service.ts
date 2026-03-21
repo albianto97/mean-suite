@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { SocketService } from './socket.service';
 import { ToastService } from '../../ui/toast/toast.service';
 import { UserStore, AppUser } from '../auth/user-store.service';
-import { getProjectLabel } from '../projects/projects.config';
+import {getProjectLabel} from "../projects/project.config";
 
 function normalizeRole(role: any): 'user' | 'admin' {
     return role === 'admin' ? 'admin' : 'user';
