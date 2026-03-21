@@ -93,6 +93,21 @@ export const routes: Routes = [
       },
     ],
   },
+  {
+    path: 'frigo',
+    canActivate: [authGuard, projectGuard],
+    loadComponent: () => import('./layouts/frigo-layout/frigo-layout.component').then(m => m.FrigoLayoutComponent),
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./pages/frigo/frigo-home/frigo-home.component').then(m => m.frigoHomeComponent),
+      },
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./pages/frigo/frigo-dashboard/frigo-dashboard.component').then(m => m.frigoDashboardComponent),
+      },
+    ],
+  },
 
   { path: '**', redirectTo: '' },
 ];

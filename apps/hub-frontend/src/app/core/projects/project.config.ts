@@ -1,11 +1,11 @@
-export type ProjectKey = 'sanremo' | 'regali' | 'spese' | 'pingpong';
+export type ProjectKey = 'sanremo' | 'regali' | 'spese' | 'pingpong' | 'frigo';
 
 export type ProjectConfig = {
     key: ProjectKey;
     label: string;
     route: string;
     dashboardRoute: string;
-    theme: 'violet' | 'green' | 'blue' | 'orange';
+    theme: 'violet' | 'green' | 'blue' | 'orange' | 'yellow';
 };
 
 export const PROJECTS: ProjectConfig[] = [
@@ -37,6 +37,13 @@ export const PROJECTS: ProjectConfig[] = [
         dashboardRoute: '/pingpong/dashboard',
         theme: 'orange',
     },
+    {
+        key: 'frigo',
+        label: 'Frigo',
+        route: '/frigo',
+        dashboardRoute: '/frigo/dashboard',
+        theme: 'yellow',
+    }
 ];
 
 export function getProjectByKey(key: string | null | undefined) {
