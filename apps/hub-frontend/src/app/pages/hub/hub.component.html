@@ -4,7 +4,7 @@
 
     <div class="hr"></div>
 
-    <a class="btn" routerLink="/admin/users" *ngIf="isAdmin">
+    <a class="btn" routerLink="/admin/users" *ngIf="isAdmin()">
         Admin utenti
     </a>
 </div>
@@ -12,16 +12,14 @@
 <div style="height:14px"></div>
 
 <div class="grid">
-    <ng-container *ngFor="let p of projects">
-        <a class="tile" [routerLink]="p.route" *ngIf="can(p.key)">
-            <div class="tile-title">{{ p.label }}</div>
-            <div class="small">Rotte: {{ p.route }}/*</div>
-            <div style="height:10px"></div>
-            <span class="badge">key: {{ p.key }}</span>
-        </a>
-    </ng-container>
+    <a class="tile" *ngFor="let p of visibleProjects()" [routerLink]="p.route">
+        <div class="tile-title">{{ p.label }}</div>
+        <div class="small">Rotte: {{ p.route }}/*</div>
+        <div style="height:10px"></div>
+        <span class="badge">key: {{ p.key }}</span>
+    </a>
 
-    <div class="tile" *ngIf="!hasAnyProject">
+    <div class="tile" *ngIf="!hasAnyProject()">
         <div class="tile-title">Nessun progetto abilitato</div>
         <div class="small">Chiedi a un admin di assegnarti un progetto.</div>
     </div>

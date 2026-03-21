@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, computed, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
@@ -44,6 +44,11 @@ export class AuthService {
     private tokenStore = inject(TokenStore);
     private userStore = inject(UserStore);
     private socketInit = inject(SocketInitService);
+
+    user = this.userStore.user;
+    isAdmin = this.userStore.isAdmin;
+    allowedProjects = this.userStore.allowedProjects;
+    isLoggedInSignal = computed(() => !!this.tokenStore.get());
 
     login(email: string, password: string) {
         return this.http

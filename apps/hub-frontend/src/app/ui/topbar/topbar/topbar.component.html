@@ -21,11 +21,11 @@
                 {{ link.label }}
             </a>
 
-            <a class="btn" routerLink="/admin/users" *ngIf="showAdminLink && isAdmin">
+            <a class="btn" routerLink="/admin/users" *ngIf="showAdminLink && isAdmin()">
                 Admin utenti
             </a>
 
-            <button class="btn danger" (click)="logout()" *ngIf="loggedIn">
+            <button class="btn danger" (click)="logout()" *ngIf="loggedIn()">
                 Logout
             </button>
         </nav>
@@ -34,7 +34,7 @@
             <app-mobile-menu
                     [title]="title"
                     [links]="links"
-                    [showAdminLink]="showAdminLink && isAdmin"
+                    [showAdminLink]="showAdminLink && isAdmin()"
                     (logoutClick)="logout()"
             ></app-mobile-menu>
         </div>

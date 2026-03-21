@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
@@ -15,19 +15,15 @@ export class HubComponent {
   private auth = inject(AuthService);
 
   projects = PROJECTS;
+  user = this.auth.user;
+  isAdmin = this.auth.isAdmin;
 
-  can(projectKey: string): boolean {
-    const u = this.auth.getUser();
-    if (!u) return false;
-    if (u.role === 'admin') return true;
-    return (u.allowedProjects || []).includes(projectKey);
-  }
+  visibleProjects = computed(() => {
+    const user = this.user();
+    if (!user) return [];
+    if (user.role === 'admin') return this.projects;
+    return this.projects.filter((p) => user.allowedProjects.includes(p.key));
+  });
 
-  get isAdmin(): boolean {
-    return this.auth.getUser()?.role === 'admin';
-  }
-
-  get hasAnyProject(): boolean {
-    return this.projects.some((p) => this.can(p.key));
-  }
+  hasAnyProject = computed(() => this.visibleProjects().length > 0);
 }

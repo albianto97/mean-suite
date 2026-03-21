@@ -21,13 +21,8 @@ export class TopbarComponent {
   @Input() project: ProjectConfig | null = null;
   @Input() showAdminLink = false;
 
-  get loggedIn() {
-    return this.auth.isLoggedIn();
-  }
-
-  get isAdmin() {
-    return this.auth.getUser()?.role === 'admin';
-  }
+  loggedIn = this.auth.isLoggedInSignal;
+  isAdmin = this.auth.isAdmin;
 
   logout() {
     this.auth.logout().subscribe({
