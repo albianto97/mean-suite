@@ -9,7 +9,8 @@ import authRoutes from "./modules/shared/routes/auth.routes.js";
 import adminRoutes from "./modules/shared/routes/admin.routes.js";
 import { requireAuth, requireProjectAccess } from "./middleware/auth.js";
 import { errorHandler } from "./middleware/error.js";
-import projectAItemsRoutes from "./modules/projects/projectA/items.routes.js";
+import frigoRoutes from "./modules/projects/frigo/routes/frigo.routes.js";
+
 
 export function buildApp() {
   const app = express();
@@ -33,13 +34,12 @@ export function buildApp() {
 
   app.use("/api/auth", authRoutes);
   app.use("/api/admin", adminRoutes);
+  app.use(frigoRoutes);
+
 
   app.get("/api/:projectKey/ping", requireAuth, requireProjectAccess, (req, res) => {
     res.json({ ok: true, project: req.projectKey, user: req.user.email });
   });
-
-  // Esempio CRUD "items" (collezione prefissata)
-  app.use(projectAItemsRoutes);
 
   app.use(errorHandler);
   return app;
