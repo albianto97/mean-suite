@@ -18,22 +18,20 @@ export function requireAuth(req, res, next) {
 }
 
 export function optionalAuth(req, res, next) {
+  const auth = req.headers.authorization || "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7) : null;
+
+  if (!token) {
+    req.user = null;
+    return next();
+  }
+
   try {
-    const authHeader = req.headers.authorization || "";
-    const token = authHeader.startsWith("Bearer ")
-        ? authHeader.slice(7)
-        : null;
-
-    if (!token) {
-      req.user = null;
-      return next();
-    }
-
-    req.user = jwt.verify(token, env.jwt.accessSecret);
-    next();
+    req.user = verifyAccessToken(token);
+    return next();
   } catch {
     req.user = null;
-    next();
+    return next();
   }
 }
 

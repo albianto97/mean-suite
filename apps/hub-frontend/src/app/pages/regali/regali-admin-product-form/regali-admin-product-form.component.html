@@ -1,64 +1,74 @@
-<div class="page-shell page-shell-narrow">
-    <div class="card">
-        <div class="card-body">
+<div class="form-page">
+    <div class="form-shell">
+        <div class="form-header">
+            <div class="eyebrow">Admin</div>
             <h1>{{ editMode ? 'Modifica prodotto' : 'Nuovo prodotto' }}</h1>
-
-            <form (ngSubmit)="onSubmit()" class="form-grid">
-                <div class="form-field">
-                    <label>Nome *</label>
-                    <input
-                            type="text"
-                            [(ngModel)]="product.name"
-                            name="name"
-                            class="input"
-                            required
-                    />
-                </div>
-
-                <div class="form-field">
-                    <label>Descrizione *</label>
-                    <textarea
-                            [(ngModel)]="product.description"
-                            name="description"
-                            class="input"
-                            rows="4"
-                            required
-                    ></textarea>
-                </div>
-
-                <div class="form-field">
-                    <label>Quantità *</label>
-                    <input
-                            type="number"
-                            [(ngModel)]="product.stock"
-                            name="stock"
-                            min="0"
-                            class="input"
-                            required
-                    />
-                </div>
-
-                <div class="form-field">
-                    <label>Link</label>
-                    <input
-                            type="url"
-                            [(ngModel)]="product.link"
-                            name="link"
-                            class="input"
-                            placeholder="https://..."
-                    />
-                </div>
-
-                <div class="form-actions">
-                    <button type="button" class="btn btn-outline" (click)="goBack()">
-                        Annulla
-                    </button>
-
-                    <button type="submit" class="btn btn-primary" [disabled]="loading">
-                        {{ loading ? 'Salvataggio...' : (editMode ? 'Aggiorna' : 'Crea') }}
-                    </button>
-                </div>
-            </form>
+            <p>
+                {{ editMode
+                ? 'Aggiorna i dati del prodotto selezionato.'
+                : 'Inserisci un nuovo regalo da rendere disponibile nel catalogo.' }}
+            </p>
         </div>
+
+        <form (ngSubmit)="onSubmit()" class="product-form">
+            <div class="form-field full">
+                <label for="name">Nome *</label>
+                <input
+                        id="name"
+                        type="text"
+                        [(ngModel)]="product.name"
+                        name="name"
+                        class="input"
+                        required
+                />
+            </div>
+
+            <div class="form-field full">
+                <label for="description">Descrizione *</label>
+                <textarea
+                        id="description"
+                        [(ngModel)]="product.description"
+                        name="description"
+                        class="input textarea"
+                        rows="5"
+                        required
+                ></textarea>
+            </div>
+
+            <div class="form-field">
+                <label for="stock">Quantità *</label>
+                <input
+                        id="stock"
+                        type="number"
+                        [(ngModel)]="product.stock"
+                        name="stock"
+                        min="0"
+                        class="input"
+                        required
+                />
+            </div>
+
+            <div class="form-field">
+                <label for="link">Link</label>
+                <input
+                        id="link"
+                        type="url"
+                        [(ngModel)]="product.link"
+                        name="link"
+                        class="input"
+                        placeholder="https://..."
+                />
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" (click)="goBack()">
+                    Annulla
+                </button>
+
+                <button type="submit" class="btn btn-primary" [disabled]="loading">
+                    {{ loading ? 'Salvataggio...' : (editMode ? 'Aggiorna prodotto' : 'Crea prodotto') }}
+                </button>
+            </div>
+        </form>
     </div>
 </div>

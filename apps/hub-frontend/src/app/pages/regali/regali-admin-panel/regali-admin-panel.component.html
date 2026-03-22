@@ -1,95 +1,169 @@
-<div class="page-shell">
-    <div class="section-head">
-        <h1>Gestione prodotti 🎁</h1>
+<div class="admin-page">
+    <section class="admin-hero">
+        <div class="admin-hero__content">
+            <div class="eyebrow">Admin</div>
+            <h1>Gestione prodotti 🎁</h1>
+            <p class="page-subtitle">
+                Crea, modifica e rimuovi i prodotti del progetto regali.
+            </p>
+        </div>
 
-        <div class="toolbar-row">
+        <div class="admin-hero__actions">
+            <button class="btn btn-primary" type="button" (click)="newProduct()">
+                <span>＋</span>
+                <span>Aggiungi nuovo</span>
+            </button>
+        </div>
+    </section>
+
+    <section class="stats-grid" *ngIf="!loading && !error">
+        <article class="stat-card">
+            <span class="stat-label">Prodotti visibili</span>
+            <strong>{{ filteredProducts.length }}</strong>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-label">Stock totale</span>
+            <strong>{{ totalVisibleStock }}</strong>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-label">Prenotati</span>
+            <strong>{{ totalVisibleReserved }}</strong>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-label">Disponibili</span>
+            <strong>{{ totalVisibleAvailable }}</strong>
+        </article>
+    </section>
+
+    <section class="admin-toolbar">
+        <div class="search-box">
+            <span class="search-icon">⌕</span>
             <input
                     type="text"
-                    class="input"
                     placeholder="Cerca per nome o descrizione..."
                     [(ngModel)]="searchTerm"
             />
+        </div>
 
-            <button class="btn btn-primary" type="button" (click)="newProduct()">
-                Aggiungi nuovo
+        <div class="page-size-group">
+            <span class="toolbar-label">Mostra</span>
+            <button
+                    *ngFor="let size of pageSizeOptions"
+                    class="size-chip"
+                    [class.active]="pageSize === size"
+                    (click)="changePageSize(size)"
+                    type="button"
+            >
+                {{ size }}
             </button>
         </div>
+    </section>
+
+    <div *ngIf="loading" class="state-card">
+        <div class="spinner"></div>
+        <h3>Caricamento prodotti</h3>
+        <p>Sto recuperando il catalogo per la gestione admin.</p>
     </div>
 
-    <div *ngIf="loading" class="card">
-        Caricamento prodotti...
+    <div *ngIf="error && !loading" class="state-card error">
+        <h3>Errore</h3>
+        <p>{{ error }}</p>
     </div>
 
-    <div *ngIf="error && !loading" class="card">
-        {{ error }}
-    </div>
-
-    <div class="table-wrap" *ngIf="!loading && filteredProducts.length > 0">
-        <table class="app-table">
+    <section class="admin-table-card" *ngIf="!loading && filteredProducts.length > 0">
+        <table class="admin-table">
             <thead>
             <tr>
-                <th>Nome</th>
+                <th>Prodotto</th>
                 <th>Descrizione</th>
                 <th>Stock</th>
+                <th>Prenotati</th>
+                <th>Disponibili</th>
                 <th>Link</th>
-                <th>Azioni</th>
+                <th class="actions-col">Azioni</th>
             </tr>
             </thead>
+
             <tbody>
             <tr *ngFor="let product of filteredProducts">
-                <td>{{ product.name }}</td>
-                <td>{{ product.description }}</td>
-                <td>{{ product.stock }}</td>
+                <td class="name-cell">
+                    <div class="name-wrap">
+                        <span class="mini-icon">🎁</span>
+                        <div class="name-meta">
+                            <strong>{{ product.name }}</strong>
+                            <span>ID: {{ product._id || '—' }}</span>
+                        </div>
+                    </div>
+                </td>
+
+                <td class="description-cell">
+                    {{ product.description }}
+                </td>
+
+                <td>
+                    <span class="table-badge stock">{{ product.stock }}</span>
+                </td>
+
+                <td>
+                    <span class="table-badge reserved">{{ product.reserved }}</span>
+                </td>
+
+                <td>
+            <span
+                    class="table-badge"
+                    [class.available]="(product.stock - product.reserved) > 0"
+                    [class.unavailable]="(product.stock - product.reserved) <= 0"
+            >
+              {{ product.stock - product.reserved }}
+            </span>
+                </td>
+
                 <td>
                     <a
                             *ngIf="product.link"
                             [href]="product.link"
                             target="_blank"
                             rel="noopener noreferrer"
+                            class="table-link"
                     >
-                        Visita
+                        Apri
                     </a>
+                    <span *ngIf="!product.link" class="empty-cell">—</span>
                 </td>
+
                 <td class="actions-cell">
-                    <button class="btn btn-outline" type="button" (click)="editProduct(product._id)">
+                    <button class="btn btn-secondary btn-sm" type="button" (click)="editProduct(product._id)">
                         Modifica
                     </button>
-                    <button class="btn btn-primary" type="button" (click)="deleteProduct(product._id)">
+                    <button class="btn btn-danger-soft btn-sm" type="button" (click)="deleteProduct(product._id)">
                         Elimina
                     </button>
                 </td>
             </tr>
             </tbody>
         </table>
+    </section>
+
+    <div *ngIf="!loading && filteredProducts.length === 0" class="state-card">
+        <h3>Nessun prodotto trovato</h3>
+        <p>Prova a cambiare ricerca oppure aggiungi un nuovo prodotto.</p>
     </div>
 
-    <div *ngIf="!loading && filteredProducts.length === 0" class="card">
-        Nessun prodotto trovato.
-    </div>
-
-    <div class="pagination-row" *ngIf="!loading && products.length > 0">
+    <div class="pagination-bar" *ngIf="!loading && products.length > 0">
         <div class="pagination-actions">
-            <button class="btn btn-outline" (click)="prevPage()" [disabled]="currentPage === 1">
+            <button class="btn btn-secondary" (click)="prevPage()" [disabled]="currentPage === 1" type="button">
                 Precedente
             </button>
-            <button class="btn btn-outline" (click)="nextPage()" [disabled]="currentPage === totalPages">
+            <button class="btn btn-secondary" (click)="nextPage()" [disabled]="currentPage === totalPages" type="button">
                 Successivo
             </button>
         </div>
 
-        <div class="page-size-group">
-            <span>Mostra:</span>
-            <button
-                    *ngFor="let size of pageSizeOptions"
-                    class="btn"
-                    [class.btn-primary]="pageSize === size"
-                    [class.btn-outline]="pageSize !== size"
-                    (click)="changePageSize(size)"
-            >
-                {{ size }}
-            </button>
+        <div class="page-counter">
+            Pagina <strong>{{ currentPage }}</strong> di <strong>{{ totalPages }}</strong>
         </div>
-
-        <div>Pagina {{ currentPage }} di {{ totalPages }}</div>
     </div>
 </div>

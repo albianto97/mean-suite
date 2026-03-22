@@ -1,9 +1,15 @@
-<div class="page-shell">
-    <div class="section-head">
-        <h1>Le mie prenotazioni 🛍️</h1>
+<div class="regali-page">
+    <div class="page-header">
+        <div>
+            <div class="eyebrow">Le mie scelte</div>
+            <h1>Prenotazioni 🛍️</h1>
+            <p class="page-subtitle">
+                Qui trovi i prodotti che hai già prenotato.
+            </p>
+        </div>
 
         <button
-                class="btn btn-outline"
+                class="btn btn-danger-soft header-btn"
                 type="button"
                 (click)="clearAll()"
                 *ngIf="products.length > 0"
@@ -12,40 +18,54 @@
         </button>
     </div>
 
-    <div *ngIf="loading" class="card">
-        Caricamento prenotazioni...
+    <div *ngIf="loading" class="state-card">
+        <div class="spinner"></div>
+        <p>Caricamento prenotazioni...</p>
     </div>
 
-    <div *ngIf="!loading && products.length === 0" class="card">
+    <div *ngIf="!loading && products.length === 0" class="state-card">
         Nessuna prenotazione al momento.
     </div>
 
-    <div class="grid cards-grid" *ngIf="!loading && products.length > 0">
-        <article class="card" *ngFor="let item of products">
-            <div class="card-body">
-                <h3>{{ item.productId.name }}</h3>
-                <p>{{ item.productId.description }}</p>
-                <p>Quantità prenotata: <strong>{{ item.quantity }}</strong></p>
+    <div class="product-grid" *ngIf="!loading && products.length > 0">
+        <article class="product-card reservation-card" *ngFor="let item of products">
+            <div class="product-card__top">
+                <div class="product-card__icon">🛍️</div>
+                <span class="status-badge available">Prenotato</span>
+            </div>
 
-                <div class="card-actions">
-                    <a
-                            *ngIf="item.productId.link"
-                            [href]="item.productId.link"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="btn btn-outline"
-                    >
-                        Vedi link
-                    </a>
+            <div class="product-card__content">
+                <h3 class="product-card__title">{{ item.productId.name }}</h3>
+                <p class="product-card__description">
+                    {{ item.productId.description }}
+                </p>
+            </div>
 
-                    <button
-                            type="button"
-                            class="btn btn-primary"
-                            (click)="removeItem(item.productId._id)"
-                    >
-                        Rimuovi
-                    </button>
+            <div class="product-card__info">
+                <div class="info-box">
+                    <span class="info-label">Quantità prenotata</span>
+                    <strong>{{ item.quantity }}</strong>
                 </div>
+            </div>
+
+            <div class="product-card__actions">
+                <a
+                        *ngIf="item.productId.link"
+                        [href]="item.productId.link"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn btn-secondary link-button"
+                >
+                    Apri link
+                </a>
+
+                <button
+                        type="button"
+                        class="btn btn-danger-soft"
+                        (click)="removeItem(item.productId._id)"
+                >
+                    Rimuovi
+                </button>
             </div>
         </article>
     </div>

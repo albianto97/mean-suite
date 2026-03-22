@@ -1,6 +1,7 @@
 import { Router } from "express";
 import regaliProductsRoutes from "./regali-product.routes.js";
-import regaliReservationsRoutes from "./regali-product.routes.js";
+import regaliReservationsRoutes from "./regali-reservations.routes.js";
+
 import {
     requireAuth,
     requireProjectAccess,

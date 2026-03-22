@@ -53,6 +53,12 @@ export const routes: Routes = [
     loadComponent: () => import('./layouts/regali-layout/regali-layout.component').then(m => m.RegaliLayoutComponent),
     children: [
       {
+        path: '',
+        loadComponent: () =>
+            import('./pages/regali/regali-product-list/regali-product-list.component').then(
+                m => m.RegaliProductListComponent
+            ),
+      },{
         path: 'prodotti',
         loadComponent: () =>
             import('./pages/regali/regali-product-list/regali-product-list.component').then(
@@ -127,6 +133,7 @@ export const routes: Routes = [
       },
     ],
   },
+
   {
     path: 'frigo',
     canActivate: [authGuard, projectGuard],
@@ -146,8 +153,6 @@ export const routes: Routes = [
       },
     ],
   },
-
-
 
   { path: '**', redirectTo: '' },
 ];

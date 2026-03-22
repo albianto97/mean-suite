@@ -1,84 +1,114 @@
-<div class="page-shell">
-    <div class="section-head">
-        <h1>Lista Regali 🎁</h1>
+<div class="regali-page">
+    <div class="page-header">
+        <div>
+            <div class="eyebrow">Catalogo</div>
+            <h1>Lista Regali 🎁</h1>
+            <p class="page-subtitle">
+                Scegli un prodotto e gestisci la tua prenotazione.
+            </p>
+        </div>
     </div>
 
-    <div *ngIf="loading" class="card">
-        Caricamento prodotti...
+    <div *ngIf="loading" class="state-card">
+        <div class="spinner"></div>
+        <p>Caricamento prodotti...</p>
     </div>
 
-    <div *ngIf="error && !loading" class="card">
+    <div *ngIf="error && !loading" class="state-card error">
         {{ error }}
     </div>
 
-    <div class="grid cards-grid" *ngIf="!loading && products.length > 0">
-        <article class="card" *ngFor="let product of products">
-            <div class="card-body">
-                <h3>{{ product.name }}</h3>
-                <p>{{ product.description }}</p>
+    <div class="product-grid" *ngIf="!loading && products.length > 0">
+        <article class="product-card" *ngFor="let product of products">
+            <div class="product-card__top">
+                <div class="product-card__icon">🎁</div>
 
-                <p *ngIf="!isAdmin()">
-                    Disponibilità:
+                <span
+                        class="status-badge"
+                        [class.available]="(product.stock - product.reserved) > 0"
+                        [class.unavailable]="(product.stock - product.reserved) <= 0"
+                >
+          {{ (product.stock - product.reserved) > 0 ? 'Disponibile' : 'Esaurito' }}
+        </span>
+            </div>
+
+            <div class="product-card__content">
+                <h3 class="product-card__title">{{ product.name }}</h3>
+                <p class="product-card__description">
+                    {{ product.description }}
+                </p>
+            </div>
+
+            <div class="product-card__info" *ngIf="!isAdmin()">
+                <div class="info-box">
+                    <span class="info-label">Disponibili</span>
                     <strong>{{ product.stock - product.reserved }}</strong>
-                </p>
-
-                <p *ngIf="isAdmin()">
-                    Quantità totale:
-                    <strong>{{ product.stock }}</strong>
-                </p>
-
-                <div class="card-actions">
-                    <button
-                            *ngIf="!isAdmin()"
-                            type="button"
-                            class="btn btn-outline"
-                            (click)="toggleReservation(product)"
-                    >
-                        {{ isReserved(product._id) ? 'Rilascia' : 'Prenota' }}
-                    </button>
-
-                    <button
-                            *ngIf="product.link"
-                            type="button"
-                            class="btn btn-primary"
-                            (click)="openLink(product.link)"
-                    >
-                        Vedi link
-                    </button>
                 </div>
+            </div>
+
+            <div class="product-card__info" *ngIf="isAdmin()">
+                <div class="info-box">
+                    <span class="info-label">Stock</span>
+                    <strong>{{ product.stock }}</strong>
+                </div>
+                <div class="info-box">
+                    <span class="info-label">Prenotati</span>
+                    <strong>{{ product.reserved }}</strong>
+                </div>
+            </div>
+
+            <div class="product-card__actions">
+                <button
+                        *ngIf="!isAdmin()"
+                        type="button"
+                        class="btn"
+                        [class.btn-primary]="!isReserved(product._id)"
+                        [class.btn-danger-soft]="isReserved(product._id)"
+                        (click)="toggleReservation(product)"
+                >
+                    {{ isReserved(product._id) ? 'Rilascia' : 'Prenota' }}
+                </button>
+
+                <button
+                        *ngIf="product.link"
+                        type="button"
+                        class="btn btn-secondary"
+                        (click)="openLink(product.link)"
+                >
+                    Apri link
+                </button>
             </div>
         </article>
     </div>
 
-    <div class="card" *ngIf="!loading && products.length === 0">
+    <div class="state-card" *ngIf="!loading && products.length === 0">
         Nessun prodotto disponibile al momento.
     </div>
 
-    <div class="pagination-row" *ngIf="!loading && products.length > 0">
+    <div class="pagination-bar" *ngIf="!loading && products.length > 0">
         <div class="pagination-actions">
-            <button class="btn btn-outline" (click)="prevPage()" [disabled]="currentPage === 1">
+            <button class="btn btn-secondary" (click)="prevPage()" [disabled]="currentPage === 1">
                 Precedente
             </button>
-            <button class="btn btn-outline" (click)="nextPage()" [disabled]="currentPage === totalPages">
+            <button class="btn btn-secondary" (click)="nextPage()" [disabled]="currentPage === totalPages">
                 Successivo
             </button>
         </div>
 
         <div class="page-size-group">
-            <span>Mostra:</span>
+            <span>Mostra</span>
             <button
                     *ngFor="let size of pageSizeOptions"
-                    class="btn"
-                    [class.btn-primary]="pageSize === size"
-                    [class.btn-outline]="pageSize !== size"
+                    class="size-chip"
+                    [class.active]="pageSize === size"
                     (click)="changePageSize(size)"
             >
                 {{ size }}
             </button>
         </div>
 
-        <div>
-            Pagina {{ currentPage }} di {{ totalPages }}
+        <div class="page-counter">
+            Pagina <strong>{{ currentPage }}</strong> di <strong>{{ totalPages }}</strong>
         </div>
     </div>
 </div>

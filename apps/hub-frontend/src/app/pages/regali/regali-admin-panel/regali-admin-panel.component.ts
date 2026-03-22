@@ -4,14 +4,15 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 
 import { ToastService } from '../../../ui/toast/toast.service';
-import {RegaliProductService} from "../../../core/regali/regali-product.service";
-import {RegaliProduct} from "../../../core/regali/regali-models";
+import { RegaliProductService } from '../../../core/regali/regali-product.service';
+import { RegaliProduct } from '../../../core/regali/regali-models';
 
 @Component({
   selector: 'app-regali-admin-panel',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './regali-admin-panel.component.html',
+  styleUrl: './regali-admin-panel.component.css',
 })
 export class RegaliAdminPanelComponent implements OnInit {
   private productService = inject(RegaliProductService);
@@ -35,6 +36,7 @@ export class RegaliAdminPanelComponent implements OnInit {
 
   loadProducts(page = this.currentPage, limit = this.pageSize): void {
     this.loading = true;
+    this.error = '';
 
     this.productService.getProducts(page, limit).subscribe({
       next: (res) => {
@@ -58,6 +60,18 @@ export class RegaliAdminPanelComponent implements OnInit {
         p.name.toLowerCase().includes(term) ||
         p.description.toLowerCase().includes(term)
     );
+  }
+
+  get totalVisibleReserved(): number {
+    return this.filteredProducts.reduce((sum, p) => sum + (p.reserved || 0), 0);
+  }
+
+  get totalVisibleStock(): number {
+    return this.filteredProducts.reduce((sum, p) => sum + (p.stock || 0), 0);
+  }
+
+  get totalVisibleAvailable(): number {
+    return this.filteredProducts.reduce((sum, p) => sum + Math.max(0, (p.stock || 0) - (p.reserved || 0)), 0);
   }
 
   nextPage(): void {
@@ -98,6 +112,7 @@ export class RegaliAdminPanelComponent implements OnInit {
     this.productService.deleteProduct(id).subscribe({
       next: () => {
         this.products = this.products.filter((p) => p._id !== id);
+        this.toast.success?.('Prodotto eliminato con successo.', 'Regali');
       },
       error: () => {
         this.toast.warning('Errore durante l’eliminazione.', 'Regali');
