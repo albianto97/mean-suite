@@ -53,6 +53,14 @@
                     <span class="metric-label">Disponibili</span>
                     <strong>{{ getAvailable(product) }}</strong>
                 </div>
+                <button
+                        *ngIf="product.link"
+                        type="button"
+                        class="btn btn-secondary"
+                        (click)="openLink(product.link)"
+                >
+                    Apri link
+                </button>
             </div>
 
             <div class="product-card__metrics" *ngIf="isAdmin()">
@@ -93,14 +101,7 @@
                     {{ isReserved(product._id) ? 'Rilascia' : 'Prenota' }}
                 </button>
 
-                <button
-                        *ngIf="product.link"
-                        type="button"
-                        class="btn btn-secondary"
-                        (click)="openLink(product.link)"
-                >
-                    Apri link
-                </button>
+
             </div>
         </article>
     </section>
