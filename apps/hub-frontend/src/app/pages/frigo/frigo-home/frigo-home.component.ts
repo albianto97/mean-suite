@@ -114,7 +114,7 @@ export class FrigoHomeComponent implements OnInit {
       location: p.location ?? 'frigo',
       expiryDate: this.toInputDate(p.expiryDate),
       notes: p.notes ?? '',
-      inShoppingList: !!p.inShoppingList,
+      inShoppingList: p.inShoppingList,
     };
 
     this.showFormModal.set(true);

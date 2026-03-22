@@ -42,9 +42,9 @@ export async function addProduct(req, res, next) {
         let reservation = await RegaliReservation.findOne({ userId });
 
         if (!reservation) {
-            reservation = await RegaliReservation.create({
+            await RegaliReservation.create({
                 userId,
-                products: [{ productId, quantity: 1 }],
+                products: [{productId, quantity: 1}],
             });
         } else {
             const existing = reservation.products.find(
