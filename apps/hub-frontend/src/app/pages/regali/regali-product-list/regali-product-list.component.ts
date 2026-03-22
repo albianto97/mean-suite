@@ -1,17 +1,19 @@
 import { Component, OnInit, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {RegaliProductService} from "../../../core/regali/regali-product.service";
-import {RegaliProduct} from "../../../core/regali/regali-models";
-import { AuthService } from '../../../core/auth/auth.service';
 import { RouterModule } from '@angular/router';
+
+import { RegaliProductService } from '../../../core/regali/regali-product.service';
+import { RegaliReservationService } from '../../../core/regali/regali-reservation.service';
+import { RegaliProduct } from '../../../core/regali/regali-models';
+import { AuthService } from '../../../core/auth/auth.service';
 import { ToastService } from '../../../ui/toast/toast.service';
-import {RegaliReservationService} from "../../../core/regali/regali-reservation.service";
 
 @Component({
   selector: 'app-regali-product-list',
   standalone: true,
   imports: [CommonModule, RouterModule],
   templateUrl: './regali-product-list.component.html',
+  styleUrl: './regali-product-list.component.css',
 })
 export class RegaliProductListComponent implements OnInit {
   private productService = inject(RegaliProductService);
@@ -41,6 +43,7 @@ export class RegaliProductListComponent implements OnInit {
 
   loadProducts(page = this.currentPage, limit = this.pageSize): void {
     this.loading = true;
+    this.error = '';
 
     this.productService.getProducts(page, limit).subscribe({
       next: (res) => {
@@ -70,6 +73,10 @@ export class RegaliProductListComponent implements OnInit {
 
   isReserved(productId?: string): boolean {
     return !!productId && this.reservedIds.includes(productId);
+  }
+
+  getAvailable(product: RegaliProduct): number {
+    return Math.max(0, product.stock - product.reserved);
   }
 
   openLink(url?: string): void {
@@ -105,13 +112,14 @@ export class RegaliProductListComponent implements OnInit {
 
     if (!product._id) return;
 
-    const available = product.stock - product.reserved;
+    const available = this.getAvailable(product);
 
     if (this.isReserved(product._id)) {
       this.reservationService.removeProduct(product._id).subscribe({
         next: () => {
           product.reserved = Math.max(0, product.reserved - 1);
           this.reservedIds = this.reservedIds.filter((id) => id !== product._id);
+          this.toast.success?.('Prenotazione rimossa.', 'Regali');
         },
         error: () => {
           this.toast.warning('Errore nel rilascio del prodotto.', 'Regali');
@@ -129,6 +137,7 @@ export class RegaliProductListComponent implements OnInit {
       next: () => {
         product.reserved += 1;
         this.reservedIds = [...this.reservedIds, product._id!];
+        this.toast.success?.('Prodotto prenotato.', 'Regali');
       },
       error: () => {
         this.toast.warning('Errore nella prenotazione.', 'Regali');

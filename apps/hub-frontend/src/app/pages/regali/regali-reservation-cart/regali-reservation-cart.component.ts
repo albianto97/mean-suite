@@ -2,14 +2,15 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { ToastService } from '../../../ui/toast/toast.service';
-import {RegaliReservationService} from "../../../core/regali/regali-reservation.service";
-import {RegaliReservationItem} from "../../../core/regali/regali-models";
+import { RegaliReservationService } from '../../../core/regali/regali-reservation.service';
+import { RegaliReservationItem } from '../../../core/regali/regali-models';
 
 @Component({
   selector: 'app-regali-reservation-cart',
   standalone: true,
   imports: [CommonModule],
   templateUrl: './regali-reservation-cart.component.html',
+  styleUrl: './regali-reservation-cart.component.css',
 })
 export class RegaliReservationCartComponent implements OnInit {
   private reservationService = inject(RegaliReservationService);
@@ -20,6 +21,10 @@ export class RegaliReservationCartComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadReservations();
+  }
+
+  get totalReservedItems(): number {
+    return this.products.reduce((sum, item) => sum + (item.quantity || 0), 0);
   }
 
   loadReservations(): void {
@@ -43,6 +48,7 @@ export class RegaliReservationCartComponent implements OnInit {
     this.reservationService.removeProduct(productId).subscribe({
       next: () => {
         this.products = this.products.filter((p) => p.productId?._id !== productId);
+        this.toast.success?.('Prodotto rimosso dalle prenotazioni.', 'Regali');
       },
       error: () => {
         this.toast.warning('Errore nel rilascio del prodotto.', 'Regali');
@@ -57,6 +63,7 @@ export class RegaliReservationCartComponent implements OnInit {
     this.reservationService.clearReservations().subscribe({
       next: () => {
         this.products = [];
+        this.toast.success?.('Prenotazioni svuotate.', 'Regali');
       },
       error: () => {
         this.toast.warning('Errore nello svuotamento prenotazioni.', 'Regali');

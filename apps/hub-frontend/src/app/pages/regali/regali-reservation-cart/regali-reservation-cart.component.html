@@ -1,37 +1,46 @@
 <div class="regali-page">
-    <div class="page-header">
-        <div>
-            <div class="eyebrow">Le mie scelte</div>
-            <h1>Prenotazioni 🛍️</h1>
-            <p class="page-subtitle">
-                Qui trovi i prodotti che hai già prenotato.
-            </p>
+    <section class="page-hero">
+        <div class="page-header">
+            <div>
+                <div class="eyebrow">Le mie scelte</div>
+                <h1>Prenotazioni 🛍️</h1>
+                <p class="page-subtitle">
+                    Qui trovi i prodotti che hai già prenotato.
+                </p>
+            </div>
+
+            <button
+                    class="btn btn-danger-soft header-btn"
+                    type="button"
+                    (click)="clearAll()"
+                    *ngIf="products.length > 0"
+            >
+                Svuota tutto
+            </button>
         </div>
 
-        <button
-                class="btn btn-danger-soft header-btn"
-                type="button"
-                (click)="clearAll()"
-                *ngIf="products.length > 0"
-        >
-            Svuota tutto
-        </button>
-    </div>
+        <div class="summary-pill" *ngIf="!loading && products.length > 0">
+            <span class="summary-pill__icon">✔</span>
+            <span>{{ products.length }} prodotti prenotati • {{ totalReservedItems }} quantità totali</span>
+        </div>
+    </section>
 
     <div *ngIf="loading" class="state-card">
         <div class="spinner"></div>
-        <p>Caricamento prenotazioni...</p>
+        <h3>Caricamento prenotazioni</h3>
+        <p>Sto recuperando i prodotti che hai scelto.</p>
     </div>
 
     <div *ngIf="!loading && products.length === 0" class="state-card">
-        Nessuna prenotazione al momento.
+        <h3>Nessuna prenotazione</h3>
+        <p>Non hai ancora aggiunto prodotti alla tua lista.</p>
     </div>
 
-    <div class="product-grid" *ngIf="!loading && products.length > 0">
+    <section class="product-grid" *ngIf="!loading && products.length > 0">
         <article class="product-card reservation-card" *ngFor="let item of products">
             <div class="product-card__top">
                 <div class="product-card__icon">🛍️</div>
-                <span class="status-badge available">Prenotato</span>
+                <span class="status-badge reserved">Prenotato</span>
             </div>
 
             <div class="product-card__content">
@@ -41,9 +50,9 @@
                 </p>
             </div>
 
-            <div class="product-card__info">
-                <div class="info-box">
-                    <span class="info-label">Quantità prenotata</span>
+            <div class="product-card__metrics">
+                <div class="metric-box metric-box--highlight">
+                    <span class="metric-label">Quantità prenotata</span>
                     <strong>{{ item.quantity }}</strong>
                 </div>
             </div>
@@ -68,5 +77,5 @@
                 </button>
             </div>
         </article>
-    </div>
+    </section>
 </div>

@@ -8,6 +8,20 @@
     gap: 24px;
 }
 
+.page-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 26px;
+    border-radius: 28px;
+    border: 1px solid #ece7f7;
+    background:
+            radial-gradient(circle at top right, rgba(236, 72, 153, 0.08), transparent 24%),
+            radial-gradient(circle at left center, rgba(139, 92, 246, 0.10), transparent 26%),
+            linear-gradient(135deg, #ffffff 0%, #fcfaff 100%);
+    box-shadow: 0 14px 34px rgba(31, 27, 45, 0.06);
+}
+
 .page-header {
     display: flex;
     justify-content: space-between;
@@ -18,7 +32,7 @@
 
 .eyebrow {
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: #8b5cf6;
@@ -27,8 +41,8 @@
 
 .page-header h1 {
     margin: 0;
-    font-size: 30px;
-    line-height: 1.1;
+    font-size: 32px;
+    line-height: 1.05;
     color: #1f1b2d;
 }
 
@@ -36,6 +50,26 @@
     margin: 8px 0 0;
     color: #6b7280;
     font-size: 15px;
+    line-height: 1.6;
+}
+
+.summary-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    align-self: flex-start;
+    min-height: 42px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: #fdf2f8;
+    border: 1px solid #fbcfe8;
+    color: #9d174d;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.summary-pill__icon {
+    font-size: 16px;
 }
 
 .header-btn {
@@ -44,17 +78,29 @@
 
 .product-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 18px;
+}
+
+@media (max-width: 1024px) {
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .product-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 .product-card {
     display: flex;
     flex-direction: column;
-    min-height: 250px;
+    min-height: 280px;
     padding: 18px;
-    border-radius: 20px;
-    background: #ffffff;
+    border-radius: 22px;
+    background: #fff;
     border: 1px solid #ece7f7;
     box-shadow: 0 10px 26px rgba(31, 27, 45, 0.06);
     transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
@@ -96,13 +142,13 @@
     padding: 6px 10px;
     border-radius: 999px;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 800;
     white-space: nowrap;
 }
 
-.status-badge.available {
-    background: #dcfce7;
-    color: #166534;
+.status-badge.reserved {
+    background: #fce7f3;
+    color: #be185d;
 }
 
 .product-card__content {
@@ -113,44 +159,49 @@
     margin: 0 0 8px;
     font-size: 18px;
     color: #1f1b2d;
-    line-height: 1.2;
+    line-height: 1.25;
 }
 
 .product-card__description {
     margin: 0;
     color: #5f6472;
     font-size: 14px;
-    line-height: 1.5;
+    line-height: 1.55;
     display: -webkit-box;
     -webkit-line-clamp: 4;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
 
-.product-card__info {
-    display: flex;
+.product-card__metrics {
+    display: grid;
+    grid-template-columns: 1fr;
     gap: 10px;
     margin-top: 16px;
     margin-bottom: 16px;
 }
 
-.info-box {
-    flex: 1;
+.metric-box {
     padding: 10px 12px;
     border-radius: 14px;
     background: #faf7ff;
     border: 1px solid #ece7f7;
 }
 
-.info-label {
+.metric-box--highlight {
+    background: linear-gradient(180deg, #faf5ff 0%, #fff 100%);
+    border-color: #ddd6fe;
+}
+
+.metric-label {
     display: block;
     font-size: 12px;
     color: #6b7280;
     margin-bottom: 4px;
 }
 
-.info-box strong {
-    font-size: 17px;
+.metric-box strong {
+    font-size: 18px;
     color: #221c35;
 }
 
@@ -168,7 +219,7 @@
     font-weight: 700;
     font-size: 14px;
     cursor: pointer;
-    transition: transform 0.15s ease, opacity 0.15s ease;
+    transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
     width: 100%;
     text-align: center;
     text-decoration: none;
@@ -197,13 +248,24 @@
 }
 
 .state-card {
-    background: white;
+    background: #fff;
     border: 1px solid #ece7f7;
-    border-radius: 20px;
-    padding: 32px 20px;
+    border-radius: 22px;
+    padding: 34px 20px;
     text-align: center;
     color: #5f6472;
     box-shadow: 0 10px 28px rgba(31, 27, 45, 0.05);
+}
+
+.state-card h3 {
+    margin: 0 0 8px;
+    color: #221c35;
+    font-size: 20px;
+}
+
+.state-card p {
+    margin: 0;
+    line-height: 1.55;
 }
 
 .spinner {
@@ -219,5 +281,16 @@
 @keyframes spin {
     to {
         transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 700px) {
+    .page-hero {
+        padding: 22px;
+        border-radius: 24px;
+    }
+
+    .page-header h1 {
+        font-size: 28px;
     }
 }

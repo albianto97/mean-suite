@@ -4,10 +4,27 @@
             <div class="eyebrow">Admin</div>
             <h1>{{ editMode ? 'Modifica prodotto' : 'Nuovo prodotto' }}</h1>
             <p>
-                {{ editMode
-                ? 'Aggiorna i dati del prodotto selezionato.'
-                : 'Inserisci un nuovo regalo da rendere disponibile nel catalogo.' }}
+                {{
+                    editMode
+                        ? 'Aggiorna i dati del prodotto selezionato.'
+                        : 'Inserisci un nuovo regalo da rendere disponibile nel catalogo.'
+                }}
             </p>
+        </div>
+
+        <div class="form-summary" *ngIf="editMode">
+            <div class="summary-card">
+                <span class="summary-label">Prenotati</span>
+                <strong>{{ product.reserved }}</strong>
+            </div>
+            <div class="summary-card">
+                <span class="summary-label">Disponibili</span>
+                <strong>{{ availableCount }}</strong>
+            </div>
+            <div class="summary-card">
+                <span class="summary-label">Modalità</span>
+                <strong>{{ editMode ? 'Modifica' : 'Creazione' }}</strong>
+            </div>
         </div>
 
         <form (ngSubmit)="onSubmit()" class="product-form">
@@ -19,6 +36,7 @@
                         [(ngModel)]="product.name"
                         name="name"
                         class="input"
+                        placeholder="Es. Lego Star Wars"
                         required
                 />
             </div>
@@ -31,6 +49,7 @@
                         name="description"
                         class="input textarea"
                         rows="5"
+                        placeholder="Descrivi il prodotto in modo chiaro e sintetico..."
                         required
                 ></textarea>
             </div>
@@ -58,6 +77,13 @@
                         class="input"
                         placeholder="https://..."
                 />
+            </div>
+
+            <div class="form-note full">
+                <span class="form-note__icon">ℹ</span>
+                <span>
+          I campi contrassegnati con * sono obbligatori. Il link è facoltativo.
+        </span>
             </div>
 
             <div class="form-actions">

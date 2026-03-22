@@ -2,8 +2,8 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import {RegaliProductService} from "../../../core/regali/regali-product.service";
-import {RegaliProduct} from "../../../core/regali/regali-models";
+import { RegaliProductService } from '../../../core/regali/regali-product.service';
+import { RegaliProduct } from '../../../core/regali/regali-models';
 import { ToastService } from '../../../ui/toast/toast.service';
 
 @Component({
@@ -11,6 +11,7 @@ import { ToastService } from '../../../ui/toast/toast.service';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './regali-admin-product-form.component.html',
+  styleUrl: './regali-admin-product-form.component.css',
 })
 export class RegaliAdminProductFormComponent implements OnInit {
   private productService = inject(RegaliProductService);
@@ -48,6 +49,10 @@ export class RegaliAdminProductFormComponent implements OnInit {
     });
   }
 
+  get availableCount(): number {
+    return Math.max(0, (this.product.stock || 0) - (this.product.reserved || 0));
+  }
+
   goBack(): void {
     this.router.navigate(['/regali/admin']);
   }
@@ -55,6 +60,11 @@ export class RegaliAdminProductFormComponent implements OnInit {
   onSubmit(): void {
     if (!this.product.name.trim() || !this.product.description.trim()) {
       this.toast.warning('Compila i campi obbligatori.', 'Regali');
+      return;
+    }
+
+    if ((this.product.stock || 0) < 0) {
+      this.toast.warning('La quantità non può essere negativa.', 'Regali');
       return;
     }
 
@@ -67,6 +77,10 @@ export class RegaliAdminProductFormComponent implements OnInit {
     request.subscribe({
       next: () => {
         this.loading = false;
+        this.toast.success?.(
+            this.editMode ? 'Prodotto aggiornato con successo.' : 'Prodotto creato con successo.',
+            'Regali'
+        );
         this.router.navigate(['/regali/admin']);
       },
       error: () => {
