@@ -1,57 +1,20 @@
-<div class="grid">
-    <div class="card panel form-card">
-        <div class="h1">{{ isEditing() ? 'Modifica prodotto' : 'Nuovo prodotto' }}</div>
-        <div class="small">
-            {{ isEditing() ? 'Aggiorna i dati del prodotto selezionato.' : 'Aggiungi un prodotto presente in casa o da monitorare.' }}
-        </div>
-
-        <div class="hr"></div>
-
-        <div class="form-grid">
-            <input [(ngModel)]="form.name" placeholder="Nome prodotto" />
-            <input [(ngModel)]="form.description" placeholder="Descrizione" />
-
-            <div class="row-2">
-                <input [(ngModel)]="form.quantity" type="number" placeholder="Quantità attuale" />
-                <input [(ngModel)]="form.minQuantity" type="number" placeholder="Quantità minima" />
-            </div>
-
-            <div class="row-2">
-                <input [(ngModel)]="form.unit" placeholder="Unità (pz, kg, l...)" />
-                <input [(ngModel)]="form.category" placeholder="Categoria" />
-            </div>
-
-            <div class="row-2">
-                <select [(ngModel)]="form.location">
-                    <option value="frigo">Frigo</option>
-                    <option value="freezer">Freezer</option>
-                    <option value="dispensa">Dispensa</option>
-                </select>
-
-                <input [(ngModel)]="form.expiryDate" type="date" />
-            </div>
-
-            <textarea [(ngModel)]="form.notes" placeholder="Note"></textarea>
-
-            <label class="check-row">
-                <input [(ngModel)]="form.inShoppingList" type="checkbox" />
-                <span>Metti in lista della spesa</span>
-            </label>
-
-            <div class="form-actions">
-                <button class="btn primary" (click)="submit()">
-                    {{ isEditing() ? 'Salva modifiche' : 'Salva prodotto' }}
-                </button>
-
-                <button class="btn" *ngIf="isEditing()" (click)="cancelEdit()">
-                    Annulla
-                </button>
-            </div>
-        </div>
-    </div>
-
+<div class="page-stack">
     <div class="card panel list-card">
-        <div class="h1">Prodotti in casa</div>
+        <div class="list-header">
+            <div>
+                <div class="h1">Prodotti in casa</div>
+                <div class="small">
+                    Gestisci tutto quello che hai in frigo, freezer e dispensa. Cerca, filtra e aggiorna rapidamente.
+                </div>
+            </div>
+
+            <div class="list-header-actions">
+                <button class="btn primary" (click)="openCreateModal()">
+                    Nuovo prodotto
+                </button>
+            </div>
+        </div>
+
         <div class="small" *ngIf="!loaded()">Caricamento...</div>
 
         <div class="hr"></div>
@@ -145,8 +108,132 @@
             </div>
         </div>
 
-        <div class="small" *ngIf="loaded() && !products().length">
+        <div class="small empty-state" *ngIf="loaded() && !products().length">
             Nessun prodotto trovato con i filtri correnti.
+        </div>
+    </div>
+
+    <div class="modal-backdrop" *ngIf="showFormModal()" (click)="closeFormModal()">
+        <div class="modal-shell" (click)="$event.stopPropagation()">
+            <div class="card panel form-modal-card">
+                <div class="modal-header">
+                    <div>
+                        <div class="h1">{{ isEditing() ? 'Modifica prodotto' : 'Nuovo prodotto' }}</div>
+                        <div class="small">
+                            {{ isEditing()
+                            ? 'Aggiorna i dati del prodotto selezionato.'
+                            : 'Inserisci un nuovo prodotto da tenere sotto controllo in casa.' }}
+                        </div>
+                    </div>
+
+                    <button class="btn" (click)="closeFormModal()">Annulla</button>
+                </div>
+
+                <div class="hr"></div>
+
+                <div class="form-grid">
+                    <div class="field-block field-block-full">
+                        <label class="field-label">Nome prodotto</label>
+                        <input [(ngModel)]="form.name" placeholder="Es. Latte intero, Mozzarella, Pasta" />
+                        <div class="field-help">
+                            È il nome con cui riconosci il prodotto nell’elenco. Meglio breve e chiaro.
+                        </div>
+                    </div>
+
+                    <div class="field-block field-block-full">
+                        <label class="field-label">Descrizione</label>
+                        <input [(ngModel)]="form.description" placeholder="Es. Confezione da 1 litro, marca X" />
+                        <div class="field-help">
+                            Serve per aggiungere dettagli utili, ad esempio marca, formato o note rapide sul prodotto.
+                        </div>
+                    </div>
+
+                    <div class="row-2">
+                        <div class="field-block">
+                            <label class="field-label">Quantità attuale</label>
+                            <input [(ngModel)]="form.quantity" type="number" placeholder="Es. 2" />
+                            <div class="field-help">
+                                Indica quanto prodotto hai attualmente disponibile.
+                            </div>
+                        </div>
+
+                        <div class="field-block">
+                            <label class="field-label">Quantità minima</label>
+                            <input [(ngModel)]="form.minQuantity" type="number" placeholder="Es. 1" />
+                            <div class="field-help">
+                                Quando la quantità attuale scende a questo valore, il prodotto risulta in scorta bassa.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row-2">
+                        <div class="field-block">
+                            <label class="field-label">Unità di misura</label>
+                            <input [(ngModel)]="form.unit" placeholder="Es. pz, kg, l, confezioni" />
+                            <div class="field-help">
+                                Specifica come leggere la quantità: pezzi, chilogrammi, litri, confezioni, ecc.
+                            </div>
+                        </div>
+
+                        <div class="field-block">
+                            <label class="field-label">Categoria</label>
+                            <input [(ngModel)]="form.category" placeholder="Es. Latticini, Verdure, Bevande" />
+                            <div class="field-help">
+                                Utile per organizzare meglio i prodotti e filtrare più velocemente.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row-2">
+                        <div class="field-block">
+                            <label class="field-label">Luogo</label>
+                            <select [(ngModel)]="form.location">
+                                <option value="frigo">Frigo</option>
+                                <option value="freezer">Freezer</option>
+                                <option value="dispensa">Dispensa</option>
+                            </select>
+                            <div class="field-help">
+                                Indica dove si trova fisicamente il prodotto in casa.
+                            </div>
+                        </div>
+
+                        <div class="field-block">
+                            <label class="field-label">Data di scadenza</label>
+                            <input [(ngModel)]="form.expiryDate" type="date" />
+                            <div class="field-help">
+                                Serve a controllare i prodotti in scadenza o già scaduti.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field-block field-block-full">
+                        <label class="field-label">Note</label>
+                        <textarea [(ngModel)]="form.notes" placeholder="Es. Da consumare prima, aperto ieri, usare per la cena..."></textarea>
+                        <div class="field-help">
+                            Campo libero per annotazioni aggiuntive che possono essere utili in seguito.
+                        </div>
+                    </div>
+
+                    <label class="check-row">
+                        <input [(ngModel)]="form.inShoppingList" type="checkbox" />
+                        <span>Metti in lista della spesa</span>
+                    </label>
+
+                    <div class="field-help checkbox-help">
+                        Attivalo se vuoi segnare subito questo prodotto tra quelli da comprare o ricomprare.
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn primary" (click)="submit()">
+                            {{ isEditing() ? 'Salva modifiche' : 'Salva prodotto' }}
+                        </button>
+
+                        <button class="btn" (click)="closeFormModal()">
+                            Annulla
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>

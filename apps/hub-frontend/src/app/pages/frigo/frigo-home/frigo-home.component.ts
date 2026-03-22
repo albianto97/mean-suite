@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { FrigoLocation, FrigoService, FrigoProduct } from '../../../core/frigo/frigo.service';
@@ -30,7 +30,7 @@ type FrigoForm = {
   templateUrl: './frigo-home.component.html',
   styleUrls: ['./frigo-home.component.css'],
 })
-export class FrigoHomeComponent {
+export class FrigoHomeComponent implements OnInit {
   private frigo = inject(FrigoService);
   private store = inject(FrigoStore);
   private toast = inject(ToastService);
@@ -50,6 +50,7 @@ export class FrigoHomeComponent {
   editingId = signal<string | null>(null);
   isEditing = computed(() => !!this.editingId());
 
+  showFormModal = signal(false);
   form: FrigoForm = this.emptyForm();
 
   ngOnInit() {
@@ -73,6 +74,10 @@ export class FrigoHomeComponent {
     };
   }
 
+  resetForm() {
+    this.form = this.emptyForm();
+  }
+
   load() {
     this.frigo.getProducts().subscribe({
       next: (res) => {
@@ -84,25 +89,39 @@ export class FrigoHomeComponent {
     });
   }
 
-  startEdit(product: FrigoProduct) {
-    this.editingId.set(product._id);
+  openCreateModal() {
+    this.resetForm();
+    this.editingId.set(null);
+    this.showFormModal.set(true);
+  }
+
+  closeFormModal() {
+    this.showFormModal.set(false);
+    this.resetForm();
+    this.editingId.set(null);
+  }
+
+  startEdit(p: FrigoProduct) {
+    this.editingId.set(p._id);
+
     this.form = {
-      name: product.name,
-      description: product.description || '',
-      quantity: product.quantity,
-      minQuantity: product.minQuantity ?? 0,
-      unit: product.unit,
-      category: product.category || '',
-      location: product.location || 'frigo',
-      expiryDate: this.toInputDate(product.expiryDate),
-      notes: product.notes || '',
-      inShoppingList: product.inShoppingList,
+      name: p.name ?? '',
+      description: p.description ?? '',
+      quantity: p.quantity ?? 1,
+      minQuantity: p.minQuantity ?? 0,
+      unit: p.unit ?? 'pz',
+      category: p.category ?? '',
+      location: p.location ?? 'frigo',
+      expiryDate: this.toInputDate(p.expiryDate),
+      notes: p.notes ?? '',
+      inShoppingList: !!p.inShoppingList,
     };
+
+    this.showFormModal.set(true);
   }
 
   cancelEdit() {
-    this.editingId.set(null);
-    this.form = this.emptyForm();
+    this.closeFormModal();
   }
 
   submit() {
@@ -118,7 +137,7 @@ export class FrigoHomeComponent {
         next: (res) => {
           this.store.upsertProduct(res.product);
           this.toast.success(`Prodotto aggiornato: ${res.product.name}`, 'Frigo');
-          this.cancelEdit();
+          this.closeFormModal();
         },
         error: () => {
           this.toast.error('Errore durante l’aggiornamento', 'Frigo');
@@ -126,11 +145,12 @@ export class FrigoHomeComponent {
       });
       return;
     }
+
     this.frigo.createProduct(this.form).subscribe({
       next: (res) => {
         this.store.upsertProduct(res.product);
         this.toast.success(`Prodotto aggiunto: ${res.product.name}`, 'Frigo');
-        this.form = this.emptyForm();
+        this.closeFormModal();
       },
       error: () => {
         this.toast.error('Errore durante il salvataggio', 'Frigo');
