@@ -20,6 +20,7 @@ export class FrigoDashboardComponent {
   expiringSoon = this.store.expiringSoon;
   expired = this.store.expired;
   shoppingList = this.store.shoppingListItems;
+  lowStock = this.store.lowStockItems;
   loaded = this.store.loaded;
   products = this.store.products;
 

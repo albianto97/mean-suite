@@ -10,10 +10,27 @@
         <div class="form-grid">
             <input [(ngModel)]="form.name" placeholder="Nome prodotto" />
             <input [(ngModel)]="form.description" placeholder="Descrizione" />
-            <input [(ngModel)]="form.quantity" type="number" placeholder="Quantità" />
-            <input [(ngModel)]="form.unit" placeholder="Unità (pz, kg, l...)" />
-            <input [(ngModel)]="form.category" placeholder="Categoria" />
-            <input [(ngModel)]="form.expiryDate" type="date" />
+
+            <div class="row-2">
+                <input [(ngModel)]="form.quantity" type="number" placeholder="Quantità attuale" />
+                <input [(ngModel)]="form.minQuantity" type="number" placeholder="Quantità minima" />
+            </div>
+
+            <div class="row-2">
+                <input [(ngModel)]="form.unit" placeholder="Unità (pz, kg, l...)" />
+                <input [(ngModel)]="form.category" placeholder="Categoria" />
+            </div>
+
+            <div class="row-2">
+                <select [(ngModel)]="form.location">
+                    <option value="frigo">Frigo</option>
+                    <option value="freezer">Freezer</option>
+                    <option value="dispensa">Dispensa</option>
+                </select>
+
+                <input [(ngModel)]="form.expiryDate" type="date" />
+            </div>
+
             <textarea [(ngModel)]="form.notes" placeholder="Note"></textarea>
 
             <label class="check-row">
@@ -38,6 +55,12 @@
         <div class="small" *ngIf="!loaded()">Caricamento...</div>
 
         <div class="hr"></div>
+
+        <div class="alerts" *ngIf="loaded()">
+            <div class="alert warning" *ngIf="lowStockItems().length">
+                Attenzione: {{ lowStockItems().length }} prodotti sono sotto o uguali alla soglia minima.
+            </div>
+        </div>
 
         <div class="filters">
             <input
@@ -65,6 +88,22 @@
                 <option value="not-shopping">Escludi lista spesa</option>
             </select>
 
+            <select class="filter-select" [ngModel]="selectedLocation()" (ngModelChange)="setLocation($event)">
+                <option value="all">Tutti i luoghi</option>
+                <option value="frigo">Frigo</option>
+                <option value="freezer">Freezer</option>
+                <option value="dispensa">Dispensa</option>
+            </select>
+
+            <select class="filter-select" [ngModel]="selectedSort()" (ngModelChange)="setSort($event)">
+                <option value="expiry-asc">Scadenza ↑</option>
+                <option value="expiry-desc">Scadenza ↓</option>
+                <option value="name-asc">Nome A-Z</option>
+                <option value="name-desc">Nome Z-A</option>
+                <option value="category-asc">Categoria</option>
+                <option value="location-asc">Luogo</option>
+            </select>
+
             <button class="btn" (click)="resetFilters()">Reset filtri</button>
         </div>
 
@@ -80,12 +119,19 @@
 
                     <div class="meta">
                         <span class="badge">{{ p.quantity }} {{ p.unit }}</span>
+                        <span class="badge" *ngIf="p.minQuantity > 0">Min: {{ p.minQuantity }}</span>
                         <span class="badge" *ngIf="p.category">{{ p.category }}</span>
+                        <span class="badge">{{ p.location }}</span>
                         <span class="badge">Scadenza: {{ p.expiryDate | date:'dd/MM/yyyy' }}</span>
                         <span class="badge status ok" *ngIf="p.status === 'ok'">OK</span>
                         <span class="badge status warning" *ngIf="p.status === 'expiring'">In scadenza</span>
                         <span class="badge status danger" *ngIf="p.status === 'expired'">Scaduto</span>
+                        <span class="badge low-stock" *ngIf="p.lowStock">Scorta bassa</span>
                         <span class="badge" *ngIf="p.inShoppingList">In lista spesa</span>
+                    </div>
+
+                    <div class="small expiry-label" *ngIf="p.status !== 'ok'">
+                        {{ getExpiryLabel(p) }}
                     </div>
                 </div>
 

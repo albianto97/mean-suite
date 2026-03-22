@@ -1,15 +1,23 @@
 import { Injectable, computed, signal } from '@angular/core';
-import { FrigoProduct } from './frigo.service';
+import { FrigoLocation, FrigoProduct } from './frigo.service';
 
 type FrigoStats = {
     total: number;
     expired: number;
     expiring: number;
     shoppingList: number;
+    lowStock: number;
 };
 
 export type FrigoStatusFilter = 'all' | 'ok' | 'expiring' | 'expired';
 export type FrigoShoppingFilter = 'all' | 'only-shopping' | 'not-shopping';
+export type FrigoSort =
+    | 'expiry-asc'
+    | 'expiry-desc'
+    | 'name-asc'
+    | 'name-desc'
+    | 'category-asc'
+    | 'location-asc';
 
 @Injectable({ providedIn: 'root' })
 export class FrigoStore {
@@ -20,6 +28,8 @@ export class FrigoStore {
     private _category = signal('all');
     private _status = signal<FrigoStatusFilter>('all');
     private _shopping = signal<FrigoShoppingFilter>('all');
+    private _location = signal<'all' | FrigoLocation>('all');
+    private _sort = signal<FrigoSort>('expiry-asc');
 
     products = computed(() => this._products());
     loaded = computed(() => this._loaded());
@@ -28,6 +38,8 @@ export class FrigoStore {
     category = computed(() => this._category());
     status = computed(() => this._status());
     shopping = computed(() => this._shopping());
+    location = computed(() => this._location());
+    sort = computed(() => this._sort());
 
     categories = computed(() => {
         const values = this._products()
@@ -44,6 +56,8 @@ export class FrigoStore {
         const category = this._category();
         const status = this._status();
         const shopping = this._shopping();
+        const location = this._location();
+        const sort = this._sort();
 
         if (search) {
             items = items.filter((p) => {
@@ -52,6 +66,7 @@ export class FrigoStore {
                     p.description,
                     p.category,
                     p.notes,
+                    p.location,
                 ]
                     .join(' ')
                     .toLowerCase();
@@ -76,6 +91,29 @@ export class FrigoStore {
             items = items.filter((p) => !p.inShoppingList);
         }
 
+        if (location !== 'all') {
+            items = items.filter((p) => p.location === location);
+        }
+
+        items.sort((a, b) => {
+            switch (sort) {
+                case 'expiry-asc':
+                    return new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime();
+                case 'expiry-desc':
+                    return new Date(b.expiryDate).getTime() - new Date(a.expiryDate).getTime();
+                case 'name-asc':
+                    return a.name.localeCompare(b.name);
+                case 'name-desc':
+                    return b.name.localeCompare(a.name);
+                case 'category-asc':
+                    return (a.category || '').localeCompare(b.category || '');
+                case 'location-asc':
+                    return a.location.localeCompare(b.location);
+                default:
+                    return 0;
+            }
+        });
+
         return items;
     });
 
@@ -86,6 +124,7 @@ export class FrigoStore {
             expired: products.filter((p) => p.status === 'expired').length,
             expiring: products.filter((p) => p.status === 'expiring').length,
             shoppingList: products.filter((p) => p.inShoppingList).length,
+            lowStock: products.filter((p) => p.lowStock).length,
         };
     });
 
@@ -101,6 +140,10 @@ export class FrigoStore {
         this._products().filter((p) => p.inShoppingList)
     );
 
+    lowStockItems = computed(() =>
+        this._products().filter((p) => p.lowStock)
+    );
+
     setProducts(products: FrigoProduct[]) {
         this._products.set([...products]);
         this._loaded.set(true);
@@ -113,7 +156,6 @@ export class FrigoStore {
             this.upsertProduct(product);
             return;
         }
-
         this._products.set([product, ...curr]);
     }
 
@@ -151,11 +193,21 @@ export class FrigoStore {
         this._shopping.set(value);
     }
 
+    setLocation(value: 'all' | FrigoLocation) {
+        this._location.set(value);
+    }
+
+    setSort(value: FrigoSort) {
+        this._sort.set(value);
+    }
+
     resetFilters() {
         this._search.set('');
         this._category.set('all');
         this._status.set('all');
         this._shopping.set('all');
+        this._location.set('all');
+        this._sort.set('expiry-asc');
     }
 
     clear() {

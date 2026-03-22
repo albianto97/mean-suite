@@ -2,7 +2,6 @@ export function getProductStatus(expiryDate) {
     const today = new Date();
     const exp = new Date(expiryDate);
 
-    // normalizza orario
     today.setHours(0, 0, 0, 0);
     exp.setHours(0, 0, 0, 0);
 
@@ -18,4 +17,16 @@ export function getProductStatus(expiryDate) {
     }
 
     return { status: "ok", daysToExpiry: diffDays };
+}
+
+export function isLowStock(quantity, minQuantity) {
+    return Number(quantity || 0) <= Number(minQuantity || 0);
+}
+
+export function enrichProduct(product) {
+    return {
+        ...product,
+        ...getProductStatus(product.expiryDate),
+        lowStock: isLowStock(product.quantity, product.minQuantity),
+    };
 }

@@ -21,7 +21,9 @@
 
                 <div class="meta">
                     <span class="badge">{{ p.quantity }} {{ p.unit }}</span>
+                    <span class="badge" *ngIf="p.minQuantity > 0">Min: {{ p.minQuantity }}</span>
                     <span class="badge" *ngIf="p.category">{{ p.category }}</span>
+                    <span class="badge">{{ p.location }}</span>
                     <span class="badge">Scadenza: {{ p.expiryDate | date:'dd/MM/yyyy' }}</span>
                 </div>
             </div>

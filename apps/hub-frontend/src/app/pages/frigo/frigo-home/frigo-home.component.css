@@ -9,6 +9,7 @@
 
 .form-grid input,
 .form-grid textarea,
+.form-grid select,
 .filter-input,
 .filter-select{
     width:100%;
@@ -24,6 +25,12 @@
     resize:vertical;
 }
 
+.row-2{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:10px;
+}
+
 .check-row{
     display:flex;
     align-items:center;
@@ -36,9 +43,25 @@
     flex-wrap:wrap;
 }
 
+.alerts{
+    margin-bottom: 12px;
+}
+
+.alert{
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px 14px;
+    font-size:13px;
+}
+
+.alert.warning{
+    border-color: rgba(255,214,107,.45);
+    background: rgba(255,214,107,.08);
+}
+
 .filters{
     display:grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr auto;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr auto;
     gap:10px;
     align-items:center;
 }
@@ -71,6 +94,10 @@
     margin-top:10px;
 }
 
+.expiry-label{
+    margin-top:10px;
+}
+
 .actions{
     display:flex;
     flex-direction:column;
@@ -82,9 +109,14 @@
 .status.warning{ border-color: rgba(255,214,107,.45); }
 .status.danger{ border-color: rgba(255,77,109,.45); }
 
-@media (max-width: 1200px){
+.low-stock{
+    border-color: rgba(255,159,67,.45);
+    background: rgba(255,159,67,.08);
+}
+
+@media (max-width: 1280px){
     .filters{
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr 1fr 1fr;
     }
 }
 
@@ -104,7 +136,8 @@
 }
 
 @media (max-width: 720px){
-    .filters{
+    .filters,
+    .row-2{
         grid-template-columns: 1fr;
     }
 }

@@ -2,19 +2,24 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 
+export type FrigoLocation = 'frigo' | 'freezer' | 'dispensa';
+
 export type FrigoProduct = {
     _id: string;
     name: string;
     description: string;
     quantity: number;
+    minQuantity: number;
     unit: string;
     category: string;
+    location: FrigoLocation;
     expiryDate: string;
     notes: string;
     inShoppingList: boolean;
     createdBy: string;
     status: 'ok' | 'expiring' | 'expired';
     daysToExpiry: number;
+    lowStock: boolean;
 };
 
 export type FrigoDashboardResponse = {
@@ -23,6 +28,7 @@ export type FrigoDashboardResponse = {
         expired: number;
         expiring: number;
         shoppingList: number;
+        lowStock: number;
     };
     products: FrigoProduct[];
 };
@@ -44,8 +50,10 @@ export class FrigoService {
         name: string;
         description?: string;
         quantity?: number;
+        minQuantity?: number;
         unit?: string;
         category?: string;
+        location?: FrigoLocation;
         expiryDate: string;
         notes?: string;
         inShoppingList?: boolean;
@@ -59,8 +67,10 @@ export class FrigoService {
             name: string;
             description: string;
             quantity: number;
+            minQuantity: number;
             unit: string;
             category: string;
+            location: FrigoLocation;
             expiryDate: string;
             notes: string;
             inShoppingList: boolean;

@@ -18,6 +18,11 @@
         <div class="small">Lista spesa</div>
         <div class="value">{{ stats().shoppingList }}</div>
     </div>
+
+    <div class="card panel stat">
+        <div class="small">Scorta bassa</div>
+        <div class="value">{{ stats().lowStock }}</div>
+    </div>
 </div>
 
 <div style="height:14px"></div>
@@ -74,20 +79,38 @@
 
 <div style="height:14px"></div>
 
-<div class="card panel">
-    <div class="h1">Categorie</div>
-    <div class="small">Distribuzione prodotti per categoria.</div>
+<div class="grid">
+    <div class="card panel block">
+        <div class="h1">Scorta bassa</div>
+        <div class="hr"></div>
 
-    <div class="hr"></div>
-
-    <div *ngIf="categoryBreakdown().length; else noCategories">
-        <div class="row" *ngFor="let item of categoryBreakdown()">
-            <strong>{{ item.category }}</strong>
-            <span class="badge">{{ item.count }}</span>
+        <div *ngIf="lowStock().length; else noLowStock">
+            <div class="row" *ngFor="let p of lowStock()">
+                <strong>{{ p.name }}</strong>
+                <span class="badge">{{ p.quantity }} / min {{ p.minQuantity }}</span>
+            </div>
         </div>
+
+        <ng-template #noLowStock>
+            <div class="small">Nessun prodotto sotto soglia.</div>
+        </ng-template>
     </div>
 
-    <ng-template #noCategories>
-        <div class="small">Nessuna categoria disponibile.</div>
-    </ng-template>
+    <div class="card panel block span-8">
+        <div class="h1">Categorie</div>
+        <div class="small">Distribuzione prodotti per categoria.</div>
+
+        <div class="hr"></div>
+
+        <div *ngIf="categoryBreakdown().length; else noCategories">
+            <div class="row" *ngFor="let item of categoryBreakdown()">
+                <strong>{{ item.category }}</strong>
+                <span class="badge">{{ item.count }}</span>
+            </div>
+        </div>
+
+        <ng-template #noCategories>
+            <div class="small">Nessuna categoria disponibile.</div>
+        </ng-template>
+    </div>
 </div>

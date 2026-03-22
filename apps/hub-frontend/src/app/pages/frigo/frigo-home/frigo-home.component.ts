@@ -1,11 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { FrigoService, FrigoProduct } from '../../../core/frigo/frigo.service';
+import { FrigoLocation, FrigoService, FrigoProduct } from '../../../core/frigo/frigo.service';
 import {
-  FrigoStore,
   FrigoShoppingFilter,
+  FrigoSort,
   FrigoStatusFilter,
+  FrigoStore,
 } from '../../../core/frigo/frigo.store';
 import { ToastService } from '../../../ui/toast/toast.service';
 
@@ -13,8 +14,10 @@ type FrigoForm = {
   name: string;
   description: string;
   quantity: number;
+  minQuantity: number;
   unit: string;
   category: string;
+  location: FrigoLocation;
   expiryDate: string;
   notes: string;
   inShoppingList: boolean;
@@ -35,11 +38,14 @@ export class FrigoHomeComponent {
   products = this.store.filteredProducts;
   loaded = this.store.loaded;
   categories = this.store.categories;
+  lowStockItems = this.store.lowStockItems;
 
   search = this.store.search;
   selectedCategory = this.store.category;
   selectedStatus = this.store.status;
   selectedShopping = this.store.shopping;
+  selectedLocation = this.store.location;
+  selectedSort = this.store.sort;
 
   editingId = signal<string | null>(null);
   isEditing = computed(() => !!this.editingId());
@@ -57,8 +63,10 @@ export class FrigoHomeComponent {
       name: '',
       description: '',
       quantity: 1,
+      minQuantity: 0,
       unit: 'pz',
       category: '',
+      location: 'frigo',
       expiryDate: '',
       notes: '',
       inShoppingList: false,
@@ -82,8 +90,10 @@ export class FrigoHomeComponent {
       name: product.name,
       description: product.description || '',
       quantity: product.quantity,
+      minQuantity: product.minQuantity ?? 0,
       unit: product.unit,
       category: product.category || '',
+      location: product.location || 'frigo',
       expiryDate: this.toInputDate(product.expiryDate),
       notes: product.notes || '',
       inShoppingList: product.inShoppingList,
@@ -114,10 +124,8 @@ export class FrigoHomeComponent {
           this.toast.error('Errore durante l’aggiornamento', 'Frigo');
         },
       });
-
       return;
     }
-
     this.frigo.createProduct(this.form).subscribe({
       next: (res) => {
         this.store.upsertProduct(res.product);
@@ -180,8 +188,32 @@ export class FrigoHomeComponent {
     this.store.setShopping(value as FrigoShoppingFilter);
   }
 
+  setLocation(value: string) {
+    this.store.setLocation(value as 'all' | FrigoLocation);
+  }
+
+  setSort(value: string) {
+    this.store.setSort(value as FrigoSort);
+  }
+
   resetFilters() {
     this.store.resetFilters();
+  }
+
+  getExpiryLabel(product: FrigoProduct) {
+    if (product.status === 'expired') {
+      return `Scaduto da ${Math.abs(product.daysToExpiry)} giorni`;
+    }
+
+    if (product.daysToExpiry === 0) {
+      return 'Scade oggi';
+    }
+
+    if (product.daysToExpiry === 1) {
+      return 'Scade domani';
+    }
+
+    return `Scade tra ${product.daysToExpiry} giorni`;
   }
 
   private toInputDate(date: string) {

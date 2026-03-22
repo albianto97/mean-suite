@@ -11,7 +11,6 @@ import { requireAuth, requireProjectAccess } from "./middleware/auth.js";
 import { errorHandler } from "./middleware/error.js";
 import frigoRoutes from "./modules/projects/frigo/routes/frigo.routes.js";
 
-
 export function buildApp() {
   const app = express();
 
@@ -21,10 +20,10 @@ export function buildApp() {
   app.use(cookieParser());
 
   app.use(
-    cors({
-      origin: env.corsOrigin === "*" ? true : env.corsOrigin,
-      credentials: true,
-    })
+      cors({
+        origin: env.corsOrigin === "*" ? true : env.corsOrigin,
+        credentials: true,
+      })
   );
 
   app.get("/health", (req, res) => res.json({ ok: true }));
@@ -34,12 +33,12 @@ export function buildApp() {
 
   app.use("/api/auth", authRoutes);
   app.use("/api/admin", adminRoutes);
-  app.use(frigoRoutes);
-
 
   app.get("/api/:projectKey/ping", requireAuth, requireProjectAccess, (req, res) => {
     res.json({ ok: true, project: req.projectKey, user: req.user.email });
   });
+
+  app.use("/api/frigo", frigoRoutes);
 
   app.use(errorHandler);
   return app;
