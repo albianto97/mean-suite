@@ -47,17 +47,51 @@ export const routes: Routes = [
   },
 
   {
+
     path: 'regali',
     canActivate: [authGuard, projectGuard],
     loadComponent: () => import('./layouts/regali-layout/regali-layout.component').then(m => m.RegaliLayoutComponent),
     children: [
       {
-        path: '',
-        loadComponent: () => import('./pages/regali/regali-home/regali-home.component').then(m => m.RegaliHomeComponent),
+        path: 'prodotti',
+        loadComponent: () =>
+            import('./pages/regali/regali-product-list/regali-product-list.component').then(
+                m => m.RegaliProductListComponent
+            ),
       },
       {
-        path: 'dashboard',
-        loadComponent: () => import('./pages/regali/regali-dashboard/regali-dashboard.component').then(m => m.RegaliDashboardComponent),
+        path: 'prenotazioni',
+        loadComponent: () =>
+            import('./pages/regali/regali-reservation-cart/regali-reservation-cart.component').then(
+                m => m.RegaliReservationCartComponent
+            ),
+      },
+      {
+        path: 'admin',
+        canActivate: [adminGuard],
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+                import('./pages/regali/regali-admin-panel/regali-admin-panel.component').then(
+                    m => m.RegaliAdminPanelComponent
+                ),
+          },
+          {
+            path: 'product/new',
+            loadComponent: () =>
+                import('./pages/regali/regali-admin-product-form/regali-admin-product-form.component').then(
+                    m => m.RegaliAdminProductFormComponent
+                ),
+          },
+          {
+            path: 'product/:id/edit',
+            loadComponent: () =>
+                import('./pages/regali/regali-admin-product-form/regali-admin-product-form.component').then(
+                    m => m.RegaliAdminProductFormComponent
+                ),
+          },
+        ],
       },
     ],
   },

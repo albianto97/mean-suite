@@ -1,0 +1,95 @@
+<div class="page-shell">
+    <div class="section-head">
+        <h1>Gestione prodotti 🎁</h1>
+
+        <div class="toolbar-row">
+            <input
+                    type="text"
+                    class="input"
+                    placeholder="Cerca per nome o descrizione..."
+                    [(ngModel)]="searchTerm"
+            />
+
+            <button class="btn btn-primary" type="button" (click)="newProduct()">
+                Aggiungi nuovo
+            </button>
+        </div>
+    </div>
+
+    <div *ngIf="loading" class="card">
+        Caricamento prodotti...
+    </div>
+
+    <div *ngIf="error && !loading" class="card">
+        {{ error }}
+    </div>
+
+    <div class="table-wrap" *ngIf="!loading && filteredProducts.length > 0">
+        <table class="app-table">
+            <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Descrizione</th>
+                <th>Stock</th>
+                <th>Link</th>
+                <th>Azioni</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let product of filteredProducts">
+                <td>{{ product.name }}</td>
+                <td>{{ product.description }}</td>
+                <td>{{ product.stock }}</td>
+                <td>
+                    <a
+                            *ngIf="product.link"
+                            [href]="product.link"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                    >
+                        Visita
+                    </a>
+                </td>
+                <td class="actions-cell">
+                    <button class="btn btn-outline" type="button" (click)="editProduct(product._id)">
+                        Modifica
+                    </button>
+                    <button class="btn btn-primary" type="button" (click)="deleteProduct(product._id)">
+                        Elimina
+                    </button>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div *ngIf="!loading && filteredProducts.length === 0" class="card">
+        Nessun prodotto trovato.
+    </div>
+
+    <div class="pagination-row" *ngIf="!loading && products.length > 0">
+        <div class="pagination-actions">
+            <button class="btn btn-outline" (click)="prevPage()" [disabled]="currentPage === 1">
+                Precedente
+            </button>
+            <button class="btn btn-outline" (click)="nextPage()" [disabled]="currentPage === totalPages">
+                Successivo
+            </button>
+        </div>
+
+        <div class="page-size-group">
+            <span>Mostra:</span>
+            <button
+                    *ngFor="let size of pageSizeOptions"
+                    class="btn"
+                    [class.btn-primary]="pageSize === size"
+                    [class.btn-outline]="pageSize !== size"
+                    (click)="changePageSize(size)"
+            >
+                {{ size }}
+            </button>
+        </div>
+
+        <div>Pagina {{ currentPage }} di {{ totalPages }}</div>
+    </div>
+</div>

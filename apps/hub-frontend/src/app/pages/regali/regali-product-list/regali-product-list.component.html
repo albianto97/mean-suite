@@ -1,0 +1,84 @@
+<div class="page-shell">
+    <div class="section-head">
+        <h1>Lista Regali 🎁</h1>
+    </div>
+
+    <div *ngIf="loading" class="card">
+        Caricamento prodotti...
+    </div>
+
+    <div *ngIf="error && !loading" class="card">
+        {{ error }}
+    </div>
+
+    <div class="grid cards-grid" *ngIf="!loading && products.length > 0">
+        <article class="card" *ngFor="let product of products">
+            <div class="card-body">
+                <h3>{{ product.name }}</h3>
+                <p>{{ product.description }}</p>
+
+                <p *ngIf="!isAdmin()">
+                    Disponibilità:
+                    <strong>{{ product.stock - product.reserved }}</strong>
+                </p>
+
+                <p *ngIf="isAdmin()">
+                    Quantità totale:
+                    <strong>{{ product.stock }}</strong>
+                </p>
+
+                <div class="card-actions">
+                    <button
+                            *ngIf="!isAdmin()"
+                            type="button"
+                            class="btn btn-outline"
+                            (click)="toggleReservation(product)"
+                    >
+                        {{ isReserved(product._id) ? 'Rilascia' : 'Prenota' }}
+                    </button>
+
+                    <button
+                            *ngIf="product.link"
+                            type="button"
+                            class="btn btn-primary"
+                            (click)="openLink(product.link)"
+                    >
+                        Vedi link
+                    </button>
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <div class="card" *ngIf="!loading && products.length === 0">
+        Nessun prodotto disponibile al momento.
+    </div>
+
+    <div class="pagination-row" *ngIf="!loading && products.length > 0">
+        <div class="pagination-actions">
+            <button class="btn btn-outline" (click)="prevPage()" [disabled]="currentPage === 1">
+                Precedente
+            </button>
+            <button class="btn btn-outline" (click)="nextPage()" [disabled]="currentPage === totalPages">
+                Successivo
+            </button>
+        </div>
+
+        <div class="page-size-group">
+            <span>Mostra:</span>
+            <button
+                    *ngFor="let size of pageSizeOptions"
+                    class="btn"
+                    [class.btn-primary]="pageSize === size"
+                    [class.btn-outline]="pageSize !== size"
+                    (click)="changePageSize(size)"
+            >
+                {{ size }}
+            </button>
+        </div>
+
+        <div>
+            Pagina {{ currentPage }} di {{ totalPages }}
+        </div>
+    </div>
+</div>

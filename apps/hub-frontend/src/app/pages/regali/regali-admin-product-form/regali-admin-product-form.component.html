@@ -1,0 +1,64 @@
+<div class="page-shell page-shell-narrow">
+    <div class="card">
+        <div class="card-body">
+            <h1>{{ editMode ? 'Modifica prodotto' : 'Nuovo prodotto' }}</h1>
+
+            <form (ngSubmit)="onSubmit()" class="form-grid">
+                <div class="form-field">
+                    <label>Nome *</label>
+                    <input
+                            type="text"
+                            [(ngModel)]="product.name"
+                            name="name"
+                            class="input"
+                            required
+                    />
+                </div>
+
+                <div class="form-field">
+                    <label>Descrizione *</label>
+                    <textarea
+                            [(ngModel)]="product.description"
+                            name="description"
+                            class="input"
+                            rows="4"
+                            required
+                    ></textarea>
+                </div>
+
+                <div class="form-field">
+                    <label>Quantità *</label>
+                    <input
+                            type="number"
+                            [(ngModel)]="product.stock"
+                            name="stock"
+                            min="0"
+                            class="input"
+                            required
+                    />
+                </div>
+
+                <div class="form-field">
+                    <label>Link</label>
+                    <input
+                            type="url"
+                            [(ngModel)]="product.link"
+                            name="link"
+                            class="input"
+                            placeholder="https://..."
+                    />
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline" (click)="goBack()">
+                        Annulla
+                    </button>
+
+                    <button type="submit" class="btn btn-primary" [disabled]="loading">
+                        {{ loading ? 'Salvataggio...' : (editMode ? 'Aggiorna' : 'Crea') }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

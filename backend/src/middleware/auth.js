@@ -17,6 +17,38 @@ export function requireAuth(req, res, next) {
   }
 }
 
+export function optionalAuth(req, res, next) {
+  try {
+    const authHeader = req.headers.authorization || "";
+    const token = authHeader.startsWith("Bearer ")
+        ? authHeader.slice(7)
+        : null;
+
+    if (!token) {
+      req.user = null;
+      return next();
+    }
+
+    req.user = jwt.verify(token, env.jwt.accessSecret);
+    next();
+  } catch {
+    req.user = null;
+    next();
+  }
+}
+
+export function requireAdmin(req, res, next) {
+  if (!req.user) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
+  if (req.user.role !== "admin") {
+    return res.status(403).json({ error: "Forbidden" });
+  }
+
+  next();
+}
+
 export function requireProjectAccess(req, res, next) {
   const projectKey = req.params.projectKey || req.projectKey;
 

@@ -10,6 +10,7 @@ import adminRoutes from "./modules/shared/routes/admin.routes.js";
 import { requireAuth, requireProjectAccess } from "./middleware/auth.js";
 import { errorHandler } from "./middleware/error.js";
 import frigoRoutes from "./modules/projects/frigo/routes/frigo.routes.js";
+import regaliRoutes from "./modules/projects/regali/routes/regali.routes.js";
 
 export function buildApp() {
   const app = express();
@@ -28,7 +29,6 @@ export function buildApp() {
 
   app.get("/health", (req, res) => res.json({ ok: true }));
 
-  // Info progetti disponibili
   app.get("/api/projects", (req, res) => res.json({ projects: env.projectKeys }));
 
   app.use("/api/auth", authRoutes);
@@ -39,6 +39,7 @@ export function buildApp() {
   });
 
   app.use("/api/frigo", frigoRoutes);
+  app.use("/api/regali", regaliRoutes);
 
   app.use(errorHandler);
   return app;

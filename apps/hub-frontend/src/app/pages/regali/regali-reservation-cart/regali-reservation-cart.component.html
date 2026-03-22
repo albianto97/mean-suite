@@ -1,0 +1,52 @@
+<div class="page-shell">
+    <div class="section-head">
+        <h1>Le mie prenotazioni 🛍️</h1>
+
+        <button
+                class="btn btn-outline"
+                type="button"
+                (click)="clearAll()"
+                *ngIf="products.length > 0"
+        >
+            Svuota tutto
+        </button>
+    </div>
+
+    <div *ngIf="loading" class="card">
+        Caricamento prenotazioni...
+    </div>
+
+    <div *ngIf="!loading && products.length === 0" class="card">
+        Nessuna prenotazione al momento.
+    </div>
+
+    <div class="grid cards-grid" *ngIf="!loading && products.length > 0">
+        <article class="card" *ngFor="let item of products">
+            <div class="card-body">
+                <h3>{{ item.productId.name }}</h3>
+                <p>{{ item.productId.description }}</p>
+                <p>Quantità prenotata: <strong>{{ item.quantity }}</strong></p>
+
+                <div class="card-actions">
+                    <a
+                            *ngIf="item.productId.link"
+                            [href]="item.productId.link"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-outline"
+                    >
+                        Vedi link
+                    </a>
+
+                    <button
+                            type="button"
+                            class="btn btn-primary"
+                            (click)="removeItem(item.productId._id)"
+                    >
+                        Rimuovi
+                    </button>
+                </div>
+            </div>
+        </article>
+    </div>
+</div>
