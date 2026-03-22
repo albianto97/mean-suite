@@ -100,14 +100,20 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        loadComponent: () => import('./pages/frigo/frigo-home/frigo-home.component').then(m => m.frigoHomeComponent),
+        loadComponent: () => import('./pages/frigo/frigo-home/frigo-home.component').then(m => m.FrigoHomeComponent),
       },
       {
         path: 'dashboard',
-        loadComponent: () => import('./pages/frigo/frigo-dashboard/frigo-dashboard.component').then(m => m.frigoDashboardComponent),
+        loadComponent: () => import('./pages/frigo/frigo-dashboard/frigo-dashboard.component').then(m => m.FrigoDashboardComponent),
+      },
+      {
+        path: 'shopping-list',
+        loadComponent: () => import('./pages/frigo/frigo-shopping-list/frigo-shopping-list.component').then(m => m.FrigoShoppingListComponent),
       },
     ],
   },
+
+
 
   { path: '**', redirectTo: '' },
 ];

@@ -24,6 +24,14 @@ type UserRoleUpdatedPayload = {
     role: 'user' | 'admin' | string;
 };
 
+type FrigoProductPayload = {
+    product: any;
+};
+
+type FrigoProductDeletedPayload = {
+    productId: string;
+};
+
 @Injectable({ providedIn: 'root' })
 export class SocketService {
     private tokenStore = inject(TokenStore);
@@ -114,6 +122,24 @@ export class SocketService {
         this.connect();
         this.socket?.off('user:role-updated');
         this.socket?.on('user:role-updated', cb);
+    }
+
+    onFrigoProductCreated(cb: (payload: FrigoProductPayload) => void) {
+        this.connect();
+        this.socket?.off('frigo:product-created');
+        this.socket?.on('frigo:product-created', cb);
+    }
+
+    onFrigoProductUpdated(cb: (payload: FrigoProductPayload) => void) {
+        this.connect();
+        this.socket?.off('frigo:product-updated');
+        this.socket?.on('frigo:product-updated', cb);
+    }
+
+    onFrigoProductDeleted(cb: (payload: FrigoProductDeletedPayload) => void) {
+        this.connect();
+        this.socket?.off('frigo:product-deleted');
+        this.socket?.on('frigo:product-deleted', cb);
     }
 
     ping() {

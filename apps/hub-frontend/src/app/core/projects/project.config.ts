@@ -5,7 +5,7 @@ export type ProjectConfig = {
     label: string;
     route: string;
     dashboardRoute: string;
-    theme: 'violet' | 'green' | 'blue' | 'orange' | 'yellow';
+    theme: 'violet' | 'green' | 'blue' | 'orange';
 };
 
 export const PROJECTS: ProjectConfig[] = [
@@ -42,13 +42,14 @@ export const PROJECTS: ProjectConfig[] = [
         label: 'Frigo',
         route: '/frigo',
         dashboardRoute: '/frigo/dashboard',
-        theme: 'orange',
-    }
+        theme: 'green',
+    },
 ];
 
 export function getProjectByKey(key: string | null | undefined) {
-    return PROJECTS.find(p => p.key === key);
+    return PROJECTS.find((p) => p.key === key);
 }
+
 export function getProjectLabel(key: string | null | undefined) {
-    return PROJECTS.find(p => p.key === key)?.label || key || '';
+    return PROJECTS.find((p) => p.key === key)?.label || key || '';
 }

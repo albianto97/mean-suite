@@ -1,4 +1,93 @@
+<div class="grid">
+    <div class="card panel stat">
+        <div class="small">Totale prodotti</div>
+        <div class="value">{{ stats().total }}</div>
+    </div>
+
+    <div class="card panel stat">
+        <div class="small">In scadenza</div>
+        <div class="value">{{ stats().expiring }}</div>
+    </div>
+
+    <div class="card panel stat">
+        <div class="small">Scaduti</div>
+        <div class="value">{{ stats().expired }}</div>
+    </div>
+
+    <div class="card panel stat">
+        <div class="small">Lista spesa</div>
+        <div class="value">{{ stats().shoppingList }}</div>
+    </div>
+</div>
+
+<div style="height:14px"></div>
+
+<div class="grid">
+    <div class="card panel block">
+        <div class="h1">Prodotti in scadenza</div>
+        <div class="hr"></div>
+
+        <div *ngIf="expiringSoon().length; else noExpiring">
+            <div class="row" *ngFor="let p of expiringSoon()">
+                <strong>{{ p.name }}</strong>
+                <span class="badge">{{ p.expiryDate | date:'dd/MM/yyyy' }}</span>
+            </div>
+        </div>
+
+        <ng-template #noExpiring>
+            <div class="small">Nessun prodotto in scadenza.</div>
+        </ng-template>
+    </div>
+
+    <div class="card panel block">
+        <div class="h1">Prodotti scaduti</div>
+        <div class="hr"></div>
+
+        <div *ngIf="expired().length; else noExpired">
+            <div class="row" *ngFor="let p of expired()">
+                <strong>{{ p.name }}</strong>
+                <span class="badge">{{ p.expiryDate | date:'dd/MM/yyyy' }}</span>
+            </div>
+        </div>
+
+        <ng-template #noExpired>
+            <div class="small">Nessun prodotto scaduto.</div>
+        </ng-template>
+    </div>
+
+    <div class="card panel block">
+        <div class="h1">Lista della spesa</div>
+        <div class="hr"></div>
+
+        <div *ngIf="shoppingList().length; else noShopping">
+            <div class="row" *ngFor="let p of shoppingList()">
+                <strong>{{ p.name }}</strong>
+                <span class="badge">{{ p.quantity }} {{ p.unit }}</span>
+            </div>
+        </div>
+
+        <ng-template #noShopping>
+            <div class="small">Nessun prodotto in lista spesa.</div>
+        </ng-template>
+    </div>
+</div>
+
+<div style="height:14px"></div>
+
 <div class="card panel">
-    <div class="h1">Frigo - Dashboard</div>
-    <div class="small">Dashboard del progetto Frigo.</div>
+    <div class="h1">Categorie</div>
+    <div class="small">Distribuzione prodotti per categoria.</div>
+
+    <div class="hr"></div>
+
+    <div *ngIf="categoryBreakdown().length; else noCategories">
+        <div class="row" *ngFor="let item of categoryBreakdown()">
+            <strong>{{ item.category }}</strong>
+            <span class="badge">{{ item.count }}</span>
+        </div>
+    </div>
+
+    <ng-template #noCategories>
+        <div class="small">Nessuna categoria disponibile.</div>
+    </ng-template>
 </div>

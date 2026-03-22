@@ -1,11 +1,194 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { FrigoService, FrigoProduct } from '../../../core/frigo/frigo.service';
+import {
+  FrigoStore,
+  FrigoShoppingFilter,
+  FrigoStatusFilter,
+} from '../../../core/frigo/frigo.store';
+import { ToastService } from '../../../ui/toast/toast.service';
+
+type FrigoForm = {
+  name: string;
+  description: string;
+  quantity: number;
+  unit: string;
+  category: string;
+  expiryDate: string;
+  notes: string;
+  inShoppingList: boolean;
+};
 
 @Component({
   selector: 'app-frigo-home',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './frigo-home.component.html',
   styleUrls: ['./frigo-home.component.css'],
 })
-export class frigoHomeComponent {}
+export class FrigoHomeComponent {
+  private frigo = inject(FrigoService);
+  private store = inject(FrigoStore);
+  private toast = inject(ToastService);
+
+  products = this.store.filteredProducts;
+  loaded = this.store.loaded;
+  categories = this.store.categories;
+
+  search = this.store.search;
+  selectedCategory = this.store.category;
+  selectedStatus = this.store.status;
+  selectedShopping = this.store.shopping;
+
+  editingId = signal<string | null>(null);
+  isEditing = computed(() => !!this.editingId());
+
+  form: FrigoForm = this.emptyForm();
+
+  ngOnInit() {
+    if (!this.loaded()) {
+      this.load();
+    }
+  }
+
+  emptyForm(): FrigoForm {
+    return {
+      name: '',
+      description: '',
+      quantity: 1,
+      unit: 'pz',
+      category: '',
+      expiryDate: '',
+      notes: '',
+      inShoppingList: false,
+    };
+  }
+
+  load() {
+    this.frigo.getProducts().subscribe({
+      next: (res) => {
+        this.store.setProducts(res.products);
+      },
+      error: () => {
+        this.toast.error('Errore caricamento prodotti', 'Frigo');
+      },
+    });
+  }
+
+  startEdit(product: FrigoProduct) {
+    this.editingId.set(product._id);
+    this.form = {
+      name: product.name,
+      description: product.description || '',
+      quantity: product.quantity,
+      unit: product.unit,
+      category: product.category || '',
+      expiryDate: this.toInputDate(product.expiryDate),
+      notes: product.notes || '',
+      inShoppingList: product.inShoppingList,
+    };
+  }
+
+  cancelEdit() {
+    this.editingId.set(null);
+    this.form = this.emptyForm();
+  }
+
+  submit() {
+    if (!this.form.name || !this.form.expiryDate) {
+      this.toast.warning('Nome e data di scadenza sono obbligatori', 'Frigo');
+      return;
+    }
+
+    const editingId = this.editingId();
+
+    if (editingId) {
+      this.frigo.updateProduct(editingId, this.form).subscribe({
+        next: (res) => {
+          this.store.upsertProduct(res.product);
+          this.toast.success(`Prodotto aggiornato: ${res.product.name}`, 'Frigo');
+          this.cancelEdit();
+        },
+        error: () => {
+          this.toast.error('Errore durante l’aggiornamento', 'Frigo');
+        },
+      });
+
+      return;
+    }
+
+    this.frigo.createProduct(this.form).subscribe({
+      next: (res) => {
+        this.store.upsertProduct(res.product);
+        this.toast.success(`Prodotto aggiunto: ${res.product.name}`, 'Frigo');
+        this.form = this.emptyForm();
+      },
+      error: () => {
+        this.toast.error('Errore durante il salvataggio', 'Frigo');
+      },
+    });
+  }
+
+  toggleShopping(product: FrigoProduct) {
+    this.frigo.toggleShopping(product._id).subscribe({
+      next: (res) => {
+        this.store.upsertProduct(res.product);
+        this.toast.info(
+            res.product.inShoppingList
+                ? `Aggiunto alla lista della spesa: ${res.product.name}`
+                : `Rimosso dalla lista della spesa: ${res.product.name}`,
+            'Frigo'
+        );
+      },
+      error: () => {
+        this.toast.error('Errore aggiornamento lista spesa', 'Frigo');
+      },
+    });
+  }
+
+  remove(product: FrigoProduct) {
+    this.frigo.deleteProduct(product._id).subscribe({
+      next: () => {
+        this.store.removeProduct(product._id);
+
+        if (this.editingId() === product._id) {
+          this.cancelEdit();
+        }
+
+        this.toast.warning(`Prodotto eliminato: ${product.name}`, 'Frigo');
+      },
+      error: () => {
+        this.toast.error('Errore eliminazione prodotto', 'Frigo');
+      },
+    });
+  }
+
+  setSearch(value: string) {
+    this.store.setSearch(value);
+  }
+
+  setCategory(value: string) {
+    this.store.setCategory(value);
+  }
+
+  setStatus(value: string) {
+    this.store.setStatus(value as FrigoStatusFilter);
+  }
+
+  setShopping(value: string) {
+    this.store.setShopping(value as FrigoShoppingFilter);
+  }
+
+  resetFilters() {
+    this.store.resetFilters();
+  }
+
+  private toInputDate(date: string) {
+    const d = new Date(date);
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+}

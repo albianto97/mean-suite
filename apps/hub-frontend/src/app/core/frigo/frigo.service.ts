@@ -1,0 +1,79 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
+
+export type FrigoProduct = {
+    _id: string;
+    name: string;
+    description: string;
+    quantity: number;
+    unit: string;
+    category: string;
+    expiryDate: string;
+    notes: string;
+    inShoppingList: boolean;
+    createdBy: string;
+    status: 'ok' | 'expiring' | 'expired';
+    daysToExpiry: number;
+};
+
+export type FrigoDashboardResponse = {
+    stats: {
+        total: number;
+        expired: number;
+        expiring: number;
+        shoppingList: number;
+    };
+    products: FrigoProduct[];
+};
+
+@Injectable({ providedIn: 'root' })
+export class FrigoService {
+    private http = inject(HttpClient);
+    private base = `${environment.apiBaseUrl}/api/frigo`;
+
+    getProducts() {
+        return this.http.get<{ products: FrigoProduct[] }>(`${this.base}/products`);
+    }
+
+    getDashboard() {
+        return this.http.get<FrigoDashboardResponse>(`${this.base}/dashboard`);
+    }
+
+    createProduct(payload: {
+        name: string;
+        description?: string;
+        quantity?: number;
+        unit?: string;
+        category?: string;
+        expiryDate: string;
+        notes?: string;
+        inShoppingList?: boolean;
+    }) {
+        return this.http.post<{ product: FrigoProduct }>(`${this.base}/products`, payload);
+    }
+
+    updateProduct(
+        id: string,
+        payload: Partial<{
+            name: string;
+            description: string;
+            quantity: number;
+            unit: string;
+            category: string;
+            expiryDate: string;
+            notes: string;
+            inShoppingList: boolean;
+        }>
+    ) {
+        return this.http.patch<{ product: FrigoProduct }>(`${this.base}/products/${id}`, payload);
+    }
+
+    deleteProduct(id: string) {
+        return this.http.delete<{ ok: true }>(`${this.base}/products/${id}`);
+    }
+
+    toggleShopping(id: string) {
+        return this.http.patch<{ product: FrigoProduct }>(`${this.base}/products/${id}/toggle-shopping`, {});
+    }
+}

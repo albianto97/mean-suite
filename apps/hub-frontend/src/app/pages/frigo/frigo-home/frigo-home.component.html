@@ -1,4 +1,106 @@
-<div class="card panel">
-    <div class="h1">Frigo - Home</div>
-    <div class="small">Entry point del progetto Frigo.</div>
+<div class="grid">
+    <div class="card panel form-card">
+        <div class="h1">{{ isEditing() ? 'Modifica prodotto' : 'Nuovo prodotto' }}</div>
+        <div class="small">
+            {{ isEditing() ? 'Aggiorna i dati del prodotto selezionato.' : 'Aggiungi un prodotto presente in casa o da monitorare.' }}
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="form-grid">
+            <input [(ngModel)]="form.name" placeholder="Nome prodotto" />
+            <input [(ngModel)]="form.description" placeholder="Descrizione" />
+            <input [(ngModel)]="form.quantity" type="number" placeholder="Quantità" />
+            <input [(ngModel)]="form.unit" placeholder="Unità (pz, kg, l...)" />
+            <input [(ngModel)]="form.category" placeholder="Categoria" />
+            <input [(ngModel)]="form.expiryDate" type="date" />
+            <textarea [(ngModel)]="form.notes" placeholder="Note"></textarea>
+
+            <label class="check-row">
+                <input [(ngModel)]="form.inShoppingList" type="checkbox" />
+                <span>Metti in lista della spesa</span>
+            </label>
+
+            <div class="form-actions">
+                <button class="btn primary" (click)="submit()">
+                    {{ isEditing() ? 'Salva modifiche' : 'Salva prodotto' }}
+                </button>
+
+                <button class="btn" *ngIf="isEditing()" (click)="cancelEdit()">
+                    Annulla
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card panel list-card">
+        <div class="h1">Prodotti in casa</div>
+        <div class="small" *ngIf="!loaded()">Caricamento...</div>
+
+        <div class="hr"></div>
+
+        <div class="filters">
+            <input
+                    class="filter-input"
+                    [ngModel]="search()"
+                    (ngModelChange)="setSearch($event)"
+                    placeholder="Cerca per nome, descrizione, categoria..."
+            />
+
+            <select class="filter-select" [ngModel]="selectedCategory()" (ngModelChange)="setCategory($event)">
+                <option value="all">Tutte le categorie</option>
+                <option *ngFor="let c of categories()" [value]="c">{{ c }}</option>
+            </select>
+
+            <select class="filter-select" [ngModel]="selectedStatus()" (ngModelChange)="setStatus($event)">
+                <option value="all">Tutti gli stati</option>
+                <option value="ok">OK</option>
+                <option value="expiring">In scadenza</option>
+                <option value="expired">Scaduti</option>
+            </select>
+
+            <select class="filter-select" [ngModel]="selectedShopping()" (ngModelChange)="setShopping($event)">
+                <option value="all">Tutti</option>
+                <option value="only-shopping">Solo lista spesa</option>
+                <option value="not-shopping">Escludi lista spesa</option>
+            </select>
+
+            <button class="btn" (click)="resetFilters()">Reset filtri</button>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="products" *ngIf="loaded() && products().length">
+            <div class="product-row" *ngFor="let p of products()">
+                <div>
+                    <div class="product-title">{{ p.name }}</div>
+                    <div class="small">
+                        {{ p.description || 'Nessuna descrizione' }}
+                    </div>
+
+                    <div class="meta">
+                        <span class="badge">{{ p.quantity }} {{ p.unit }}</span>
+                        <span class="badge" *ngIf="p.category">{{ p.category }}</span>
+                        <span class="badge">Scadenza: {{ p.expiryDate | date:'dd/MM/yyyy' }}</span>
+                        <span class="badge status ok" *ngIf="p.status === 'ok'">OK</span>
+                        <span class="badge status warning" *ngIf="p.status === 'expiring'">In scadenza</span>
+                        <span class="badge status danger" *ngIf="p.status === 'expired'">Scaduto</span>
+                        <span class="badge" *ngIf="p.inShoppingList">In lista spesa</span>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button class="btn" (click)="startEdit(p)">Modifica</button>
+                    <button class="btn" (click)="toggleShopping(p)">
+                        {{ p.inShoppingList ? 'Togli da lista' : 'Metti in lista' }}
+                    </button>
+                    <button class="btn danger" (click)="remove(p)">Elimina</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="small" *ngIf="loaded() && !products().length">
+            Nessun prodotto trovato con i filtri correnti.
+        </div>
+    </div>
 </div>
