@@ -288,3 +288,45 @@
         font-size: 28px;
     }
 }
+.metric-row {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+}
+
+.metric-row .metric-box {
+    flex: 1;
+}
+
+
+@media (max-width: 700px) {
+    .metric-row {
+        flex-direction: column;
+    }
+}
+.metric-row {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+}
+
+.metric-row .metric-box {
+    flex: 1;
+}
+
+.link-inline {
+    border: 1px solid #ddd6fe;
+    background: #f5f3ff;
+    color: #5b21b6;
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.link-inline:hover {
+    transform: translateY(-1px);
+}

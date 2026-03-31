@@ -57,22 +57,28 @@
             </div>
 
             <div class="product-card__metrics">
-                <div class="metric-box metric-box--highlight">
-                    <span class="metric-label">Quantità</span>
-                    <strong>{{ item.quantity }}</strong>
+                <div class="metric-row">
+                    <div class="metric-box metric-box--highlight">
+                        <span class="metric-label">Quantità</span>
+                        <strong>{{ item.quantity }}</strong>
+                    </div>
+
+                    <button
+                            *ngIf="item.productId.link"
+                            type="button"
+                            class="link-inline"
+                            (click)="openLink(item.productId.link)"
+                    >
+                        Apri link
+                    </button>
                 </div>
             </div>
 
-            <div class="product-card__actions">
-                <button
-                        *ngIf="item.productId.link"
-                        type="button"
-                        class="btn btn-secondary"
-                        (click)="openLink(item.productId.link)"
-                >
-                    Apri link
-                </button>
+            <div class="availability-caption">
+                {{ item.quantity }} unità nella tua lista
+            </div>
 
+            <div class="product-card__actions">
                 <button
                         type="button"
                         class="btn btn-danger-soft"
