@@ -1,7 +1,3 @@
-Certo. Ti preparo una versione lunga, ordinata e molto descrittiva, pensata proprio per essere copiata in una nuova chat come contesto completo del progetto.
-
----
-
 # README — Stato completo del progetto
 
 ## Architettura
@@ -1120,15 +1116,3 @@ La direzione giusta è:
 * **Frigo**: riferimento per CRUD, dashboard, lista, filtri, realtime
 * **Regali**: riferimento per catalogo, prenotazioni, area admin prodotti, card grid utente
 
----
-
-Se vuoi, nel messaggio successivo te lo trasformo anche in una versione ancora più “documentazione tecnica”, con blocchi tipo:
-
-* **Backend routes**
-* **Frontend routes**
-* **Middleware**
-* **Socket events**
-* **Data models**
-* **Current status by module**
-
-così diventa ancora più utile da incollare come prompt iniziale in una nuova chat.
