@@ -12,7 +12,7 @@ import { RegaliProduct } from '../../../core/regali/regali-models';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './regali-admin-panel.component.html',
-  styleUrl: './regali-admin-panel.component.css',
+  styleUrls: ['./regali-admin-panel.component.css'],
 })
 export class RegaliAdminPanelComponent implements OnInit {
   private productService = inject(RegaliProductService);
@@ -71,7 +71,10 @@ export class RegaliAdminPanelComponent implements OnInit {
   }
 
   get totalVisibleAvailable(): number {
-    return this.filteredProducts.reduce((sum, p) => sum + Math.max(0, (p.stock || 0) - (p.reserved || 0)), 0);
+    return this.filteredProducts.reduce(
+        (sum, p) => sum + Math.max(0, (p.stock || 0) - (p.reserved || 0)),
+        0
+    );
   }
 
   nextPage(): void {

@@ -53,6 +53,12 @@
     line-height: 1.6;
 }
 
+.header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
 .summary-pill {
     display: inline-flex;
     align-items: center;
@@ -78,27 +84,15 @@
 
 .product-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 18px;
-}
-
-@media (max-width: 1024px) {
-    .product-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 640px) {
-    .product-grid {
-        grid-template-columns: 1fr;
-    }
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
 }
 
 .product-card {
     display: flex;
     flex-direction: column;
-    min-height: 280px;
-    padding: 18px;
+    min-height: 240px;
+    padding: 16px;
     border-radius: 22px;
     background: #fff;
     border: 1px solid #ece7f7;
@@ -292,9 +286,5 @@
 
     .page-header h1 {
         font-size: 28px;
-    }
-
-    .product-card__metrics {
-        grid-template-columns: 1fr;
     }
 }

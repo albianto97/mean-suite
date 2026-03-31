@@ -27,18 +27,28 @@
         <p>{{ error }}</p>
     </div>
 
-    <section class="product-grid" *ngIf="!loading && products.length > 0">
-        <article class="product-card" *ngFor="let product of products">
+    <section class="product-grid" *ngIf="!loading && products().length > 0">
+        <article
+                class="product-card"
+                *ngFor="let product of products()"
+                [class.product-card--unavailable]="getAvailable(product) <= 0 && !isReserved(product._id)"
+        >
             <div class="product-card__top">
                 <div class="product-card__icon">🎁</div>
 
-                <span
-                        class="status-badge"
-                        [class.available]="getAvailable(product) > 0"
-                        [class.unavailable]="getAvailable(product) <= 0"
-                >
-          {{ getAvailable(product) > 0 ? 'Disponibile' : 'Esaurito' }}
-        </span>
+                <div class="status-group">
+          <span
+                  class="status-badge"
+                  [class.available]="getAvailable(product) > 0"
+                  [class.unavailable]="getAvailable(product) <= 0"
+          >
+            {{ getAvailable(product) > 0 ? 'Disponibile' : 'Esaurito' }}
+          </span>
+
+                    <span class="status-badge mine" *ngIf="isReserved(product._id)">
+            Tuo
+          </span>
+                </div>
             </div>
 
             <div class="product-card__content">
@@ -49,21 +59,24 @@
             </div>
 
             <div class="product-card__metrics" *ngIf="!isAdmin()">
-                <div class="metric-box metric-box--highlight">
-                    <span class="metric-label">Disponibili</span>
-                    <strong>{{ getAvailable(product) }}</strong>
+                <div class="metric-row">
+                    <div class="metric-box metric-box--highlight">
+                        <span class="metric-label">Disponibili</span>
+                        <strong>{{ getAvailable(product) }}</strong>
+                    </div>
+
+                    <button
+                            *ngIf="product.link"
+                            type="button"
+                            class="link-inline"
+                            (click)="openLink(product.link)"
+                    >
+                        Apri link
+                    </button>
                 </div>
-                <button
-                        *ngIf="product.link"
-                        type="button"
-                        class="btn btn-secondary"
-                        (click)="openLink(product.link)"
-                >
-                    Apri link
-                </button>
             </div>
 
-            <div class="product-card__metrics" *ngIf="isAdmin()">
+            <div class="product-card__metrics product-card__metrics--admin" *ngIf="isAdmin()">
                 <div class="metric-box">
                     <span class="metric-label">Stock</span>
                     <strong>{{ product.stock }}</strong>
@@ -78,10 +91,10 @@
                 </div>
             </div>
 
-            <div class="availability-bar">
+            <div class="availability-bar" *ngIf="product.stock > 0">
                 <div
                         class="availability-bar__fill"
-                        [style.width.%]="product.stock > 0 ? ((product.reserved / product.stock) * 100) : 0"
+                        [style.width.%]="(product.reserved / product.stock) * 100"
                 ></div>
             </div>
 
@@ -96,27 +109,36 @@
                         class="btn"
                         [class.btn-primary]="!isReserved(product._id)"
                         [class.btn-danger-soft]="isReserved(product._id)"
+                        [disabled]="getAvailable(product) <= 0 && !isReserved(product._id)"
                         (click)="toggleReservation(product)"
                 >
                     {{ isReserved(product._id) ? 'Rilascia' : 'Prenota' }}
                 </button>
-
-
             </div>
         </article>
     </section>
 
-    <div class="state-card" *ngIf="!loading && products.length === 0">
+    <div class="state-card" *ngIf="!loading && products().length === 0">
         <h3>Nessun prodotto disponibile</h3>
         <p>Non ci sono regali caricati al momento.</p>
     </div>
 
-    <div class="pagination-bar" *ngIf="!loading && products.length > 0">
+    <div class="pagination-bar" *ngIf="!loading && products().length > 0">
         <div class="pagination-actions">
-            <button class="btn btn-secondary" (click)="prevPage()" [disabled]="currentPage === 1" type="button">
+            <button
+                    class="btn btn-secondary"
+                    (click)="prevPage()"
+                    [disabled]="currentPage === 1"
+                    type="button"
+            >
                 Precedente
             </button>
-            <button class="btn btn-secondary" (click)="nextPage()" [disabled]="currentPage === totalPages" type="button">
+            <button
+                    class="btn btn-secondary"
+                    (click)="nextPage()"
+                    [disabled]="currentPage === totalPages"
+                    type="button"
+            >
                 Successivo
             </button>
         </div>

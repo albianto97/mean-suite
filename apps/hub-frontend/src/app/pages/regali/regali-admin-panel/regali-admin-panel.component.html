@@ -80,6 +80,8 @@
                 <th>Prodotto</th>
                 <th>Descrizione</th>
                 <th>Stock</th>
+                <th>Prenotati</th>
+                <th>Disponibili</th>
                 <th>Link</th>
                 <th class="actions-col">Azioni</th>
             </tr>
@@ -103,6 +105,20 @@
 
                 <td>
                     <span class="table-badge stock">{{ product.stock }}</span>
+                </td>
+
+                <td>
+                    <span class="table-badge reserved">{{ product.reserved }}</span>
+                </td>
+
+                <td>
+            <span
+                    class="table-badge"
+                    [class.available]="(product.stock - product.reserved) > 0"
+                    [class.unavailable]="(product.stock - product.reserved) <= 0"
+            >
+              {{ product.stock - product.reserved }}
+            </span>
                 </td>
 
                 <td>

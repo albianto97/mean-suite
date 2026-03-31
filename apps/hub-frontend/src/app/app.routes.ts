@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { adminGuard } from './core/auth/admin.guard';
 import { projectGuard } from './core/auth/project.guard';
-import {authGuard} from "./core/auth/auth.guard";
+import { authGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
@@ -47,7 +47,6 @@ export const routes: Routes = [
   },
 
   {
-
     path: 'regali',
     canActivate: [authGuard, projectGuard],
     loadComponent: () => import('./layouts/regali-layout/regali-layout.component').then(m => m.RegaliLayoutComponent),
@@ -58,7 +57,8 @@ export const routes: Routes = [
             import('./pages/regali/regali-product-list/regali-product-list.component').then(
                 m => m.RegaliProductListComponent
             ),
-      },{
+      },
+      {
         path: 'prodotti',
         loadComponent: () =>
             import('./pages/regali/regali-product-list/regali-product-list.component').then(

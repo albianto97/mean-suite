@@ -18,7 +18,6 @@ export class RegaliLayoutComponent implements OnInit, OnDestroy {
   private auth = inject(AuthService);
 
   project = getProjectByKey('regali')!;
-
   isAdmin = this.auth.isAdmin;
 
   links = computed<MobileMenuLink[]>(() => {

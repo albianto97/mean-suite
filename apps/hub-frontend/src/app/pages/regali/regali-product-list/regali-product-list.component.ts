@@ -5,6 +5,7 @@ import { RouterModule } from '@angular/router';
 import { RegaliProductService } from '../../../core/regali/regali-product.service';
 import { RegaliReservationService } from '../../../core/regali/regali-reservation.service';
 import { RegaliProduct } from '../../../core/regali/regali-models';
+import { RegaliStore } from '../../../core/regali/regali-store.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ToastService } from '../../../ui/toast/toast.service';
 
@@ -13,16 +14,18 @@ import { ToastService } from '../../../ui/toast/toast.service';
   standalone: true,
   imports: [CommonModule, RouterModule],
   templateUrl: './regali-product-list.component.html',
-  styleUrl: './regali-product-list.component.css',
+  styleUrls: ['./regali-product-list.component.css'],
 })
 export class RegaliProductListComponent implements OnInit {
   private productService = inject(RegaliProductService);
   private reservationService = inject(RegaliReservationService);
+  private store = inject(RegaliStore);
   public auth = inject(AuthService);
   private toast = inject(ToastService);
 
-  products: RegaliProduct[] = [];
-  reservedIds: string[] = [];
+  products = this.store.products;
+  reservedIds = this.store.reservedIds;
+
   loading = true;
   error = '';
 
@@ -38,6 +41,8 @@ export class RegaliProductListComponent implements OnInit {
 
     if (this.auth.isLoggedIn()) {
       this.loadMyReservations();
+    } else {
+      this.store.clearReservations();
     }
   }
 
@@ -47,7 +52,7 @@ export class RegaliProductListComponent implements OnInit {
 
     this.productService.getProducts(page, limit).subscribe({
       next: (res) => {
-        this.products = res.products;
+        this.store.setProducts(res.products || []);
         this.totalPages = res.totalPages;
         this.currentPage = res.currentPage;
         this.loading = false;
@@ -63,20 +68,20 @@ export class RegaliProductListComponent implements OnInit {
   loadMyReservations(): void {
     this.reservationService.getMyReservations().subscribe({
       next: (res) => {
-        this.reservedIds = res.products?.map((p) => p.productId?._id || '').filter(Boolean) || [];
+        this.store.setReservations(res.products || []);
       },
       error: () => {
-        this.reservedIds = [];
+        this.store.clearReservations();
       }
     });
   }
 
   isReserved(productId?: string): boolean {
-    return !!productId && this.reservedIds.includes(productId);
+    return this.store.isReserved(productId);
   }
 
   getAvailable(product: RegaliProduct): number {
-    return Math.max(0, product.stock - product.reserved);
+    return this.store.getAvailable(product);
   }
 
   openLink(url?: string): void {
@@ -112,13 +117,20 @@ export class RegaliProductListComponent implements OnInit {
 
     if (!product._id) return;
 
+    const productId = product._id;
+    const reserved = this.isReserved(productId);
     const available = this.getAvailable(product);
 
-    if (this.isReserved(product._id)) {
-      this.reservationService.removeProduct(product._id).subscribe({
+    if (!reserved && available <= 0) {
+      this.toast.warning('Prodotto esaurito.', 'Regali');
+      return;
+    }
+
+    if (reserved) {
+      this.reservationService.removeProduct(productId).subscribe({
         next: () => {
-          product.reserved = Math.max(0, product.reserved - 1);
-          this.reservedIds = this.reservedIds.filter((id) => id !== product._id);
+          this.store.updateProductReservation(productId, -1);
+          this.loadMyReservations();
           this.toast.success?.('Prenotazione rimossa.', 'Regali');
         },
         error: () => {
@@ -128,15 +140,10 @@ export class RegaliProductListComponent implements OnInit {
       return;
     }
 
-    if (available <= 0) {
-      this.toast.warning('Prodotto esaurito.', 'Regali');
-      return;
-    }
-
-    this.reservationService.addProduct(product._id).subscribe({
+    this.reservationService.addProduct(productId).subscribe({
       next: () => {
-        product.reserved += 1;
-        this.reservedIds = [...this.reservedIds, product._id!];
+        this.store.updateProductReservation(productId, 1);
+        this.loadMyReservations();
         this.toast.success?.('Prodotto prenotato.', 'Regali');
       },
       error: () => {

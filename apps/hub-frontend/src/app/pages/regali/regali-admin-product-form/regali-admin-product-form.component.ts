@@ -11,7 +11,7 @@ import { ToastService } from '../../../ui/toast/toast.service';
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './regali-admin-product-form.component.html',
-  styleUrl: './regali-admin-product-form.component.css',
+  styleUrls: ['./regali-admin-product-form.component.css'],
 })
 export class RegaliAdminProductFormComponent implements OnInit {
   private productService = inject(RegaliProductService);

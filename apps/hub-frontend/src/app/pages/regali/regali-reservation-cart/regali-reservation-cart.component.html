@@ -9,19 +9,25 @@
                 </p>
             </div>
 
-            <button
-                    class="btn btn-danger-soft header-btn"
-                    type="button"
-                    (click)="clearAll()"
-                    *ngIf="products.length > 0"
-            >
-                Svuota tutto
-            </button>
+            <div class="header-actions">
+                <a routerLink="/regali/prodotti" class="btn btn-secondary header-btn">
+                    Aggiungi prodotti
+                </a>
+
+                <button
+                        class="btn btn-danger-soft header-btn"
+                        type="button"
+                        (click)="clearAll()"
+                        *ngIf="products().length > 0"
+                >
+                    Svuota tutto
+                </button>
+            </div>
         </div>
 
-        <div class="summary-pill" *ngIf="!loading && products.length > 0">
+        <div class="summary-pill" *ngIf="!loading && products().length > 0">
             <span class="summary-pill__icon">✔</span>
-            <span>{{ products.length }} prodotti prenotati • {{ totalReservedItems }} quantità totali</span>
+            <span>{{ products().length }} prodotti prenotati • {{ totalReservedItems }} quantità totali</span>
         </div>
     </section>
 
@@ -31,13 +37,13 @@
         <p>Sto recuperando i prodotti che hai scelto.</p>
     </div>
 
-    <div *ngIf="!loading && products.length === 0" class="state-card">
+    <div *ngIf="!loading && products().length === 0" class="state-card">
         <h3>Nessuna prenotazione</h3>
         <p>Non hai ancora aggiunto prodotti alla tua lista.</p>
     </div>
 
-    <section class="product-grid" *ngIf="!loading && products.length > 0">
-        <article class="product-card reservation-card" *ngFor="let item of products">
+    <section class="product-grid" *ngIf="!loading && products().length > 0">
+        <article class="product-card reservation-card" *ngFor="let item of products()">
             <div class="product-card__top">
                 <div class="product-card__icon">🛍️</div>
                 <span class="status-badge reserved">Prenotato</span>
@@ -52,9 +58,12 @@
 
             <div class="product-card__metrics">
                 <div class="metric-box metric-box--highlight">
-                    <span class="metric-label">Prenotata</span>
+                    <span class="metric-label">Quantità</span>
                     <strong>{{ item.quantity }}</strong>
                 </div>
+            </div>
+
+            <div class="product-card__actions">
                 <button
                         *ngIf="item.productId.link"
                         type="button"
@@ -63,9 +72,7 @@
                 >
                     Apri link
                 </button>
-            </div>
 
-            <div class="product-card__actions">
                 <button
                         type="button"
                         class="btn btn-danger-soft"
