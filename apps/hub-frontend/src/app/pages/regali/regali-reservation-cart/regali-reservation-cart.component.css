@@ -293,4 +293,8 @@
     .page-header h1 {
         font-size: 28px;
     }
+
+    .product-card__metrics {
+        grid-template-columns: 1fr;
+    }
 }

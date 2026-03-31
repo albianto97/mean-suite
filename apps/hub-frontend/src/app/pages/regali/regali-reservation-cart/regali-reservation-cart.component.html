@@ -52,22 +52,20 @@
 
             <div class="product-card__metrics">
                 <div class="metric-box metric-box--highlight">
-                    <span class="metric-label">Quantità prenotata</span>
+                    <span class="metric-label">Prenotata</span>
                     <strong>{{ item.quantity }}</strong>
                 </div>
+                <button
+                        *ngIf="item.productId.link"
+                        type="button"
+                        class="btn btn-secondary"
+                        (click)="openLink(item.productId.link)"
+                >
+                    Apri link
+                </button>
             </div>
 
             <div class="product-card__actions">
-                <a
-                        *ngIf="item.productId.link"
-                        [href]="item.productId.link"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="btn btn-secondary link-button"
-                >
-                    Apri link
-                </a>
-
                 <button
                         type="button"
                         class="btn btn-danger-soft"

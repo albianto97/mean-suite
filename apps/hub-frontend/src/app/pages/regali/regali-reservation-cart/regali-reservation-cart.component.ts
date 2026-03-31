@@ -55,6 +55,10 @@ export class RegaliReservationCartComponent implements OnInit {
       }
     });
   }
+  openLink(url?: string): void {
+    if (!url) return;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
 
   clearAll(): void {
     const confirmed = window.confirm('Vuoi davvero svuotare tutte le prenotazioni?');
