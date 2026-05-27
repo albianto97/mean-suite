@@ -14,6 +14,10 @@ import regaliRoutes from "./modules/projects/regali/routes/regali.routes.js";
 
 export function buildApp() {
   const app = express();
+  const allowedOrigins = env.corsOrigin
+      .split(",")
+      .map((origin) => origin.trim())
+      .filter(Boolean);
 
   app.use(helmet());
   app.use(morgan("dev"));
@@ -22,7 +26,13 @@ export function buildApp() {
 
   app.use(
       cors({
-        origin: env.corsOrigin === "*" ? true : env.corsOrigin,
+        origin(origin, callback) {
+          if (!origin || allowedOrigins.includes(origin)) {
+            return callback(null, true);
+          }
+
+          return callback(new Error("Not allowed by CORS"));
+        },
         credentials: true,
       })
   );
