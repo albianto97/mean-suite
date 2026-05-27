@@ -14,15 +14,16 @@ import regaliRoutes from "./modules/projects/regali/routes/regali.routes.js";
 
 export function buildApp() {
   const app = express();
-  const allowedOrigins = env.corsOrigin
-      .split(",")
-      .map((origin) => origin.trim())
-      .filter(Boolean);
 
   app.use(helmet());
   app.use(morgan("dev"));
   app.use(express.json({ limit: "1mb" }));
   app.use(cookieParser());
+
+  const allowedOrigins = env.corsOrigin
+      .split(",")
+      .map((origin) => origin.trim())
+      .filter(Boolean);
 
   app.use(
       cors({
@@ -31,7 +32,7 @@ export function buildApp() {
             return callback(null, true);
           }
 
-          return callback(new Error("Not allowed by CORS"));
+          return callback(new Error(`CORS blocked for origin: ${origin}`));
         },
         credentials: true,
       })
