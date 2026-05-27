@@ -1,0 +1,47 @@
+<div class="card panel form-card">
+  <div class="h1">Nuova partita singola</div>
+  <div class="small">Inserisci set a 11 o 21 punti. Lo scarto minimo di 2 viene validato anche dal backend.</div>
+  <div class="hr"></div>
+
+  <div class="error" *ngIf="error">{{ error }}</div>
+
+  <div class="form-grid">
+    <label>Giocatore 1</label>
+    <select [(ngModel)]="player1Id">
+      <option value="">Seleziona</option>
+      <option *ngFor="let p of players()" [value]="p._id">{{ p.username }} · {{ p.singleRating }}</option>
+    </select>
+
+    <label>Giocatore 2</label>
+    <select [(ngModel)]="player2Id">
+      <option value="">Seleziona</option>
+      <option *ngFor="let p of players()" [value]="p._id">{{ p.username }} · {{ p.singleRating }}</option>
+    </select>
+
+    <div class="row-2">
+      <div>
+        <label>Best of</label>
+        <select [ngModel]="bestOf" (ngModelChange)="setBestOf($event)">
+          <option [value]="1">Best of 1</option>
+          <option [value]="3">Best of 3</option>
+        </select>
+      </div>
+      <div>
+        <label>Punti set</label>
+        <select [(ngModel)]="pointsToWin">
+          <option [value]="11">11</option>
+          <option [value]="21">21</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="set-row" *ngFor="let set of sets; let i = index">
+      <strong>Set {{ i + 1 }}</strong>
+      <input type="number" min="0" [(ngModel)]="set.p1" />
+      <span>-</span>
+      <input type="number" min="0" [(ngModel)]="set.p2" />
+    </div>
+
+    <button class="btn primary" (click)="submit()">Salva partita</button>
+  </div>
+</div>

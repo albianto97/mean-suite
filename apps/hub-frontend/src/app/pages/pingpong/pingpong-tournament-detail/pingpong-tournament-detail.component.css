@@ -1,0 +1,2 @@
+.block{ grid-column: span 6; }.standing-row{ display:grid; grid-template-columns:1fr 60px 60px 100px; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }.header{ color:var(--muted); font-size:13px; }.match-row{ display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+@media(max-width:900px){ .block{ grid-column: span 12; } .match-row{ flex-direction:column; } }

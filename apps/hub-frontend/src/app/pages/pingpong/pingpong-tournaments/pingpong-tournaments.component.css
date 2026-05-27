@@ -1,0 +1,2 @@
+.tournament-row{ display:grid; grid-template-columns:1fr 120px 100px; gap:10px; align-items:center; padding:14px 0; border-bottom:1px solid var(--border); }
+@media(max-width:700px){ .tournament-row{ grid-template-columns:1fr; } }

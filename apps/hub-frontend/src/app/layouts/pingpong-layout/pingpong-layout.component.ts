@@ -1,10 +1,10 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import {TopbarComponent} from "../../ui/topbar/topbar/topbar.component";
-import {SocketService} from "../../core/socket/socket.service";
-import {MobileMenuLink} from "../../ui/mobile-menu/mobile-menu/mobile-menu.component";
-import {getProjectByKey} from "../../core/projects/project.config";
-
+import { TopbarComponent } from '../../ui/topbar/topbar/topbar.component';
+import { SocketService } from '../../core/socket/socket.service';
+import { MobileMenuLink } from '../../ui/mobile-menu/mobile-menu/mobile-menu.component';
+import { getProjectByKey } from '../../core/projects/project.config';
+import { UserStore } from '../../core/auth/user-store.service';
 
 @Component({
   selector: 'app-pingpong-layout',
@@ -14,14 +14,24 @@ import {getProjectByKey} from "../../core/projects/project.config";
   styleUrls: ['./pingpong-layout.component.css'],
 })
 export class PingpongLayoutComponent implements OnInit, OnDestroy {
-  private sockets = inject(SocketService);
+  private readonly sockets = inject(SocketService);
+  private readonly userStore = inject(UserStore);
 
   project = getProjectByKey('pingpong')!;
 
   links: MobileMenuLink[] = [
-    { label: 'Home', route: '/pingpong' },
-    { label: 'Dashboard', route: '/pingpong/dashboard' },
+    { label: 'Dashboard', route: '/pingpong' },
+    { label: 'Classifica', route: '/pingpong/ranking' },
+    { label: 'Nuova partita', route: '/pingpong/matches/new' },
+    { label: 'Storico', route: '/pingpong/matches' },
+    { label: 'Tornei', route: '/pingpong/tournaments' },
   ];
+
+  get adminLinks(): MobileMenuLink[] {
+    return this.userStore.isAdmin()
+      ? [{ label: 'Nuovo torneo', route: '/pingpong/admin/tournaments/new' }]
+      : [];
+  }
 
   ngOnInit() {
     this.sockets.joinProject('pingpong');

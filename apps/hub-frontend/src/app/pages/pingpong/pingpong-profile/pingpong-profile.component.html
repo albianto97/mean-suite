@@ -1,0 +1,23 @@
+<div class="grid" *ngIf="player() as p">
+  <div class="card panel hero">
+    <div class="small">Profilo pubblico</div>
+    <div class="h1">{{ p.username }}</div>
+    <div class="value">{{ p.singleRating }}</div>
+    <div class="small">ELO singolo</div>
+  </div>
+  <div class="card panel stat"><div class="small">Partite</div><div class="value">{{ p.stats.matchesPlayed }}</div></div>
+  <div class="card panel stat"><div class="small">Vittorie</div><div class="value">{{ p.stats.wins }}</div></div>
+  <div class="card panel stat"><div class="small">Sconfitte</div><div class="value">{{ p.stats.losses }}</div></div>
+  <div class="card panel stat"><div class="small">H2H con te</div><div class="value">{{ h2h()?.myWins || 0 }}-{{ h2h()?.opponentWins || 0 }}</div></div>
+</div>
+
+<div style="height:14px"></div>
+
+<div class="card panel">
+  <div class="h1">Ultimi match</div>
+  <div class="hr"></div>
+  <div class="match-row" *ngFor="let m of matches()">
+    <strong>{{ m.player1.username }} vs {{ m.player2.username }}</strong>
+    <span>vince {{ m.winner.username }}</span>
+  </div>
+</div>

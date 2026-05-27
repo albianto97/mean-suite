@@ -133,6 +133,50 @@ export const routes: Routes = [
       },
     ],
   },
+  {
+    path: 'pingpong',
+    canActivate: [authGuard, projectGuard],
+    loadComponent: () => import('./layouts/pingpong-layout/pingpong-layout.component').then(m => m.PingpongLayoutComponent),
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./pages/pingpong/pingpong-dashboard/pingpong-dashboard.component').then(m => m.PingpongDashboardComponent),
+      },
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./pages/pingpong/pingpong-dashboard/pingpong-dashboard.component').then(m => m.PingpongDashboardComponent),
+      },
+      {
+        path: 'ranking',
+        loadComponent: () => import('./pages/pingpong/pingpong-ranking/pingpong-ranking.component').then(m => m.PingpongRankingComponent),
+      },
+      {
+        path: 'matches',
+        loadComponent: () => import('./pages/pingpong/pingpong-matches/pingpong-matches.component').then(m => m.PingpongMatchesComponent),
+      },
+      {
+        path: 'matches/new',
+        loadComponent: () => import('./pages/pingpong/pingpong-match-new/pingpong-match-new.component').then(m => m.PingpongMatchNewComponent),
+      },
+      {
+        path: 'players/:id',
+        loadComponent: () => import('./pages/pingpong/pingpong-profile/pingpong-profile.component').then(m => m.PingpongProfileComponent),
+      },
+      {
+        path: 'tournaments',
+        loadComponent: () => import('./pages/pingpong/pingpong-tournaments/pingpong-tournaments.component').then(m => m.PingpongTournamentsComponent),
+      },
+      {
+        path: 'tournaments/:id',
+        loadComponent: () => import('./pages/pingpong/pingpong-tournament-detail/pingpong-tournament-detail.component').then(m => m.PingpongTournamentDetailComponent),
+      },
+      {
+        path: 'admin/tournaments/new',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./pages/pingpong/pingpong-admin-tournament-form/pingpong-admin-tournament-form.component').then(m => m.PingpongAdminTournamentFormComponent),
+      },
+    ],
+  },
 
   {
     path: 'frigo',

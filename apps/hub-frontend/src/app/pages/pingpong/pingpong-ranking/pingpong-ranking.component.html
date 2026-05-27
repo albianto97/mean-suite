@@ -1,0 +1,16 @@
+<div class="card panel">
+  <div class="h1">Classifica ATP Singolo</div>
+  <div class="small">Ranking ELO basato sulle partite 1 vs 1.</div>
+  <div class="hr"></div>
+
+  <div class="ranking-row header">
+    <span>#</span><span>Giocatore</span><span>ELO</span><span>V/P</span><span></span>
+  </div>
+  <div class="ranking-row" *ngFor="let row of ranking()">
+    <strong>{{ row.position }}</strong>
+    <span>{{ row.player.username }}</span>
+    <strong>{{ row.player.singleRating }}</strong>
+    <span>{{ row.player.stats.wins }}/{{ row.player.stats.losses }}</span>
+    <a class="btn" [routerLink]="['/pingpong/players', row.player._id]">Profilo</a>
+  </div>
+</div>

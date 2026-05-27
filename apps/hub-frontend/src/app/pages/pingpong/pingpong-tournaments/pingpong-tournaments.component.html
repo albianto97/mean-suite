@@ -1,0 +1,14 @@
+<div class="card panel">
+  <div class="h1">Tornei</div>
+  <div class="small">Round-robin singolo con standings persistenti.</div>
+  <div class="hr"></div>
+
+  <div class="tournament-row" *ngFor="let t of tournaments()">
+    <div>
+      <strong>{{ t.name }}</strong>
+      <div class="small">{{ t.players.length }} giocatori · {{ t.createdAt | date:'dd/MM/yyyy' }}</div>
+    </div>
+    <span class="badge">{{ t.status }}</span>
+    <a class="btn" [routerLink]="['/pingpong/tournaments', t._id]">Apri</a>
+  </div>
+</div>

@@ -1,11 +1,37 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { PingpongApiService } from '../../../core/pingpong/pingpong-api.service';
+import { PingpongMatch, PingpongPlayer } from '../../../core/pingpong/pingpong.models';
 
 @Component({
   selector: 'app-pingpong-home',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink, FormsModule],
   templateUrl: './pingpong-home.component.html',
   styleUrls: ['./pingpong-home.component.css'],
 })
-export class PingpongHomeComponent {}
+export class PingpongHomeComponent implements OnInit {
+  private readonly api = inject(PingpongApiService);
+
+  me = signal<PingpongPlayer | null>(null);
+  matches = signal<PingpongMatch[]>([]);
+  username = '';
+  loading = false;
+
+  ngOnInit() {
+    this.load();
+  }
+
+  load() {
+    this.loading = true;
+    this.api.me().subscribe({ next: r => { this.me.set(r.player); this.username = r.player.username; } });
+    this.api.listMatches().subscribe({ next: r => { this.matches.set(r.matches.slice(0, 5)); this.loading = false; }, error: () => this.loading = false });
+  }
+
+  saveUsername() {
+    if (!this.username.trim()) return;
+    this.api.updateMe(this.username.trim()).subscribe({ next: r => this.me.set(r.player) });
+  }
+}

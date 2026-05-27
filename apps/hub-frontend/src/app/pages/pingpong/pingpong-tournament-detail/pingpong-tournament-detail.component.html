@@ -1,0 +1,27 @@
+<div *ngIf="tournament() as t">
+  <div class="card panel">
+    <div class="h1">{{ t.name }}</div>
+    <div class="small">{{ t.status }} · best of {{ t.rules.bestOf }} · set a {{ t.rules.pointsToWin }}</div>
+    <div class="hr"></div>
+    <button class="btn primary" *ngIf="!t.matches.length" (click)="generate()">Genera calendario round-robin</button>
+  </div>
+
+  <div style="height:14px"></div>
+
+  <div class="grid">
+    <div class="card panel block">
+      <div class="h1">Standings</div>
+      <div class="standing-row header"><span>Giocatore</span><span>V</span><span>P</span><span>Set</span></div>
+      <div class="standing-row" *ngFor="let s of t.standings">
+        <strong>{{ s.playerId?.username || s.playerId }}</strong><span>{{ s.wins }}</span><span>{{ s.losses }}</span><span>{{ s.setsWon }}-{{ s.setsLost }}</span>
+      </div>
+    </div>
+    <div class="card panel block">
+      <div class="h1">Match</div>
+      <div class="match-row" *ngFor="let m of t.matches">
+        <strong>{{ m.player1?.username || m.player1 }} vs {{ m.player2?.username || m.player2 }}</strong>
+        <span class="badge">{{ m.completed ? 'completato' : 'da giocare' }}</span>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,22 @@
+<div class="card panel form-card">
+  <div class="h1">Nuovo torneo</div>
+  <div class="small">Crea un torneo round-robin singolo.</div>
+  <div class="hr"></div>
+  <div class="error" *ngIf="error">{{ error }}</div>
+
+  <div class="form-grid">
+    <label>Nome torneo</label>
+    <input [(ngModel)]="name" />
+    <div class="row-2">
+      <div><label>Best of</label><select [(ngModel)]="bestOf"><option [value]="1">1</option><option [value]="3">3</option></select></div>
+      <div><label>Punti set</label><select [(ngModel)]="pointsToWin"><option [value]="11">11</option><option [value]="21">21</option></select></div>
+    </div>
+    <div class="players">
+      <label class="player-check" *ngFor="let p of players()">
+        <input type="checkbox" (change)="toggle(p._id, $any($event.target).checked)" />
+        <span>{{ p.username }} · {{ p.singleRating }}</span>
+      </label>
+    </div>
+    <button class="btn primary" (click)="submit()">Crea torneo</button>
+  </div>
+</div>

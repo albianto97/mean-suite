@@ -1,0 +1,10 @@
+.hero{ grid-column: span 4; }
+.stat{ grid-column: span 2; }
+.block{ grid-column: span 4; }
+.span-8{ grid-column: span 8; }
+.value{ font-size:34px; font-weight:800; margin-top:8px; }
+.profile-edit{ display:flex; gap:10px; margin-top:14px; }
+.profile-edit input{ flex:1; padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:rgba(255,255,255,.05); color:var(--text); }
+.actions{ display:flex; flex-wrap:wrap; gap:10px; }
+.match-row{ display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
+@media(max-width:900px){ .hero,.stat,.block,.span-8{ grid-column: span 12; } .match-row,.profile-edit{ flex-direction:column; } }

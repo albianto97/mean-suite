@@ -1,0 +1,2 @@
+.hero{ grid-column: span 4; }.stat{ grid-column: span 2; }.value{ font-size:34px; font-weight:800; margin-top:8px; }.match-row{ display:flex; justify-content:space-between; gap:10px; padding:12px 0; border-bottom:1px solid var(--border); }
+@media(max-width:900px){ .hero,.stat{ grid-column: span 12; } .match-row{ flex-direction:column; } }
