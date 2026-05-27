@@ -125,21 +125,6 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        loadComponent: () => import('./pages/pingpong/pingpong-home/pingpong-home.component').then(m => m.PingpongHomeComponent),
-      },
-      {
-        path: 'dashboard',
-        loadComponent: () => import('./pages/pingpong/pingpong-dashboard/pingpong-dashboard.component').then(m => m.PingpongDashboardComponent),
-      },
-    ],
-  },
-  {
-    path: 'pingpong',
-    canActivate: [authGuard, projectGuard],
-    loadComponent: () => import('./layouts/pingpong-layout/pingpong-layout.component').then(m => m.PingpongLayoutComponent),
-    children: [
-      {
-        path: '',
         loadComponent: () => import('./pages/pingpong/pingpong-dashboard/pingpong-dashboard.component').then(m => m.PingpongDashboardComponent),
       },
       {

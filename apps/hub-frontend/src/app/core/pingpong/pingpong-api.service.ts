@@ -2,11 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { PingpongMatch, PingpongPlayer, PingpongSet, PingpongTournament } from './pingpong.models';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class PingpongApiService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = '/api/pingpong';
+  private readonly baseUrl = `${environment.apiBaseUrl}/api/pingpong`;
 
   me(): Observable<{ player: PingpongPlayer }> {
     return this.http.get<{ player: PingpongPlayer }>(`${this.baseUrl}/players/me`);
