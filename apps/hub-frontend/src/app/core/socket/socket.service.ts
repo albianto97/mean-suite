@@ -152,4 +152,11 @@ export class SocketService {
         this.socket?.off('pong');
         this.socket?.on('pong', cb);
     }
+    on(eventName: string, handler: (...args: any[]) => void): void {
+        this.socket?.on(eventName, handler);
+    }
+
+    off(eventName: string, handler?: (...args: any[]) => void): void {
+        this.socket?.off(eventName, handler);
+    }
 }

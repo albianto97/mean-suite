@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiBaseUrl: 'https://YOUR-BACKEND.onrender.com',
+  apiBaseUrl: 'https://mean-suite.onrender.com',
 };

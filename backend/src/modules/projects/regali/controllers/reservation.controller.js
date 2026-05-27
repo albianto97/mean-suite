@@ -66,6 +66,9 @@ export async function addProduct(req, res, next) {
             "products.productId"
         );
 
+        const io = req.app.get("io");
+        io?.to("project:regali").emit("regali:updated");
+
         res.status(200).json({
             ok: true,
             message: "Prodotto prenotato con successo",
@@ -121,6 +124,8 @@ export async function removeProduct(req, res, next) {
         const updated = await RegaliReservation.findOne({ userId }).populate(
             "products.productId"
         );
+        const io = req.app.get("io");
+        io?.to("project:regali").emit("regali:updated");
 
         res.json(updated || { userId, products: [] });
     } catch (e) {
@@ -147,6 +152,9 @@ export async function clearReservations(req, res, next) {
 
         await RegaliReservation.deleteOne({ userId });
 
+        const io = req.app.get("io");
+        io?.to("project:regali").emit("regali:updated");
+        
         res.json({ ok: true, message: "Prenotazioni svuotate" });
     } catch (e) {
         next(e);

@@ -1,6 +1,6 @@
-import { Server } from "socket.io";
-import { env } from "./config/env.js";
-import { verifyAccessToken } from "./modules/shared/services/auth.service.js";
+import {Server} from "socket.io";
+import {env} from "./config/env.js";
+import {verifyAccessToken} from "./modules/shared/services/auth.service.js";
 
 export function initSocket(httpServer, app) {
     const io = new Server(httpServer, {
@@ -18,8 +18,7 @@ export function initSocket(httpServer, app) {
             const token = socket.handshake?.auth?.token;
             if (!token) return next(new Error("Missing token"));
 
-            const user = verifyAccessToken(token);
-            socket.data.user = user;
+            socket.data.user = verifyAccessToken(token);
             next();
         } catch {
             next(new Error("Invalid token"));
@@ -63,7 +62,9 @@ export function initSocket(httpServer, app) {
         socket.on("disconnect", (reason) => {
             console.log("[socket] disconnected:", u?.email, reason);
         });
+
     });
+
 
     return io;
 }

@@ -72,7 +72,8 @@ export async function createProduct(req, res, next) {
             reserved: 0,
             link,
         });
-
+        const io = req.app.get("io");
+        io?.to("project:regali").emit("regali:updated");
         res.status(201).json(product);
     } catch (e) {
         next(e);
@@ -95,6 +96,8 @@ export async function updateProduct(req, res, next) {
         if (!updated) {
             return res.status(404).json({ error: "Prodotto non trovato" });
         }
+        const io = req.app.get("io");
+        io?.to("project:regali").emit("regali:updated");
 
         res.json(updated);
     } catch (e) {
@@ -115,6 +118,9 @@ export async function deleteProduct(req, res, next) {
         if (!deleted) {
             return res.status(404).json({ error: "Prodotto non trovato" });
         }
+
+        const io = req.app.get("io");
+        io?.to("project:regali").emit("regali:updated");
 
         res.json({ ok: true, message: "Prodotto eliminato" });
     } catch (e) {
