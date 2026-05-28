@@ -25,11 +25,15 @@ export class PingpongLayoutComponent implements OnInit, OnDestroy {
     { label: 'Nuova partita', route: '/pingpong/matches/new' },
     { label: 'Storico', route: '/pingpong/matches' },
     { label: 'Tornei', route: '/pingpong/tournaments' },
+    { label: 'Doppio', route: '/pingpong/matches/double/new'},
+    { label: 'RankingAd', route: '/pingpong/rankings/advanced'}
   ];
 
   get adminLinks(): MobileMenuLink[] {
     return this.userStore.isAdmin()
-      ? [{ label: 'Nuovo torneo', route: '/pingpong/admin/tournaments/new' }]
+      ? [{ label: 'Nuovo torneo', route: '/pingpong/admin/tournaments/new' },
+          { label: 'Admin', route: '/pingpong/admin'}
+        ]
       : [];
   }
 

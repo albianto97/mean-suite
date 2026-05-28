@@ -159,7 +159,28 @@ export const routes: Routes = [
         path: 'admin/tournaments/new',
         canActivate: [adminGuard],
         loadComponent: () => import('./pages/pingpong/pingpong-admin-tournament-form/pingpong-admin-tournament-form.component').then(m => m.PingpongAdminTournamentFormComponent),
+      },{
+        path: 'admin',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./pages/pingpong/pingpong-admin/pingpong-admin.component').then(m => m.PingpongAdminComponent),
       },
+      {
+        path: 'admin/tournament/new',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./pages/pingpong/pingpong-admin-tournament-form/pingpong-admin-tournament-form.component').then(m => m.PingpongAdminTournamentFormComponent),
+      },
+      {
+        path: 'matches/double/new',
+        loadComponent: () => import('./pages/pingpong/pingpong-double-match-new/pingpong-double-match-new.component').then(m => m.PingpongDoubleMatchNewComponent),
+      },
+      {
+        path: 'rankings/advanced',
+        loadComponent: () => import('./pages/pingpong/pingpong-rankings-advanced/pingpong-rankings-advanced.component').then(m => m.PingpongRankingsAdvancedComponent),
+      },
+      {
+        path: 'tournaments/:id',
+        loadComponent: () => import('./pages/pingpong/pingpong-tournament-detail/pingpong-tournament-detail.component').then(m => m.PingpongTournamentDetailComponent),
+      }
     ],
   },
 

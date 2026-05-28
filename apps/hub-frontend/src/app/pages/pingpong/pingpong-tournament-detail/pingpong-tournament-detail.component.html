@@ -1,27 +1,57 @@
-<div *ngIf="tournament() as t">
-  <div class="card panel">
-    <div class="h1">{{ t.name }}</div>
-    <div class="small">{{ t.status }} · best of {{ t.rules.bestOf }} · set a {{ t.rules.pointsToWin }}</div>
-    <div class="hr"></div>
-    <button class="btn primary" *ngIf="!t.matches.length" (click)="generate()">Genera calendario round-robin</button>
+<section class="pp-page" *ngIf="tournament() as t">
+  <header class="hero">
+    <div>
+      <p class="eyebrow">{{ t.type === 'double' ? 'Doppio 2vs2' : 'Singolo' }} · {{ t.format === 'single_elimination' ? 'Eliminazione diretta' : 'Round robin' }}</p>
+      <h1>{{ t.name }}</h1>
+      <p>Stato: <b>{{ t.status }}</b> · Best of {{ t.rules.bestOf }} · set a {{ t.rules.pointsToWin }} · K {{ t.rules.tournamentKFactor }}</p>
+    </div>
+    <div class="actions">
+      <button (click)="start()" [disabled]="t.status === 'active' || t.status === 'completed'">Avvia live</button>
+      <button class="ghost" (click)="regenerate()" [disabled]="t.status === 'active' || t.status === 'completed'">Rigenera calendario</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="panel bracket">
+      <h2>Bracket / calendario</h2>
+      <div class="rounds">
+        <div class="round" *ngFor="let r of rounds()">
+          <h3>Round {{ r.round }}</h3>
+          <button class="match-card" *ngFor="let m of r.matches" [class.done]="m.completed" (click)="openResult(m)">
+            <small>{{ m.stage }} · {{ m.scheduledAt | date:'short' }}</small>
+            <span [class.winner]="m.winner && participantName(m.winner) === participantName(m.side1)">{{ participantName(m.side1) }}</span>
+            <span [class.winner]="m.winner && participantName(m.winner) === participantName(m.side2)">{{ participantName(m.side2) }}</span>
+            <em>{{ m.completed ? 'Completato' : (m.side1 && m.side2 ? 'Inserisci risultato' : 'In attesa') }}</em>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel standings">
+      <h2>Standings ATP</h2>
+      <table>
+        <thead><tr><th>#</th><th>Partecipante</th><th>W-L</th><th>Set</th><th>Pt</th><th>ELO</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let s of sortedStandings(); let i = index">
+            <td>{{ i + 1 }}</td><td>{{ participantName(s) }}</td><td>{{ s.wins }}-{{ s.losses }}</td><td>{{ s.setsWon }}-{{ s.setsLost }}</td><td>{{ s.pointsFor }}-{{ s.pointsAgainst }}</td><td>{{ s.eloDelta }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </aside>
   </div>
 
-  <div style="height:14px"></div>
-
-  <div class="grid">
-    <div class="card panel block">
-      <div class="h1">Standings</div>
-      <div class="standing-row header"><span>Giocatore</span><span>V</span><span>P</span><span>Set</span></div>
-      <div class="standing-row" *ngFor="let s of t.standings">
-        <strong>{{ s.playerId?.username || s.playerId }}</strong><span>{{ s.wins }}</span><span>{{ s.losses }}</span><span>{{ s.setsWon }}-{{ s.setsLost }}</span>
+  <div class="modal" *ngIf="selectedMatch() as m">
+    <form class="modal-card" (ngSubmit)="submitResult()">
+      <h2>Risultato match</h2>
+      <p>{{ participantName(m.side1) }} vs {{ participantName(m.side2) }}</p>
+      <div class="set-row" *ngFor="let set of sets; let i = index">
+        <input type="number" name="p1{{i}}" [(ngModel)]="set.p1" />
+        <input type="number" name="p2{{i}}" [(ngModel)]="set.p2" />
+        <button type="button" (click)="removeSet(i)">×</button>
       </div>
-    </div>
-    <div class="card panel block">
-      <div class="h1">Match</div>
-      <div class="match-row" *ngFor="let m of t.matches">
-        <strong>{{ m.player1?.username || m.player1 }} vs {{ m.player2?.username || m.player2 }}</strong>
-        <span class="badge">{{ m.completed ? 'completato' : 'da giocare' }}</span>
-      </div>
-    </div>
+      <button type="button" class="ghost" (click)="addSet()">+ Set</button>
+      <p class="error" *ngIf="error">{{ error }}</p>
+      <div class="actions"><button type="submit">Salva</button><button type="button" class="ghost" (click)="selectedMatch.set(null)">Annulla</button></div>
+    </form>
   </div>
-</div>
+</section>

@@ -1,22 +1,55 @@
-<div class="card panel form-card">
-  <div class="h1">Nuovo torneo</div>
-  <div class="small">Crea un torneo round-robin singolo.</div>
-  <div class="hr"></div>
-  <div class="error" *ngIf="error">{{ error }}</div>
+<section class="pp-page">
+  <header class="pp-header">
+    <p class="eyebrow">Admin torneo</p>
+    <h1>Crea torneo Pingpong</h1>
+    <p>Genera seed automatici, calendario turni e bracket a eliminazione o round robin.</p>
+  </header>
 
-  <div class="form-grid">
-    <label>Nome torneo</label>
-    <input [(ngModel)]="name" />
-    <div class="row-2">
-      <div><label>Best of</label><select [(ngModel)]="bestOf"><option [value]="1">1</option><option [value]="3">3</option></select></div>
-      <div><label>Punti set</label><select [(ngModel)]="pointsToWin"><option [value]="11">11</option><option [value]="21">21</option></select></div>
+  <form class="form-card" (ngSubmit)="submit()">
+    <label>Nome torneo <input name="name" [(ngModel)]="name" required /></label>
+
+    <div class="grid-2">
+      <label>Tipo
+        <select name="type" [(ngModel)]="type">
+          <option value="single">Singolo</option>
+          <option value="double">Doppio 2vs2</option>
+        </select>
+      </label>
+      <label>Formato
+        <select name="format" [(ngModel)]="format">
+          <option value="single_elimination">Eliminazione diretta</option>
+          <option value="round_robin">Round robin</option>
+        </select>
+      </label>
+      <label>Best of
+        <select name="bestOf" [(ngModel)]="bestOf"><option [ngValue]="1">1</option><option [ngValue]="3">3</option><option [ngValue]="5">5</option></select>
+      </label>
+      <label>Punti set
+        <select name="pointsToWin" [(ngModel)]="pointsToWin"><option [ngValue]="11">11</option><option [ngValue]="21">21</option></select>
+      </label>
+      <label>K ELO torneo <input name="k" type="number" [(ngModel)]="tournamentKFactor" /></label>
+      <label>Primo turno <input name="startDate" type="datetime-local" [(ngModel)]="startDate" /></label>
     </div>
-    <div class="players">
-      <label class="player-check" *ngFor="let p of players()">
-        <input type="checkbox" (change)="toggle(p._id, $any($event.target).checked)" />
+
+    <div *ngIf="type === 'single'" class="selector-box">
+      <h3>Giocatori</h3>
+      <label class="check" *ngFor="let p of players()">
+        <input type="checkbox" [checked]="selected.has(p._id)" (change)="toggle(p._id, $any($event.target).checked)" />
         <span>{{ p.username }} · {{ p.singleRating }}</span>
       </label>
     </div>
-    <button class="btn primary" (click)="submit()">Crea torneo</button>
-  </div>
-</div>
+
+    <div *ngIf="type === 'double'" class="selector-box">
+      <h3>Coppie</h3>
+      <div class="pair-row" *ngFor="let pair of pairs; let i = index">
+        <select name="a{{i}}" [(ngModel)]="pair.a"><option value="">Giocatore A</option><option *ngFor="let p of players()" [value]="p._id">{{ p.username }}</option></select>
+        <select name="b{{i}}" [(ngModel)]="pair.b"><option value="">Giocatore B</option><option *ngFor="let p of players()" [value]="p._id">{{ p.username }}</option></select>
+        <button type="button" class="ghost" (click)="removePair(i)">Rimuovi</button>
+      </div>
+      <button type="button" class="ghost" (click)="addPair()">+ Aggiungi coppia</button>
+    </div>
+
+    <p class="error" *ngIf="error">{{ error }}</p>
+    <button class="primary" type="submit">Crea e genera bracket</button>
+  </form>
+</section>

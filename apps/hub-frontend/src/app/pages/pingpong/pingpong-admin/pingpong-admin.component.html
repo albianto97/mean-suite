@@ -1,0 +1,7 @@
+<section class="pp-page">
+  <header class="hero"><div><p class="eyebrow">Admin</p><h1>Gestione tornei Pingpong</h1></div><a routerLink="/pingpong/admin/tournament/new">Nuovo torneo</a></header>
+  <div class="cards" *ngIf="stats() as s">
+    <article><b>{{ s.draft }}</b><span>Draft</span></article><article><b>{{ s.scheduled }}</b><span>Programmabili</span></article><article><b>{{ s.active }}</b><span>Live</span></article><article><b>{{ s.completed }}</b><span>Conclusi</span></article>
+  </div>
+  <section class="panel"><h2>Ultimi tornei</h2><table><tr><th>Nome</th><th>Tipo</th><th>Formato</th><th>Stato</th><th></th></tr><tr *ngFor="let t of latest()"><td>{{t.name}}</td><td>{{t.type}}</td><td>{{t.format}}</td><td>{{t.status}}</td><td><a [routerLink]="['/pingpong/tournaments', t._id]">Apri</a></td></tr></table></section>
+</section>
