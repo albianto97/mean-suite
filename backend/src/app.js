@@ -13,6 +13,8 @@ import frigoRoutes from "./modules/projects/frigo/routes/frigo.routes.js";
 import regaliRoutes from "./modules/projects/regali/routes/regali.routes.js";
 import pingpongRouter from "./modules/projects/pingpong/routes/pingpong.routes.js";
 import speseRoutes from "./modules/projects/spese/routes/spese.routes.js";
+import valigiaRouter from './modules/projects/valigia/routes/valigia.routes.js';
+
 
 
 export function buildApp() {
@@ -57,6 +59,8 @@ export function buildApp() {
   app.use("/api/regali", regaliRoutes);
   app.use("/api/pingpong", pingpongRouter);
   app.use("/api/spese", speseRoutes);
+  app.use('/api/valigia', valigiaRouter);
+
 
 
   app.use(errorHandler);

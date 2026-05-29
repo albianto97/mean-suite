@@ -1,0 +1,87 @@
+<section class="page">
+    <header class="header">
+        <div>
+            <p class="eyebrow">Analisi</p>
+            <h1>Analisi annuale</h1>
+            <p class="muted">
+                Entrate, spese, netto mensile e anomalie rilevate.
+            </p>
+        </div>
+    </header>
+
+    <section class="filters">
+        <label>
+            Anno
+            <select [(ngModel)]="year" (change)="load()">
+                <option *ngFor="let y of years" [value]="y">
+                    {{ y }}
+                </option>
+            </select>
+        </label>
+
+        <label>
+            Categoria
+            <select [(ngModel)]="selectedCategory" (change)="load()">
+                <option value="">Tutte</option>
+                <option *ngFor="let c of categories" [value]="c">
+                    {{ c }}
+                </option>
+            </select>
+        </label>
+
+        <label>
+            Priorità
+            <select [(ngModel)]="selectedPriority" (change)="load()">
+                <option value="">Tutte</option>
+                <option *ngFor="let p of priorities" [value]="p">
+                    {{ p }}
+                </option>
+            </select>
+        </label>
+
+        <button type="button" (click)="resetFilters()">
+            Reset
+        </button>
+    </section>
+
+    <section class="table-card">
+        <table>
+            <thead>
+            <tr>
+                <th>Mese</th>
+                <th>Entrate</th>
+                <th>Spese</th>
+                <th>Netto</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr *ngFor="let m of monthly">
+                <td>{{ m.month }}</td>
+                <td>{{ m.income | currency:'EUR' }}</td>
+                <td>{{ m.expense | currency:'EUR' }}</td>
+                <td [class.positive]="m.net >= 0" [class.negative]="m.net < 0">
+                    {{ m.net | currency:'EUR' }}
+                </td>
+            </tr>
+            </tbody>
+        </table>
+
+        <p class="empty" *ngIf="!monthly.length">
+            Nessun dato disponibile.
+        </p>
+    </section>
+
+    <section class="anomalies">
+        <h2>Anomalie</h2>
+
+        <article *ngFor="let a of anomalies" class="anomaly">
+            <strong>{{ a.title || 'Anomalia rilevata' }}</strong>
+            <p>{{ a.reason }}</p>
+        </article>
+
+        <p class="empty" *ngIf="!anomalies.length">
+            Nessuna anomalia rilevata.
+        </p>
+    </section>
+</section>

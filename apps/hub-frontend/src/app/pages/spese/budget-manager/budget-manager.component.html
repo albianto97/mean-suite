@@ -1,0 +1,92 @@
+<section class="budget">
+    <header class="header">
+        <div>
+            <p class="eyebrow">Budget</p>
+            <h1>Budget categorie</h1>
+            <p class="muted">
+                Crea limiti di spesa usando le categorie presenti nella legenda.
+            </p>
+        </div>
+    </header>
+
+    <form (ngSubmit)="save()" class="form">
+        <label>
+            Anno
+            <input
+                    [(ngModel)]="draft.year"
+                    name="year"
+                    type="number"
+                    required
+            />
+        </label>
+
+        <label>
+            Categoria
+            <select
+                    [(ngModel)]="draft.category"
+                    name="category"
+                    required
+            >
+                <option value="">Seleziona categoria</option>
+                <option *ngFor="let category of categories" [value]="category">
+                    {{ category }}
+                </option>
+            </select>
+        </label>
+
+        <label>
+            Limite
+            <input
+                    [(ngModel)]="draft.limitAmount"
+                    name="limitAmount"
+                    type="number"
+                    min="0"
+                    step="10"
+                    placeholder="Limite"
+                    required
+            />
+        </label>
+
+        <label>
+            Mese opzionale
+            <select [(ngModel)]="draft.month" name="month">
+                <option [ngValue]="null">Tutto l'anno</option>
+                <option *ngFor="let m of [1,2,3,4,5,6,7,8,9,10,11,12]" [ngValue]="m">
+                    {{ m }}
+                </option>
+            </select>
+        </label>
+
+        <button type="submit">
+            Salva budget
+        </button>
+    </form>
+
+    <section class="rows">
+        <article *ngFor="let b of budgets" class="row">
+      <span
+              class="dot"
+              [style.background]="getCategoryColor(b.category)"
+      ></span>
+
+            <div class="info">
+                <strong>{{ b.category }}</strong>
+                <small>
+                    {{ b.month ? 'Mese ' + b.month : 'Annuale' }} · {{ b.year }}
+                </small>
+            </div>
+
+            <span class="amount">
+        {{ b.limitAmount | currency:'EUR' }}
+      </span>
+
+            <button type="button" class="danger" (click)="remove(b)">
+                Elimina
+            </button>
+        </article>
+
+        <p class="empty" *ngIf="!budgets.length">
+            Nessun budget impostato.
+        </p>
+    </section>
+</section>

@@ -111,6 +111,8 @@ export const routes: Routes = [
       { path: 'dashboard', loadComponent: () => import('./pages/spese/spese-dashboard/spese-dashboard.component').then(m => m.SpeseDashboardComponent) },
       { path: 'movimenti', loadComponent: () => import('./pages/spese/spese-movement-list/spese-movement-list.component').then(m => m.SpeseMovementListComponent) },
       { path: 'movimenti/new', loadComponent: () => import('./pages/spese/spese-movement-form/spese-movement-form.component').then(m => m.SpeseMovementFormComponent) },
+      { path: 'budget', loadComponent: () => import('./pages/spese/budget-manager/budget-manager.component').then(m => m.BudgetManagerComponent) },
+      { path: 'analysis', loadComponent: () => import('./pages/spese/spese-analysis/spese-analysis.component').then(m => m.SpeseAnalysisComponent) },
       { path: 'summary', loadComponent: () => import('./pages/spese/spese-summary/spese-summary.component').then(m => m.SpeseSummaryComponent) },
       { path: 'legenda', loadComponent: () => import('./pages/spese/spese-legend/spese-legend.component').then(m => m.SpeseLegendComponent) },
     ],
@@ -201,6 +203,31 @@ export const routes: Routes = [
       },
     ],
   },
+
+  /*{
+    path: 'valigia',
+    canActivate: [authGuard, projectGuard],
+    loadComponent: () => import('./projects/valigia/layout/valigia-layout.component').then(m => m.ValigiaLayoutComponent),
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./projects/valigia/pages/valigia-home/valigia-home.component').then(m => m.ValigiaHomeComponent),
+      },
+      {
+        path: 'new',
+        loadComponent: () => import('./projects/valigia/pages/valigia-wizard/valigia-wizard.component').then(m => m.ValigiaWizardComponent),
+      },
+      {
+        path: ':id',
+        loadComponent: () => import('./projects/valigia/pages/valigia-detail/valigia-detail.component').then(m => m.ValigiaDetailComponent),
+      },
+      {
+        path: ':id/checklist',
+        loadComponent: () => import('./projects/valigia/pages/valigia-checklist/valigia-checklist.component').then(m => m.ValigiaChecklistComponent),
+      },
+    ],
+  },*/
+
 
   { path: '**', redirectTo: '' },
 ];

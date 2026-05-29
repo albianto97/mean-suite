@@ -1,37 +1,90 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import {SpeseBudget, SpeseBudgetService} from "../../../core/spese/spese-budget.service";
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../../environments/environment';
+import {
+  SpeseBudget,
+  SpeseBudgetService,
+} from '../../../core/spese/spese-budget.service';
+
+type SpeseLegend = {
+  _id: string;
+  description: string;
+  category: string;
+  priority: string;
+  color: string;
+};
 
 @Component({
   selector: 'app-budget-manager',
   standalone: true,
   imports: [CommonModule, FormsModule],
-  template: `
-    <section class="budget">
-      <h2>Budget categorie</h2>
-      <form (ngSubmit)="save()" class="form">
-        <input [(ngModel)]="draft.category" name="category" placeholder="Categoria" required>
-        <input [(ngModel)]="draft.limitAmount" name="limitAmount" type="number" placeholder="Limite" required>
-        <button>Salva budget</button>
-      </form>
-      <article *ngFor="let b of budgets" class="row">
-        <strong>{{ b.category }}</strong>
-        <span>{{ b.limitAmount | currency:'EUR' }}</span>
-        <button (click)="remove(b)">Elimina</button>
-      </article>
-    </section>
-  `,
-  styles: [`.budget{display:grid;gap:12px}.form,.row{display:flex;gap:8px;align-items:center}.row{padding:12px;border:1px solid #ddd;border-radius:14px}`]
+  templateUrl: './budget-manager.component.html',
+  styleUrls: ['./budget-manager.component.css'],
 })
 export class BudgetManagerComponent implements OnInit {
   private api = inject(SpeseBudgetService);
-  year = new Date().getFullYear();
-  budgets: SpeseBudget[] = [];
-  draft: Partial<SpeseBudget> = { year: this.year, category: '', limitAmount: 0, month: null };
+  private http = inject(HttpClient);
 
-  ngOnInit() { this.load(); }
-  load() { this.api.list(this.year).subscribe(r => this.budgets = r.budgets); }
-  save() { this.api.save(this.draft).subscribe(() => { this.draft = { year: this.year, category: '', limitAmount: 0, month: null }; this.load(); }); }
-  remove(b: SpeseBudget) { this.api.delete(b._id).subscribe(() => this.load()); }
+  year = new Date().getFullYear();
+
+  budgets: SpeseBudget[] = [];
+  legends: SpeseLegend[] = [];
+  categories: string[] = [];
+
+  draft: Partial<SpeseBudget> = {
+    year: this.year,
+    category: '',
+    limitAmount: 0,
+    month: null,
+  };
+
+  ngOnInit() {
+    this.loadLegends();
+    this.load();
+  }
+
+  loadLegends() {
+    this.http
+        .get<any>(`${environment.apiBaseUrl}/api/spese/legends`)
+        .subscribe((res) => {
+          this.legends = Array.isArray(res) ? res : res.legends ?? [];
+
+          this.categories = [...new Set(
+              this.legends
+                  .map((l) => l.category)
+                  .filter(Boolean)
+          )].sort();
+        });
+  }
+
+  load() {
+    this.api.list(this.year).subscribe((res) => {
+      this.budgets = res.budgets ?? [];
+    });
+  }
+
+  save() {
+    if (!this.draft.category || !this.draft.limitAmount) return;
+
+    this.api.save(this.draft).subscribe(() => {
+      this.draft = {
+        year: this.year,
+        category: '',
+        limitAmount: 0,
+        month: null,
+      };
+
+      this.load();
+    });
+  }
+
+  remove(budget: SpeseBudget) {
+    this.api.delete(budget._id).subscribe(() => this.load());
+  }
+
+  getCategoryColor(category: string): string {
+    return this.legends.find((l) => l.category === category)?.color ?? '#64748b';
+  }
 }
