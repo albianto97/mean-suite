@@ -1,4 +1,4 @@
-export type ProjectKey = 'sanremo' | 'regali' | 'spese' | 'pingpong' | 'frigo';
+export type ProjectKey = 'sanremo' | 'regali' | 'spese' | 'pingpong' | 'frigo' | 'valigia';
 
 export type ProjectConfig = {
     key: ProjectKey;
@@ -43,6 +43,13 @@ export const PROJECTS: ProjectConfig[] = [
         route: '/frigo',
         dashboardRoute: '/frigo/dashboard',
         theme: 'green',
+    },
+    {
+        key: 'valigia',
+        label: 'Valigia',
+        route: '/valigia',
+        dashboardRoute: '/valigia/dashboard',
+        theme: 'orange',
     },
 ];
 

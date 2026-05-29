@@ -1,0 +1,16 @@
+<section class="panel" *ngIf="trip">
+  <a [routerLink]="['/valigia', trip._id]">← Dettaglio</a>
+  <h1>Checklist · {{ trip.answers.title }}</h1>
+  <div class="progress"><span [style.width.%]="progress()"></span></div>
+  <p>{{ checked() }}/{{ trip.items.length }} preparati</p>
+</section>
+<section class="panel" *ngIf="trip">
+  <div class="group" *ngFor="let group of grouped()">
+    <h2>{{ group.category }}</h2>
+    <label class="check" *ngFor="let item of group.items" [class.done]="item.checked">
+      <input type="checkbox" [checked]="item.checked" (change)="toggle(item, $event)">
+      <span>{{ item.label }}</span>
+      <b>x{{ item.qty }}</b>
+    </label>
+  </div>
+</section>

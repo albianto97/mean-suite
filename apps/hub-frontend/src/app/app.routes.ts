@@ -204,29 +204,29 @@ export const routes: Routes = [
     ],
   },
 
-  /*{
+  {
     path: 'valigia',
     canActivate: [authGuard, projectGuard],
-    loadComponent: () => import('./projects/valigia/layout/valigia-layout.component').then(m => m.ValigiaLayoutComponent),
+    loadComponent: () => import('./layouts/valigia-layout/valigia-layout.component').then(m => m.ValigiaLayoutComponent),
     children: [
       {
         path: '',
-        loadComponent: () => import('./projects/valigia/pages/valigia-home/valigia-home.component').then(m => m.ValigiaHomeComponent),
+        loadComponent: () => import('./pages/valigia/home/valigia-home.component').then(m => m.ValigiaHomeComponent),
       },
       {
         path: 'new',
-        loadComponent: () => import('./projects/valigia/pages/valigia-wizard/valigia-wizard.component').then(m => m.ValigiaWizardComponent),
+        loadComponent: () => import('./pages/valigia/wizard/valigia-wizard.component').then(m => m.ValigiaWizardComponent),
       },
       {
         path: ':id',
-        loadComponent: () => import('./projects/valigia/pages/valigia-detail/valigia-detail.component').then(m => m.ValigiaDetailComponent),
+        loadComponent: () => import('./pages/valigia/detail/valigia-detail.component').then(m => m.ValigiaDetailComponent),
       },
       {
         path: ':id/checklist',
-        loadComponent: () => import('./projects/valigia/pages/valigia-checklist/valigia-checklist.component').then(m => m.ValigiaChecklistComponent),
+        loadComponent: () => import('./pages/valigia/checklist/valigia-checklist.component').then(m => m.ValigiaChecklistComponent),
       },
     ],
-  },*/
+  },
 
 
   { path: '**', redirectTo: '' },

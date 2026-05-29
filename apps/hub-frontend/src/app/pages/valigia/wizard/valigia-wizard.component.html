@@ -1,0 +1,48 @@
+<section class="panel">
+  <p class="eyebrow">Wizard</p>
+  <h1>Nuovo viaggio</h1>
+  <div class="steps"><span *ngFor="let s of [0,1,2,3]; let i=index" [class.active]="i===step">{{ i+1 }}</span></div>
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div *ngIf="step===0" class="form-grid">
+      <label>Nome viaggio<input formControlName="title" placeholder="Weekend in montagna"></label>
+      <label>Giorni<input type="number" formControlName="days" min="1"></label>
+      <label>Tipo viaggio<select formControlName="tripType"><option value="vacanza">Vacanza</option><option value="lavoro">Lavoro</option><option value="misto">Misto</option></select></label>
+    </div>
+
+    <div *ngIf="step===1" class="form-grid">
+      <label>Destinazione<select formControlName="destinationType"><option value="mare">Mare</option><option value="montagna">Montagna</option><option value="citta">Città</option><option value="lavoro">Lavoro</option><option value="campagna">Campagna</option><option value="estero">Estero</option></select></label>
+      <label>Stagione<select formControlName="season"><option value="primavera">Primavera</option><option value="estate">Estate</option><option value="autunno">Autunno</option><option value="inverno">Inverno</option></select></label>
+      <label class="check"><input type="checkbox" formControlName="cold"> Freddo</label>
+      <label class="check"><input type="checkbox" formControlName="rain"> Pioggia</label>
+      <label class="check"><input type="checkbox" formControlName="hot"> Caldo intenso</label>
+    </div>
+
+    <div *ngIf="step===2" class="form-grid">
+      <label>Trasporto<select formControlName="transport"><option value="auto">Auto</option><option value="treno">Treno</option><option value="aereo">Aereo</option><option value="bus">Bus</option><option value="altro">Altro</option></select></label>
+      <label>Bagaglio<select formControlName="luggageType"><option value="carry_on">Bagaglio a mano</option><option value="stiva">Stiva</option><option value="zaino">Zaino</option><option value="grande">Valigia grande</option></select></label>
+      <label>Dormirai in<select formControlName="accommodation"><option value="hotel">Hotel</option><option value="casa">Casa</option><option value="campeggio">Campeggio</option><option value="altro">Altro</option></select></label>
+      <label class="check"><input type="checkbox" formControlName="laundry"> Posso fare il bucato</label>
+    </div>
+
+    <div *ngIf="step===3" class="form-grid">
+      <label>Stile valigia<select formControlName="style"><option value="essenziale">Essenziale</option><option value="standard">Standard</option><option value="abbondante">Abbondante</option></select></label>
+      <fieldset>
+        <legend>Attività</legend>
+        <label class="check" *ngFor="let a of activityOptions"><input type="checkbox" [checked]="hasActivity(a.key)" (change)="toggleActivity(a.key)"> {{ a.label }}</label>
+      </fieldset>
+    </div>
+
+    <div class="buttons">
+      <button type="button" (click)="step=step-1" [disabled]="step===0">Indietro</button>
+      <button type="button" (click)="preview()">Anteprima</button>
+      <button type="button" (click)="step=step+1" [disabled]="step===3">Avanti</button>
+      <button type="submit" [disabled]="form.invalid">Salva viaggio</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel" *ngIf="items.length">
+  <h2>Anteprima valigia</h2>
+  <div class="item" *ngFor="let item of items"><b>{{ item.label }}</b><span>{{ item.qty }} · {{ item.category }}</span></div>
+</section>

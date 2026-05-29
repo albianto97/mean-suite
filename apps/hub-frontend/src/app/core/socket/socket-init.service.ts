@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { SocketService } from './socket.service';
 import { ToastService } from '../../ui/toast/toast.service';
 import { UserStore, AppUser } from '../auth/user-store.service';
-import {getProjectLabel} from "../projects/project.config";
+import { getProjectLabel } from '../projects/project.config';
 
 function normalizeRole(role: any): 'user' | 'admin' {
     return role === 'admin' ? 'admin' : 'user';
@@ -13,7 +13,9 @@ function normalizeUser(u: any): AppUser {
         sub: String(u?.sub ?? ''),
         email: String(u?.email ?? ''),
         role: normalizeRole(u?.role),
-        allowedProjects: Array.isArray(u?.allowedProjects) ? u.allowedProjects.map(String) : [],
+        allowedProjects: Array.isArray(u?.allowedProjects)
+            ? u.allowedProjects.map(String)
+            : [],
     };
 }
 
@@ -22,11 +24,31 @@ export class SocketInitService {
     private sockets = inject(SocketService);
     private toast = inject(ToastService);
     private userStore = inject(UserStore);
+
     private inited = false;
+    private listenersRegistered = false;
 
     initOnce() {
         if (this.inited) return;
         this.inited = true;
+
+        // Non avviare la socket qui.
+        // La socket parte solo dopo login con afterLogin().
+    }
+
+    afterLogin() {
+        this.sockets.reconnectWithLatestToken();
+        this.registerListeners();
+    }
+
+    afterLogout() {
+        this.sockets.disconnect();
+        this.listenersRegistered = false;
+    }
+
+    private registerListeners() {
+        if (this.listenersRegistered) return;
+        this.listenersRegistered = true;
 
         this.sockets.onError((e) => {
             this.toast.error(e.message, 'Socket');
@@ -46,13 +68,19 @@ export class SocketInitService {
 
             if (payload.addedProjects?.length) {
                 for (const key of payload.addedProjects) {
-                    this.toast.success(`Ti è stata aggiunta ${getProjectLabel(key)}`, 'Permessi aggiornati');
+                    this.toast.success(
+                        `Ti è stata aggiunta ${getProjectLabel(key)}`,
+                        'Permessi aggiornati'
+                    );
                 }
             }
 
             if (payload.removedProjects?.length) {
                 for (const key of payload.removedProjects) {
-                    this.toast.warning(`Ti è stato rimosso ${getProjectLabel(key)}`, 'Permessi aggiornati');
+                    this.toast.warning(
+                        `Ti è stato rimosso ${getProjectLabel(key)}`,
+                        'Permessi aggiornati'
+                    );
                 }
             }
         });
@@ -63,13 +91,5 @@ export class SocketInitService {
 
             this.toast.info(`Il tuo ruolo è ora: ${payload.role}`, 'Ruolo aggiornato');
         });
-    }
-
-    afterLogin() {
-        this.sockets.reconnectWithLatestToken();
-    }
-
-    afterLogout() {
-        this.sockets.disconnect();
     }
 }

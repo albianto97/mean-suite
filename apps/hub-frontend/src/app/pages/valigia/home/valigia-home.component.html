@@ -1,0 +1,24 @@
+<section class="hero">
+  <div>
+    <p class="eyebrow">Generatore intelligente</p>
+    <h1>Valigia</h1>
+    <p>Crea checklist ragionate in base a giorni, clima, destinazione, attività e bagaglio.</p>
+  </div>
+  <a routerLink="/valigia/new" class="primary">+ Nuovo viaggio</a>
+</section>
+
+<section class="grid" *ngIf="trips.length; else empty">
+  <article class="card" *ngFor="let trip of trips">
+    <h2>{{ trip.answers.title }}</h2>
+    <p>{{ trip.answers.days }} giorni · {{ trip.answers.destinationType }} · {{ trip.answers.season }}</p>
+    <div class="progress"><span [style.width.%]="progress(trip)"></span></div>
+    <p class="small">{{ checked(trip) }}/{{ trip.items.length }} oggetti preparati</p>
+    <div class="actions">
+      <a [routerLink]="['/valigia', trip._id]">Dettaglio</a>
+      <a [routerLink]="['/valigia', trip._id, 'checklist']">Checklist</a>
+    </div>
+  </article>
+</section>
+<ng-template #empty>
+  <div class="empty">Nessun viaggio salvato. Crea la tua prima valigia intelligente.</div>
+</ng-template>

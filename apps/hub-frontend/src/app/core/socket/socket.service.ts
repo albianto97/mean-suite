@@ -38,39 +38,36 @@ export class SocketService {
     private socket: Socket | null = null;
 
     connect() {
-        if (this.socket?.connected) return;
+        if (this.socket) return;
 
         const token = this.tokenStore.get();
         if (!token) return;
 
         this.socket = io(environment.apiBaseUrl, {
-            transports: ['websocket', 'polling'],
+            transports: ['websocket'],
             auth: { token },
             withCredentials: true,
             reconnection: true,
             reconnectionAttempts: 5,
-            reconnectionDelay: 400,
+            reconnectionDelay: 1000,
             timeout: 8000,
         });
 
-        this.socket.on('connect', () => console.log('[socket] connected', this.socket?.id));
-        this.socket.on('disconnect', (r) => console.log('[socket] disconnected', r));
+        this.socket.on('connect', () => {
+            console.log('[socket] connected', this.socket?.id);
+        });
+
+        this.socket.on('disconnect', (reason) => {
+            console.log('[socket] disconnected', reason);
+        });
+
+        this.socket.on('connect_error', (error) => {
+            console.error('[socket] connect_error', error.message);
+        });
     }
 
     reconnectWithLatestToken() {
-        if (!this.socket) {
-            this.connect();
-            return;
-        }
-
-        if (this.socket.connected) {
-            this.socket.disconnect();
-            this.socket = null;
-            this.connect();
-            return;
-        }
-
-        this.socket = null;
+        this.disconnect();
         this.connect();
     }
 
@@ -90,55 +87,46 @@ export class SocketService {
 
     onJoined(cb: (p: JoinedPayload) => void) {
         this.connect();
-        this.socket?.off('joinedProject');
         this.socket?.on('joinedProject', cb);
     }
 
     onError(cb: (e: ErrorMsg) => void) {
         this.connect();
-        this.socket?.off('errorMsg');
         this.socket?.on('errorMsg', cb);
     }
 
     onConnect(cb: () => void) {
         this.connect();
-        this.socket?.off('connect');
         this.socket?.on('connect', cb);
     }
 
     onDisconnect(cb: (reason: string) => void) {
         this.connect();
-        this.socket?.off('disconnect');
         this.socket?.on('disconnect', cb);
     }
 
     onUserProjectsUpdated(cb: (payload: UserProjectsUpdatedPayload) => void) {
         this.connect();
-        this.socket?.off('user:projects-updated');
         this.socket?.on('user:projects-updated', cb);
     }
 
     onUserRoleUpdated(cb: (payload: UserRoleUpdatedPayload) => void) {
         this.connect();
-        this.socket?.off('user:role-updated');
         this.socket?.on('user:role-updated', cb);
     }
 
     onFrigoProductCreated(cb: (payload: FrigoProductPayload) => void) {
         this.connect();
-        this.socket?.off('frigo:product-created');
         this.socket?.on('frigo:product-created', cb);
     }
 
     onFrigoProductUpdated(cb: (payload: FrigoProductPayload) => void) {
         this.connect();
-        this.socket?.off('frigo:product-updated');
         this.socket?.on('frigo:product-updated', cb);
     }
 
     onFrigoProductDeleted(cb: (payload: FrigoProductDeletedPayload) => void) {
         this.connect();
-        this.socket?.off('frigo:product-deleted');
         this.socket?.on('frigo:product-deleted', cb);
     }
 
@@ -149,14 +137,20 @@ export class SocketService {
 
     onPong(cb: (p: any) => void) {
         this.connect();
-        this.socket?.off('pong');
         this.socket?.on('pong', cb);
     }
+
     on(eventName: string, handler: (...args: any[]) => void): void {
+        this.connect();
         this.socket?.on(eventName, handler);
     }
 
     off(eventName: string, handler?: (...args: any[]) => void): void {
-        this.socket?.off(eventName, handler);
+        if (handler) {
+            this.socket?.off(eventName, handler);
+            return;
+        }
+
+        this.socket?.off(eventName);
     }
 }
