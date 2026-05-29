@@ -1,0 +1,11 @@
+<section class="spese-page">
+  <div class="hero"><div class="actions"><h1 style="flex:1">Movimenti</h1><a class="btn" routerLink="/spese/movimenti/new">Aggiungi</a></div></div>
+  <div class="panel form-grid">
+    <label class="field">Anno<input type="number" [(ngModel)]="year" (change)="load()"></label>
+    <label class="field">Mese<select [(ngModel)]="month" (change)="load()"><option value="">Tutti</option><option *ngFor="let m of months" [ngValue]="m">{{m}}</option></select></label>
+    <label class="field">Descrizione<input [(ngModel)]="description" (input)="load()" placeholder="Amazon, Affitto..."></label>
+    <label class="field">Priorità<select [(ngModel)]="priority" (change)="load()"><option value="">Tutte</option><option *ngFor="let p of priorities" [ngValue]="p">{{p}}</option></select></label>
+  </div>
+  <p class="error" *ngIf="error">{{error}}</p>
+  <div class="panel table-wrap"><table><thead><tr><th>Data</th><th>Descrizione</th><th>Categoria</th><th>Priorità</th><th>Note</th><th>Importo</th><th></th></tr></thead><tbody><tr *ngFor="let m of movements"><td>{{m.date|date:'dd/MM/yyyy'}}</td><td>{{m.description}}</td><td><span class="color-dot" [style.background]="m.color"></span> {{m.category}}</td><td>{{m.priority}}</td><td>{{m.notes}}</td><td [class.money-pos]="m.amount>0" [class.money-neg]="m.amount<0">{{money(m.amount)}}</td><td><button class="btn danger" [disabled]="!m.editable" (click)="delete(m)">Elimina</button></td></tr></tbody></table></div>
+</section>

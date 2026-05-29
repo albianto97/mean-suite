@@ -1,0 +1,10 @@
+<section class="spese-page">
+  <div class="hero"><div class="actions"><div style="flex:1"><h1>Riepilogo Finanziario Annuale</h1><p class="muted">Categorie espandibili, medie progressive, analisi finale ed export.</p></div><label class="field" style="max-width:150px">Anno<input type="number" [(ngModel)]="year" (change)="load()"></label><button class="btn secondary" (click)="exportExcel()">Excel</button><button class="btn secondary" (click)="exportPDF()">PDF</button></div></div>
+  <ng-container *ngIf="summary">
+    <div class="panel" *ngFor="let section of summary.sections">
+      <h2>{{ section.title }}</h2>
+      <div class="table-wrap"><table class="summary-table"><thead><tr><th>Categoria</th><th *ngFor="let m of months">{{m}}</th><th>Totale</th><th>Media</th></tr></thead><tbody><ng-container *ngFor="let row of section.rows"><tr class="clickable" [style.background]="row.color + '22'" (click)="toggle(section.title + row.category)"><td>▸ {{row.category}}</td><td *ngFor="let v of row.values">{{money(v)}}</td><td>{{money(row.total)}}</td><td>{{money(row.avg)}}</td></tr><tr class="detail-row" *ngFor="let d of (isOpen(section.title + row.category) ? row.details : [])"><td>— {{d.description}}</td><td *ngFor="let v of d.values">{{money(v)}}</td><td>{{money(d.total)}}</td><td>{{money(d.avg)}}</td></tr></ng-container><tr><th>Totale</th><th *ngFor="let v of section.monthTotals">{{money(v)}}</th><th>{{money(section.total)}}</th><th>{{money(section.avg)}}</th></tr></tbody></table></div>
+    </div>
+    <div class="panel"><h2>💰 Analisi finale</h2><div class="table-wrap"><table class="summary-table"><thead><tr><th>Voce</th><th *ngFor="let m of months">{{m}}</th><th>Totale</th><th>Media</th></tr></thead><tbody><tr *ngFor="let row of summary.analysis"><td>{{row.label}}</td><td *ngFor="let v of row.values">{{money(v)}}</td><td>{{money(row.total)}}</td><td>{{money(row.avg)}}</td></tr></tbody></table></div></div>
+  </ng-container>
+</section>
