@@ -107,14 +107,12 @@ export const routes: Routes = [
     canActivate: [authGuard, projectGuard],
     loadComponent: () => import('./layouts/spese-layout/spese-layout.component').then(m => m.SpeseLayoutComponent),
     children: [
-      {
-        path: '',
-        loadComponent: () => import('./pages/spese/spese-home/spese-home.component').then(m => m.SpeseHomeComponent),
-      },
-      {
-        path: 'dashboard',
-        loadComponent: () => import('./pages/spese/spese-dashboard/spese-dashboard.component').then(m => m.SpeseDashboardComponent),
-      },
+      { path: '', loadComponent: () => import('./pages/spese/spese-home/spese-home.component').then(m => m.SpeseHomeComponent) },
+      { path: 'dashboard', loadComponent: () => import('./pages/spese/spese-dashboard/spese-dashboard.component').then(m => m.SpeseDashboardComponent) },
+      { path: 'movimenti', loadComponent: () => import('./pages/spese/spese-movement-list/spese-movement-list.component').then(m => m.SpeseMovementListComponent) },
+      { path: 'movimenti/new', loadComponent: () => import('./pages/spese/spese-movement-form/spese-movement-form.component').then(m => m.SpeseMovementFormComponent) },
+      { path: 'summary', loadComponent: () => import('./pages/spese/spese-summary/spese-summary.component').then(m => m.SpeseSummaryComponent) },
+      { path: 'legenda', loadComponent: () => import('./pages/spese/spese-legend/spese-legend.component').then(m => m.SpeseLegendComponent) },
     ],
   },
 
