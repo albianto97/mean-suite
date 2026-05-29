@@ -32,3 +32,7 @@ const schemaDef = {
 export const SpeseLegend = makeProjectModel("spese", "legends", schemaDef);
 
 SpeseLegend.schema.index({ userId: 1, description: 1 }, { unique: true });
+
+// Compatibilità con le route vecchie che fanno:
+// import { SpeseLegendModel } from "../models/spese-legend.model.js";
+export const SpeseLegendModel = () => SpeseLegend;

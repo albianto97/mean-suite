@@ -33,3 +33,7 @@ export const SpeseMovement = makeProjectModel("spese", "movements", schemaDef);
 
 SpeseMovement.schema.index({ userId: 1, date: -1 });
 SpeseMovement.schema.index({ userId: 1, description: 1 });
+
+// Compatibilità con le route vecchie che fanno:
+// import { SpeseMovementModel } from "../models/spese-movement.model.js";
+export const SpeseMovementModel = () => SpeseMovement;
