@@ -1,32 +1,32 @@
 <section class="panel" *ngIf="loading">
-  <p>Caricamento viaggio...</p>
+    <p>Caricamento viaggio...</p>
 </section>
 
 <section class="panel error" *ngIf="errorMessage">
-  {{ errorMessage }}
+    {{ errorMessage }}
 </section>
 
 <section class="panel" *ngIf="!loading && trip as currentTrip">
-  <div class="head">
-    <div>
-      <p class="eyebrow">Dettaglio viaggio</p>
-      <h1>{{ currentTrip.answers.title }}</h1>
-      <p>
-        {{ currentTrip.answers.days }} giorni · {{ currentTrip.answers.destinationType }} ·
-        {{ currentTrip.answers.season }} · {{ currentTrip.answers.style }}
-      </p>
+    <div class="head">
+        <div>
+            <p class="eyebrow">Dettaglio viaggio</p>
+            <h1>{{ currentTrip.answers.title }}</h1>
+            <p>
+                {{ currentTrip.answers.days }} giorni · {{ currentTrip.answers.destinationType }} ·
+                {{ currentTrip.answers.season }} · {{ currentTrip.answers.style }}
+            </p>
+        </div>
+
+        <a [routerLink]="['/valigia', currentTrip._id, 'checklist']" class="primary">
+            Apri checklist
+        </a>
     </div>
 
-    <a [routerLink]="['/valigia', currentTrip._id, 'checklist']" class="primary">
-      Apri checklist
-    </a>
-  </div>
-
-  <div class="actions">
-    <button type="button" (click)="regenerate()" [disabled]="saving">Rigenera</button>
-    <button type="button" (click)="duplicate()" [disabled]="saving">Duplica</button>
-    <button type="button" class="danger" (click)="remove()" [disabled]="saving">Elimina</button>
-  </div>
+    <div class="actions">
+        <button type="button" (click)="regenerate()" [disabled]="saving">Rigenera</button>
+        <button type="button" (click)="duplicate()" [disabled]="saving">Duplica</button>
+        <button type="button" class="danger" (click)="remove()" [disabled]="saving">Elimina</button>
+    </div>
 </section>
 
 <section class="panel" *ngIf="!loading && trip">
@@ -49,9 +49,9 @@
         </div>
     </div>
 
-    <div class="actions">
+    <div class="actions save-row">
         <button type="button" (click)="saveItems()" [disabled]="saving">
-            Salva modifiche
+            {{ saving ? 'Salvataggio...' : 'Salva modifiche' }}
         </button>
     </div>
 </section>
