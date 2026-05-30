@@ -2,9 +2,13 @@ import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Subject, filter, switchMap, takeUntil } from 'rxjs';
+import { Subject, finalize, takeUntil } from 'rxjs';
 import { PackingItem, ValigiaTrip } from '../../../core/valigia/valigia.models';
 import { ValigiaApiService } from '../../../core/valigia/valigia-api.service';
+
+function unwrapTrip(response: { trip: ValigiaTrip } | ValigiaTrip | any): ValigiaTrip | undefined {
+  return response?.trip ?? response;
+}
 
 @Component({
   standalone: true,
@@ -25,29 +29,22 @@ export class ValigiaDetailComponent implements OnInit, OnDestroy {
   saving = false;
   newLabel = '';
   newQty = 1;
+  groupedItems: { category: string; items: PackingItem[] }[] = [];
 
   ngOnInit(): void {
-    this.route.paramMap
-      .pipe(
-        takeUntil(this.destroy$),
-        filter((params) => !!params.get('id')),
-        switchMap((params) => {
-          this.loading = true;
-          this.errorMessage = '';
-          return this.api.getTrip(params.get('id')!);
-        })
-      )
-      .subscribe({
-        next: ({ trip }) => {
-          this.trip = trip;
-          this.loading = false;
-        },
-        error: (err) => {
-          console.error('[valigia-detail] errore getTrip', err);
-          this.errorMessage = err?.error?.message || 'Errore durante il caricamento del viaggio.';
-          this.loading = false;
-        },
-      });
+    console.log('[valigia-detail] COMPONENTE GIUSTO CARICATO');
+
+    this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe((params) => {
+      const id = params.get('id');
+
+      if (!id) {
+        this.errorMessage = 'ID viaggio mancante.';
+        this.loading = false;
+        return;
+      }
+
+      this.load(id);
+    });
   }
 
   ngOnDestroy(): void {
@@ -55,23 +52,63 @@ export class ValigiaDetailComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  grouped() {
+  load(id: string): void {
+    this.loading = true;
+    this.errorMessage = '';
+    this.trip = undefined;
+
+    this.api
+      .getTrip(id)
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => {
+          this.loading = false;
+        })
+      )
+      .subscribe({
+        next: (response) => {
+          const trip = unwrapTrip(response);
+
+          if (!trip?._id || !trip?.answers) {
+            console.error('[valigia-detail] risposta non valida', response);
+            this.errorMessage = 'Risposta viaggio non valida dal backend.';
+            return;
+          }
+
+          this.trip = trip;
+          console.log('[valigia-detail] trip ricevuto', trip);
+        },
+        error: (err) => {
+          console.error('[valigia-detail] errore getTrip', err);
+          this.errorMessage = err?.error?.message || 'Errore durante il caricamento del viaggio.';
+        },
+      });
+  }
+
+  private refreshGroupedItems(): void {
     const groups = new Map<string, PackingItem[]>();
 
     for (const item of this.trip?.items || []) {
-      groups.set(item.category, [...(groups.get(item.category) || []), item]);
+      const category = item.category || 'extra';
+      groups.set(category, [...(groups.get(category) || []), item]);
     }
 
-    return Array.from(groups.entries()).map(([category, items]) => ({ category, items }));
+    this.groupedItems = Array.from(groups.entries()).map(([category, items]) => ({
+      category,
+      items,
+    }));
   }
 
   saveItems(): void {
     if (!this.trip || this.saving) return;
 
     this.saving = true;
+    this.errorMessage = '';
+
     this.api.updateItems(this.trip._id, this.trip.items).subscribe({
       next: ({ trip }) => {
         this.trip = trip;
+        this.refreshGroupedItems();
         this.saving = false;
       },
       error: (err) => {
@@ -85,9 +122,11 @@ export class ValigiaDetailComponent implements OnInit, OnDestroy {
   addItem(): void {
     if (!this.trip || !this.newLabel.trim()) return;
 
+    const label = this.newLabel.trim();
+
     this.trip.items.push({
-      key: this.newLabel.toLowerCase().trim().replace(/\s+/g, '-'),
-      label: this.newLabel.trim(),
+      key: label.toLowerCase().replace(/\s+/g, '-'),
+      label,
       qty: this.newQty || 1,
       category: 'extra',
       checked: false,
@@ -110,6 +149,8 @@ export class ValigiaDetailComponent implements OnInit, OnDestroy {
     if (!this.trip || this.saving) return;
 
     this.saving = true;
+    this.errorMessage = '';
+
     this.api.updateTrip(this.trip._id, { regenerate: true }).subscribe({
       next: ({ trip }) => {
         this.trip = trip;
@@ -127,6 +168,8 @@ export class ValigiaDetailComponent implements OnInit, OnDestroy {
     if (!this.trip || this.saving) return;
 
     this.saving = true;
+    this.errorMessage = '';
+
     this.api.duplicateTrip(this.trip._id).subscribe({
       next: ({ trip }) => this.router.navigate(['/valigia', trip._id]),
       error: (err) => {
@@ -141,6 +184,8 @@ export class ValigiaDetailComponent implements OnInit, OnDestroy {
     if (!this.trip || this.saving || !confirm('Eliminare questo viaggio?')) return;
 
     this.saving = true;
+    this.errorMessage = '';
+
     this.api.deleteTrip(this.trip._id).subscribe({
       next: () => this.router.navigate(['/valigia']),
       error: (err) => {

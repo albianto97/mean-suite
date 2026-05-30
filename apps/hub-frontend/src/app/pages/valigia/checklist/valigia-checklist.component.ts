@@ -1,9 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Subject, filter, switchMap, takeUntil } from 'rxjs';
+import { Subject, finalize, takeUntil } from 'rxjs';
 import { PackingItem, ValigiaTrip } from '../../../core/valigia/valigia.models';
 import { ValigiaApiService } from '../../../core/valigia/valigia-api.service';
+
+function unwrapTrip(response: { trip: ValigiaTrip } | ValigiaTrip | any): ValigiaTrip | undefined {
+  return response?.trip ?? response;
+}
 
 @Component({
   standalone: true,
@@ -20,35 +24,55 @@ export class ValigiaChecklistComponent implements OnInit, OnDestroy {
   trip?: ValigiaTrip;
   loading = false;
   errorMessage = '';
-  savingItemId: string | null = null;
 
   ngOnInit(): void {
-    this.route.paramMap
-      .pipe(
-        takeUntil(this.destroy$),
-        filter((params) => !!params.get('id')),
-        switchMap((params) => {
-          this.loading = true;
-          this.errorMessage = '';
-          return this.api.getTrip(params.get('id')!);
-        })
-      )
-      .subscribe({
-        next: ({ trip }) => {
-          this.trip = trip;
-          this.loading = false;
-        },
-        error: (err) => {
-          console.error('[valigia-checklist] errore getTrip', err);
-          this.errorMessage = err?.error?.message || 'Errore durante il caricamento della checklist.';
-          this.loading = false;
-        },
-      });
+    this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe((params) => {
+      const id = params.get('id');
+
+      if (!id) {
+        this.errorMessage = 'ID viaggio mancante.';
+        return;
+      }
+
+      this.load(id);
+    });
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  load(id: string): void {
+    this.loading = true;
+    this.errorMessage = '';
+    this.trip = undefined;
+
+    this.api
+      .getTrip(id)
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => {
+          this.loading = false;
+        })
+      )
+      .subscribe({
+        next: (response) => {
+          const trip = unwrapTrip(response);
+
+          if (!trip?._id || !trip?.answers) {
+            console.error('[valigia-checklist] risposta non valida', response);
+            this.errorMessage = 'Risposta viaggio non valida dal backend.';
+            return;
+          }
+
+          this.trip = trip;
+        },
+        error: (err) => {
+          console.error('[valigia-checklist] errore getTrip', err);
+          this.errorMessage = err?.error?.message || 'Errore durante il caricamento della checklist.';
+        },
+      });
   }
 
   checked(): number {
@@ -59,11 +83,12 @@ export class ValigiaChecklistComponent implements OnInit, OnDestroy {
     return this.trip?.items.length ? Math.round((this.checked() / this.trip.items.length) * 100) : 0;
   }
 
-  grouped() {
+  grouped(): { category: string; items: PackingItem[] }[] {
     const groups = new Map<string, PackingItem[]>();
 
     for (const item of this.trip?.items || []) {
-      groups.set(item.category, [...(groups.get(item.category) || []), item]);
+      const category = item.category || 'extra';
+      groups.set(category, [...(groups.get(category) || []), item]);
     }
 
     return Array.from(groups.entries()).map(([category, items]) => ({ category, items }));
@@ -73,17 +98,14 @@ export class ValigiaChecklistComponent implements OnInit, OnDestroy {
     if (!this.trip || !item._id) return;
 
     const checked = (event.target as HTMLInputElement).checked;
-    this.savingItemId = item._id;
 
     this.api.checkItem(this.trip._id, item._id, checked).subscribe({
       next: ({ trip }) => {
         this.trip = trip;
-        this.savingItemId = null;
       },
       error: (err) => {
         console.error('[valigia-checklist] errore checkItem', err);
-        this.errorMessage = err?.error?.message || 'Errore durante il salvataggio.';
-        this.savingItemId = null;
+        this.errorMessage = err?.error?.message || 'Errore durante il salvataggio della checklist.';
       },
     });
   }

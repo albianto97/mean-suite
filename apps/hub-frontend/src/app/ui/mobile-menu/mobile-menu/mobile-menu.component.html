@@ -1,12 +1,19 @@
 <div class="mobile-menu">
-    <button class="menu-btn" (click)="toggle()" aria-label="Apri menu">
+    <button
+            class="menu-btn"
+            type="button"
+            (click)="toggle()"
+            aria-label="Apri menu"
+    >
         ☰
     </button>
+
+    <div class="drawer-backdrop" *ngIf="open" (click)="close()"></div>
 
     <div class="drawer" *ngIf="open">
         <div class="drawer-head">
             <div class="drawer-title">{{ title }}</div>
-            <button class="close-btn" (click)="close()">×</button>
+            <button class="close-btn" type="button" (click)="close()">×</button>
         </div>
 
         <div class="drawer-links">
@@ -30,7 +37,7 @@
                 Admin utenti
             </a>
 
-            <button class="drawer-link logout" (click)="logout()">
+            <button class="drawer-link logout" type="button" (click)="logout()">
                 Logout
             </button>
         </div>

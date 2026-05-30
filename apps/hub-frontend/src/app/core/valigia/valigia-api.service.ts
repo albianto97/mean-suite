@@ -13,6 +13,11 @@ export class ValigiaApiService {
     Pragma: 'no-cache',
   });
 
+  private noCacheUrl(url: string): string {
+    const separator = url.includes('?') ? '&' : '?';
+    return `${url}${separator}_=${Date.now()}`;
+  }
+
   generateTrip(answers: TripAnswers): Observable<{ items: PackingItem[] }> {
     return this.http.post<{ items: PackingItem[] }>(`${this.baseUrl}/trips/generate`, answers);
   }
@@ -22,13 +27,13 @@ export class ValigiaApiService {
   }
 
   listTrips(): Observable<{ trips: ValigiaTrip[] }> {
-    return this.http.get<{ trips: ValigiaTrip[] }>(`${this.baseUrl}/trips`, {
+    return this.http.get<{ trips: ValigiaTrip[] }>(this.noCacheUrl(`${this.baseUrl}/trips`), {
       headers: this.noCacheHeaders,
     });
   }
 
-  getTrip(id: string): Observable<{ trip: ValigiaTrip }> {
-    return this.http.get<{ trip: ValigiaTrip }>(`${this.baseUrl}/trips/${id}`, {
+  getTrip(id: string): Observable<{ trip: ValigiaTrip } | ValigiaTrip> {
+    return this.http.get<{ trip: ValigiaTrip } | ValigiaTrip>(this.noCacheUrl(`${this.baseUrl}/trips/${id}`), {
       headers: this.noCacheHeaders,
     });
   }
