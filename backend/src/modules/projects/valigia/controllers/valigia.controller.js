@@ -93,7 +93,7 @@ export async function checkItem(req, res, next) {
 export async function duplicateTrip(req, res, next) {
   try {
     const source = await ValigiaTrip.findById(req.params.id).lean();
-    if (!source || String(source.userId) !== String(userId(req))) return res.status(404).json({ message: 'Viaggio non trovato' });
+    if (!assertOwner(source, req)) return res.status(404).json({ message: 'Viaggio non trovato' });
     const trip = await ValigiaTrip.create({
       userId: userId(req),
       answers: { ...source.answers, title: `${source.answers.title} - copia` },
