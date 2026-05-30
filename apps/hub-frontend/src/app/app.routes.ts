@@ -176,10 +176,6 @@ export const routes: Routes = [
       {
         path: 'rankings/advanced',
         loadComponent: () => import('./pages/pingpong/pingpong-rankings-advanced/pingpong-rankings-advanced.component').then(m => m.PingpongRankingsAdvancedComponent),
-      },
-      {
-        path: 'tournaments/:id',
-        loadComponent: () => import('./pages/pingpong/pingpong-tournament-detail/pingpong-tournament-detail.component').then(m => m.PingpongTournamentDetailComponent),
       }
     ],
   },
@@ -218,12 +214,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/valigia/wizard/valigia-wizard.component').then(m => m.ValigiaWizardComponent),
       },
       {
-        path: ':id',
-        loadComponent: () => import('./pages/valigia/detail/valigia-detail.component').then(m => m.ValigiaDetailComponent),
-      },
-      {
         path: ':id/checklist',
         loadComponent: () => import('./pages/valigia/checklist/valigia-checklist.component').then(m => m.ValigiaChecklistComponent),
+      },
+      {
+        path: ':id',
+        loadComponent: () => import('./pages/valigia/detail/valigia-detail.component').then(m => m.ValigiaDetailComponent),
       },
     ],
   },

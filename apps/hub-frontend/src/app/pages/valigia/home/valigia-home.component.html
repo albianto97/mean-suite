@@ -1,3 +1,5 @@
+<section class="empty" *ngIf="loading">Caricamento viaggi...</section>
+<section class="empty error" *ngIf="errorMessage">{{ errorMessage }}</section>
 <section class="hero">
   <div>
     <p class="eyebrow">Generatore intelligente</p>

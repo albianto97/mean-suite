@@ -1,11 +1,13 @@
-.shell {
-    min-height: 100vh;
-    background: #f6f7fb;
-    color: #172033;
+.valigia-shell {
+  min-height: 100vh;
+  background: #f6f7fb;
+  color: #172033;
 }
 
-.content-container {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 1.25rem;
+.valigia-content {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.25rem;
 }

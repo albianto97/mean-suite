@@ -1,12 +1,12 @@
-<div class="shell">
-    <app-topbar
-            [title]="project.label"
-            [subtitle]="'Generatore intelligente di checklist viaggio'"
-            [links]="links"
-            [project]="project"
-    ></app-topbar>
+<div class="shell valigia-shell">
+  <app-topbar
+    [title]="project.label"
+    [subtitle]="'Generatore intelligente di checklist viaggio'"
+    [links]="links"
+    [project]="project"
+  ></app-topbar>
 
-    <div class="content-container">
-        <router-outlet></router-outlet>
-    </div>
+  <main class="content-container valigia-content">
+    <router-outlet></router-outlet>
+  </main>
 </div>
