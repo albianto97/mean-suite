@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from '../../../middleware/auth.js';
+import { requireAuth } from '../../../../middleware/auth.js';
 const router=Router(); router.use(requireAuth);
 router.get('/expiry-alerts', async(req,res)=>{res.json({alerts:[], note:'Collega frigo_products filtrando expiryDate entro X giorni e lowStock.'})});
 router.get('/recipes/suggestions', async(req,res)=>{res.json({recipes:[{title:'Pasta svuota frigo', ingredients:['pasta','pomodoro'], score:0.7}], note:'Versione base: match ingredienti presenti con ricette statiche o future API.'})});

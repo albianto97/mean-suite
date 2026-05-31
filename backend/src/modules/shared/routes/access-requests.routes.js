@@ -5,6 +5,7 @@ import { requireAdmin } from "../../../middleware/admin.js";
 import { env } from "../../../config/env.js";
 import { User } from "../models/User.js";
 import { AccessRequest } from "../models/AccessRequest.js";
+import { notifyUser } from "../notifications/notifications.service.js";
 
 const router = express.Router();
 
@@ -80,6 +81,14 @@ router.post("/", requireAuth, async (req, res, next) => {
     const payload = { request: serializeRequest(request) };
     io?.to("admins").emit("access-request:created", payload);
 
+    const admins = await User.find({ role: "admin" }).select("_id").lean();
+    await Promise.all(admins.map(admin => notifyUser(admin._id, {
+      projectKey,
+      title: "Nuova richiesta accesso",
+      message: `${user.email} richiede accesso a ${projectKey}`,
+      meta: { type: "access-request", requestId: String(request._id), projectKey }
+    })));
+
     res.status(201).json(payload);
   } catch (e) {
     next(e);
@@ -140,6 +149,14 @@ router.patch("/:id/review", requireAuth, requireAdmin, async (req, res, next) =>
     const payload = { request: serializeRequest(request), user: updatedUser };
     io?.to("admins").emit("access-request:reviewed", payload);
     io?.to(`user:${String(request.user)}`).emit("access-request:reviewed", payload);
+    await notifyUser(request.user, {
+      projectKey: request.projectKey,
+      title: status === "approved" ? "Accesso approvato" : "Accesso non approvato",
+      message: status === "approved"
+        ? `Ora puoi accedere a ${request.projectKey}`
+        : `La richiesta per ${request.projectKey} è stata rifiutata`,
+      meta: { type: "access-request", requestId: String(request._id), status }
+    });
 
     res.json(payload);
   } catch (e) {

@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
-import { requireAuth } from '../../../middleware/auth.js';
-import { requireAdmin } from '../../../middleware/auth.js';
-import { SanremoActivity, SanremoEdition, SanremoRankingSnapshot, SanremoReaction } from './sanremo-social.model.js';
+import { requireAuth } from '../../../../middleware/auth.js';
+import { requireAdmin } from '../../../../middleware/auth.js';
+import { SanremoActivity, SanremoEdition, SanremoRankingSnapshot, SanremoReaction } from '../models/sanremo-social.model.js';
 
 const router = Router();
 const voteLimiter = rateLimit({ windowMs: 60_000, limit: 120 });

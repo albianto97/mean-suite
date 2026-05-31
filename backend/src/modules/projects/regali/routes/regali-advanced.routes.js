@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { requireAuth } from '../../../middleware/auth.js';
-import { RegaliEvent, RegaliPurchase, RegaliWishlist } from './regali-advanced.model.js';
+import { requireAuth } from '../../../../middleware/auth.js';
+import { RegaliEvent, RegaliPurchase, RegaliWishlist } from '../models/regali-advanced.model.js';
 const router=Router(); router.use(requireAuth);
 router.get('/events',async(req,res,next)=>{try{res.json({events:await RegaliEvent.find({userId:req.user.sub}).sort({date:1})})}catch(e){next(e)}});
 router.post('/events',async(req,res,next)=>{try{res.status(201).json({event:await RegaliEvent.create({...req.body,userId:req.user.sub})})}catch(e){next(e)}});

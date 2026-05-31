@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import multer from 'multer';
 import { parse } from 'csv-parse/sync';
-import { requireAuth } from '../../../middleware/auth.js';
-import { SpeseAccount, SpeseBudget, SpeseRecurring } from './spese-advanced.model.js';
+import { requireAuth } from '../../../../middleware/auth.js';
+import { SpeseAccount, SpeseBudget, SpeseRecurring } from '../models/spese-advanced.model.js';
 const router=Router(); const upload=multer({storage:multer.memoryStorage()}); router.use(requireAuth);
 router.get('/accounts',async(req,res,next)=>{try{res.json({accounts:await SpeseAccount.find({userId:req.user.sub,active:true})})}catch(e){next(e)}});
 router.post('/accounts',async(req,res,next)=>{try{res.status(201).json({account:await SpeseAccount.create({...req.body,userId:req.user.sub})})}catch(e){next(e)}});

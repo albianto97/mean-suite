@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { SpeseBudget } from './models/spese-budget.model.js';
+import { SpeseBudget } from './spese-budget.model.js';
 
 export { SpeseBudget };
 

@@ -19,11 +19,11 @@ import sanremoAdvancedRoutes from './modules/projects/sanremo/routes/sanremo-adv
 import notificationsRouter from './modules/shared/notifications/notifications.routes.js';
 import chatRouter from './modules/shared/chat/chat.routes.js';
 import accessRequestsRouter from './modules/shared/routes/access-requests.routes.js';
-import pingpongAdvancedRouter from './modules/projects/pingpong/pingpong-advanced.routes.js';
-import speseAdvancedRouter from './modules/projects/spese/spese-advanced.routes.js';
-import frigoAdvancedRouter from './modules/projects/frigo/frigo-advanced.routes.js';
-import regaliAdvancedRouter from './modules/projects/regali/regali-advanced.routes.js';
-import sanremoSocialRouter from './modules/projects/sanremo/sanremo-social.routes.js';
+import pingpongAdvancedRouter from './modules/projects/pingpong/routes/pingpong-advanced.routes.js';
+import speseAdvancedRouter from './modules/projects/spese/routes/spese-advanced.routes.js';
+import frigoAdvancedRouter from './modules/projects/frigo/routes/frigo-advanced.routes.js';
+import regaliAdvancedRouter from './modules/projects/regali/routes/regali-advanced.routes.js';
+import sanremoSocialRouter from './modules/projects/sanremo/routes/sanremo-social.routes.js';
 
 
 

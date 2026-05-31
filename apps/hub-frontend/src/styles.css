@@ -198,3 +198,6 @@ a{
     padding: 16px;
   }
 }
+
+/* Evita bande laterali su mobile quando una pagina contiene elementi troppo larghi. */
+html, body { overflow-x: hidden; }

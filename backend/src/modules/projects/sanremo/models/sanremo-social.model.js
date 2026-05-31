@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { SanremoEdition } from './models/sanremo-edition.model.js';
+import { SanremoEdition } from './sanremo-edition.model.js';
 
 export { SanremoEdition };
 

@@ -1,7 +1,7 @@
 import { Router } from 'express';
-import { requireAuth } from '../../../middleware/auth.js';
-import { requireAdmin } from '../../../middleware/auth.js';
-import { PingpongAdvancedStats, PingpongClub, PingpongSchedule } from './pingpong-advanced.model.js';
+import { requireAuth } from '../../../../middleware/auth.js';
+import { requireAdmin } from '../../../../middleware/auth.js';
+import { PingpongAdvancedStats, PingpongClub, PingpongSchedule } from '../models/pingpong-advanced.model.js';
 
 const router=Router(); router.use(requireAuth);
 router.get('/stats/:playerId', async(req,res,next)=>{try{res.json({stats: await PingpongAdvancedStats.findOne({playerId:req.params.playerId})})}catch(e){next(e)}});
