@@ -60,12 +60,13 @@ export function buildApp() {
   app.use("/api/pingpong", pingpongRouter);
   app.use("/api/spese", speseRoutes);
 
-  app.use('/api/valigia', (_req, res, next) => {
+  //tenrerlo?
+  /*app.use('/api/valigia', (_req, res, next) => {
     res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     res.set('Pragma', 'no-cache');
     res.set('Expires', '0');
     next();
-  });
+  });*/
   app.use('/api/valigia', valigiaRouter);
 
 
