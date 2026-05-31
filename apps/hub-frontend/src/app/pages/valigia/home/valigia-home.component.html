@@ -2,36 +2,24 @@
   <div>
     <p class="eyebrow">Generatore intelligente</p>
     <h1>Valigia</h1>
-    <p>Crea checklist personali. Puoi condividerle con un altro utente quando serve.</p>
+    <p>Crea checklist personali e condividile solo con gli utenti che scegli.</p>
   </div>
   <a routerLink="/valigia/new" class="primary">+ Nuovo viaggio</a>
 </section>
 
-<section class="panel error" *ngIf="errorMessage">
-  {{ errorMessage }}
-</section>
-
-<section class="panel" *ngIf="loading">
-  Caricamento viaggi...
-</section>
+<section class="panel error" *ngIf="errorMessage">{{ errorMessage }}</section>
+<section class="panel" *ngIf="loading">Caricamento valigie...</section>
 
 <section class="grid" *ngIf="!loading && trips.length; else empty">
   <article class="card" *ngFor="let trip of trips">
     <div class="card-head">
       <h2>{{ trip.answers.title }}</h2>
-      <span class="badge" [class.shared]="!isOwner(trip)">
-        {{ isOwner(trip) ? 'Personale' : 'Condivisa' }}
-      </span>
+      <span class="badge" *ngIf="isShared(trip)">Condivisa</span>
     </div>
-
     <p>{{ trip.answers.days }} giorni · {{ trip.answers.destinationType }} · {{ trip.answers.season }}</p>
-    <p class="small" *ngIf="isOwner(trip) && trip.sharedWith?.length">
-      Condivisa con {{ trip.sharedWith?.length }} utente/i
-    </p>
-
     <div class="progress"><span [style.width.%]="progress(trip)"></span></div>
     <p class="small">{{ checked(trip) }}/{{ trip.items.length }} oggetti preparati</p>
-
+    <p class="small" *ngIf="trip.sharedWith?.length">Condivisa con {{ trip.sharedWith?.length }} utenti</p>
     <div class="actions">
       <a [routerLink]="['/valigia', trip._id]">Dettaglio</a>
       <a [routerLink]="['/valigia', trip._id, 'checklist']">Checklist</a>

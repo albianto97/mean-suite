@@ -10,6 +10,8 @@ const PackingItemSchema = new mongoose.Schema(
     custom: { type: Boolean, default: false },
     suggestedBy: { type: [String], default: [] },
     notes: { type: String, default: '' },
+    weightGrams: { type: Number, min: 0, default: 0 },
+    volumeLiters: { type: Number, min: 0, default: 0 },
   },
   { _id: true }
 );
@@ -44,11 +46,12 @@ const TripAnswersSchema = new mongoose.Schema(
   { _id: false }
 );
 
-const SharedUserSchema = new mongoose.Schema(
+const SharedWithSchema = new mongoose.Schema(
   {
-    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     email: { type: String, required: true, trim: true, lowercase: true },
-    sharedAt: { type: Date, default: Date.now },
+    role: { type: String, enum: ['viewer', 'editor'], default: 'editor' },
+    addedAt: { type: Date, default: Date.now },
   },
   { _id: false }
 );
@@ -56,10 +59,10 @@ const SharedUserSchema = new mongoose.Schema(
 const ValigiaTripSchema = new mongoose.Schema(
   {
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    sharedWith: { type: [SharedUserSchema], default: [] },
     answers: { type: TripAnswersSchema, required: true },
     items: { type: [PackingItemSchema], default: [] },
     notes: { type: String, default: '' },
+    sharedWith: { type: [SharedWithSchema], default: [] },
   },
   { timestamps: true, collection: 'valigia_trips' }
 );

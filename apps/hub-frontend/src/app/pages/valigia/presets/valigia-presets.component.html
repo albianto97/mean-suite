@@ -1,0 +1,37 @@
+<section class="panel">
+  <p class="eyebrow">Valigia</p>
+  <h1>Preset</h1>
+  <p class="muted">Liste riutilizzabili per viaggi ricorrenti.</p>
+</section>
+
+<section class="panel error" *ngIf="errorMessage">{{ errorMessage }}</section>
+
+<section class="panel form">
+  <h2>Nuovo preset</h2>
+  <input [(ngModel)]="name" placeholder="Nome preset" />
+  <input [(ngModel)]="description" placeholder="Descrizione" />
+  <div class="row">
+    <input [(ngModel)]="itemLabel" placeholder="Oggetto da aggiungere" />
+    <button type="button" (click)="addItem()">Aggiungi oggetto</button>
+  </div>
+  <div class="draft-items" *ngIf="items.length">
+    <span *ngFor="let item of items">{{ item.label }} <button type="button" (click)="removeDraftItem(item)">×</button></span>
+  </div>
+  <button type="button" class="primary" (click)="create()" [disabled]="saving || !name.trim()">Crea preset</button>
+</section>
+
+<section class="grid" *ngIf="!loading; else loadingTpl">
+  <article class="card" *ngFor="let preset of presets">
+    <div class="card-head">
+      <h2>{{ preset.name }}</h2>
+      <span class="badge" *ngIf="preset.global">Globale</span>
+    </div>
+    <p class="muted">{{ preset.description || 'Nessuna descrizione' }}</p>
+    <p>{{ preset.items.length }} oggetti</p>
+    <button type="button" class="danger" *ngIf="!preset.global" (click)="deletePreset(preset)" [disabled]="saving">Elimina</button>
+  </article>
+</section>
+
+<ng-template #loadingTpl>
+  <section class="panel">Caricamento preset...</section>
+</ng-template>

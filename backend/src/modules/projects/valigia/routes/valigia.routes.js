@@ -2,15 +2,21 @@ import express from 'express';
 
 import {
   checkItem,
+  createPreset,
   createTrip,
+  deletePreset,
   deleteTrip,
   duplicateTrip,
+  exportTripJson,
   generateTrip,
+  getSettings,
   getTrip,
+  listPresets,
   listTrips,
   shareTrip,
   unshareTrip,
   updateItems,
+  updateSettings,
   updateTrip,
 } from '../controllers/valigia.controller.js';
 import { requireAuth, requireProjectAccess } from '../../../../middleware/auth.js';
@@ -31,8 +37,16 @@ router.put('/trips/:id', updateTrip);
 router.patch('/trips/:id/items', updateItems);
 router.patch('/trips/:id/check', checkItem);
 router.post('/trips/:id/duplicate', duplicateTrip);
+router.delete('/trips/:id', deleteTrip);
 router.post('/trips/:id/share', shareTrip);
 router.delete('/trips/:id/share/:userId', unshareTrip);
-router.delete('/trips/:id', deleteTrip);
+router.get('/trips/:id/export.json', exportTripJson);
+
+router.get('/settings', getSettings);
+router.put('/settings', updateSettings);
+
+router.get('/presets', listPresets);
+router.post('/presets', createPreset);
+router.delete('/presets/:id', deletePreset);
 
 export default router;

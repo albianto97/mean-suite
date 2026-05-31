@@ -5,6 +5,7 @@ export type Transport = 'auto' | 'treno' | 'aereo' | 'bus' | 'altro';
 export type LuggageType = 'carry_on' | 'stiva' | 'zaino' | 'grande';
 export type Accommodation = 'hotel' | 'casa' | 'campeggio' | 'altro';
 export type PackingStyle = 'essenziale' | 'standard' | 'abbondante';
+export type ShareRole = 'viewer' | 'editor';
 
 export type TripAnswers = {
   title: string;
@@ -31,21 +32,50 @@ export type PackingItem = {
   custom: boolean;
   suggestedBy?: string[];
   notes?: string;
+  weightGrams?: number;
+  volumeLiters?: number;
 };
 
-export type ValigiaSharedUser = {
+export type ValigiaShare = {
   userId: string;
   email: string;
-  sharedAt?: string;
+  role: ShareRole;
+  addedAt?: string;
+};
+
+export type ValigiaEstimate = {
+  weightGrams: number;
+  weightKg: number;
+  volumeLiters: number;
 };
 
 export type ValigiaTrip = {
   _id: string;
   userId: string;
-  sharedWith?: ValigiaSharedUser[];
   answers: TripAnswers;
   items: PackingItem[];
   notes?: string;
+  sharedWith?: ValigiaShare[];
   createdAt: string;
   updatedAt: string;
+};
+
+export type ValigiaSettings = {
+  _id?: string;
+  userId?: string;
+  defaultStyle: PackingStyle;
+  defaultLuggageType: LuggageType;
+  includeWeightEstimate: boolean;
+  reminderDaysBefore: number;
+};
+
+export type ValigiaPreset = {
+  _id: string;
+  userId?: string | null;
+  name: string;
+  description?: string;
+  global: boolean;
+  items: PackingItem[];
+  createdAt?: string;
+  updatedAt?: string;
 };

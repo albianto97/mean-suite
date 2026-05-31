@@ -1,5 +1,7 @@
 import mongoose from 'mongoose';
 import { ValigiaTrip } from '../models/valigiaTrip.model.js';
+import { ValigiaSettings } from '../models/valigiaSettings.model.js';
+import { ValigiaPreset } from '../models/valigiaPreset.model.js';
 import { generatePackingList } from '../services/packingRules.service.js';
 import { User } from '../../../shared/models/User.js';
 
@@ -7,56 +9,82 @@ function userId(req) {
   return req.user?.sub || req.user?._id || req.user?.id;
 }
 
-function normalizeId(id) {
-  return String(id || '');
+function asObjectId(id) {
+  return new mongoose.Types.ObjectId(String(id));
+}
+
+function isAdmin(req) {
+  return req.user?.role === 'admin';
 }
 
 function isOwner(trip, req) {
-  return Boolean(trip) && normalizeId(trip.userId) === normalizeId(userId(req));
+  return trip && String(trip.userId) === String(userId(req));
 }
 
-function isSharedWith(trip, req) {
-  const uid = normalizeId(userId(req));
-  return Boolean(trip?.sharedWith?.some((entry) => normalizeId(entry.userId) === uid));
+function sharedEntry(trip, req) {
+  return trip?.sharedWith?.find((entry) => String(entry.userId) === String(userId(req)));
 }
 
 function canRead(trip, req) {
+  return Boolean(trip && (isAdmin(req) || isOwner(trip, req) || sharedEntry(trip, req)));
+}
+
+function canEdit(trip, req) {
   if (!trip) return false;
-  if (req.user?.role === 'admin') return true;
-  return isOwner(trip, req) || isSharedWith(trip, req);
+  if (isAdmin(req) || isOwner(trip, req)) return true;
+  return sharedEntry(trip, req)?.role === 'editor';
 }
 
-function canWrite(trip, req) {
-  if (!trip) return false;
-  if (req.user?.role === 'admin') return true;
-  return isOwner(trip, req) || isSharedWith(trip, req);
+function canManage(trip, req) {
+  return Boolean(trip && (isAdmin(req) || isOwner(trip, req)));
 }
 
-function canManageSharing(trip, req) {
-  if (!trip) return false;
-  if (req.user?.role === 'admin') return true;
-  return isOwner(trip, req);
+function normalizeItem(item) {
+  return {
+    key: item.key,
+    label: item.label,
+    qty: Number(item.qty ?? 1),
+    category: item.category || 'extra',
+    checked: Boolean(item.checked),
+    custom: Boolean(item.custom),
+    suggestedBy: Array.isArray(item.suggestedBy) ? item.suggestedBy : [],
+    notes: item.notes || '',
+    weightGrams: Number(item.weightGrams || 0),
+    volumeLiters: Number(item.volumeLiters || 0),
+  };
 }
 
-function tripUserIds(trip) {
-  const ids = new Set();
-  if (trip?.userId) ids.add(normalizeId(trip.userId));
-  for (const entry of trip?.sharedWith || []) {
-    if (entry?.userId) ids.add(normalizeId(entry.userId));
-  }
-  return [...ids].filter(Boolean);
+function estimateTrip(trip) {
+  const totals = (trip.items || []).reduce(
+    (acc, item) => {
+      const qty = Number(item.qty || 0);
+      acc.weightGrams += Number(item.weightGrams || 0) * qty;
+      acc.volumeLiters += Number(item.volumeLiters || 0) * qty;
+      return acc;
+    },
+    { weightGrams: 0, volumeLiters: 0 }
+  );
+
+  return {
+    ...totals,
+    weightKg: Math.round((totals.weightGrams / 1000) * 10) / 10,
+    volumeLiters: Math.round(totals.volumeLiters * 10) / 10,
+  };
 }
 
-function emitToTripUsers(req, trip, eventName, payload) {
-  const io = req.app?.get('io');
+function emitTrip(req, trip, eventName, extra = {}) {
+  const io = req.app.get('io');
   if (!io || !trip) return;
 
-  for (const uid of tripUserIds(trip)) {
-    io.to(`user:${uid}`).emit(eventName, payload);
+  const payload = { trip, ...extra };
+  const recipients = new Set([String(trip.userId), ...(trip.sharedWith || []).map((entry) => String(entry.userId))]);
+
+  for (const id of recipients) {
+    io.to(`user:${id}`).emit(eventName, payload);
   }
 }
 
-async function findUserByUsernameOrEmail(identifier) {
+async function findShareUser(identifier) {
   const value = String(identifier || '').trim().toLowerCase();
   if (!value) return null;
 
@@ -64,22 +92,24 @@ async function findUserByUsernameOrEmail(identifier) {
     return User.findOne({ email: value }).select('_id email').lean();
   }
 
-  const escaped = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return User.findOne({ email: new RegExp(`^${escaped}@`, 'i') }).select('_id email').lean();
+  const users = await User.find({ email: new RegExp(`^${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}@`, 'i') })
+    .select('_id email')
+    .limit(2)
+    .lean();
+
+  return users.length === 1 ? users[0] : null;
 }
 
-function sharedUsers(trip) {
-  return (trip?.sharedWith || []).map((entry) => ({
-    userId: String(entry.userId),
-    email: entry.email,
-    sharedAt: entry.sharedAt,
-  }));
+async function loadAuthorizedTrip(req, permission = 'read') {
+  const trip = await ValigiaTrip.findById(req.params.id);
+  const allowed = permission === 'manage' ? canManage(trip, req) : permission === 'edit' ? canEdit(trip, req) : canRead(trip, req);
+  return allowed ? trip : null;
 }
 
 export async function generateTrip(req, res, next) {
   try {
-    const items = generatePackingList(req.body);
-    res.json({ items });
+    const items = generatePackingList(req.body).map(normalizeItem);
+    res.json({ items, estimate: estimateTrip({ items }) });
   } catch (err) {
     next(err);
   }
@@ -87,18 +117,17 @@ export async function generateTrip(req, res, next) {
 
 export async function createTrip(req, res, next) {
   try {
-    const answers = req.body;
-    const items = generatePackingList(answers);
-    const trip = await ValigiaTrip.create({
-      userId: userId(req),
-      sharedWith: [],
-      answers,
-      items,
-      notes: req.body.notes || '',
-    });
+    const settings = await ValigiaSettings.findOne({ userId: userId(req) }).lean();
+    const answers = {
+      ...req.body,
+      style: req.body.style || settings?.defaultStyle || 'standard',
+      luggageType: req.body.luggageType || settings?.defaultLuggageType || 'grande',
+    };
+    const items = generatePackingList(answers).map(normalizeItem);
+    const trip = await ValigiaTrip.create({ userId: userId(req), answers, items, notes: req.body.notes || '' });
 
-    emitToTripUsers(req, trip, 'valigia:trip-created', { trip });
-    res.status(201).json({ trip });
+    emitTrip(req, trip.toObject(), 'valigia:trip-created');
+    res.status(201).json({ trip, estimate: estimateTrip(trip) });
   } catch (err) {
     next(err);
   }
@@ -106,18 +135,11 @@ export async function createTrip(req, res, next) {
 
 export async function listTrips(req, res, next) {
   try {
-    const uid = userId(req);
-    const filter =
-      req.user?.role === 'admin'
-        ? {}
-        : {
-            $or: [
-              { userId: uid },
-              { 'sharedWith.userId': new mongoose.Types.ObjectId(uid) },
-            ],
-          };
+    const id = asObjectId(userId(req));
+    const trips = await ValigiaTrip.find({ $or: [{ userId: id }, { 'sharedWith.userId': id }] })
+      .sort({ updatedAt: -1 })
+      .lean();
 
-    const trips = await ValigiaTrip.find(filter).sort({ updatedAt: -1, createdAt: -1 }).lean();
     res.json({ trips });
   } catch (err) {
     next(err);
@@ -126,9 +148,9 @@ export async function listTrips(req, res, next) {
 
 export async function getTrip(req, res, next) {
   try {
-    const trip = await ValigiaTrip.findById(req.params.id);
-    if (!canRead(trip, req)) return res.status(404).json({ message: 'Viaggio non trovato' });
-    res.json({ trip });
+    const trip = await loadAuthorizedTrip(req, 'read');
+    if (!trip) return res.status(404).json({ message: 'Viaggio non trovato' });
+    res.json({ trip, estimate: estimateTrip(trip) });
   } catch (err) {
     next(err);
   }
@@ -136,17 +158,16 @@ export async function getTrip(req, res, next) {
 
 export async function updateTrip(req, res, next) {
   try {
-    const trip = await ValigiaTrip.findById(req.params.id);
-    if (!canWrite(trip, req)) return res.status(404).json({ message: 'Viaggio non trovato' });
+    const trip = await loadAuthorizedTrip(req, 'edit');
+    if (!trip) return res.status(404).json({ message: 'Viaggio non trovato' });
 
     if (req.body.answers) trip.answers = req.body.answers;
     if (typeof req.body.notes === 'string') trip.notes = req.body.notes;
-    if (req.body.regenerate) trip.items = generatePackingList(trip.answers);
+    if (req.body.regenerate) trip.items = generatePackingList(trip.answers).map(normalizeItem);
 
     await trip.save();
-
-    emitToTripUsers(req, trip, 'valigia:trip-updated', { trip });
-    res.json({ trip });
+    emitTrip(req, trip.toObject(), 'valigia:trip-updated');
+    res.json({ trip, estimate: estimateTrip(trip) });
   } catch (err) {
     next(err);
   }
@@ -154,14 +175,14 @@ export async function updateTrip(req, res, next) {
 
 export async function updateItems(req, res, next) {
   try {
-    const trip = await ValigiaTrip.findById(req.params.id);
-    if (!canWrite(trip, req)) return res.status(404).json({ message: 'Viaggio non trovato' });
+    const trip = await loadAuthorizedTrip(req, 'edit');
+    if (!trip) return res.status(404).json({ message: 'Viaggio non trovato' });
 
-    trip.items = Array.isArray(req.body.items) ? req.body.items : trip.items;
+    trip.items = Array.isArray(req.body.items) ? req.body.items.map(normalizeItem) : trip.items;
     await trip.save();
 
-    emitToTripUsers(req, trip, 'valigia:trip-updated', { trip });
-    res.json({ trip });
+    emitTrip(req, trip.toObject(), 'valigia:trip-updated');
+    res.json({ trip, estimate: estimateTrip(trip) });
   } catch (err) {
     next(err);
   }
@@ -169,8 +190,8 @@ export async function updateItems(req, res, next) {
 
 export async function checkItem(req, res, next) {
   try {
-    const trip = await ValigiaTrip.findById(req.params.id);
-    if (!canWrite(trip, req)) return res.status(404).json({ message: 'Viaggio non trovato' });
+    const trip = await loadAuthorizedTrip(req, 'edit');
+    if (!trip) return res.status(404).json({ message: 'Viaggio non trovato' });
 
     const item = trip.items.id(req.body.itemId);
     if (!item) return res.status(404).json({ message: 'Oggetto non trovato' });
@@ -178,8 +199,8 @@ export async function checkItem(req, res, next) {
     item.checked = Boolean(req.body.checked);
     await trip.save();
 
-    emitToTripUsers(req, trip, 'valigia:trip-updated', { trip });
-    res.json({ trip });
+    emitTrip(req, trip.toObject(), 'valigia:trip-updated');
+    res.json({ trip, estimate: estimateTrip(trip) });
   } catch (err) {
     next(err);
   }
@@ -187,19 +208,18 @@ export async function checkItem(req, res, next) {
 
 export async function duplicateTrip(req, res, next) {
   try {
-    const source = await ValigiaTrip.findById(req.params.id).lean();
-    if (!canRead(source, req)) return res.status(404).json({ message: 'Viaggio non trovato' });
+    const source = await loadAuthorizedTrip(req, 'read');
+    if (!source) return res.status(404).json({ message: 'Viaggio non trovato' });
 
     const trip = await ValigiaTrip.create({
       userId: userId(req),
-      sharedWith: [],
-      answers: { ...source.answers, title: `${source.answers.title} - copia` },
-      items: source.items.map(({ _id, ...item }) => ({ ...item, checked: false })),
+      answers: { ...(typeof source.answers.toObject === 'function' ? source.answers.toObject() : source.answers), title: `${source.answers.title} - copia` },
+      items: source.items.map((item) => ({ ...normalizeItem(item), checked: false })),
       notes: source.notes || '',
     });
 
-    emitToTripUsers(req, trip, 'valigia:trip-duplicated', { trip });
-    res.status(201).json({ trip });
+    emitTrip(req, trip.toObject(), 'valigia:trip-created');
+    res.status(201).json({ trip, estimate: estimateTrip(trip) });
   } catch (err) {
     next(err);
   }
@@ -207,21 +227,13 @@ export async function duplicateTrip(req, res, next) {
 
 export async function deleteTrip(req, res, next) {
   try {
-    const trip = await ValigiaTrip.findById(req.params.id);
-    if (!canManageSharing(trip, req)) {
-      return res.status(403).json({ message: 'Solo il proprietario può eliminare questo viaggio.' });
-    }
+    const trip = await loadAuthorizedTrip(req, 'manage');
+    if (!trip) return res.status(404).json({ message: 'Viaggio non trovato' });
 
-    const tripId = String(trip._id);
-    const recipients = tripUserIds(trip);
-    const io = req.app?.get('io');
-
+    const deleted = trip.toObject();
     await trip.deleteOne();
 
-    if (io) {
-      for (const uid of recipients) io.to(`user:${uid}`).emit('valigia:trip-deleted', { tripId });
-    }
-
+    emitTrip(req, deleted, 'valigia:trip-deleted', { tripId: String(deleted._id) });
     res.json({ ok: true });
   } catch (err) {
     next(err);
@@ -230,25 +242,25 @@ export async function deleteTrip(req, res, next) {
 
 export async function shareTrip(req, res, next) {
   try {
-    const trip = await ValigiaTrip.findById(req.params.id);
-    if (!canManageSharing(trip, req)) {
-      return res.status(403).json({ message: 'Solo il proprietario può condividere questo viaggio.' });
+    const trip = await loadAuthorizedTrip(req, 'manage');
+    if (!trip) return res.status(404).json({ message: 'Viaggio non trovato' });
+
+    const target = await findShareUser(req.body.identifier || req.body.email || req.body.username);
+    if (!target) return res.status(404).json({ message: 'Utente non trovato. Usa email completa o username univoco.' });
+    if (String(target._id) === String(trip.userId)) return res.status(400).json({ message: 'La valigia è già tua.' });
+
+    const role = req.body.role === 'viewer' ? 'viewer' : 'editor';
+    const existing = trip.sharedWith.find((entry) => String(entry.userId) === String(target._id));
+    if (existing) {
+      existing.role = role;
+      existing.email = target.email;
+    } else {
+      trip.sharedWith.push({ userId: target._id, email: target.email, role });
     }
 
-    const target = await findUserByUsernameOrEmail(req.body.username || req.body.email || req.body.identifier);
-    if (!target) return res.status(404).json({ message: 'Utente non trovato.' });
-    if (normalizeId(target._id) === normalizeId(trip.userId)) {
-      return res.status(400).json({ message: 'Il proprietario ha già accesso al viaggio.' });
-    }
-
-    const alreadyShared = trip.sharedWith.some((entry) => normalizeId(entry.userId) === normalizeId(target._id));
-    if (!alreadyShared) {
-      trip.sharedWith.push({ userId: target._id, email: target.email });
-      await trip.save();
-    }
-
-    emitToTripUsers(req, trip, 'valigia:trip-shared', { trip, sharedWith: sharedUsers(trip) });
-    res.json({ trip, sharedWith: sharedUsers(trip) });
+    await trip.save();
+    emitTrip(req, trip.toObject(), 'valigia:trip-shared', { sharedWith: target.email });
+    res.json({ trip });
   } catch (err) {
     next(err);
   }
@@ -256,20 +268,99 @@ export async function shareTrip(req, res, next) {
 
 export async function unshareTrip(req, res, next) {
   try {
-    const trip = await ValigiaTrip.findById(req.params.id);
-    if (!canManageSharing(trip, req)) {
-      return res.status(403).json({ message: 'Solo il proprietario può rimuovere una condivisione.' });
+    const trip = await loadAuthorizedTrip(req, 'manage');
+    if (!trip) return res.status(404).json({ message: 'Viaggio non trovato' });
+
+    const targetId = String(req.params.userId || '');
+    trip.sharedWith = trip.sharedWith.filter((entry) => String(entry.userId) !== targetId);
+
+    await trip.save();
+    emitTrip(req, trip.toObject(), 'valigia:trip-shared');
+    res.json({ trip });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getSettings(req, res, next) {
+  try {
+    const settings = await ValigiaSettings.findOneAndUpdate(
+      { userId: userId(req) },
+      { $setOnInsert: { userId: userId(req) } },
+      { new: true, upsert: true }
+    ).lean();
+    res.json({ settings });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function updateSettings(req, res, next) {
+  try {
+    const payload = {
+      defaultStyle: req.body.defaultStyle,
+      defaultLuggageType: req.body.defaultLuggageType,
+      includeWeightEstimate: Boolean(req.body.includeWeightEstimate),
+      reminderDaysBefore: Number(req.body.reminderDaysBefore ?? 2),
+    };
+    const settings = await ValigiaSettings.findOneAndUpdate({ userId: userId(req) }, payload, {
+      new: true,
+      upsert: true,
+      runValidators: true,
+    }).lean();
+    res.json({ settings });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listPresets(req, res, next) {
+  try {
+    const presets = await ValigiaPreset.find({ $or: [{ global: true }, { userId: userId(req) }] })
+      .sort({ global: -1, name: 1 })
+      .lean();
+    res.json({ presets });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function createPreset(req, res, next) {
+  try {
+    const preset = await ValigiaPreset.create({
+      userId: userId(req),
+      name: req.body.name,
+      description: req.body.description || '',
+      items: Array.isArray(req.body.items) ? req.body.items.map(normalizeItem) : [],
+    });
+    res.status(201).json({ preset });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function deletePreset(req, res, next) {
+  try {
+    const preset = await ValigiaPreset.findById(req.params.id);
+    if (!preset || (!isAdmin(req) && String(preset.userId) !== String(userId(req)))) {
+      return res.status(404).json({ message: 'Preset non trovato' });
     }
 
-    const targetId = normalizeId(req.params.userId);
-    trip.sharedWith = trip.sharedWith.filter((entry) => normalizeId(entry.userId) !== targetId);
-    await trip.save();
+    await preset.deleteOne();
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+}
 
-    const io = req.app?.get('io');
-    if (io && targetId) io.to(`user:${targetId}`).emit('valigia:trip-deleted', { tripId: String(trip._id) });
-    emitToTripUsers(req, trip, 'valigia:trip-shared', { trip, sharedWith: sharedUsers(trip) });
+export async function exportTripJson(req, res, next) {
+  try {
+    const trip = await loadAuthorizedTrip(req, 'read');
+    if (!trip) return res.status(404).json({ message: 'Viaggio non trovato' });
 
-    res.json({ trip, sharedWith: sharedUsers(trip) });
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Content-Disposition', `attachment; filename="valigia-${trip._id}.json"`);
+    res.json({ trip, estimate: estimateTrip(trip) });
   } catch (err) {
     next(err);
   }

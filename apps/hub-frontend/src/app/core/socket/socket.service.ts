@@ -7,188 +7,178 @@ type JoinedPayload = { projectKey: string };
 type ErrorMsg = { message: string; projectKey?: string };
 
 type UserPayload = {
-  sub: string;
-  email: string;
-  role: 'user' | 'admin' | string;
-  allowedProjects: string[];
+    sub: string;
+    email: string;
+    role: 'user' | 'admin' | string;
+    allowedProjects: string[];
 };
 
 type UserProjectsUpdatedPayload = {
-  user: UserPayload;
-  addedProjects: string[];
-  removedProjects: string[];
+    user: UserPayload;
+    addedProjects: string[];
+    removedProjects: string[];
 };
 
 type UserRoleUpdatedPayload = {
-  user: UserPayload;
-  role: 'user' | 'admin' | string;
+    user: UserPayload;
+    role: 'user' | 'admin' | string;
 };
 
 type FrigoProductPayload = {
-  product: any;
+    product: any;
 };
 
 type FrigoProductDeletedPayload = {
-  productId: string;
+    productId: string;
 };
+
 
 type ValigiaTripPayload = {
-  trip: any;
-};
-
-type ValigiaTripDeletedPayload = {
-  tripId: string;
-};
-
-type ValigiaTripSharedPayload = {
-  trip: any;
-  sharedWith?: any[];
+    trip: any;
+    tripId?: string;
+    sharedWith?: string;
 };
 
 @Injectable({ providedIn: 'root' })
 export class SocketService {
-  private tokenStore = inject(TokenStore);
-  private socket: Socket | null = null;
+    private tokenStore = inject(TokenStore);
+    private socket: Socket | null = null;
 
-  connect() {
-    if (this.socket) return;
+    connect() {
+        if (this.socket) return;
 
-    const token = this.tokenStore.get();
-    if (!token) return;
+        const token = this.tokenStore.get();
+        if (!token) return;
 
-    this.socket = io(environment.apiBaseUrl, {
-      transports: ['websocket'],
-      auth: { token },
-      withCredentials: true,
-      reconnection: true,
-      reconnectionAttempts: 5,
-      reconnectionDelay: 1000,
-      timeout: 8000,
-    });
+        this.socket = io(environment.apiBaseUrl, {
+            transports: ['websocket'],
+            auth: { token },
+            withCredentials: true,
+            reconnection: true,
+            reconnectionAttempts: 5,
+            reconnectionDelay: 1000,
+            timeout: 8000,
+        });
 
-    this.socket.on('connect', () => {
-      console.log('[socket] connected', this.socket?.id);
-    });
+        this.socket.on('connect', () => {
+            console.log('[socket] connected', this.socket?.id);
+        });
 
-    this.socket.on('disconnect', (reason) => {
-      console.log('[socket] disconnected', reason);
-    });
+        this.socket.on('disconnect', (reason) => {
+            console.log('[socket] disconnected', reason);
+        });
 
-    this.socket.on('connect_error', (error) => {
-      console.error('[socket] connect_error', error.message);
-    });
-  }
-
-  reconnectWithLatestToken() {
-    this.disconnect();
-    this.connect();
-  }
-
-  disconnect() {
-    this.socket?.disconnect();
-    this.socket = null;
-  }
-
-  joinProject(projectKey: string) {
-    this.connect();
-    this.socket?.emit('joinProject', projectKey);
-  }
-
-  leaveProject(projectKey: string) {
-    this.socket?.emit('leaveProject', projectKey);
-  }
-
-  onJoined(cb: (p: JoinedPayload) => void) {
-    this.connect();
-    this.socket?.on('joinedProject', cb);
-  }
-
-  onError(cb: (e: ErrorMsg) => void) {
-    this.connect();
-    this.socket?.on('errorMsg', cb);
-  }
-
-  onConnect(cb: () => void) {
-    this.connect();
-    this.socket?.on('connect', cb);
-  }
-
-  onDisconnect(cb: (reason: string) => void) {
-    this.connect();
-    this.socket?.on('disconnect', cb);
-  }
-
-  onUserProjectsUpdated(cb: (payload: UserProjectsUpdatedPayload) => void) {
-    this.connect();
-    this.socket?.on('user:projects-updated', cb);
-  }
-
-  onUserRoleUpdated(cb: (payload: UserRoleUpdatedPayload) => void) {
-    this.connect();
-    this.socket?.on('user:role-updated', cb);
-  }
-
-  onFrigoProductCreated(cb: (payload: FrigoProductPayload) => void) {
-    this.connect();
-    this.socket?.on('frigo:product-created', cb);
-  }
-
-  onFrigoProductUpdated(cb: (payload: FrigoProductPayload) => void) {
-    this.connect();
-    this.socket?.on('frigo:product-updated', cb);
-  }
-
-  onFrigoProductDeleted(cb: (payload: FrigoProductDeletedPayload) => void) {
-    this.connect();
-    this.socket?.on('frigo:product-deleted', cb);
-  }
-
-  onValigiaTripCreated(cb: (payload: ValigiaTripPayload) => void) {
-    this.connect();
-    this.socket?.on('valigia:trip-created', cb);
-  }
-
-  onValigiaTripDuplicated(cb: (payload: ValigiaTripPayload) => void) {
-    this.connect();
-    this.socket?.on('valigia:trip-duplicated', cb);
-  }
-
-  onValigiaTripUpdated(cb: (payload: ValigiaTripPayload) => void) {
-    this.connect();
-    this.socket?.on('valigia:trip-updated', cb);
-  }
-
-  onValigiaTripDeleted(cb: (payload: ValigiaTripDeletedPayload) => void) {
-    this.connect();
-    this.socket?.on('valigia:trip-deleted', cb);
-  }
-
-  onValigiaTripShared(cb: (payload: ValigiaTripSharedPayload) => void) {
-    this.connect();
-    this.socket?.on('valigia:trip-shared', cb);
-  }
-
-  ping() {
-    this.connect();
-    this.socket?.emit('ping');
-  }
-
-  onPong(cb: (p: any) => void) {
-    this.connect();
-    this.socket?.on('pong', cb);
-  }
-
-  on(eventName: string, handler: (...args: any[]) => void): void {
-    this.connect();
-    this.socket?.on(eventName, handler);
-  }
-
-  off(eventName: string, handler?: (...args: any[]) => void): void {
-    if (handler) {
-      this.socket?.off(eventName, handler);
-      return;
+        this.socket.on('connect_error', (error) => {
+            console.error('[socket] connect_error', error.message);
+        });
     }
 
-    this.socket?.off(eventName);
-  }
+    reconnectWithLatestToken() {
+        this.disconnect();
+        this.connect();
+    }
+
+    disconnect() {
+        this.socket?.disconnect();
+        this.socket = null;
+    }
+
+    joinProject(projectKey: string) {
+        this.connect();
+        this.socket?.emit('joinProject', projectKey);
+    }
+
+    leaveProject(projectKey: string) {
+        this.socket?.emit('leaveProject', projectKey);
+    }
+
+    onJoined(cb: (p: JoinedPayload) => void) {
+        this.connect();
+        this.socket?.on('joinedProject', cb);
+    }
+
+    onError(cb: (e: ErrorMsg) => void) {
+        this.connect();
+        this.socket?.on('errorMsg', cb);
+    }
+
+    onConnect(cb: () => void) {
+        this.connect();
+        this.socket?.on('connect', cb);
+    }
+
+    onDisconnect(cb: (reason: string) => void) {
+        this.connect();
+        this.socket?.on('disconnect', cb);
+    }
+
+    onUserProjectsUpdated(cb: (payload: UserProjectsUpdatedPayload) => void) {
+        this.connect();
+        this.socket?.on('user:projects-updated', cb);
+    }
+
+    onUserRoleUpdated(cb: (payload: UserRoleUpdatedPayload) => void) {
+        this.connect();
+        this.socket?.on('user:role-updated', cb);
+    }
+
+    onFrigoProductCreated(cb: (payload: FrigoProductPayload) => void) {
+        this.connect();
+        this.socket?.on('frigo:product-created', cb);
+    }
+
+    onFrigoProductUpdated(cb: (payload: FrigoProductPayload) => void) {
+        this.connect();
+        this.socket?.on('frigo:product-updated', cb);
+    }
+
+    onFrigoProductDeleted(cb: (payload: FrigoProductDeletedPayload) => void) {
+        this.connect();
+        this.socket?.on('frigo:product-deleted', cb);
+    }
+
+
+    onValigiaTripCreated(cb: (payload: ValigiaTripPayload) => void) {
+        this.connect();
+        this.socket?.on('valigia:trip-created', cb);
+    }
+
+    onValigiaTripUpdated(cb: (payload: ValigiaTripPayload) => void) {
+        this.connect();
+        this.socket?.on('valigia:trip-updated', cb);
+    }
+
+    onValigiaTripDeleted(cb: (payload: ValigiaTripPayload) => void) {
+        this.connect();
+        this.socket?.on('valigia:trip-deleted', cb);
+    }
+
+    onValigiaTripShared(cb: (payload: ValigiaTripPayload) => void) {
+        this.connect();
+        this.socket?.on('valigia:trip-shared', cb);
+    }
+
+    ping() {
+        this.connect();
+        this.socket?.emit('ping');
+    }
+
+    onPong(cb: (p: any) => void) {
+        this.connect();
+        this.socket?.on('pong', cb);
+    }
+
+    on(eventName: string, handler: (...args: any[]) => void): void {
+        this.connect();
+        this.socket?.on(eventName, handler);
+    }
+
+    off(eventName: string, handler?: (...args: any[]) => void): void {
+        if (handler) {
+            this.socket?.off(eventName, handler);
+            return;
+        }
+
+        this.socket?.off(eventName);
+    }
 }

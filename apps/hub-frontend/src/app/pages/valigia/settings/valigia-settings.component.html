@@ -1,0 +1,42 @@
+<section class="panel">
+  <p class="eyebrow">Valigia</p>
+  <h1>Impostazioni</h1>
+  <p class="muted">Preferenze usate come default nei nuovi viaggi.</p>
+</section>
+
+<section class="panel" *ngIf="loading">Caricamento...</section>
+<section class="panel error" *ngIf="errorMessage">{{ errorMessage }}</section>
+<section class="panel success" *ngIf="message">{{ message }}</section>
+
+<section class="panel form" *ngIf="settings">
+  <label>
+    Stile default
+    <select [(ngModel)]="settings.defaultStyle">
+      <option value="essenziale">Essenziale</option>
+      <option value="standard">Standard</option>
+      <option value="abbondante">Abbondante</option>
+    </select>
+  </label>
+
+  <label>
+    Bagaglio default
+    <select [(ngModel)]="settings.defaultLuggageType">
+      <option value="carry_on">Bagaglio a mano</option>
+      <option value="stiva">Stiva</option>
+      <option value="zaino">Zaino</option>
+      <option value="grande">Valigia grande</option>
+    </select>
+  </label>
+
+  <label>
+    Reminder giorni prima
+    <input type="number" min="0" max="30" [(ngModel)]="settings.reminderDaysBefore" />
+  </label>
+
+  <label class="check">
+    <input type="checkbox" [(ngModel)]="settings.includeWeightEstimate" />
+    Mostra stima peso/ingombro
+  </label>
+
+  <button type="button" (click)="save()" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva impostazioni' }}</button>
+</section>
