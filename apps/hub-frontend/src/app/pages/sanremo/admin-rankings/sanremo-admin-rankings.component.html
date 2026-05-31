@@ -1,0 +1,15 @@
+<section class="page panel">
+  <h1>Admin Classifiche</h1>
+
+  <label>
+    Anno
+    <input type="number" [(ngModel)]="editionYear" />
+  </label>
+
+  <button type="button" (click)="downloadCsv()" [disabled]="downloading">
+    {{ downloading ? 'Esportazione...' : 'Esporta classifica finale CSV' }}
+  </button>
+
+  <p *ngIf="message">{{ message }}</p>
+  <p>Per creare snapshot automatici collega la chiusura serata alla route backend <code>/admin/rankings/snapshot</code>.</p>
+</section>

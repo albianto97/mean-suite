@@ -1,0 +1,36 @@
+<section class="panel error" *ngIf="errorMessage">
+  {{ errorMessage }}
+</section>
+
+<section class="panel" *ngIf="night">
+  <p class="eyebrow">Serata {{ night.number }}</p>
+  <h1>{{ night.title }}</h1>
+  <p>Stato: <b>{{ night.status }}</b></p>
+</section>
+
+<section class="artist" *ngFor="let artist of night?.artists">
+  <div>
+    <h2>{{ artist.name }}</h2>
+    <p>{{ artist.song }}</p>
+  </div>
+
+  <div class="votes">
+    <div class="vote-row" *ngFor="let category of night?.categories">
+      <label>{{ label(category) }}</label>
+      <input
+        type="number"
+        min="1"
+        max="10"
+        [(ngModel)]="values[artist._id + ':' + category]"
+        [disabled]="night?.status !== 'open'"
+      />
+      <button
+        type="button"
+        (click)="save(artist._id, category)"
+        [disabled]="night?.status !== 'open' || savingKey === artist._id + ':' + category"
+      >
+        Salva
+      </button>
+    </div>
+  </div>
+</section>

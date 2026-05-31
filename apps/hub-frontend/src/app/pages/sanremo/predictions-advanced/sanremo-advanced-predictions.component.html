@@ -1,0 +1,8 @@
+<section class="page">
+  <h1>Previsioni Sanremo</h1>
+  <label>Anno <input type="number" [(ngModel)]="editionYear" (change)="load()"></label>
+  <label>ID vincitore previsto <input [(ngModel)]="prediction.winnerArtistId"></label>
+  <label>Top 5 prevista, ID separati da virgola <input [ngModel]="prediction.top5.join(',')" (ngModelChange)="updateTop5($event)"></label>
+  <button (click)="save()">Salva previsione</button>
+  <p *ngIf="saved">Previsione salvata.</p>
+</section>

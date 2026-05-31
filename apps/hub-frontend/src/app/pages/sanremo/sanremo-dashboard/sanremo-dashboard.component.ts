@@ -1,11 +1,32 @@
-import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { SanremoApiService } from '../../../core/sanremo/sanremo-api.service';
+import { SanremoNight } from '../../../core/sanremo/sanremo.models';
 
 @Component({
   selector: 'app-sanremo-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './sanremo-dashboard.component.html',
   styleUrls: ['./sanremo-dashboard.component.css'],
 })
-export class SanremoDashboardComponent {}
+export class SanremoDashboardComponent implements OnInit {
+  private readonly api = inject(SanremoApiService);
+
+  nights: SanremoNight[] = [];
+  dashboard: any;
+  errorMessage = '';
+
+  ngOnInit(): void {
+    this.api.listNights().subscribe({
+      next: (r) => (this.nights = r.nights),
+      error: (err) => (this.errorMessage = err?.error?.message || 'Errore caricamento serate.'),
+    });
+
+    this.api.dashboard().subscribe({
+      next: (r) => (this.dashboard = r),
+      error: () => {},
+    });
+  }
+}

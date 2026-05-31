@@ -1,0 +1,6 @@
+<section class="page">
+  <h1>Classifiche avanzate</h1>
+  <label>Anno <input type="number" [(ngModel)]="editionYear" (change)="load()"></label>
+  <app-sanremo-ranking-table *ngIf="snapshot" [rows]="snapshot.ranking"></app-sanremo-ranking-table>
+  <p *ngIf="!snapshot">Nessuno snapshot classifica disponibile.</p>
+</section>

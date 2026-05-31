@@ -1,0 +1,13 @@
+.shell {
+  min-height: 100vh;
+  background: #f6f7fb;
+  color: #172033;
+}
+
+.content-container {
+  position: relative;
+  z-index: 1;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.25rem;
+}

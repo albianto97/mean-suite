@@ -1,0 +1,62 @@
+<section class="panel">
+  <h1>Admin Sanremo</h1>
+  <button type="button" (click)="init()">Inizializza serate</button>
+</section>
+
+<section class="panel">
+  <h2>Serate</h2>
+
+  <div class="row" *ngFor="let night of nights">
+    <b>{{ night.title }}</b>
+
+    <select [(ngModel)]="night.status">
+      <option value="closed">closed</option>
+      <option value="open">open</option>
+      <option value="readonly">readonly</option>
+    </select>
+
+    <label>
+      <input type="checkbox" [(ngModel)]="night.rankingsVisible" />
+      classifiche visibili
+    </label>
+
+    <button type="button" (click)="saveNight(night)">Salva</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Cantanti</h2>
+
+  <div class="row">
+    <input [(ngModel)]="form.name" placeholder="Nome" />
+    <input [(ngModel)]="form.song" placeholder="Brano" />
+    <input [(ngModel)]="nightsText" placeholder="Serate es. 1,2,5" />
+    <button type="button" (click)="createArtist()">Aggiungi</button>
+  </div>
+
+  <table>
+    <tr>
+      <th>Nome</th>
+      <th>Brano</th>
+      <th>Serate</th>
+      <th>Attivo</th>
+      <th></th>
+    </tr>
+
+    <tr *ngFor="let artist of artists">
+      <td><input [(ngModel)]="artist.name" /></td>
+      <td><input [(ngModel)]="artist.song" /></td>
+      <td>
+        <input
+          [ngModel]="artist.nights.join(',')"
+          (ngModelChange)="artist.nights = parseNights($event)"
+        />
+      </td>
+      <td><input type="checkbox" [(ngModel)]="artist.active" /></td>
+      <td>
+        <button type="button" (click)="updateArtist(artist)">Salva</button>
+        <button type="button" class="danger" (click)="deleteArtist(artist)">Elimina</button>
+      </td>
+    </tr>
+  </table>
+</section>

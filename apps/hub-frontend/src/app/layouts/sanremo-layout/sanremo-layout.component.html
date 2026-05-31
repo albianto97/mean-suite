@@ -1,12 +1,12 @@
 <div class="shell">
-    <app-topbar
-            [title]="project.label"
-            [subtitle]="'Area dedicata'"
-            [links]="links"
-            [project]="project"
-    ></app-topbar>
+  <app-topbar
+    [title]="project.label"
+    [subtitle]="'Festival, voti, previsioni e classifiche'"
+    [links]="links.concat(adminLinks)"
+    [project]="project"
+  ></app-topbar>
 
-    <div class="content-container">
-        <router-outlet></router-outlet>
-    </div>
+  <div class="content-container">
+    <router-outlet></router-outlet>
+  </div>
 </div>

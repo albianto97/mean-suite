@@ -43,6 +43,45 @@ export const routes: Routes = [
         path: 'dashboard',
         loadComponent: () => import('./pages/sanremo/sanremo-dashboard/sanremo-dashboard.component').then(m => m.SanremoDashboardComponent),
       },
+      {
+        path: 'serate/:number',
+        loadComponent: () => import('./pages/sanremo/sanremo-night/sanremo-night.component').then(m => m.SanremoNightComponent),
+      },
+      {
+        path: 'classifiche',
+        loadComponent: () => import('./pages/sanremo/sanremo-rankings/sanremo-rankings.component').then(m => m.SanremoRankingsComponent),
+      },
+      {
+        path: 'previsioni',
+        loadComponent: () => import('./pages/sanremo/sanremo-predictions/sanremo-predictions.component').then(m => m.SanremoPredictionsComponent),
+      },
+      {
+        path: 'previsioni-advanced',
+        loadComponent: () => import('./pages/sanremo/predictions-advanced/sanremo-advanced-predictions.component').then(m => m.SanremoAdvancedPredictionsComponent),
+      },
+      {
+        path: 'dashboard-advanced',
+        loadComponent: () => import('./pages/sanremo/dashboard-advanced/sanremo-dashboard-advanced.component').then(m => m.SanremoDashboardAdvancedComponent),
+      },
+      {
+        path: 'classifiche-advanced',
+        loadComponent: () => import('./pages/sanremo/rankings-advanced/sanremo-rankings-advanced.component').then(m => m.SanremoRankingsAdvancedComponent),
+      },
+      {
+        path: 'admin',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./pages/sanremo/sanremo-admin/sanremo-admin.component').then(m => m.SanremoAdminComponent),
+      },
+      {
+        path: 'admin/edizioni',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./pages/sanremo/admin-editions/sanremo-admin-editions.component').then(m => m.SanremoAdminEditionsComponent),
+      },
+      {
+        path: 'admin/classifiche',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./pages/sanremo/admin-rankings/sanremo-admin-rankings.component').then(m => m.SanremoAdminRankingsComponent),
+      },
     ],
   },
 
@@ -218,20 +257,12 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/valigia/wizard/valigia-wizard.component').then(m => m.ValigiaWizardComponent),
       },
       {
-        path: 'presets',
-        loadComponent: () => import('./pages/valigia/presets/valigia-presets.component').then(m => m.ValigiaPresetsComponent),
-      },
-      {
-        path: 'settings',
-        loadComponent: () => import('./pages/valigia/settings/valigia-settings.component').then(m => m.ValigiaSettingsComponent),
+        path: ':id',
+        loadComponent: () => import('./pages/valigia/detail/valigia-detail.component').then(m => m.ValigiaDetailComponent),
       },
       {
         path: ':id/checklist',
         loadComponent: () => import('./pages/valigia/checklist/valigia-checklist.component').then(m => m.ValigiaChecklistComponent),
-      },
-      {
-        path: ':id',
-        loadComponent: () => import('./pages/valigia/detail/valigia-detail.component').then(m => m.ValigiaDetailComponent),
       },
     ],
   },

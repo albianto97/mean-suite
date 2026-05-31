@@ -1,0 +1,14 @@
+<table class="ranking-table">
+  <thead>
+    <tr><th>#</th><th>Artista</th><th>Brano</th><th>Media</th><th>Voti</th></tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let row of rows">
+      <td>{{ row.position }}</td>
+      <td>{{ row.artistName }}</td>
+      <td>{{ row.song || '-' }}</td>
+      <td>{{ row.averageScore | number:'1.1-2' }}</td>
+      <td>{{ row.totalVotes }}</td>
+    </tr>
+  </tbody>
+</table>

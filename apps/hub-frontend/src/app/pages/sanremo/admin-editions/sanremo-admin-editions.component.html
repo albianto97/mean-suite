@@ -1,0 +1,15 @@
+<section class="page">
+  <h1>Admin Edizioni Sanremo</h1>
+  <div class="card form">
+    <input [(ngModel)]="form.year" type="number" placeholder="Anno">
+    <input [(ngModel)]="form.name" placeholder="Nome edizione">
+    <select [(ngModel)]="form.status"><option value="draft">Bozza</option><option value="active">Attiva</option><option value="closed">Chiusa</option></select>
+    <button (click)="create()">Crea edizione</button>
+  </div>
+  <div class="card" *ngFor="let e of editions">
+    <strong>{{ e.name }}</strong><span>{{ e.status }}</span>
+    <button (click)="setStatus(e,'draft')">Bozza</button>
+    <button (click)="setStatus(e,'active')">Attiva</button>
+    <button (click)="setStatus(e,'closed')">Chiudi</button>
+  </div>
+</section>

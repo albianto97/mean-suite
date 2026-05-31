@@ -1,0 +1,30 @@
+<section class="panel">
+  <h1>Classifiche</h1>
+
+  <label>
+    Serata
+    <select [(ngModel)]="night" (change)="load()">
+      <option [ngValue]="null">Totale</option>
+      <option *ngFor="let number of [1,2,3,4,5]" [ngValue]="number">{{ number }}</option>
+    </select>
+  </label>
+</section>
+
+<section class="panel error" *ngIf="errorMessage">
+  {{ errorMessage }}
+</section>
+
+<table>
+  <tr>
+    <th>#</th>
+    <th>Cantante</th>
+    <th>Media</th>
+    <th>Voti</th>
+  </tr>
+  <tr *ngFor="let row of ranking">
+    <td>{{ row.position }}</td>
+    <td>{{ row.artist.name }}</td>
+    <td>{{ row.avgVote | number:'1.2-2' }}</td>
+    <td>{{ row.voteCount }}</td>
+  </tr>
+</table>

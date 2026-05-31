@@ -1,0 +1,7 @@
+<section class="page" *ngIf="data">
+  <h1>Dashboard Sanremo avanzata</h1>
+  <div class="card">Voti dati: {{ data.stats.votesCount }}</div>
+  <div class="card">Serate votate: {{ data.stats.nightsVoted }}</div>
+  <div class="card">Punteggio previsioni: {{ data.stats.predictionScore }}</div>
+  <app-sanremo-badge-list [badges]="data.badges"></app-sanremo-badge-list>
+</section>

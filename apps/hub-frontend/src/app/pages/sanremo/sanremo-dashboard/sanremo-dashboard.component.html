@@ -1,4 +1,22 @@
-<div class="card panel">
-  <div class="h1">Sanremo - Dashboard</div>
-  <div class="small">Dashboard del progetto Sanremo.</div>
-</div>
+<section class="panel">
+  <p class="eyebrow">Dashboard</p>
+  <h1>Sanremo</h1>
+  <p>Panoramica serate e attività dell’utente.</p>
+</section>
+
+<section class="panel error" *ngIf="errorMessage">
+  {{ errorMessage }}
+</section>
+
+<section class="grid" *ngIf="nights.length">
+  <a class="card" *ngFor="let night of nights" [routerLink]="['/sanremo/serate', night.number]">
+    <h2>{{ night.title }}</h2>
+    <p>Stato: <b>{{ night.status }}</b></p>
+    <p>Categorie: {{ night.categories.join(', ') }}</p>
+  </a>
+</section>
+
+<section class="panel" *ngIf="dashboard">
+  <h2>I miei voti</h2>
+  <p>{{ dashboard.votes?.length || 0 }} voti inseriti.</p>
+</section>
