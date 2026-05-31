@@ -19,3 +19,7 @@ coverage
 
 # Logs
 *.log
+
+#FILE
+apps/hub-frontend/src/environments/environment.prod.ts
+apps/hub-frontend/src/environments/environment.ts
