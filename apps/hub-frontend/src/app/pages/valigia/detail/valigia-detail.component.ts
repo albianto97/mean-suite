@@ -59,31 +59,31 @@ export class ValigiaDetailComponent implements OnInit, OnDestroy {
     this.groupedItems = [];
 
     this.api
-        .getTrip(id)
-        .pipe(
-            takeUntil(this.destroy$),
-            finalize(() => {
-              this.loading = false;
-            })
-        )
-        .subscribe({
-          next: (response) => {
-            const trip = unwrapTrip(response);
+      .getTrip(id)
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => {
+          this.loading = false;
+        })
+      )
+      .subscribe({
+        next: (response) => {
+          const trip = unwrapTrip(response);
 
-            if (!trip?._id || !trip?.answers) {
-              console.error('[valigia-detail] risposta non valida', response);
-              this.errorMessage = 'Risposta viaggio non valida dal backend.';
-              return;
-            }
+          if (!trip?._id || !trip?.answers) {
+            console.error('[valigia-detail] risposta non valida', response);
+            this.errorMessage = 'Risposta viaggio non valida dal backend.';
+            return;
+          }
 
-            this.trip = trip;
-            this.refreshGroupedItems();
-          },
-          error: (err) => {
-            console.error('[valigia-detail] errore getTrip', err);
-            this.errorMessage = err?.error?.message || 'Errore durante il caricamento del viaggio.';
-          },
-        });
+          this.trip = trip;
+          this.refreshGroupedItems();
+        },
+        error: (err) => {
+          console.error('[valigia-detail] errore getTrip', err);
+          this.errorMessage = err?.error?.message || 'Errore durante il caricamento del viaggio.';
+        },
+      });
   }
 
   private refreshGroupedItems(): void {

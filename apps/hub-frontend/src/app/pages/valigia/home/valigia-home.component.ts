@@ -1,8 +1,10 @@
-import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
 import { ValigiaTrip } from '../../../core/valigia/valigia.models';
 import { ValigiaApiService } from '../../../core/valigia/valigia-api.service';
+import { SocketService } from '../../../core/socket/socket.service';
 
 @Component({
   standalone: true,
@@ -11,27 +13,70 @@ import { ValigiaApiService } from '../../../core/valigia/valigia-api.service';
   templateUrl: './valigia-home.component.html',
   styleUrls: ['./valigia-home.component.css'],
 })
-export class ValigiaHomeComponent implements OnInit {
+export class ValigiaHomeComponent implements OnInit, OnDestroy {
   private readonly api = inject(ValigiaApiService);
+  private readonly sockets = inject(SocketService);
+  private readonly destroy$ = new Subject<void>();
 
   trips: ValigiaTrip[] = [];
   loading = false;
   errorMessage = '';
 
-  ngOnInit(): void {
-    this.loading = true;
+  private readonly onTripCreated = ({ trip }: { trip: ValigiaTrip }) => {
+    if (!trip?._id) return;
 
-    this.api.listTrips().subscribe({
-      next: ({ trips }) => {
-        this.trips = trips;
-        this.loading = false;
-      },
-      error: (err) => {
-        console.error('[valigia-home] errore listTrips', err);
-        this.errorMessage = err?.error?.message || 'Errore durante il caricamento dei viaggi.';
-        this.loading = false;
-      },
-    });
+    const exists = this.trips.some((current) => current._id === trip._id);
+    this.trips = exists
+      ? this.trips.map((current) => (current._id === trip._id ? trip : current))
+      : [trip, ...this.trips];
+  };
+
+  private readonly onTripDuplicated = ({ trip }: { trip: ValigiaTrip }) => {
+    this.onTripCreated({ trip });
+  };
+
+  private readonly onTripUpdated = ({ trip }: { trip: ValigiaTrip }) => {
+    if (!trip?._id) return;
+    this.trips = this.trips.map((current) => (current._id === trip._id ? trip : current));
+  };
+
+  private readonly onTripDeleted = ({ tripId }: { tripId: string }) => {
+    if (!tripId) return;
+    this.trips = this.trips.filter((trip) => trip._id !== tripId);
+  };
+
+  ngOnInit(): void {
+    this.loadTrips();
+    this.registerRealtimeEvents();
+  }
+
+  ngOnDestroy(): void {
+    this.sockets.off('valigia:trip-created', this.onTripCreated);
+    this.sockets.off('valigia:trip-duplicated', this.onTripDuplicated);
+    this.sockets.off('valigia:trip-updated', this.onTripUpdated);
+    this.sockets.off('valigia:trip-deleted', this.onTripDeleted);
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  loadTrips(): void {
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.api
+      .listTrips()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: ({ trips }) => {
+          this.trips = trips;
+          this.loading = false;
+        },
+        error: (err) => {
+          console.error('[valigia-home] errore listTrips', err);
+          this.errorMessage = err?.error?.message || 'Errore durante il caricamento dei viaggi.';
+          this.loading = false;
+        },
+      });
   }
 
   checked(trip: ValigiaTrip): number {
@@ -40,5 +85,12 @@ export class ValigiaHomeComponent implements OnInit {
 
   progress(trip: ValigiaTrip): number {
     return trip.items.length ? Math.round((this.checked(trip) / trip.items.length) * 100) : 0;
+  }
+
+  private registerRealtimeEvents(): void {
+    this.sockets.onValigiaTripCreated(this.onTripCreated);
+    this.sockets.onValigiaTripDuplicated(this.onTripDuplicated);
+    this.sockets.onValigiaTripUpdated(this.onTripUpdated);
+    this.sockets.onValigiaTripDeleted(this.onTripDeleted);
   }
 }

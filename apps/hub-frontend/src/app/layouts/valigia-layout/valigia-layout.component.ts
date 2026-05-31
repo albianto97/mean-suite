@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TopbarComponent } from '../../ui/topbar/topbar/topbar.component';
-import { MobileMenuLink } from '../../ui/mobile-menu/mobile-menu/mobile-menu.component';
 import { getProjectByKey } from '../../core/projects/project.config';
+import { MobileMenuLink } from '../../ui/mobile-menu/mobile-menu/mobile-menu.component';
+import { SocketService } from '../../core/socket/socket.service';
 
 @Component({
   selector: 'app-valigia-layout',
@@ -11,11 +12,21 @@ import { getProjectByKey } from '../../core/projects/project.config';
   templateUrl: './valigia-layout.component.html',
   styleUrls: ['./valigia-layout.component.css'],
 })
-export class ValigiaLayoutComponent {
+export class ValigiaLayoutComponent implements OnInit, OnDestroy {
+  private readonly sockets = inject(SocketService);
+
   project = getProjectByKey('valigia')!;
 
   links: MobileMenuLink[] = [
     { label: 'Viaggi', route: '/valigia' },
     { label: 'Nuovo viaggio', route: '/valigia/new' },
   ];
+
+  ngOnInit(): void {
+    this.sockets.joinProject('valigia');
+  }
+
+  ngOnDestroy(): void {
+    this.sockets.leaveProject('valigia');
+  }
 }
