@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 
 export type ChatTargetType = 'global' | 'user' | 'broadcast';
+export type ChatMode = 'all' | 'global' | 'private';
 export type ChatMessage = {
   _id: string;
   userId: string;
@@ -22,11 +23,22 @@ export type ChatUser = { _id: string; email: string; role: 'user' | 'admin' | st
 export class ChatApiService {
   private http = inject(HttpClient);
   private base = `${environment.apiBaseUrl}/api/chat`;
-  list() { return this.http.get<{ messages: ChatMessage[] }>(`${this.base}/messages`); }
+
+  list(mode: ChatMode = 'all', userId?: string) {
+    const params: Record<string, string> = { mode };
+    if (userId) params['userId'] = userId;
+    return this.http.get<{ messages: ChatMessage[] }>(`${this.base}/messages`, { params });
+  }
+
   users() { return this.http.get<{ users: ChatUser[] }>(`${this.base}/users`); }
+
   send(text: string, targetType: ChatTargetType = 'global', recipientId?: string) {
     return this.http.post<{ message: ChatMessage }>(`${this.base}/messages`, { text, targetType, recipientId });
   }
-  markRead() { return this.http.patch<{ ok: true; modified: number }>(`${this.base}/read`, {}); }
+
+  markRead(mode: ChatMode = 'all', userId?: string) {
+    return this.http.patch<{ ok: true; modified: number }>(`${this.base}/read`, { mode, userId });
+  }
+
   delete(id: string) { return this.http.delete<{ ok: true }>(`${this.base}/messages/${id}`); }
 }

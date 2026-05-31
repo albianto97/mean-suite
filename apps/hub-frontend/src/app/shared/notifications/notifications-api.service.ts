@@ -17,4 +17,8 @@ export class NotificationsApiService {
   private base = `${environment.apiBaseUrl}/api/notifications`;
   list() { return this.http.get<{ notifications: AppNotification[] }>(this.base); }
   markAllRead() { return this.http.patch<{ ok: true }>(`${this.base}/read-all`, {}); }
+  delete(id: string) { return this.http.delete<{ ok: true }>(`${this.base}/${id}`); }
+  broadcast(title: string, message: string) {
+    return this.http.post<{ ok: true; count: number }>(`${this.base}/broadcast`, { title, message });
+  }
 }
