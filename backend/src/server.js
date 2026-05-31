@@ -3,6 +3,8 @@ import { env } from "./config/env.js";
 import { connectDb } from "./config/db.js";
 import { buildApp } from "./app.js";
 import { initSocket } from "./socket.js";
+import { registerChatSocket } from "./modules/shared/chat/chat.socket.js";
+import { registerNotificationSocket } from "./modules/shared/notifications/notifications.socket.js";
 
 async function main() {
   await connectDb();
@@ -10,7 +12,9 @@ async function main() {
   const app = buildApp();
   const httpServer = http.createServer(app);
 
-  initSocket(httpServer, app);
+  const io = initSocket(httpServer, app);
+  registerChatSocket(io);
+  registerNotificationSocket(io);
 
   httpServer.listen(env.port, () => {
     console.log(`[server] listening on :${env.port}`);

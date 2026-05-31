@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { requireAuth } from '../../../middleware/auth.js';
+import { RegaliEvent, RegaliPurchase, RegaliWishlist } from './regali-advanced.model.js';
+const router=Router(); router.use(requireAuth);
+router.get('/events',async(req,res,next)=>{try{res.json({events:await RegaliEvent.find({userId:req.user.sub}).sort({date:1})})}catch(e){next(e)}});
+router.post('/events',async(req,res,next)=>{try{res.status(201).json({event:await RegaliEvent.create({...req.body,userId:req.user.sub})})}catch(e){next(e)}});
+router.get('/wishlists',async(req,res,next)=>{try{res.json({wishlists:await RegaliWishlist.find({$or:[{userId:req.user.sub},{sharedWith:req.user.sub}]})})}catch(e){next(e)}});
+router.post('/wishlists',async(req,res,next)=>{try{res.status(201).json({wishlist:await RegaliWishlist.create({...req.body,userId:req.user.sub})})}catch(e){next(e)}});
+router.post('/purchases',async(req,res,next)=>{try{res.status(201).json({purchase:await RegaliPurchase.create({...req.body,userId:req.user.sub})})}catch(e){next(e)}});
+router.post('/parse-link',async(req,res)=>{const url=String(req.body.url||''); res.json({parsed:{url,domain:url ? new URL(url).hostname : null,title:null,image:null,price:null},note:'Parsing base. Per Amazon/negozi reali serve scraping consentito o API ufficiale.'})});
+export default router;

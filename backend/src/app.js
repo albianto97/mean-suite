@@ -16,6 +16,13 @@ import speseRoutes from "./modules/projects/spese/routes/spese.routes.js";
 import valigiaRouter from './modules/projects/valigia/routes/valigia.routes.js';
 import sanremoRoutes from './modules/projects/sanremo/routes/sanremo.routes.js';
 import sanremoAdvancedRoutes from './modules/projects/sanremo/routes/sanremo-advanced.routes.js';
+import notificationsRouter from './modules/shared/notifications/notifications.routes.js';
+import chatRouter from './modules/shared/chat/chat.routes.js';
+import pingpongAdvancedRouter from './modules/projects/pingpong/pingpong-advanced.routes.js';
+import speseAdvancedRouter from './modules/projects/spese/spese-advanced.routes.js';
+import frigoAdvancedRouter from './modules/projects/frigo/frigo-advanced.routes.js';
+import regaliAdvancedRouter from './modules/projects/regali/regali-advanced.routes.js';
+import sanremoSocialRouter from './modules/projects/sanremo/sanremo-social.routes.js';
 
 
 
@@ -51,6 +58,15 @@ export function buildApp() {
 
   app.use("/api/auth", authRoutes);
   app.use("/api/admin", adminRoutes);
+
+  app.use('/api/notifications', notificationsRouter);
+  app.use('/api/chat', chatRouter);
+
+  app.use('/api/frigo/advanced', frigoAdvancedRouter);
+  app.use('/api/regali/advanced', regaliAdvancedRouter);
+  app.use('/api/pingpong/advanced', pingpongAdvancedRouter);
+  app.use('/api/spese/advanced', speseAdvancedRouter);
+  app.use('/api/sanremo/social', sanremoSocialRouter);
 
 
   app.get("/api/:projectKey/ping", requireAuth, requireProjectAccess, (req, res) => {

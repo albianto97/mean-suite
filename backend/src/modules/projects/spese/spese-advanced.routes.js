@@ -1,0 +1,16 @@
+import { Router } from 'express';
+import multer from 'multer';
+import { parse } from 'csv-parse/sync';
+import { requireAuth } from '../../../middleware/auth.js';
+import { SpeseAccount, SpeseBudget, SpeseRecurring } from './spese-advanced.model.js';
+const router=Router(); const upload=multer({storage:multer.memoryStorage()}); router.use(requireAuth);
+router.get('/accounts',async(req,res,next)=>{try{res.json({accounts:await SpeseAccount.find({userId:req.user.sub,active:true})})}catch(e){next(e)}});
+router.post('/accounts',async(req,res,next)=>{try{res.status(201).json({account:await SpeseAccount.create({...req.body,userId:req.user.sub})})}catch(e){next(e)}});
+router.get('/budgets',async(req,res,next)=>{try{res.json({budgets:await SpeseBudget.find({userId:req.user.sub}).sort({year:-1,month:-1})})}catch(e){next(e)}});
+router.post('/budgets',async(req,res,next)=>{try{const body={...req.body}; if(body.limit && !body.limitAmount) body.limitAmount=body.limit; res.status(201).json({budget:await SpeseBudget.create({...body,userId:req.user.sub})})}catch(e){next(e)}});
+router.get('/recurring',async(req,res,next)=>{try{res.json({items:await SpeseRecurring.find({userId:req.user.sub,active:true})})}catch(e){next(e)}});
+router.post('/recurring',async(req,res,next)=>{try{res.status(201).json({item:await SpeseRecurring.create({...req.body,userId:req.user.sub})})}catch(e){next(e)}});
+router.get('/forecast',async(req,res)=>{res.json({forecast:{monthEndBalance:null,note:'Collega movements + recurring + budget per previsione reale.'}})});
+router.post('/import/csv', upload.single('file'), async(req,res)=>{const rows=parse(req.file.buffer.toString('utf8'),{columns:true,skip_empty_lines:true}); res.json({rows, note:'Mappa colonne CSV banca verso movements prima del salvataggio.'})});
+router.post('/ocr/light', upload.single('file'), async(req,res)=>{res.json({note:'OCR placeholder leggero. Per OCR reale usa tesseract.js o servizio esterno.', filename:req.file?.originalname})});
+export default router;
