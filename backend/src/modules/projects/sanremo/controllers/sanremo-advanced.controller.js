@@ -2,7 +2,7 @@ import { SanremoEdition } from '../models/sanremo-edition.model.js';
 import { SanremoAdvancedPrediction } from '../models/sanremo-prediction.model.js';
 import { SanremoVote } from '../models/sanremo.model.js';
 import { createRankingSnapshot, latestRankingSnapshot } from '../services/sanremo-ranking-snapshot.service.js';
-import { badgesForUser, scorePrediction } from '../services/sanremo-prediction-score.service.js';
+import { badgesForUser } from '../services/sanremo-prediction-score.service.js';
 
 export async function listEditions(req, res, next) {
   try {
