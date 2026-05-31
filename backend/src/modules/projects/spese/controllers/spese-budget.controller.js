@@ -1,4 +1,4 @@
-import { SpeseBudget } from '../../../../../../../../Downloads/spese_movimenti_improvements/spese_improvements/backend/modules/projects/spese/models/spese-budget.model.js';
+import { SpeseBudget } from '../models/spese-budget.model.js';
 
 export async function listBudgets(req, res, next) {
   try {

@@ -1,4 +1,4 @@
-import { groupByMonth, detectAnomalies } from '../../../../../../../../Downloads/spese_movimenti_improvements/spese_improvements/backend/modules/projects/spese/services/spese-analysis.service.js';
+import { groupByMonth, detectAnomalies } from '../services/spese-analysis.service.js';
 import { SpeseMovement } from '../models/spese-movement.model.js';
 
 export async function yearlyAnalysis(req, res, next) {
