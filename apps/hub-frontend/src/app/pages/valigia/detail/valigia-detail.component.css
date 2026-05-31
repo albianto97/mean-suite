@@ -15,3 +15,6 @@ button:disabled, input:disabled, select:disabled { opacity: .65; cursor: not-all
 .shared-item { display: flex; justify-content: space-between; gap: 1rem; align-items: center; border: 1px solid #e5e7eb; border-radius: 14px; padding: .65rem; }
 .save-row { margin-top: 1rem; }
 @media (max-width: 720px) { .head { align-items: flex-start; flex-direction: column; } .item { grid-template-columns: auto 1fr auto; } .item input[type='number'] { grid-column: 2 / 3; } }
+:host { color: #0f172a; }
+:host input, :host select, :host textarea, :host table, :host .panel, :host .hero, :host .card, :host .modal-card { color: #0f172a; }
+:host input::placeholder, :host textarea::placeholder { color: #64748b; }

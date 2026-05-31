@@ -24,6 +24,7 @@ export class RegaliLayoutComponent implements OnInit, OnDestroy {
     const baseLinks: MobileMenuLink[] = [
       { label: 'Prodotti', route: '/regali/prodotti' },
       { label: 'Prenotazioni', route: '/regali/prenotazioni' },
+      { label: 'Eventi', route: '/regali/events' },
     ];
 
     if (this.isAdmin()) {

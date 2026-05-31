@@ -140,3 +140,6 @@ input, select, textarea {
 }
 .field-wide { grid-column: 1 / -1; }
 .admin-note { color: #334155; }
+:host { color: #0f172a; }
+:host input, :host select, :host textarea, :host table, :host .panel, :host .hero, :host .card, :host .modal-card { color: #0f172a; }
+:host input::placeholder, :host textarea::placeholder { color: #64748b; }

@@ -1,1 +1,4 @@
 .page{display:grid;gap:16px}.card{padding:16px;border-radius:18px;background:rgba(255,255,255,.06);display:flex;gap:10px;align-items:center;flex-wrap:wrap}.form input,.form select{padding:10px;border-radius:10px}button{padding:10px 12px;border-radius:12px;cursor:pointer}
+:host { color: #0f172a; }
+:host input, :host select, :host textarea, :host table, :host .panel, :host .hero, :host .card, :host .modal-card { color: #0f172a; }
+:host input::placeholder, :host textarea::placeholder { color: #64748b; }

@@ -170,6 +170,7 @@ export const routes: Routes = [
       { path: 'analysis', loadComponent: () => import('./pages/spese/spese-analysis/spese-analysis.component').then(m => m.SpeseAnalysisComponent) },
       { path: 'summary', loadComponent: () => import('./pages/spese/spese-summary/spese-summary.component').then(m => m.SpeseSummaryComponent) },
       { path: 'legenda', loadComponent: () => import('./pages/spese/spese-legend/spese-legend.component').then(m => m.SpeseLegendComponent) },
+      { path: 'ricorrenti', loadComponent: () => import('./pages/spese/spese-recurring/spese-recurring.component').then(m => m.SpeseRecurringComponent) },
       { path: 'budget-advanced', loadComponent: () => import('./pages/spese/spese-budget-advanced/spese-budget-advanced.component').then(m => m.SpeseBudgetAdvancedComponent) },
     ],
   },
@@ -237,10 +238,7 @@ export const routes: Routes = [
         path: 'stats',
         loadComponent: () => import('./pages/pingpong/pingpong-stats/pingpong-stats.component').then(m => m.PingpongStatsComponent),
       },
-      {
-        path: 'tournaments/:id',
-        loadComponent: () => import('./pages/pingpong/pingpong-tournament-detail/pingpong-tournament-detail.component').then(m => m.PingpongTournamentDetailComponent),
-      }
+
     ],
   },
 
@@ -282,12 +280,20 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/valigia/wizard/valigia-wizard.component').then(m => m.ValigiaWizardComponent),
       },
       {
-        path: ':id',
-        loadComponent: () => import('./pages/valigia/detail/valigia-detail.component').then(m => m.ValigiaDetailComponent),
+        path: 'presets',
+        loadComponent: () => import('./pages/valigia/presets/valigia-presets.component').then(m => m.ValigiaPresetsComponent),
+      },
+      {
+        path: 'settings',
+        loadComponent: () => import('./pages/valigia/settings/valigia-settings.component').then(m => m.ValigiaSettingsComponent),
       },
       {
         path: ':id/checklist',
         loadComponent: () => import('./pages/valigia/checklist/valigia-checklist.component').then(m => m.ValigiaChecklistComponent),
+      },
+      {
+        path: ':id',
+        loadComponent: () => import('./pages/valigia/detail/valigia-detail.component').then(m => m.ValigiaDetailComponent),
       },
     ],
   },

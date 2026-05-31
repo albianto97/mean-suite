@@ -1,3 +1,6 @@
 .ranking-table { width: 100%; border-collapse: collapse; background: rgba(255,255,255,.04); border-radius: 16px; overflow: hidden; }
 th, td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left; }
 th { font-weight: 700; opacity: .8; }
+:host { color: #0f172a; }
+:host input, :host select, :host textarea, :host table, :host .panel, :host .hero, :host .card, :host .modal-card { color: #0f172a; }
+:host input::placeholder, :host textarea::placeholder { color: #64748b; }

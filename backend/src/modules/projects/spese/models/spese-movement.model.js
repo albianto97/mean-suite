@@ -27,6 +27,12 @@ const schemaDef = {
     type: String,
     default: "",
   },
+  recurringId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "SpeseRecurringMovement",
+    default: null,
+    index: true,
+  },
 };
 
 export const SpeseMovement = makeProjectModel("spese", "movements", schemaDef);
