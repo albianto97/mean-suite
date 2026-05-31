@@ -1,4 +1,1 @@
 .pp-page{padding:24px}.hero{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.hero a{background:#0f172a;color:white;border-radius:14px;padding:10px 14px;text-decoration:none;font-weight:800}.eyebrow{text-transform:uppercase;font-size:12px;letter-spacing:.12em;color:#64748b}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.cards article,.panel{background:#fff;border:1px solid #e5e7eb;border-radius:22px;padding:18px;box-shadow:0 16px 40px rgba(15,23,42,.08)}.cards b{font-size:34px;display:block}table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #e5e7eb;text-align:left}@media(max-width:760px){.cards{grid-template-columns:1fr 1fr}}
-:host { color: #0f172a; }
-:host input, :host select, :host textarea, :host table, :host .panel, :host .hero, :host .card, :host .modal-card { color: #0f172a; }
-:host input::placeholder, :host textarea::placeholder { color: #64748b; }

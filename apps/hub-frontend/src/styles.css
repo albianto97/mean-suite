@@ -201,10 +201,3 @@ a{
 
 /* Evita bande laterali su mobile quando una pagina contiene elementi troppo larghi. */
 html, body { overflow-x: hidden; }
-:host { color: #0f172a; }
-:host input, :host select, :host textarea, :host table, :host .panel, :host .hero, :host .card, :host .modal-card { color: #0f172a; }
-:host input::placeholder, :host textarea::placeholder { color: #64748b; }
-/* Fallback leggibilità: qualunque superficie chiara mantiene testo scuro. */
-input, select, textarea { color: #0f172a; }
-input::placeholder, textarea::placeholder { color: #64748b; }
-option { color: #0f172a; background: #ffffff; }
