@@ -63,3 +63,14 @@ export type SpeseSummaryResponse = {
   analysis: SpeseAnalysisRow[];
   movements: SpeseMovement[];
 };
+
+export type SpeseRecurringMovement = {
+  _id: string;
+  description: string;
+  amount: number;
+  note?: string;
+  frequency: 'monthly' | 'yearly';
+  dayOfMonth: number;
+  active: boolean;
+  lastGeneratedAt?: string | null;
+};

@@ -4,6 +4,9 @@ import { requireAuth, requireProjectAccess } from "../../../../middleware/auth.j
 import { requireAdmin } from "../../../../middleware/admin.js";
 import { SpeseMovementModel } from "../models/spese-movement.model.js";
 import { SpeseLegendModel } from "../models/spese-legend.model.js";
+import analysisRoutes from "./spese-analysis.routes.js";
+import budgetRoutes from "./spese-budget.routes.js";
+import recurringRoutes from "./spese-recurring.routes.js";
 
 import {
   PRIORITIES,
@@ -24,6 +27,10 @@ router.use((req, res, next) => {
 });
 
 router.use(requireAuth, requireProjectAccess);
+
+router.use("/analysis", analysisRoutes);
+router.use("/budgets", budgetRoutes);
+router.use("/recurring", recurringRoutes);
 
 const movementCreateSchema = z.object({
   description: z.string().min(1),

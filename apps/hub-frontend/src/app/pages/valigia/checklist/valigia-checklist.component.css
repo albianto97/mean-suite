@@ -53,3 +53,6 @@ h2 {
   color: #334155;
   margin-top: 1.2rem;
 }
+:host { color: #0f172a; }
+:host input, :host select, :host textarea, :host table, :host .panel, :host .hero, :host .card, :host .modal-card { color: #0f172a; }
+:host input::placeholder, :host textarea::placeholder { color: #64748b; }

@@ -9,6 +9,6 @@ const speseRecurringSchema = new mongoose.Schema({
   dayOfMonth: { type: Number, min: 1, max: 28, default: 1 },
   active: { type: Boolean, default: true },
   lastGeneratedAt: { type: Date, default: null },
-}, { timestamps: true, collection: 'spese_recurring_movements' });
+}, { timestamps: true, collection: 'spese_recurring' });
 
 export const SpeseRecurringMovement = mongoose.model('SpeseRecurringMovement', speseRecurringSchema);
