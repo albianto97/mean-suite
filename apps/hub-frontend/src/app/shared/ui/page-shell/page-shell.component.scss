@@ -1,0 +1,7 @@
+.page-shell { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 24px 0 48px; }
+.page-shell__header { display:flex; justify-content:space-between; gap:16px; align-items:flex-end; margin-bottom:24px; }
+.page-shell__header h1 { margin:0; font-size: clamp(1.8rem, 3vw, 2.7rem); letter-spacing:-.04em; }
+.page-shell__header p { margin:.4rem 0 0; opacity:.72; }
+.page-shell__eyebrow { text-transform:uppercase; font-size:.75rem; font-weight:800; letter-spacing:.12em; opacity:.55; }
+.page-shell__actions { display:flex; flex-wrap:wrap; gap:10px; }
+@media(max-width:720px){ .page-shell__header{align-items:stretch; flex-direction:column;} }

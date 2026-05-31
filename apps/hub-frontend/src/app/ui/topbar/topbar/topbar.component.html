@@ -21,6 +21,14 @@
                 {{ link.label }}
             </a>
 
+            <a class="btn" routerLink="/chat" *ngIf="loggedIn()">
+                Chat
+            </a>
+
+            <a class="btn" routerLink="/notifications" *ngIf="loggedIn()">
+                Notifiche
+            </a>
+
             <a class="btn" routerLink="/admin/users" *ngIf="showAdminLink && isAdmin()">
                 Admin utenti
             </a>

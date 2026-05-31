@@ -27,6 +27,14 @@ export const routes: Routes = [
         canActivate: [adminGuard],
         loadComponent: () => import('./pages/admin-users/admin-users.component').then(m => m.AdminUsersComponent),
       },
+      {
+        path: 'chat',
+        loadComponent: () => import('./shared/chat/global-chat.component').then(m => m.GlobalChatComponent),
+      },
+      {
+        path: 'notifications',
+        loadComponent: () => import('./shared/notifications/notification-center.component').then(m => m.NotificationCenterComponent),
+      },
     ],
   },
 
@@ -82,6 +90,10 @@ export const routes: Routes = [
         canActivate: [adminGuard],
         loadComponent: () => import('./pages/sanremo/admin-rankings/sanremo-admin-rankings.component').then(m => m.SanremoAdminRankingsComponent),
       },
+      {
+        path: 'social',
+        loadComponent: () => import('./pages/sanremo/sanremo-social/sanremo-social.component').then(m => m.SanremoSocialComponent),
+      },
     ],
   },
 
@@ -110,6 +122,10 @@ export const routes: Routes = [
             import('./pages/regali/regali-reservation-cart/regali-reservation-cart.component').then(
                 m => m.RegaliReservationCartComponent
             ),
+      },
+      {
+        path: 'events',
+        loadComponent: () => import('./pages/regali/regali-events/regali-events.component').then(m => m.RegaliEventsComponent),
       },
       {
         path: 'admin',
@@ -154,6 +170,7 @@ export const routes: Routes = [
       { path: 'analysis', loadComponent: () => import('./pages/spese/spese-analysis/spese-analysis.component').then(m => m.SpeseAnalysisComponent) },
       { path: 'summary', loadComponent: () => import('./pages/spese/spese-summary/spese-summary.component').then(m => m.SpeseSummaryComponent) },
       { path: 'legenda', loadComponent: () => import('./pages/spese/spese-legend/spese-legend.component').then(m => m.SpeseLegendComponent) },
+      { path: 'budget-advanced', loadComponent: () => import('./pages/spese/spese-budget-advanced/spese-budget-advanced.component').then(m => m.SpeseBudgetAdvancedComponent) },
     ],
   },
 
@@ -217,6 +234,10 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/pingpong/pingpong-rankings-advanced/pingpong-rankings-advanced.component').then(m => m.PingpongRankingsAdvancedComponent),
       },
       {
+        path: 'stats',
+        loadComponent: () => import('./pages/pingpong/pingpong-stats/pingpong-stats.component').then(m => m.PingpongStatsComponent),
+      },
+      {
         path: 'tournaments/:id',
         loadComponent: () => import('./pages/pingpong/pingpong-tournament-detail/pingpong-tournament-detail.component').then(m => m.PingpongTournamentDetailComponent),
       }
@@ -239,6 +260,10 @@ export const routes: Routes = [
       {
         path: 'shopping-list',
         loadComponent: () => import('./pages/frigo/frigo-shopping-list/frigo-shopping-list.component').then(m => m.FrigoShoppingListComponent),
+      },
+      {
+        path: 'smart',
+        loadComponent: () => import('./pages/frigo/frigo-smart/frigo-smart.component').then(m => m.FrigoSmartComponent),
       },
     ],
   },
