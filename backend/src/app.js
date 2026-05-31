@@ -18,6 +18,7 @@ import sanremoRoutes from './modules/projects/sanremo/routes/sanremo.routes.js';
 import sanremoAdvancedRoutes from './modules/projects/sanremo/routes/sanremo-advanced.routes.js';
 import notificationsRouter from './modules/shared/notifications/notifications.routes.js';
 import chatRouter from './modules/shared/chat/chat.routes.js';
+import accessRequestsRouter from './modules/shared/routes/access-requests.routes.js';
 import pingpongAdvancedRouter from './modules/projects/pingpong/pingpong-advanced.routes.js';
 import speseAdvancedRouter from './modules/projects/spese/spese-advanced.routes.js';
 import frigoAdvancedRouter from './modules/projects/frigo/frigo-advanced.routes.js';
@@ -61,6 +62,7 @@ export function buildApp() {
 
   app.use('/api/notifications', notificationsRouter);
   app.use('/api/chat', chatRouter);
+  app.use('/api/access-requests', accessRequestsRouter);
 
   app.use('/api/frigo/advanced', frigoAdvancedRouter);
   app.use('/api/regali/advanced', regaliAdvancedRouter);

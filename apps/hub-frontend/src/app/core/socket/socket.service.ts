@@ -39,6 +39,11 @@ type ValigiaTripPayload = {
     sharedWith?: string;
 };
 
+type AccessRequestPayload = {
+    request: any;
+    user?: any;
+};
+
 @Injectable({ providedIn: 'root' })
 export class SocketService {
     private tokenStore = inject(TokenStore);
@@ -120,6 +125,16 @@ export class SocketService {
     onUserRoleUpdated(cb: (payload: UserRoleUpdatedPayload) => void) {
         this.connect();
         this.socket?.on('user:role-updated', cb);
+    }
+
+    onAccessRequestCreated(cb: (payload: AccessRequestPayload) => void) {
+        this.connect();
+        this.socket?.on('access-request:created', cb);
+    }
+
+    onAccessRequestReviewed(cb: (payload: AccessRequestPayload) => void) {
+        this.connect();
+        this.socket?.on('access-request:reviewed', cb);
     }
 
     onFrigoProductCreated(cb: (payload: FrigoProductPayload) => void) {

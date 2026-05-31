@@ -18,18 +18,35 @@
 *{ box-sizing:border-box; }
 
 html,body{
-  height:100%;
+  min-height:100%;
   width:100%;
 }
 
+html{
+  background: var(--bg);
+}
+
 body{
+  min-height:100vh;
   margin:0;
   font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
   background:
-          radial-gradient(1200px 800px at 10% 10%, rgba(124,92,255,.25), transparent 60%),
-          radial-gradient(1000px 700px at 90% 20%, rgba(44,226,162,.18), transparent 55%),
-          var(--bg);
+          radial-gradient(circle at 12% 8%, rgba(124,92,255,.32), transparent 30rem),
+          radial-gradient(circle at 88% 14%, rgba(44,226,162,.18), transparent 28rem),
+          linear-gradient(180deg, #0b1020 0%, #0c1224 46%, #080d1b 100%);
+  background-attachment: fixed;
   color: var(--text);
+}
+
+body::before{
+  content:"";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+          radial-gradient(circle at 50% 0%, rgba(255,255,255,.05), transparent 22rem),
+          linear-gradient(180deg, rgba(255,255,255,.025), transparent 18rem);
+  z-index: -1;
 }
 
 a{
@@ -156,5 +173,28 @@ a{
 
   .tile{
     grid-column: span 12;
+  }
+}
+@media (max-width: 640px){
+  :root{
+    --page-pad-x: 12px;
+    --page-pad-y: 14px;
+  }
+
+  body{
+    background-attachment: scroll;
+    background:
+      radial-gradient(circle at 20% 0%, rgba(124,92,255,.30), transparent 22rem),
+      radial-gradient(circle at 90% 8%, rgba(44,226,162,.16), transparent 18rem),
+      linear-gradient(180deg, #0b1020 0%, #0c1224 52%, #080d1b 100%);
+  }
+
+  .content-container{
+    width: calc(100% - 20px);
+    padding-bottom: 28px;
+  }
+
+  .panel{
+    padding: 16px;
   }
 }

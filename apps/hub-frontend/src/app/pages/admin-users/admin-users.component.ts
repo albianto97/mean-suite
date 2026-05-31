@@ -3,7 +3,10 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/auth/auth.service';
-import {PROJECTS} from "../../core/projects/project.config";
+import { PROJECTS, getProjectLabel } from '../../core/projects/project.config';
+import { AccessRequest, AccessRequestsService } from '../../core/access-requests/access-requests.service';
+import { SocketService } from '../../core/socket/socket.service';
+import { ToastService } from '../../ui/toast/toast.service';
 
 type UserRow = {
   _id: string;
@@ -23,19 +26,41 @@ type UserRow = {
 export class AdminUsersComponent {
   private http = inject(HttpClient);
   private auth = inject(AuthService);
+  private accessRequests = inject(AccessRequestsService);
+  private socket = inject(SocketService);
+  private toast = inject(ToastService);
 
   users: UserRow[] = [];
+  requests: AccessRequest[] = [];
   loading = false;
+  requestsLoading = false;
   error = '';
 
-  projects = PROJECTS.map((p: { key: any; label: any; }) => ({ key: p.key, label: p.label }));
+  projects = PROJECTS.map((p) => ({ key: p.key, label: p.label }));
 
   ngOnInit() {
     this.load();
+    this.loadRequests();
+    this.socket.onAccessRequestCreated((payload) => {
+      const request = payload.request as AccessRequest;
+      this.requests = [request, ...this.requests.filter((r) => r._id !== request._id)];
+    });
+    this.socket.onAccessRequestReviewed((payload) => {
+      const request = payload.request as AccessRequest;
+      this.requests = this.requests.map((r) => r._id === request._id ? request : r);
+    });
   }
 
   get isAdmin(): boolean {
     return this.auth.getUser()?.role === 'admin';
+  }
+
+  get pendingRequests() {
+    return this.requests.filter((r) => r.status === 'pending');
+  }
+
+  getProjectLabel(key: string) {
+    return getProjectLabel(key);
   }
 
   load() {
@@ -50,6 +75,19 @@ export class AdminUsersComponent {
       error: (e) => {
         this.loading = false;
         this.error = e?.error?.error || 'Errore caricamento utenti';
+      },
+    });
+  }
+
+  loadRequests() {
+    this.requestsLoading = true;
+    this.accessRequests.list().subscribe({
+      next: (res) => {
+        this.requests = res.requests || [];
+        this.requestsLoading = false;
+      },
+      error: () => {
+        this.requestsLoading = false;
       },
     });
   }
@@ -95,6 +133,17 @@ export class AdminUsersComponent {
         u.role = prev;
         this.error = 'Cambio ruolo fallito';
       }
+    });
+  }
+
+  reviewRequest(request: AccessRequest, status: 'approved' | 'rejected') {
+    this.accessRequests.review(request._id, status).subscribe({
+      next: (res) => {
+        this.requests = this.requests.map((r) => r._id === request._id ? res.request : r);
+        if (status === 'approved') this.load();
+        this.toast.success(status === 'approved' ? 'Richiesta approvata' : 'Richiesta rifiutata');
+      },
+      error: (e) => this.toast.error(e?.error?.error || 'Operazione fallita'),
     });
   }
 }

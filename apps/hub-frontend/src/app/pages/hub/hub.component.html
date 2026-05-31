@@ -1,26 +1,48 @@
-<div class="card panel">
-    <div class="h1">Hub</div>
-    <div class="small">Scegli un progetto abilitato.</div>
+<section class="hero card panel">
+    <div>
+        <div class="eyebrow">ALBI Suite</div>
+        <div class="h1">Hub progetti</div>
+        <div class="small">Tutti i progetti sono visibili. Apri quelli disponibili oppure richiedi accesso all’admin.</div>
+    </div>
 
-    <div class="hr"></div>
-
-    <a class="btn" routerLink="/admin/users" *ngIf="isAdmin()">
+    <a class="btn primary" routerLink="/admin/users" *ngIf="isAdmin()">
         Admin utenti
     </a>
-</div>
+</section>
 
-<div style="height:14px"></div>
+<div class="grid projects-grid">
+    <div class="tile project-tile" *ngFor="let p of projectCards()" [class.locked]="!p.available">
+        <a class="tile-main" [routerLink]="p.available ? p.route : null" [class.disabled-link]="!p.available">
+            <div class="tile-top">
+                <div class="tile-title">{{ p.label }}</div>
 
-<div class="grid">
-    <a class="tile" *ngFor="let p of visibleProjects()" [routerLink]="p.route">
-        <div class="tile-title">{{ p.label }}</div>
-        <div class="small">Rotte: {{ p.route }}/*</div>
-        <div style="height:10px"></div>
-        <span class="badge">key: {{ p.key }}</span>
-    </a>
+                <span class="status-badge available" *ngIf="p.available">
+                    ● Disponibile
+                </span>
 
-    <div class="tile" *ngIf="!hasAnyProject()">
-        <div class="tile-title">Nessun progetto abilitato</div>
-        <div class="small">Chiedi a un admin di assegnarti un progetto.</div>
+                <span class="status-badge unavailable" *ngIf="!p.available">
+                    ● Non disponibile
+                </span>
+            </div>
+
+            <div class="small tile-description" *ngIf="p.available">
+                Hai i diritti di accesso. Tocca per entrare nel progetto.
+            </div>
+
+            <div class="small tile-description" *ngIf="!p.available">
+                Non hai ancora i permessi per questo progetto.
+            </div>
+        </a>
+
+        <div class="tile-actions" *ngIf="!p.available">
+            <button
+                class="btn request-btn"
+                type="button"
+                [disabled]="latestRequestStatus(p.key) === 'pending' || requesting()[p.key]"
+                (click)="requestAccess(p)"
+            >
+                {{ requesting()[p.key] ? 'Invio…' : statusLabel(latestRequestStatus(p.key)) }}
+            </button>
+        </div>
     </div>
 </div>

@@ -1,12 +1,47 @@
 <div class="card panel">
   <div class="h1">Admin utenti</div>
-  <div class="small">Assegna progetti e ruolo.</div>
+  <div class="small">Assegna progetti, ruoli e gestisci le richieste di accesso.</div>
 
   <div class="hr"></div>
 
   <div class="small" style="color: var(--danger)" *ngIf="!isAdmin">
     Non sei admin (il backend bloccherà comunque).
   </div>
+
+  <section class="requests-box">
+    <div class="section-head">
+      <div>
+        <div class="section-title">Richieste accesso</div>
+        <div class="small">Arrivano in tempo reale via socket quando un utente le invia dalla home.</div>
+      </div>
+      <span class="badge">pending: {{ pendingRequests.length }}</span>
+    </div>
+
+    <div class="small" *ngIf="requestsLoading">Caricamento richieste…</div>
+
+    <div class="request-list" *ngIf="!requestsLoading && pendingRequests.length">
+      <div class="request-row" *ngFor="let r of pendingRequests">
+        <div>
+          <div class="email">{{ r.email }}</div>
+          <div class="meta">
+            <span class="badge">{{ getProjectLabel(r.projectKey) }}</span>
+            <span class="badge">{{ r.status }}</span>
+          </div>
+        </div>
+
+        <div class="role-actions">
+          <button class="btn" (click)="reviewRequest(r, 'rejected')">Rifiuta</button>
+          <button class="btn primary" (click)="reviewRequest(r, 'approved')">Approva</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="small" *ngIf="!requestsLoading && !pendingRequests.length">
+      Nessuna richiesta in attesa.
+    </div>
+  </section>
+
+  <div class="hr"></div>
 
   <div class="small" *ngIf="loading">Caricamento…</div>
   <div class="small" style="color: var(--danger)" *ngIf="error">{{ error }}</div>

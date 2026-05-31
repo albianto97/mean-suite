@@ -5,34 +5,36 @@
 .menu-btn,
 .close-btn {
     border: 1px solid var(--border);
-    background: rgba(255,255,255,.05);
+    background: rgba(255,255,255,.07);
     color: var(--text);
-    border-radius: 12px;
-    width: 42px;
-    height: 42px;
+    border-radius: 14px;
+    width: 44px;
+    height: 44px;
     cursor: pointer;
-    font-size: 20px;
+    font-size: 21px;
 }
 
 .drawer-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 998;
-    background: transparent;
+    z-index: 1200;
+    background: rgba(0,0,0,.42);
+    backdrop-filter: blur(2px);
 }
 
 .drawer {
     position: fixed;
-    top: 76px;
-    right: 16px;
-    width: min(300px, calc(100vw - 32px));
-    border: 1px solid var(--border);
-    background: rgba(8,12,24,.96);
-    backdrop-filter: blur(14px);
-    border-radius: 18px;
-    box-shadow: var(--shadow);
-    padding: 12px;
-    z-index: 999;
+    inset: 0 0 0 auto;
+    width: min(360px, 88vw);
+    min-height: 100dvh;
+    border-left: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(12,18,36,.98), rgba(7,10,20,.98));
+    backdrop-filter: blur(18px);
+    box-shadow: -24px 0 60px rgba(0,0,0,.42);
+    padding: calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 16px);
+    z-index: 1201;
+    display: flex;
+    flex-direction: column;
 }
 
 .drawer-head {
@@ -40,31 +42,56 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 10px;
+    margin-bottom: 14px;
 }
 
 .drawer-title {
-    font-weight: 800;
+    font-weight: 900;
+    font-size: 18px;
 }
 
 .drawer-links {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
+    overflow-y: auto;
+    padding-bottom: 8px;
 }
 
 .drawer-link {
     border: 1px solid var(--border);
-    background: rgba(255,255,255,.04);
+    background: rgba(255,255,255,.055);
     color: var(--text);
-    border-radius: 12px;
-    padding: 12px 14px;
+    border-radius: 16px;
+    padding: 14px 15px;
     text-align: left;
     cursor: pointer;
     text-decoration: none;
+    font-weight: 750;
+    min-height: 48px;
+}
+
+.drawer-link:active {
+    transform: scale(.99);
+}
+
+.drawer-section-title {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    padding: 8px 2px 0;
 }
 
 .logout {
-    background: rgba(255,77,109,.10);
+    background: rgba(255,77,109,.12);
     border-color: rgba(255,77,109,.35);
+    margin-top: 4px;
+}
+
+@media (max-width: 420px){
+    .drawer{
+        width: 100vw;
+    }
 }

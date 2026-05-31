@@ -43,6 +43,10 @@ export function initSocket(httpServer, app) {
       socket.join(`user:${u.sub}`);
     }
 
+    if (u?.role === "admin") {
+      socket.join("admins");
+    }
+
     socket.on("joinProject", (projectKey) => {
       const allowed = u?.allowedProjects || [];
       const ok = u?.role === "admin" || allowed.includes(projectKey);

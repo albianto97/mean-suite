@@ -91,5 +91,29 @@ export class SocketInitService {
 
             this.toast.info(`Il tuo ruolo è ora: ${payload.role}`, 'Ruolo aggiornato');
         });
+
+        this.sockets.onAccessRequestCreated((payload) => {
+            const request = payload.request;
+            this.toast.info(
+                `${request.email} richiede ${getProjectLabel(request.projectKey)}`,
+                'Nuova richiesta accesso'
+            );
+        });
+
+        this.sockets.onAccessRequestReviewed((payload) => {
+            const request = payload.request;
+            if (request.status === 'approved') {
+                this.toast.success(
+                    `Richiesta approvata per ${getProjectLabel(request.projectKey)}`,
+                    'Accesso progetto'
+                );
+            }
+            if (request.status === 'rejected') {
+                this.toast.warning(
+                    `Richiesta rifiutata per ${getProjectLabel(request.projectKey)}`,
+                    'Accesso progetto'
+                );
+            }
+        });
     }
 }

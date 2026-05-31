@@ -10,14 +10,16 @@
 
     <div class="drawer-backdrop" *ngIf="open" (click)="close()"></div>
 
-    <div class="drawer" *ngIf="open">
+    <aside class="drawer" *ngIf="open" role="dialog" aria-modal="true">
         <div class="drawer-head">
             <div class="drawer-title">{{ title }}</div>
-            <button class="close-btn" type="button" (click)="close()">×</button>
+            <button class="close-btn" type="button" (click)="close()" aria-label="Chiudi menu">×</button>
         </div>
 
         <div class="drawer-links">
             <a class="drawer-link" routerLink="/" (click)="close()">Hub</a>
+
+            <div class="drawer-section-title" *ngIf="links.length">Sezioni</div>
 
             <a
                     class="drawer-link"
@@ -26,6 +28,16 @@
                     (click)="close()"
             >
                 {{ link.label }}
+            </a>
+
+            <div class="drawer-section-title">Account</div>
+
+            <a class="drawer-link" routerLink="/chat" (click)="close()">
+                Chat
+            </a>
+
+            <a class="drawer-link" routerLink="/notifications" (click)="close()">
+                Notifiche
             </a>
 
             <a
@@ -41,5 +53,5 @@
                 Logout
             </button>
         </div>
-    </div>
+    </aside>
 </div>
