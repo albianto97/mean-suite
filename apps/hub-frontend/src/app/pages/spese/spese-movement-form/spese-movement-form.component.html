@@ -1,1 +1,46 @@
-<section class="spese-page"><div class="hero"><h1>Aggiungi movimento</h1><p class="muted">Inserisci solo descrizione, importo e data: categoria, priorità e colore arrivano dalla legenda.</p></div><form class="panel form-grid" (ngSubmit)="save()"><label class="field">Descrizione<input required [(ngModel)]="form.description" name="description" placeholder="Amazon"></label><label class="field">Importo<input required type="number" step="0.01" [(ngModel)]="form.amount" name="amount"></label><label class="field">Data<input required type="date" [(ngModel)]="form.date" name="date"></label><label class="field">Note<textarea [(ngModel)]="form.notes" name="notes"></textarea></label><div class="actions"><button class="btn" type="submit">Salva</button><a class="btn secondary" routerLink="/spese/movimenti">Annulla</a></div><p class="error" *ngIf="error">{{error}}</p></form></section>
+<section class="spese-page">
+  <div class="hero">
+    <h1>Aggiungi movimento</h1>
+    <p class="muted">Scegli la descrizione dalla legenda globale. Categoria, priorità e colore vengono compilati automaticamente.</p>
+  </div>
+
+  <form class="panel form-grid" (ngSubmit)="save()">
+    <label class="field">
+      Descrizione
+      <select required [(ngModel)]="form.description" name="description" (ngModelChange)="selectDescription($event)">
+        <option value="" disabled>Seleziona una voce</option>
+        <option *ngFor="let legend of legends" [ngValue]="legend.description">
+          {{ legend.description }} — {{ legend.category }} — {{ legend.priority }}
+        </option>
+      </select>
+    </label>
+
+    <div class="legend-preview" *ngIf="selectedLegend">
+      <span class="color-dot" [style.background]="selectedLegend.color"></span>
+      <strong>{{ selectedLegend.category }}</strong>
+      <span>{{ selectedLegend.priority }}</span>
+    </div>
+
+    <label class="field">
+      Importo
+      <input required type="number" step="0.01" [(ngModel)]="form.amount" name="amount" />
+    </label>
+
+    <label class="field">
+      Data
+      <input required type="date" [(ngModel)]="form.date" name="date" />
+    </label>
+
+    <label class="field field-wide">
+      Note
+      <textarea [(ngModel)]="form.notes" name="notes"></textarea>
+    </label>
+
+    <div class="actions field-wide">
+      <button class="btn" type="submit">Salva</button>
+      <a class="btn secondary" routerLink="/spese/movimenti">Annulla</a>
+    </div>
+
+    <p class="error field-wide" *ngIf="error">{{ error }}</p>
+  </form>
+</section>

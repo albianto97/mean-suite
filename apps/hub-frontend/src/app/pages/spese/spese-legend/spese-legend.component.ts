@@ -2,11 +2,14 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SpeseApiService } from '../../../core/spese/spese-api.service';
+import { UserStore } from '../../../core/auth/user-store.service';
 import { SpeseLegend, SpesePriority } from '../../../core/spese/spese.models';
 
 @Component({ selector: 'app-spese-legend', standalone: true, imports: [CommonModule, FormsModule], templateUrl: './spese-legend.component.html', styleUrls: ['./spese-legend.component.css'] })
 export class SpeseLegendComponent implements OnInit {
   private api = inject(SpeseApiService);
+  private userStore = inject(UserStore);
+  isAdmin = this.userStore.isAdmin;
   legends: SpeseLegend[] = [];
   priorities: SpesePriority[] = ['Guadagno 🪙','Primarie 🟢','Secondarie 🟤','Futuro 🔴'];
   form: { description: string; category: string; priority: SpesePriority; color: string } = { description: '', category: '', priority: 'Secondarie 🟤', color: '#64748b' };

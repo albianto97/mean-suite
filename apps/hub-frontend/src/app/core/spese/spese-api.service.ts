@@ -45,8 +45,8 @@ export class SpeseApiService {
     return this.http.delete<{ ok: true }>(`${this.baseUrl}/movements/${id}`);
   }
 
-  listLegends(): Observable<{ legends: SpeseLegend[] }> {
-    return this.http.get<{ legends: SpeseLegend[] }>(`${this.baseUrl}/legends`);
+  listLegends(): Observable<{ legends: SpeseLegend[]; canManage: boolean }> {
+    return this.http.get<{ legends: SpeseLegend[]; canManage: boolean }>(`${this.baseUrl}/legends`);
   }
 
   createLegend(payload: { description: string; category: string; priority: SpesePriority; color: string }): Observable<{ legend: SpeseLegend }> {

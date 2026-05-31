@@ -13,9 +13,9 @@ export function canEditMovement(date) {
   return diffMs <= 10 * 24 * 60 * 60 * 1000;
 }
 
-export async function getLegendMap(userId) {
+export async function getLegendMap() {
   const Legend = SpeseLegendModel();
-  const legends = await Legend.find({ userId }).lean();
+  const legends = await Legend.find({}).lean();
   const map = new Map();
   for (const legend of legends) {
     map.set(normalizeDescription(legend.description).toLowerCase(), legend);

@@ -97,3 +97,23 @@ th {
 .anomaly p {
     margin: 4px 0 0;
 }
+
+/* Fix leggibilità modulo Spese su pannelli bianchi */
+:host, .spese-page, .page, .budget, .hero, .panel, .stat, .table-card, .anomaly, table, th, td, label, input, select, textarea {
+  color: #0f172a;
+}
+input, select, textarea {
+  background: #fff;
+}
+.legend-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+.field-wide { grid-column: 1 / -1; }
+.admin-note { color: #334155; }

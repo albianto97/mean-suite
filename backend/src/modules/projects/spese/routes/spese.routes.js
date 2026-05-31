@@ -1,6 +1,7 @@
 import express from "express";
 import { z } from "zod";
 import { requireAuth, requireProjectAccess } from "../../../../middleware/auth.js";
+import { requireAdmin } from "../../../../middleware/admin.js";
 import { SpeseMovementModel } from "../models/spese-movement.model.js";
 import { SpeseLegendModel } from "../models/spese-legend.model.js";
 
@@ -52,7 +53,7 @@ router.get("/movements", async (req, res, next) => {
     const filter = { userId: req.user.sub, ...dateFilter };
     if (req.query.description) filter.description = new RegExp(String(req.query.description), "i");
 
-    const legendMap = await getLegendMap(req.user.sub);
+    const legendMap = await getLegendMap();
     let movements = await Movement.find(filter).sort({ date: -1, createdAt: -1 }).lean();
     movements = movements.map((movement) => attachLegend(movement, legendMap));
 
@@ -68,18 +69,23 @@ router.get("/movements", async (req, res, next) => {
 router.post("/movements", async (req, res, next) => {
   try {
     const body = movementCreateSchema.parse(req.body);
+    const normalizedDescription = normalizeDescription(body.description);
+    const legendMap = await getLegendMap();
+    if (!legendMap.has(normalizedDescription.toLowerCase())) {
+      return res.status(400).json({ error: "Descrizione non presente nella legenda" });
+    }
+
     const Movement = SpeseMovementModel();
     const movement = await Movement.create({
       userId: req.user.sub,
-      description: normalizeDescription(body.description),
+      description: normalizedDescription,
       amount: body.amount,
       date: new Date(body.date),
       notes: body.notes,
     });
-    const legendMap = await getLegendMap(req.user.sub);
     const payload = attachLegend(movement.toObject(), legendMap);
 
-    req.app.get("io")?.to("project:spese").emit("spese:movement-created", { movement: payload });
+    req.app.get("io")?.to(`user:${req.user.sub}`).emit("spese:movement-created", { movement: payload });
     res.status(201).json({ movement: payload });
   } catch (e) {
     next(e);
@@ -94,15 +100,22 @@ router.patch("/movements/:id", async (req, res, next) => {
     if (!existing) return res.status(404).json({ error: "Movement not found" });
     if (!canEditMovement(existing.date)) return res.status(403).json({ error: "Movement can be edited only within 10 days" });
 
-    if (body.description !== undefined) existing.description = normalizeDescription(body.description);
+    if (body.description !== undefined) {
+      const normalizedDescription = normalizeDescription(body.description);
+      const legendMap = await getLegendMap();
+      if (!legendMap.has(normalizedDescription.toLowerCase())) {
+        return res.status(400).json({ error: "Descrizione non presente nella legenda" });
+      }
+      existing.description = normalizedDescription;
+    }
     if (body.amount !== undefined) existing.amount = body.amount;
     if (body.date !== undefined) existing.date = new Date(body.date);
     if (body.notes !== undefined) existing.notes = body.notes;
     await existing.save();
 
-    const legendMap = await getLegendMap(req.user.sub);
+    const legendMap = await getLegendMap();
     const payload = attachLegend(existing.toObject(), legendMap);
-    req.app.get("io")?.to("project:spese").emit("spese:movement-updated", { movement: payload });
+    req.app.get("io")?.to(`user:${req.user.sub}`).emit("spese:movement-updated", { movement: payload });
     res.json({ movement: payload });
   } catch (e) {
     next(e);
@@ -116,7 +129,7 @@ router.delete("/movements/:id", async (req, res, next) => {
     if (!existing) return res.status(404).json({ error: "Movement not found" });
     if (!canEditMovement(existing.date)) return res.status(403).json({ error: "Movement can be deleted only within 10 days" });
     await existing.deleteOne();
-    req.app.get("io")?.to("project:spese").emit("spese:movement-deleted", { movementId: req.params.id });
+    req.app.get("io")?.to(`user:${req.user.sub}`).emit("spese:movement-deleted", { movementId: req.params.id });
     res.json({ ok: true });
   } catch (e) {
     next(e);
@@ -126,18 +139,18 @@ router.delete("/movements/:id", async (req, res, next) => {
 router.get("/legends", async (req, res, next) => {
   try {
     const Legend = SpeseLegendModel();
-    const legends = await Legend.find({ userId: req.user.sub }).sort({ priority: 1, category: 1, description: 1 }).lean();
+    const legends = await Legend.find({}).sort({ priority: 1, category: 1, description: 1 }).lean();
     res.json({ legends });
   } catch (e) {
     next(e);
   }
 });
 
-router.post("/legends", async (req, res, next) => {
+router.post("/legends", requireAdmin, async (req, res, next) => {
   try {
     const body = legendSchema.parse(req.body);
     const Legend = SpeseLegendModel();
-    const legend = await Legend.create({ ...body, description: normalizeDescription(body.description), userId: req.user.sub });
+    const legend = await Legend.create({ ...body, description: normalizeDescription(body.description) });
     req.app.get("io")?.to("project:spese").emit("spese:legend-created", { legend });
     res.status(201).json({ legend });
   } catch (e) {
@@ -146,12 +159,12 @@ router.post("/legends", async (req, res, next) => {
   }
 });
 
-router.patch("/legends/:id", async (req, res, next) => {
+router.patch("/legends/:id", requireAdmin, async (req, res, next) => {
   try {
     const body = legendSchema.partial().parse(req.body);
     if (body.description) body.description = normalizeDescription(body.description);
     const Legend = SpeseLegendModel();
-    const legend = await Legend.findOneAndUpdate({ _id: req.params.id, userId: req.user.sub }, body, { new: true }).lean();
+    const legend = await Legend.findByIdAndUpdate(req.params.id, body, { new: true }).lean();
     if (!legend) return res.status(404).json({ error: "Legend not found" });
     req.app.get("io")?.to("project:spese").emit("spese:legend-updated", { legend });
     res.json({ legend });
@@ -160,10 +173,10 @@ router.patch("/legends/:id", async (req, res, next) => {
   }
 });
 
-router.delete("/legends/:id", async (req, res, next) => {
+router.delete("/legends/:id", requireAdmin, async (req, res, next) => {
   try {
     const Legend = SpeseLegendModel();
-    const legend = await Legend.findOneAndDelete({ _id: req.params.id, userId: req.user.sub }).lean();
+    const legend = await Legend.findByIdAndDelete(req.params.id).lean();
     if (!legend) return res.status(404).json({ error: "Legend not found" });
     req.app.get("io")?.to("project:spese").emit("spese:legend-deleted", { legendId: req.params.id });
     res.json({ ok: true });
@@ -176,7 +189,7 @@ router.get("/dashboard", async (req, res, next) => {
   try {
     const year = Number(req.query.year || new Date().getFullYear());
     const Movement = SpeseMovementModel();
-    const legendMap = await getLegendMap(req.user.sub);
+    const legendMap = await getLegendMap();
     const docs = await Movement.find({ userId: req.user.sub, ...buildDateFilter({ year }) }).sort({ date: -1 }).lean();
     const movements = docs.map((movement) => attachLegend(movement, legendMap));
     const income = movements.filter((m) => m.priority === "Guadagno 🪙").reduce((s, m) => s + m.amount, 0);
@@ -201,7 +214,7 @@ router.get("/summary", async (req, res, next) => {
   try {
     const year = Number(req.query.year || new Date().getFullYear());
     const Movement = SpeseMovementModel();
-    const legendMap = await getLegendMap(req.user.sub);
+    const legendMap = await getLegendMap();
     const docs = await Movement.find({ userId: req.user.sub, ...buildDateFilter({ year }) }).sort({ date: 1 }).lean();
     const movements = docs.map((movement) => attachLegend(movement, legendMap));
     const sections = [
