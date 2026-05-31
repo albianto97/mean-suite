@@ -5,6 +5,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { ValigiaTrip } from '../../../core/valigia/valigia.models';
 import { ValigiaApiService } from '../../../core/valigia/valigia-api.service';
 import { SocketService } from '../../../core/socket/socket.service';
+import { UserStore } from '../../../core/auth/user-store.service';
 
 @Component({
   standalone: true,
@@ -16,6 +17,7 @@ import { SocketService } from '../../../core/socket/socket.service';
 export class ValigiaHomeComponent implements OnInit, OnDestroy {
   private readonly api = inject(ValigiaApiService);
   private readonly sockets = inject(SocketService);
+  private readonly userStore = inject(UserStore);
   private readonly destroy$ = new Subject<void>();
 
   trips: ValigiaTrip[] = [];
@@ -40,6 +42,10 @@ export class ValigiaHomeComponent implements OnInit, OnDestroy {
     this.trips = this.trips.map((current) => (current._id === trip._id ? trip : current));
   };
 
+  private readonly onTripShared = ({ trip }: { trip: ValigiaTrip }) => {
+    this.onTripCreated({ trip });
+  };
+
   private readonly onTripDeleted = ({ tripId }: { tripId: string }) => {
     if (!tripId) return;
     this.trips = this.trips.filter((trip) => trip._id !== tripId);
@@ -54,6 +60,7 @@ export class ValigiaHomeComponent implements OnInit, OnDestroy {
     this.sockets.off('valigia:trip-created', this.onTripCreated);
     this.sockets.off('valigia:trip-duplicated', this.onTripDuplicated);
     this.sockets.off('valigia:trip-updated', this.onTripUpdated);
+    this.sockets.off('valigia:trip-shared', this.onTripShared);
     this.sockets.off('valigia:trip-deleted', this.onTripDeleted);
     this.destroy$.next();
     this.destroy$.complete();
@@ -87,10 +94,15 @@ export class ValigiaHomeComponent implements OnInit, OnDestroy {
     return trip.items.length ? Math.round((this.checked(trip) / trip.items.length) * 100) : 0;
   }
 
+  isOwner(trip: ValigiaTrip): boolean {
+    return String(trip.userId) === String(this.userStore.user()?.sub);
+  }
+
   private registerRealtimeEvents(): void {
     this.sockets.onValigiaTripCreated(this.onTripCreated);
     this.sockets.onValigiaTripDuplicated(this.onTripDuplicated);
     this.sockets.onValigiaTripUpdated(this.onTripUpdated);
+    this.sockets.onValigiaTripShared(this.onTripShared);
     this.sockets.onValigiaTripDeleted(this.onTripDeleted);
   }
 }

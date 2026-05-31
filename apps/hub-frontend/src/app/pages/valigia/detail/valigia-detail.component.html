@@ -6,6 +6,10 @@
   {{ errorMessage }}
 </section>
 
+<section class="panel success" *ngIf="shareMessage">
+  {{ shareMessage }}
+</section>
+
 <section class="panel" *ngIf="!loading && trip as currentTrip">
   <div class="head">
     <div>
@@ -14,6 +18,9 @@
       <p>
         {{ currentTrip.answers.days }} giorni · {{ currentTrip.answers.destinationType }} ·
         {{ currentTrip.answers.season }} · {{ currentTrip.answers.style }}
+      </p>
+      <p class="small muted">
+        {{ isOwner ? 'Valigia personale' : 'Valigia condivisa con te' }}
       </p>
     </div>
 
@@ -25,8 +32,33 @@
   <div class="actions">
     <button type="button" (click)="regenerate()" [disabled]="saving">Rigenera</button>
     <button type="button" (click)="duplicate()" [disabled]="saving">Duplica</button>
-    <button type="button" class="danger" (click)="remove()" [disabled]="saving">Elimina</button>
+    <button type="button" class="danger" (click)="remove()" [disabled]="saving || !isOwner" *ngIf="isOwner">
+      Elimina
+    </button>
   </div>
+</section>
+
+<section class="panel" *ngIf="!loading && trip && isOwner">
+  <h2>Condivisione</h2>
+  <p class="small muted">La valigia resta personale. Puoi condividerla con un utente inserendo email o username.</p>
+
+  <div class="add-row">
+    <input [(ngModel)]="shareUsername" placeholder="utente@email.it o username" />
+    <button type="button" (click)="shareTrip()" [disabled]="sharing || !shareUsername.trim()">
+      {{ sharing ? 'Condivisione...' : 'Condividi' }}
+    </button>
+  </div>
+
+  <div class="shared-list" *ngIf="sharedWith.length; else noSharedUsers">
+    <div class="shared-user" *ngFor="let user of sharedWith">
+      <span>{{ user.email }}</span>
+      <button type="button" (click)="unshareTrip(user.userId)" [disabled]="sharing">Rimuovi</button>
+    </div>
+  </div>
+
+  <ng-template #noSharedUsers>
+    <p class="small muted">Non hai ancora condiviso questa valigia.</p>
+  </ng-template>
 </section>
 
 <section class="panel" *ngIf="!loading && trip">

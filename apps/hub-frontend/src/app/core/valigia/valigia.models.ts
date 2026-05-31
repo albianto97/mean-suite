@@ -33,9 +33,16 @@ export type PackingItem = {
   notes?: string;
 };
 
+export type ValigiaSharedUser = {
+  userId: string;
+  email: string;
+  sharedAt?: string;
+};
+
 export type ValigiaTrip = {
   _id: string;
   userId: string;
+  sharedWith?: ValigiaSharedUser[];
   answers: TripAnswers;
   items: PackingItem[];
   notes?: string;

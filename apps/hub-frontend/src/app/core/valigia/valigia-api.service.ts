@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { PackingItem, TripAnswers, ValigiaTrip } from './valigia.models';
+import { PackingItem, TripAnswers, ValigiaSharedUser, ValigiaTrip } from './valigia.models';
 
 @Injectable({ providedIn: 'root' })
 export class ValigiaApiService {
@@ -46,6 +46,18 @@ export class ValigiaApiService {
 
   duplicateTrip(id: string): Observable<{ trip: ValigiaTrip }> {
     return this.http.post<{ trip: ValigiaTrip }>(`${this.baseUrl}/trips/${id}/duplicate`, {});
+  }
+
+  shareTrip(id: string, username: string): Observable<{ trip: ValigiaTrip; sharedWith: ValigiaSharedUser[] }> {
+    return this.http.post<{ trip: ValigiaTrip; sharedWith: ValigiaSharedUser[] }>(`${this.baseUrl}/trips/${id}/share`, {
+      username,
+    });
+  }
+
+  unshareTrip(id: string, userId: string): Observable<{ trip: ValigiaTrip; sharedWith: ValigiaSharedUser[] }> {
+    return this.http.delete<{ trip: ValigiaTrip; sharedWith: ValigiaSharedUser[] }>(
+      `${this.baseUrl}/trips/${id}/share/${userId}`
+    );
   }
 
   deleteTrip(id: string): Observable<{ ok: true }> {

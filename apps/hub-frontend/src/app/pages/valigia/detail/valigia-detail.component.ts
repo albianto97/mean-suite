@@ -3,8 +3,10 @@ import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subject, finalize, takeUntil } from 'rxjs';
-import { PackingItem, ValigiaTrip } from '../../../core/valigia/valigia.models';
+import { PackingItem, ValigiaSharedUser, ValigiaTrip } from '../../../core/valigia/valigia.models';
 import { ValigiaApiService } from '../../../core/valigia/valigia-api.service';
+import { UserStore } from '../../../core/auth/user-store.service';
+import { SocketService } from '../../../core/socket/socket.service';
 
 function unwrapTrip(response: { trip: ValigiaTrip } | ValigiaTrip | any): ValigiaTrip | undefined {
   return response?.trip ?? response;
@@ -21,6 +23,8 @@ export class ValigiaDetailComponent implements OnInit, OnDestroy {
   private readonly api = inject(ValigiaApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly userStore = inject(UserStore);
+  private readonly sockets = inject(SocketService);
   private readonly destroy$ = new Subject<void>();
 
   trip?: ValigiaTrip;
@@ -28,12 +32,33 @@ export class ValigiaDetailComponent implements OnInit, OnDestroy {
 
   loading = false;
   errorMessage = '';
+  shareMessage = '';
   saving = false;
+  sharing = false;
 
   newLabel = '';
   newQty = 1;
+  shareUsername = '';
+
+  private readonly onTripUpdated = ({ trip }: { trip: ValigiaTrip }) => {
+    if (!trip?._id || trip._id !== this.trip?._id) return;
+    this.trip = trip;
+    this.refreshGroupedItems();
+  };
+
+  private readonly onTripShared = ({ trip }: { trip: ValigiaTrip; sharedWith?: ValigiaSharedUser[] }) => {
+    if (!trip?._id || trip._id !== this.trip?._id) return;
+    this.trip = trip;
+    this.refreshGroupedItems();
+  };
+
+  private readonly onTripDeleted = ({ tripId }: { tripId: string }) => {
+    if (tripId && tripId === this.trip?._id) this.router.navigate(['/valigia']);
+  };
 
   ngOnInit(): void {
+    this.registerRealtimeEvents();
+
     this.route.paramMap.pipe(takeUntil(this.destroy$)).subscribe((params) => {
       const id = params.get('id');
 
@@ -48,13 +73,29 @@ export class ValigiaDetailComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.sockets.off('valigia:trip-updated', this.onTripUpdated);
+    this.sockets.off('valigia:trip-shared', this.onTripShared);
+    this.sockets.off('valigia:trip-deleted', this.onTripDeleted);
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  get currentUserId(): string {
+    return this.userStore.user()?.sub || '';
+  }
+
+  get isOwner(): boolean {
+    return Boolean(this.trip) && String(this.trip?.userId) === String(this.currentUserId);
+  }
+
+  get sharedWith(): ValigiaSharedUser[] {
+    return this.trip?.sharedWith || [];
   }
 
   load(id: string): void {
     this.loading = true;
     this.errorMessage = '';
+    this.shareMessage = '';
     this.trip = undefined;
     this.groupedItems = [];
 
@@ -186,8 +227,51 @@ export class ValigiaDetailComponent implements OnInit, OnDestroy {
     });
   }
 
+  shareTrip(): void {
+    if (!this.trip || !this.shareUsername.trim() || this.sharing || !this.isOwner) return;
+
+    this.sharing = true;
+    this.errorMessage = '';
+    this.shareMessage = '';
+
+    this.api.shareTrip(this.trip._id, this.shareUsername.trim()).subscribe({
+      next: ({ trip }) => {
+        this.trip = trip;
+        this.shareUsername = '';
+        this.shareMessage = 'Valigia condivisa correttamente.';
+        this.sharing = false;
+      },
+      error: (err) => {
+        console.error('[valigia-detail] errore shareTrip', err);
+        this.errorMessage = err?.error?.message || 'Errore durante la condivisione.';
+        this.sharing = false;
+      },
+    });
+  }
+
+  unshareTrip(userId: string): void {
+    if (!this.trip || this.sharing || !this.isOwner) return;
+
+    this.sharing = true;
+    this.errorMessage = '';
+    this.shareMessage = '';
+
+    this.api.unshareTrip(this.trip._id, userId).subscribe({
+      next: ({ trip }) => {
+        this.trip = trip;
+        this.shareMessage = 'Condivisione rimossa.';
+        this.sharing = false;
+      },
+      error: (err) => {
+        console.error('[valigia-detail] errore unshareTrip', err);
+        this.errorMessage = err?.error?.message || 'Errore durante la rimozione della condivisione.';
+        this.sharing = false;
+      },
+    });
+  }
+
   remove(): void {
-    if (!this.trip || this.saving || !confirm('Eliminare questo viaggio?')) return;
+    if (!this.trip || this.saving || !this.isOwner || !confirm('Eliminare questo viaggio?')) return;
 
     this.saving = true;
     this.errorMessage = '';
@@ -202,5 +286,11 @@ export class ValigiaDetailComponent implements OnInit, OnDestroy {
         this.saving = false;
       },
     });
+  }
+
+  private registerRealtimeEvents(): void {
+    this.sockets.onValigiaTripUpdated(this.onTripUpdated);
+    this.sockets.onValigiaTripShared(this.onTripShared);
+    this.sockets.onValigiaTripDeleted(this.onTripDeleted);
   }
 }

@@ -44,9 +44,19 @@ const TripAnswersSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const SharedUserSchema = new mongoose.Schema(
+  {
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    email: { type: String, required: true, trim: true, lowercase: true },
+    sharedAt: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
+
 const ValigiaTripSchema = new mongoose.Schema(
   {
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    sharedWith: { type: [SharedUserSchema], default: [] },
     answers: { type: TripAnswersSchema, required: true },
     items: { type: [PackingItemSchema], default: [] },
     notes: { type: String, default: '' },
@@ -55,5 +65,6 @@ const ValigiaTripSchema = new mongoose.Schema(
 );
 
 ValigiaTripSchema.index({ userId: 1, createdAt: -1 });
+ValigiaTripSchema.index({ 'sharedWith.userId': 1, updatedAt: -1 });
 
-export const ValigiaTrip = mongoose.model('ValigiaTrip', ValigiaTripSchema);
+export const ValigiaTrip = mongoose.models.ValigiaTrip || mongoose.model('ValigiaTrip', ValigiaTripSchema);

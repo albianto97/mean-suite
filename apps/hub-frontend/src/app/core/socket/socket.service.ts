@@ -40,6 +40,11 @@ type ValigiaTripDeletedPayload = {
   tripId: string;
 };
 
+type ValigiaTripSharedPayload = {
+  trip: any;
+  sharedWith?: any[];
+};
+
 @Injectable({ providedIn: 'root' })
 export class SocketService {
   private tokenStore = inject(TokenStore);
@@ -156,6 +161,11 @@ export class SocketService {
   onValigiaTripDeleted(cb: (payload: ValigiaTripDeletedPayload) => void) {
     this.connect();
     this.socket?.on('valigia:trip-deleted', cb);
+  }
+
+  onValigiaTripShared(cb: (payload: ValigiaTripSharedPayload) => void) {
+    this.connect();
+    this.socket?.on('valigia:trip-shared', cb);
   }
 
   ping() {
