@@ -201,3 +201,80 @@ a{
 
 /* Evita bande laterali su mobile quando una pagina contiene elementi troppo larghi. */
 html, body { overflow-x: hidden; }
+:host { color: #0f172a; }
+:host input, :host select, :host textarea, :host table, :host .panel, :host .hero, :host .card, :host .modal-card { color: #0f172a; }
+:host input::placeholder, :host textarea::placeholder { color: #64748b; }
+/* Fallback leggibilità: qualunque superficie chiara mantiene testo scuro. */
+input, select, textarea { color: #0f172a; }
+input::placeholder, textarea::placeholder { color: #64748b; }
+option { color: #0f172a; background: #ffffff; }
+
+
+/* === ALBI CSS-only visual unification patch === */
+:root{
+  --project-accent: var(--accent);
+  --project-accent-soft: rgba(124,92,255,.16);
+  --project-accent-mid: rgba(124,92,255,.42);
+  --surface-0: rgba(255,255,255,.045);
+  --surface-1: rgba(255,255,255,.075);
+  --surface-2: rgba(255,255,255,.115);
+}
+
+/* Layout coerente: tutte le app usano la stessa struttura visiva; cambiano solo gli accenti. */
+.shell{
+  background:
+    radial-gradient(circle at 12% 4%, var(--project-accent-soft), transparent 27rem),
+    radial-gradient(circle at 88% 10%, rgba(44,226,162,.10), transparent 24rem),
+    linear-gradient(180deg, #0b1020 0%, #0c1224 50%, #080d1b 100%);
+  color: var(--text);
+}
+
+.card,
+.panel,
+.tile,
+.hero,
+.modal-card{
+  background: linear-gradient(180deg, var(--surface-1), var(--surface-0));
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.tile:hover,
+.card:hover{
+  border-color: var(--project-accent-mid);
+}
+
+.btn.primary,
+button.primary,
+a.primary{
+  background: linear-gradient(135deg, var(--project-accent), color-mix(in srgb, var(--project-accent) 55%, transparent));
+  color: #fff;
+}
+
+input,
+select,
+textarea,
+.table,
+table,
+.white,
+.bg-white,
+.surface-white{
+  color: #0f172a;
+}
+
+input,
+select,
+textarea{
+  background-color: #fff;
+}
+
+select option{
+  background:#fff;
+  color:#0f172a;
+}
+
+@media (max-width: 640px){
+  .grid{ gap: 12px; }
+  .h1{ font-size: 23px; }
+  .btn{ min-height: 42px; }
+}
