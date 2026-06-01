@@ -55,7 +55,8 @@ import { ProjectPreferences, UserPreferencesService } from '../../../core/prefer
     <div class="albi-actions">
       <button class="btn primary" type="button" (click)="save()">Salva impostazioni</button>
       <button class="btn" type="button" (click)="reset()">Ripristina default</button>
-      <span class="small" *ngIf="saved()">Salvato.</span>
+      <button class="btn danger" type="button" (click)="deleteSavedFilters()">Elimina filtri preferiti</button>
+      <span class="small" *ngIf="saved()">{{ feedback() }}</span>
     </div>
   </section>
   `,
@@ -72,6 +73,7 @@ export class ProjectSettingsComponent implements OnInit {
   project = getProjectByKey(this.projectKey);
   prefs: ProjectPreferences = {};
   saved = signal(false);
+  feedback = signal('Salvato.');
   theme = this.themeService.theme;
 
   ngOnInit(): void {
@@ -85,6 +87,7 @@ export class ProjectSettingsComponent implements OnInit {
 
   save(): void {
     this.prefService.save(this.projectKey, this.prefs);
+    this.feedback.set('Salvato.');
     this.saved.set(true);
     setTimeout(() => this.saved.set(false), 1800);
   }
@@ -93,4 +96,14 @@ export class ProjectSettingsComponent implements OnInit {
     this.prefs = { notifications: true, compactMode: false, defaultSort: 'recent', defaultFilter: '' };
     this.save();
   }
+
+  deleteSavedFilters(): void {
+    const removed = this.prefService.deleteAllFilters(this.projectKey);
+    this.prefs.defaultFilter = '';
+    this.prefService.save(this.projectKey, this.prefs);
+    this.feedback.set(removed ? `Eliminati ${removed} filtri salvati.` : 'Nessun filtro salvato da eliminare.');
+    this.saved.set(true);
+    setTimeout(() => this.saved.set(false), 2200);
+  }
 }
+

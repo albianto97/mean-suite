@@ -20,6 +20,10 @@
 .theme-green{ --project-accent:#20c997; --project-accent-soft:rgba(32,201,151,.20); --project-accent-mid:rgba(32,201,151,.45); }
 .theme-blue{ --project-accent:#3b82f6; --project-accent-soft:rgba(59,130,246,.20); --project-accent-mid:rgba(59,130,246,.45); }
 .theme-orange{ --project-accent:#f59e0b; --project-accent-soft:rgba(245,158,11,.20); --project-accent-mid:rgba(245,158,11,.45); }
+
+.theme-pink{ --project-accent:#ec4899; --project-accent-soft:rgba(236,72,153,.20); --project-accent-mid:rgba(236,72,153,.45); }
+.theme-red{ --project-accent:#ef4444; --project-accent-soft:rgba(239,68,68,.18); --project-accent-mid:rgba(239,68,68,.42); }
+.theme-yellow{ --project-accent:#eab308; --project-accent-soft:rgba(234,179,8,.20); --project-accent-mid:rgba(234,179,8,.45); }
 @media (max-width:1040px){ .desktop-links{ display:none; } .mobile-wrap{ display:block; } }
 @media (max-width:820px){ .topbar-inner{ min-height:64px; } .brand-sub{ display:none; } }
 @media (max-width:420px){ .hub-btn{ min-width:56px; padding:0 11px; } .brand-title{ font-size:15px; } }

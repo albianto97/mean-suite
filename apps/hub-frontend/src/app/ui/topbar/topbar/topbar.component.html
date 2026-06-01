@@ -2,7 +2,10 @@
      [class.theme-violet]="project?.theme === 'violet'"
      [class.theme-green]="project?.theme === 'green'"
      [class.theme-blue]="project?.theme === 'blue'"
-     [class.theme-orange]="project?.theme === 'orange'">
+     [class.theme-orange]="project?.theme === 'orange'"
+     [class.theme-pink]="project?.theme === 'pink'"
+     [class.theme-red]="project?.theme === 'red'"
+     [class.theme-yellow]="project?.theme === 'yellow'">
 
     <header class="topbar-inner">
         <div class="left">
@@ -24,7 +27,7 @@
                 </div>
             </details>
 
-            <a class="btn" routerLink="/notifications">Notifiche</a>
+            <a class="btn" routerLink="/notifiche">Notifiche</a>
             <button class="btn" type="button" (click)="toggleTheme()">{{ theme() === 'dark' ? 'Chiaro' : 'Scuro' }}</button>
 
             <a class="btn" routerLink="/admin/users" *ngIf="showAdminLink && isAdmin()">Admin utenti</a>
