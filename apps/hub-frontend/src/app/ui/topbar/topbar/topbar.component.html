@@ -6,9 +6,7 @@
 
     <header class="topbar-inner">
         <div class="left">
-            <a class="hub-btn" routerLink="/">
-                Hub
-            </a>
+            <a class="hub-btn" routerLink="/">Hub</a>
 
             <div class="brand-copy">
                 <div class="brand-title">{{ title }}</div>
@@ -17,18 +15,20 @@
         </div>
 
         <nav class="desktop-links">
-            <a class="btn" *ngFor="let link of links" [routerLink]="link.route">
-                {{ link.label }}
-            </a>
+            <a class="btn" *ngFor="let link of primaryLinks" [routerLink]="link.route">{{ link.label }}</a>
 
+            <details class="overflow-menu" *ngIf="hasOverflow">
+                <summary class="btn">Altro</summary>
+                <div class="overflow-panel">
+                    <a *ngFor="let link of overflowLinks" [routerLink]="link.route">{{ link.label }}</a>
+                </div>
+            </details>
 
-            <a class="btn" routerLink="/admin/users" *ngIf="showAdminLink && isAdmin()">
-                Admin utenti
-            </a>
+            <a class="btn" routerLink="/notifications">Notifiche</a>
+            <button class="btn" type="button" (click)="toggleTheme()">{{ theme() === 'dark' ? 'Chiaro' : 'Scuro' }}</button>
 
-            <button class="btn danger" (click)="logout()" *ngIf="loggedIn()">
-                Logout
-            </button>
+            <a class="btn" routerLink="/admin/users" *ngIf="showAdminLink && isAdmin()">Admin utenti</a>
+            <button class="btn danger" (click)="logout()" *ngIf="loggedIn()">Logout</button>
         </nav>
 
         <div class="mobile-wrap">

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireAuth, requireProjectAccess } from "../../../../middleware/auth.js";
 import { FrigoProductModel } from "../models/frigo-product.model.js";
 import { enrichProduct } from "../services/frigo.services.js";
+import { notifyUser } from "../../../shared/notifications/notifications.service.js";
 
 const router = express.Router();
 
@@ -90,8 +91,16 @@ router.post("/products", requireAuth, requireProjectAccess, async (req, res, nex
                 product: payload,
             });
         }
+        if (payload.status === 'expiring' || payload.status === 'expired' || payload.lowStock) {
+            await notifyUser(req.user.sub, {
+                projectKey: 'frigo',
+                title: payload.status === 'expired' ? 'Prodotto scaduto' : payload.lowStock ? 'Prodotto sotto scorta' : 'Prodotto in scadenza',
+                message: `${payload.name} richiede attenzione`,
+                meta: { type: 'frigo_alert', productId: String(payload._id), status: payload.status, lowStock: payload.lowStock }
+            });
+        }
 
-        res.json({ product: payload });
+        res.status(201).json({ product: payload });
     } catch (e) {
         next(e);
     }

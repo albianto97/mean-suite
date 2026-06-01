@@ -8,6 +8,7 @@ import { env } from "./config/env.js";
 import authRoutes from "./modules/shared/routes/auth.routes.js";
 import adminRoutes from "./modules/shared/routes/admin.routes.js";
 import { requireAuth, requireProjectAccess } from "./middleware/auth.js";
+import { requireProjectAutoRole } from "./middleware/project-permissions.js";
 import { errorHandler } from "./middleware/error.js";
 import frigoRoutes from "./modules/projects/frigo/routes/frigo.routes.js";
 import regaliRoutes from "./modules/projects/regali/routes/regali.routes.js";
@@ -24,6 +25,12 @@ import speseAdvancedRouter from './modules/projects/spese/routes/spese-advanced.
 import frigoAdvancedRouter from './modules/projects/frigo/routes/frigo-advanced.routes.js';
 import regaliAdvancedRouter from './modules/projects/regali/routes/regali-advanced.routes.js';
 import sanremoSocialRouter from './modules/projects/sanremo/routes/sanremo-social.routes.js';
+import preferencesRouter from './modules/shared/preferences/preferences.routes.js';
+import activityRouter from './modules/shared/activity/activity.routes.js';
+import globalSearchRouter from './modules/shared/search/global-search.routes.js';
+import backupRouter from './modules/shared/backup/backup.routes.js';
+import adminDashboardRouter from './modules/shared/routes/admin-dashboard.routes.js';
+import importRouter from './modules/shared/import/import.routes.js';
 
 
 
@@ -59,29 +66,35 @@ export function buildApp() {
 
   app.use("/api/auth", authRoutes);
   app.use("/api/admin", adminRoutes);
+  app.use("/api/admin/dashboard", adminDashboardRouter);
 
   app.use('/api/notifications', notificationsRouter);
   app.use('/api/chat', chatRouter);
   app.use('/api/access-requests', accessRequestsRouter);
+  app.use('/api/preferences', preferencesRouter);
+  app.use('/api/activity', activityRouter);
+  app.use('/api/search', globalSearchRouter);
+  app.use('/api/backup', backupRouter);
+  app.use('/api/import', importRouter);
 
-  app.use('/api/frigo/advanced', frigoAdvancedRouter);
-  app.use('/api/regali/advanced', regaliAdvancedRouter);
-  app.use('/api/pingpong/advanced', pingpongAdvancedRouter);
-  app.use('/api/spese/advanced', speseAdvancedRouter);
-  app.use('/api/sanremo/social', sanremoSocialRouter);
+  app.use('/api/frigo/advanced', ...requireProjectAutoRole('frigo'), frigoAdvancedRouter);
+  app.use('/api/regali/advanced', ...requireProjectAutoRole('regali'), regaliAdvancedRouter);
+  app.use('/api/pingpong/advanced', ...requireProjectAutoRole('pingpong'), pingpongAdvancedRouter);
+  app.use('/api/spese/advanced', ...requireProjectAutoRole('spese'), speseAdvancedRouter);
+  app.use('/api/sanremo/social', ...requireProjectAutoRole('sanremo'), sanremoSocialRouter);
 
 
   app.get("/api/:projectKey/ping", requireAuth, requireProjectAccess, (req, res) => {
     res.json({ ok: true, project: req.projectKey, user: req.user.email });
   });
 
-  app.use("/api/frigo", frigoRoutes);
-  app.use("/api/regali", regaliRoutes);
-  app.use("/api/pingpong", pingpongRouter);
-  app.use("/api/spese", speseRoutes);
-  app.use("/api/sanremo/advanced", sanremoAdvancedRoutes);
-  app.use("/api/sanremo", sanremoRoutes);
-  app.use('/api/valigia', valigiaRouter);
+  app.use("/api/frigo", ...requireProjectAutoRole('frigo'), frigoRoutes);
+  app.use("/api/regali", ...requireProjectAutoRole('regali'), regaliRoutes);
+  app.use("/api/pingpong", ...requireProjectAutoRole('pingpong'), pingpongRouter);
+  app.use("/api/spese", ...requireProjectAutoRole('spese'), speseRoutes);
+  app.use("/api/sanremo/advanced", ...requireProjectAutoRole('sanremo'), sanremoAdvancedRoutes);
+  app.use("/api/sanremo", ...requireProjectAutoRole('sanremo'), sanremoRoutes);
+  app.use('/api/valigia', ...requireProjectAutoRole('valigia'), valigiaRouter);
 
 
 

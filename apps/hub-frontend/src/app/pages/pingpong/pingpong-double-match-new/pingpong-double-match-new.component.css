@@ -1,1 +1,4 @@
 .pp-page{padding:24px}.panel{background:#fff;border:1px solid #e5e7eb;border-radius:22px;padding:18px;box-shadow:0 16px 40px rgba(15,23,42,.08);display:grid;gap:14px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.set{display:grid;grid-template-columns:1fr 1fr auto;gap:10px}input,select{border:1px solid #cbd5e1;border-radius:12px;padding:10px}button{border:0;border-radius:14px;padding:10px 14px;font-weight:800;background:#0f172a;color:white}.ghost{background:#e2e8f0;color:#0f172a}.ok{color:#15803d}.error{color:#b91c1c}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+:host { color: #0f172a; }
+:host input, :host select, :host textarea, :host table, :host .panel, :host .hero, :host .card, :host .modal-card { color: #0f172a; }
+:host input::placeholder, :host textarea::placeholder { color: #64748b; }

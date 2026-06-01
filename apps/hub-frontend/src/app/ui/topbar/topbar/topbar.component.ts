@@ -1,9 +1,10 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import {MobileMenuComponent, MobileMenuLink} from "../../mobile-menu/mobile-menu/mobile-menu.component";
-import {AuthService} from "../../../core/auth/auth.service";
-import {ProjectConfig} from "../../../core/projects/project.config";
+import { MobileMenuComponent, MobileMenuLink } from '../../mobile-menu/mobile-menu/mobile-menu.component';
+import { AuthService } from '../../../core/auth/auth.service';
+import { ProjectConfig } from '../../../core/projects/project.config';
+import { ThemeService } from '../../../core/preferences/theme.service';
 
 @Component({
   selector: 'app-topbar',
@@ -14,6 +15,7 @@ import {ProjectConfig} from "../../../core/projects/project.config";
 })
 export class TopbarComponent {
   private auth = inject(AuthService);
+  readonly themeService = inject(ThemeService);
 
   @Input() title = 'Hub';
   @Input() subtitle = '';
@@ -23,6 +25,13 @@ export class TopbarComponent {
 
   loggedIn = this.auth.isLoggedInSignal;
   isAdmin = this.auth.isAdmin;
+  theme = this.themeService.theme;
+
+  get primaryLinks(): MobileMenuLink[] { return this.links.slice(0, 5); }
+  get overflowLinks(): MobileMenuLink[] { return this.links.slice(5); }
+  get hasOverflow(): boolean { return this.overflowLinks.length > 0; }
+
+  toggleTheme(): void { this.themeService.toggle(); }
 
   logout() {
     this.auth.logout().subscribe({

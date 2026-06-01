@@ -6,6 +6,7 @@ const schema = new mongoose.Schema(
     email: { type: String, unique: true, index: true, required: true },
     passwordHash: { type: String, required: true },
     allowedProjects: { type: [String], default: [] },
+    projectRoles: { type: Map, of: { type: String, enum: ["viewer", "editor", "admin"] }, default: {} },
     role: { type: String, enum: ["user", "admin"], default: "user" },
     createdAt: { type: Date, default: Date.now },
   },

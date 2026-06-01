@@ -1,12 +1,13 @@
 import express from "express";
 import { z } from "zod";
 import { requireAuth, requireProjectAccess } from "../../../../middleware/auth.js";
-import { requireAdmin } from "../../../../middleware/admin.js";
+import { requireProjectRole } from "../../../../middleware/auth.js";
 import { SpeseMovementModel } from "../models/spese-movement.model.js";
 import { SpeseLegendModel } from "../models/spese-legend.model.js";
 import analysisRoutes from "./spese-analysis.routes.js";
 import budgetRoutes from "./spese-budget.routes.js";
 import recurringRoutes from "./spese-recurring.routes.js";
+import { notifyUser } from "../../../shared/notifications/notifications.service.js";
 
 import {
   PRIORITIES,
@@ -18,6 +19,7 @@ import {
   getLegendMap,
   normalizeDescription,
 } from "../services/spese.services.js";
+const requireProjectAdmin = requireProjectRole('admin');
 
 const router = express.Router();
 
@@ -93,6 +95,14 @@ router.post("/movements", async (req, res, next) => {
     const payload = attachLegend(movement.toObject(), legendMap);
 
     req.app.get("io")?.to(`user:${req.user.sub}`).emit("spese:movement-created", { movement: payload });
+    if ((payload.priority || '').includes('Primarie') || (payload.priority || '').includes('Secondarie')) {
+      await notifyUser(req.user.sub, {
+        projectKey: 'spese',
+        title: 'Nuova spesa registrata',
+        message: `${payload.description}: € ${Number(payload.amount || 0).toFixed(2)}`,
+        meta: { type: 'expense_created', movementId: String(payload._id), amount: payload.amount }
+      });
+    }
     res.status(201).json({ movement: payload });
   } catch (e) {
     next(e);
@@ -153,7 +163,7 @@ router.get("/legends", async (req, res, next) => {
   }
 });
 
-router.post("/legends", requireAdmin, async (req, res, next) => {
+router.post("/legends", requireProjectAdmin, async (req, res, next) => {
   try {
     const body = legendSchema.parse(req.body);
     const Legend = SpeseLegendModel();
@@ -166,7 +176,7 @@ router.post("/legends", requireAdmin, async (req, res, next) => {
   }
 });
 
-router.patch("/legends/:id", requireAdmin, async (req, res, next) => {
+router.patch("/legends/:id", requireProjectAdmin, async (req, res, next) => {
   try {
     const body = legendSchema.partial().parse(req.body);
     if (body.description) body.description = normalizeDescription(body.description);
@@ -180,7 +190,7 @@ router.patch("/legends/:id", requireAdmin, async (req, res, next) => {
   }
 });
 
-router.delete("/legends/:id", requireAdmin, async (req, res, next) => {
+router.delete("/legends/:id", requireProjectAdmin, async (req, res, next) => {
   try {
     const Legend = SpeseLegendModel();
     const legend = await Legend.findByIdAndDelete(req.params.id).lean();

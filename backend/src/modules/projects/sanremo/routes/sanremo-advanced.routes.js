@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth, requireAdmin, requireProjectAccess } from '../../../../middleware/auth.js';
+import { requireAuth, requireProjectAccess, requireProjectRole } from '../../../../middleware/auth.js';
 import {
   advancedDashboard,
   createEdition,
@@ -11,6 +11,7 @@ import {
   updateEdition,
   upsertPrediction,
 } from '../controllers/sanremo-advanced.controller.js';
+const requireProjectAdmin = requireProjectRole('admin');
 
 const router = Router();
 
@@ -27,8 +28,8 @@ router.post('/predictions', upsertPrediction);
 router.get('/rankings/latest', getLatestSnapshot);
 router.get('/rankings/export.csv', exportRankingCsv);
 
-router.post('/admin/editions', requireAdmin, createEdition);
-router.patch('/admin/editions/:id', requireAdmin, updateEdition);
-router.post('/admin/rankings/snapshot', requireAdmin, snapshotRanking);
+router.post('/admin/editions', requireProjectAdmin, createEdition);
+router.patch('/admin/editions/:id', requireProjectAdmin, updateEdition);
+router.post('/admin/rankings/snapshot', requireProjectAdmin, snapshotRanking);
 
 export default router;

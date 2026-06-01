@@ -5,16 +5,24 @@
         <div class="small">Tutti i progetti sono visibili. Apri quelli disponibili oppure richiedi accesso all’admin.</div>
     </div>
 
-    <a class="btn primary" routerLink="/admin/users" *ngIf="isAdmin()">
-        Admin utenti
-    </a>
+    <div class="hero-actions">
+        <a class="btn" routerLink="/search">Ricerca globale</a>
+        <a class="btn" routerLink="/notifiche">Centro notifiche</a>
+        <a class="btn" routerLink="/onboarding">Onboarding</a>
+        <a class="btn primary" routerLink="/admin/users" *ngIf="isAdmin()">Admin utenti</a>
+    </div>
+</section>
+
+<section class="card panel quick-home" *ngIf="widgetEnabled('favorites') && favoriteProjects().length">
+  <div><p class="eyebrow">Preferiti</p><h2>Azioni rapide</h2></div>
+  <div class="quick-actions"><a class="btn" *ngFor="let p of favoriteProjects()" [routerLink]="p.route">Apri {{p.label}}</a></div>
 </section>
 
 <div class="grid projects-grid">
     <div class="tile project-tile" *ngFor="let p of projectCards()" [class.locked]="!p.available">
         <a class="tile-main" [routerLink]="p.available ? p.route : null" [class.disabled-link]="!p.available">
             <div class="tile-top">
-                <div class="tile-title">{{ p.label }}</div>
+                <div class="tile-title">{{ p.label }} <button class="favorite-toggle" type="button" (click)="toggleFavorite(p, $event)">{{ (preferences().favorites || []).includes(p.key) ? '★' : '☆' }}</button></div>
 
                 <span class="status-badge available" *ngIf="p.available">
                     ● Disponibile

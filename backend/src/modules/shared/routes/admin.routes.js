@@ -10,7 +10,7 @@ const router = express.Router();
 router.get("/users", requireAuth, requireAdmin, async (req, res, next) => {
   try {
     const users = await User.find({})
-        .select("_id email role allowedProjects createdAt")
+        .select("_id email role allowedProjects projectRoles createdAt")
         .sort({ createdAt: -1 })
         .lean();
 
@@ -33,7 +33,7 @@ router.patch("/users/:id/projects", requireAuth, requireAdmin, async (req, res, 
         : allowedProjects;
 
     const prevUser = await User.findById(req.params.id)
-        .select("_id email role allowedProjects createdAt");
+        .select("_id email role allowedProjects projectRoles createdAt");
 
     if (!prevUser) {
       return res.status(404).json({ error: "User not found" });
@@ -45,7 +45,7 @@ router.patch("/users/:id/projects", requireAuth, requireAdmin, async (req, res, 
         req.params.id,
         { allowedProjects: filtered },
         { new: true }
-    ).select("_id email role allowedProjects createdAt");
+    ).select("_id email role allowedProjects projectRoles createdAt");
 
     if (!user) {
       return res.status(404).json({ error: "User not found" });
@@ -62,6 +62,7 @@ router.patch("/users/:id/projects", requireAuth, requireAdmin, async (req, res, 
           email: user.email,
           role: user.role,
           allowedProjects: user.allowedProjects,
+      projectRoles: user.projectRoles || {},
         },
         addedProjects,
         removedProjects,
@@ -86,7 +87,7 @@ router.patch("/users/:id/role", requireAuth, requireAdmin, async (req, res, next
         req.params.id,
         { role },
         { new: true }
-    ).select("_id email role allowedProjects createdAt");
+    ).select("_id email role allowedProjects projectRoles createdAt");
 
     if (!user) {
       return res.status(404).json({ error: "User not found" });
@@ -99,6 +100,7 @@ router.patch("/users/:id/role", requireAuth, requireAdmin, async (req, res, next
           email: user.email,
           role: user.role,
           allowedProjects: user.allowedProjects,
+      projectRoles: user.projectRoles || {},
         },
         role: user.role,
       });
@@ -108,6 +110,22 @@ router.patch("/users/:id/role", requireAuth, requireAdmin, async (req, res, next
   } catch (e) {
     next(e);
   }
+});
+
+
+router.patch("/users/:id/project-roles", requireAuth, requireAdmin, async (req, res, next) => {
+  try {
+    const { projectRoles } = z.object({ projectRoles: z.record(z.enum(["viewer", "editor", "admin"])) }).parse(req.body);
+    const filtered = Object.fromEntries(Object.entries(projectRoles).filter(([key]) => !env.projectKeys.length || env.projectKeys.includes(key)));
+    const user = await User.findByIdAndUpdate(
+      req.params.id,
+      { projectRoles: filtered, allowedProjects: Object.keys(filtered) },
+      { new: true }
+    ).select("_id email role allowedProjects projectRoles createdAt");
+    if (!user) return res.status(404).json({ error: "User not found" });
+    req.app.get("io")?.to(`user:${String(user._id)}`).emit("user:projects-updated", { user });
+    res.json({ user });
+  } catch (e) { next(e); }
 });
 
 export default router;

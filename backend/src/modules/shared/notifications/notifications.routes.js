@@ -5,6 +5,7 @@ import { requireAdmin } from '../../../middleware/admin.js';
 import { User } from '../models/User.js';
 import { Notification } from './notification.model.js';
 import { notifyUser } from './notifications.service.js';
+import { scanAutomaticNotifications } from './automatic-notifications.service.js';
 
 const router = Router();
 const limiter = rateLimit({ windowMs: 60_000, limit: 20 });
@@ -29,6 +30,14 @@ router.delete('/:id', async (req, res, next) => {
   try {
     await Notification.deleteOne({ _id: req.params.id, userId: req.user.sub });
     res.json({ ok: true });
+  } catch (err) { next(err); }
+});
+
+
+router.post('/scan', async (req, res, next) => {
+  try {
+    const created = await scanAutomaticNotifications(req.user);
+    res.json({ ok: true, created: created.length });
   } catch (err) { next(err); }
 });
 

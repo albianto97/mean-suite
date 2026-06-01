@@ -5,6 +5,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { PROJECTS, ProjectConfig } from '../../core/projects/project.config';
 import { AccessRequest, AccessRequestsService } from '../../core/access-requests/access-requests.service';
 import { ToastService } from '../../ui/toast/toast.service';
+import { HubApiService, HubPreferences } from '../../core/hub/hub-api.service';
 
 @Component({
   selector: 'app-hub',
@@ -17,6 +18,7 @@ export class HubComponent {
   private auth = inject(AuthService);
   private accessRequests = inject(AccessRequestsService);
   private toast = inject(ToastService);
+  private hubApi = inject(HubApiService);
 
   projects = PROJECTS;
   user = this.auth.user;
@@ -24,6 +26,7 @@ export class HubComponent {
 
   requests = signal<AccessRequest[]>([]);
   requesting = signal<Record<string, boolean>>({});
+  preferences = signal<HubPreferences>({});
 
   projectCards = computed(() => {
     const user = this.user();
@@ -38,6 +41,23 @@ export class HubComponent {
 
   ngOnInit() {
     this.loadRequests();
+    this.hubApi.preferences().subscribe(r => this.preferences.set(r.preferences || {}));
+  }
+
+  favoriteProjects() { const fav = new Set(this.preferences().favorites || []); return this.projectCards().filter(p => fav.has(p.key)); }
+
+  toggleFavorite(project: ProjectConfig, event?: Event) {
+    event?.preventDefault(); event?.stopPropagation();
+    const current = this.preferences().favorites || [];
+    const next = current.includes(project.key) ? current.filter(k => k !== project.key) : [...current, project.key];
+    this.preferences.update(p => ({ ...p, favorites: next }));
+    this.hubApi.savePreferences({ favorites: next }).subscribe();
+  }
+
+  widgetEnabled(key: string): boolean {
+    const widgets = this.preferences().widgets;
+    if (!widgets?.length) return true;
+    return widgets.find(w => w.key === key)?.enabled !== false;
   }
 
   canOpen(project: ProjectConfig): boolean {

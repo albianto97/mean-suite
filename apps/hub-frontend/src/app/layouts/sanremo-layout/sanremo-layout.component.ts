@@ -28,6 +28,7 @@ export class SanremoLayoutComponent implements OnInit, OnDestroy {
     { label: 'Dashboard+', route: '/sanremo/dashboard-advanced' },
     { label: 'Classifiche+', route: '/sanremo/classifiche-advanced' },
     { label: 'Social', route: '/sanremo/social' },
+    { label: 'Impostazioni', route: '/sanremo/settings' },
   ];
 
   get adminLinks(): MobileMenuLink[] {

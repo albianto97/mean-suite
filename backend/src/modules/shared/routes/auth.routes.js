@@ -50,6 +50,7 @@ router.post("/login", async (req, res, next) => {
       email: user.email,
       role: user.role,
       allowedProjects: user.allowedProjects,
+      projectRoles: user.projectRoles || {},
     };
 
     const accessToken = signAccessToken(payload);
@@ -87,6 +88,7 @@ router.post("/refresh", async (req, res, next) => {
       email: user.email,
       role: user.role,
       allowedProjects: user.allowedProjects,
+      projectRoles: user.projectRoles || {},
     };
 
     res.json({ accessToken: signAccessToken(payload), user: payload });

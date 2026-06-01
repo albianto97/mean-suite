@@ -1,6 +1,7 @@
 import { Router } from 'express';
-import { requireAuth, requireAdmin, requireProjectAccess } from '../../../../middleware/auth.js';
+import { requireAuth, requireProjectAccess, requireProjectRole } from '../../../../middleware/auth.js';
 import * as c from '../controllers/sanremo.controller.js';
+const requireProjectAdmin = requireProjectRole('admin');
 
 const router = Router();
 
@@ -20,10 +21,10 @@ router.get('/dashboard', c.dashboard);
 router.post('/predictions', c.savePrediction);
 router.get('/predictions', c.getPredictions);
 
-router.post('/admin/init-nights', requireAdmin, c.initNights);
-router.patch('/admin/nights/:number', requireAdmin, c.updateNight);
-router.post('/admin/artists', requireAdmin, c.createArtist);
-router.patch('/admin/artists/:id', requireAdmin, c.updateArtist);
-router.delete('/admin/artists/:id', requireAdmin, c.deleteArtist);
+router.post('/admin/init-nights', requireProjectAdmin, c.initNights);
+router.patch('/admin/nights/:number', requireProjectAdmin, c.updateNight);
+router.post('/admin/artists', requireProjectAdmin, c.createArtist);
+router.patch('/admin/artists/:id', requireProjectAdmin, c.updateArtist);
+router.delete('/admin/artists/:id', requireProjectAdmin, c.deleteArtist);
 
 export default router;

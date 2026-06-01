@@ -28,13 +28,20 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/admin-users/admin-users.component').then(m => m.AdminUsersComponent),
       },
       {
+        path: 'admin/dashboard',
+        canActivate: [adminGuard],
+        loadComponent: () => import('./pages/admin-dashboard/admin-dashboard.component').then(m => m.AdminDashboardComponent),
+      },
+      {
         path: 'chat',
         loadComponent: () => import('./shared/chat/global-chat.component').then(m => m.GlobalChatComponent),
       },
-      {
-        path: 'notifications',
-        loadComponent: () => import('./shared/notifications/notification-center.component').then(m => m.NotificationCenterComponent),
-      },
+      { path: 'notifications', loadComponent: () => import('./shared/notifications/notification-center.component').then(m => m.NotificationCenterComponent) },
+      { path: 'notifiche', loadComponent: () => import('./pages/hub/notifications-page/notifications-page.component').then(m => m.NotificationsPageComponent) },
+      { path: 'search', loadComponent: () => import('./pages/hub/global-search/global-search.component').then(m => m.GlobalSearchComponent) },
+      { path: 'onboarding', loadComponent: () => import('./pages/hub/onboarding/onboarding.component').then(m => m.OnboardingComponent) },
+      { path: 'activity', loadComponent: () => import('./pages/shared/activity-log/activity-log.component').then(m => m.ActivityLogComponent) },
+      { path: 'import/:projectKey', loadComponent: () => import('./pages/shared/import-data/import-data.component').then(m => m.ImportDataComponent) },
     ],
   },
 
@@ -94,6 +101,7 @@ export const routes: Routes = [
         path: 'social',
         loadComponent: () => import('./pages/sanremo/sanremo-social/sanremo-social.component').then(m => m.SanremoSocialComponent),
       },
+      { path: 'settings', data: { projectKey: 'sanremo' }, loadComponent: () => import('./pages/shared/project-settings/project-settings.component').then(m => m.ProjectSettingsComponent) },
     ],
   },
 
@@ -127,6 +135,10 @@ export const routes: Routes = [
         path: 'events',
         loadComponent: () => import('./pages/regali/regali-events/regali-events.component').then(m => m.RegaliEventsComponent),
       },
+      { path: 'dashboard', data: { projectKey: 'regali' }, loadComponent: () => import('./pages/shared/project-dashboard/project-dashboard.component').then(m => m.ProjectDashboardComponent) },
+      { path: 'liste', loadComponent: () => import('./pages/regali/regali-user-lists/regali-user-lists.component').then(m => m.RegaliUserListsComponent) },
+      { path: 'import', data: { projectKey: 'regali' }, loadComponent: () => import('./pages/shared/import-data/import-data.component').then(m => m.ImportDataComponent) },
+      { path: 'settings', data: { projectKey: 'regali' }, loadComponent: () => import('./pages/shared/project-settings/project-settings.component').then(m => m.ProjectSettingsComponent) },
       {
         path: 'admin',
         canActivate: [adminGuard],
@@ -172,6 +184,8 @@ export const routes: Routes = [
       { path: 'legenda', loadComponent: () => import('./pages/spese/spese-legend/spese-legend.component').then(m => m.SpeseLegendComponent) },
       { path: 'ricorrenti', loadComponent: () => import('./pages/spese/spese-recurring/spese-recurring.component').then(m => m.SpeseRecurringComponent) },
       { path: 'budget-advanced', loadComponent: () => import('./pages/spese/spese-budget-advanced/spese-budget-advanced.component').then(m => m.SpeseBudgetAdvancedComponent) },
+      { path: 'import', data: { projectKey: 'spese' }, loadComponent: () => import('./pages/shared/import-data/import-data.component').then(m => m.ImportDataComponent) },
+      { path: 'settings', data: { projectKey: 'spese' }, loadComponent: () => import('./pages/shared/project-settings/project-settings.component').then(m => m.ProjectSettingsComponent) },
     ],
   },
 
@@ -238,6 +252,7 @@ export const routes: Routes = [
         path: 'stats',
         loadComponent: () => import('./pages/pingpong/pingpong-stats/pingpong-stats.component').then(m => m.PingpongStatsComponent),
       },
+      { path: 'settings', data: { projectKey: 'pingpong' }, loadComponent: () => import('./pages/shared/project-settings/project-settings.component').then(m => m.ProjectSettingsComponent) },
 
     ],
   },
@@ -263,6 +278,8 @@ export const routes: Routes = [
         path: 'smart',
         loadComponent: () => import('./pages/frigo/frigo-smart/frigo-smart.component').then(m => m.FrigoSmartComponent),
       },
+      { path: 'import', data: { projectKey: 'frigo' }, loadComponent: () => import('./pages/shared/import-data/import-data.component').then(m => m.ImportDataComponent) },
+      { path: 'settings', data: { projectKey: 'frigo' }, loadComponent: () => import('./pages/shared/project-settings/project-settings.component').then(m => m.ProjectSettingsComponent) },
     ],
   },
 
@@ -284,8 +301,14 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/valigia/presets/valigia-presets.component').then(m => m.ValigiaPresetsComponent),
       },
       {
+        path: 'dashboard', data: { projectKey: 'valigia' }, loadComponent: () => import('./pages/shared/project-dashboard/project-dashboard.component').then(m => m.ProjectDashboardComponent)
+      },
+      {
         path: 'settings',
         loadComponent: () => import('./pages/valigia/settings/valigia-settings.component').then(m => m.ValigiaSettingsComponent),
+      },
+      {
+        path: 'settings-ui', data: { projectKey: 'valigia' }, loadComponent: () => import('./pages/shared/project-settings/project-settings.component').then(m => m.ProjectSettingsComponent)
       },
       {
         path: ':id/checklist',

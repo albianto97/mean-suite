@@ -8,3 +8,6 @@
 .actions{ display:flex; flex-wrap:wrap; gap:10px; }
 .match-row{ display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); }
 @media(max-width:900px){ .hero,.stat,.block,.span-8{ grid-column: span 12; } .match-row,.profile-edit{ flex-direction:column; } }
+:host { color: #0f172a; }
+:host input, :host select, :host textarea, :host table, :host .panel, :host .hero, :host .card, :host .modal-card { color: #0f172a; }
+:host input::placeholder, :host textarea::placeholder { color: #64748b; }

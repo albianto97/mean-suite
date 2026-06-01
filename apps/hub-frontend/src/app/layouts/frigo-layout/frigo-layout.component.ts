@@ -24,6 +24,8 @@ export class FrigoLayoutComponent implements OnInit, OnDestroy {
     { label: 'Dashboard', route: '/frigo/dashboard' },
     { label: 'Lista spesa', route: '/frigo/shopping-list' },
     { label: 'Smart', route: '/frigo/smart' },
+    { label: 'Import', route: '/frigo/import' },
+    { label: 'Impostazioni', route: '/frigo/settings' },
   ];
 
 

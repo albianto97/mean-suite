@@ -20,6 +20,7 @@ export class ValigiaLayoutComponent implements OnInit, OnDestroy {
   links: MobileMenuLink[] = [
     { label: 'Viaggi', route: '/valigia' },
     { label: 'Nuovo viaggio', route: '/valigia/new' },
+    { label: 'Dashboard', route: '/valigia/dashboard' },
     { label: 'Preset', route: '/valigia/presets' },
     { label: 'Impostazioni', route: '/valigia/settings' },
   ];

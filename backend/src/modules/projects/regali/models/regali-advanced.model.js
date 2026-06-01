@@ -4,6 +4,8 @@ const regaliEventSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, index: true },
   name: String,
   date: Date,
+  budget: { type: Number, default: 0 },
+  notes: { type: String, default: '' },
   participants: [mongoose.Schema.Types.ObjectId],
   visibility: { type: String, enum: ['private', 'shared'], default: 'private' }
 }, { timestamps: true, collection: 'regali_events' });
@@ -13,7 +15,8 @@ const regaliWishlistSchema = new mongoose.Schema({
   eventId: mongoose.Schema.Types.ObjectId,
   title: String,
   items: [Object],
-  sharedWith: [mongoose.Schema.Types.ObjectId]
+  sharedWith: [mongoose.Schema.Types.ObjectId],
+  visibility: { type: String, enum: ['private', 'shared'], default: 'private' }
 }, { timestamps: true, collection: 'regali_wishlists' });
 
 const regaliPurchaseSchema = new mongoose.Schema({

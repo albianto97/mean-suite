@@ -278,3 +278,123 @@ select option{
   .h1{ font-size: 23px; }
   .btn{ min-height: 42px; }
 }
+
+/* === ALBI v3: tema chiaro/scuro + leggibilità controllata === */
+html[data-theme='light']{
+  --bg:#f5f7fb;
+  --card:#ffffff;
+  --text:#111827;
+  --muted:#5b6476;
+  --border:rgba(15,23,42,.12);
+  --shadow: 0 18px 42px rgba(15,23,42,.10);
+}
+html[data-theme='light'] body{
+  background:
+    radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--project-accent, #7c5cff) 16%, transparent), transparent 30rem),
+    radial-gradient(circle at 88% 14%, rgba(44,226,162,.11), transparent 28rem),
+    linear-gradient(180deg, #f8fafc 0%, #eef2ff 48%, #f8fafc 100%);
+  color: var(--text);
+}
+html[data-theme='light'] body::before{ background:linear-gradient(180deg, rgba(255,255,255,.8), transparent 18rem); }
+html[data-theme='light'] .card,
+html[data-theme='light'] .panel,
+html[data-theme='light'] .tile,
+html[data-theme='light'] .hero,
+html[data-theme='light'] .modal-card{
+  background: linear-gradient(180deg, rgba(255,255,255,.94), rgba(255,255,255,.78));
+  color: var(--text);
+}
+html[data-theme='light'] .btn{ color:var(--text); background:rgba(255,255,255,.72); }
+html[data-theme='light'] .btn.primary,
+html[data-theme='light'] button.primary,
+html[data-theme='light'] a.primary{ color:#fff; }
+html[data-theme='light'] .small,
+html[data-theme='light'] .badge{ color:var(--muted); }
+
+.albi-form-row{ display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:14px; }
+.albi-form-row label{ display:grid; gap:7px; font-weight:800; font-size:13px; color:var(--text); }
+.albi-form-row input,.albi-form-row select,.albi-form-row textarea{ width:100%; border:1px solid var(--border); border-radius:14px; padding:11px 12px; }
+.albi-actions{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.albi-stat-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.albi-stat{ padding:16px; border-radius:18px; border:1px solid var(--border); background:linear-gradient(180deg,var(--surface-1),var(--surface-0)); }
+.albi-stat strong{ display:block; font-size:28px; line-height:1.1; }
+.albi-stat span{ display:block; margin-top:6px; color:var(--muted); font-size:13px; }
+@media (max-width:900px){ .albi-stat-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } .albi-form-row{ grid-template-columns:1fr; } }
+@media (max-width:520px){ .albi-stat-grid{ grid-template-columns:1fr; } }
+:host { color: #0f172a; }
+:host input, :host select, :host textarea, :host table, :host .panel, :host .hero, :host .card, :host .modal-card { color: #0f172a; }
+:host input::placeholder, :host textarea::placeholder { color: #64748b; }
+/* Fallback leggibilità: qualunque superficie chiara mantiene testo scuro. */
+input, select, textarea { color: #0f172a; }
+input::placeholder, textarea::placeholder { color: #64748b; }
+option { color: #0f172a; background: #ffffff; }
+
+
+/* === ALBI CSS-only visual unification patch === */
+:root{
+  --project-accent: var(--accent);
+  --project-accent-soft: rgba(124,92,255,.16);
+  --project-accent-mid: rgba(124,92,255,.42);
+  --surface-0: rgba(255,255,255,.045);
+  --surface-1: rgba(255,255,255,.075);
+  --surface-2: rgba(255,255,255,.115);
+}
+
+/* Layout coerente: tutte le app usano la stessa struttura visiva; cambiano solo gli accenti. */
+.shell{
+  background:
+    radial-gradient(circle at 12% 4%, var(--project-accent-soft), transparent 27rem),
+    radial-gradient(circle at 88% 10%, rgba(44,226,162,.10), transparent 24rem),
+    linear-gradient(180deg, #0b1020 0%, #0c1224 50%, #080d1b 100%);
+  color: var(--text);
+}
+
+.card,
+.panel,
+.tile,
+.hero,
+.modal-card{
+  background: linear-gradient(180deg, var(--surface-1), var(--surface-0));
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.tile:hover,
+.card:hover{
+  border-color: var(--project-accent-mid);
+}
+
+.btn.primary,
+button.primary,
+a.primary{
+  background: linear-gradient(135deg, var(--project-accent), color-mix(in srgb, var(--project-accent) 55%, transparent));
+  color: #fff;
+}
+
+input,
+select,
+textarea,
+.table,
+table,
+.white,
+.bg-white,
+.surface-white{
+  color: #0f172a;
+}
+
+input,
+select,
+textarea{
+  background-color: #fff;
+}
+
+select option{
+  background:#fff;
+  color:#0f172a;
+}
+
+@media (max-width: 640px){
+  .grid{ gap: 12px; }
+  .h1{ font-size: 23px; }
+  .btn{ min-height: 42px; }
+}

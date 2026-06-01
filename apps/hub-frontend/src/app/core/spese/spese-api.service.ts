@@ -10,6 +10,8 @@ export type MovementFilters = {
   description?: string;
   category?: string;
   priority?: SpesePriority | '';
+  from?: string;
+  to?: string;
 };
 
 @Injectable({ providedIn: 'root' })

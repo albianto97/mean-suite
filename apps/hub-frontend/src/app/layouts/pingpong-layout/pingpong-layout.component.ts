@@ -26,7 +26,9 @@ export class PingpongLayoutComponent implements OnInit, OnDestroy {
     { label: 'Storico', route: '/pingpong/matches' },
     { label: 'Tornei', route: '/pingpong/tournaments' },
     { label: 'Doppio', route: '/pingpong/matches/double/new'},
-    { label: 'Ranking avanzato', route: '/pingpong/rankings/advanced'}
+    { label: 'Ranking avanzato', route: '/pingpong/rankings/advanced'},
+    { label: 'Statistiche', route: '/pingpong/stats'},
+    { label: 'Impostazioni', route: '/pingpong/settings'}
   ];
 
   get adminLinks(): MobileMenuLink[] {
