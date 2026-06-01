@@ -3,7 +3,7 @@ import { requireAuth } from '../../../middleware/auth.js';
 import { RegaliEvent, RegaliWishlist, RegaliPurchase } from '../../projects/regali/models/regali-advanced.model.js';
 import { RegaliReservation } from '../../projects/regali/models/regaliReservation.model.js';
 import { FrigoProductModel } from '../../projects/frigo/models/frigo-product.model.js';
-import { SpeseMovement } from '../../projects/spese/models/speseMovement.model.js';
+import { SpeseMovement } from '../../projects/spese/models/spese-movement.model.js';
 import { PingpongPlayer } from '../../projects/pingpong/models/pingpongPlayer.model.js';
 import { PingpongMatch } from '../../projects/pingpong/models/pingpongMatch.model.js';
 import { ValigiaTrip } from '../../projects/valigia/models/valigiaTrip.model.js';
