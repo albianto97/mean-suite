@@ -41,4 +41,16 @@ export class UserPreferencesService {
   saveFilter<T>(projectKey: ProjectKey, pageKey: string, value: T): void {
     localStorage.setItem(`${this.prefix}${projectKey}.filters.${pageKey}`, JSON.stringify(value));
   }
+
+  deleteFilter(projectKey: ProjectKey, pageKey: string): void {
+    localStorage.removeItem(`${this.prefix}${projectKey}.filters.${pageKey}`);
+  }
+
+  deleteAllFilters(projectKey: ProjectKey): number {
+    const start = `${this.prefix}${projectKey}.filters.`;
+    const keys = Object.keys(localStorage).filter(key => key.startsWith(start));
+    keys.forEach(key => localStorage.removeItem(key));
+    return keys.length;
+  }
 }
+

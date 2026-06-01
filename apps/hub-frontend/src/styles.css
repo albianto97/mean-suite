@@ -321,80 +321,146 @@ html[data-theme='light'] .badge{ color:var(--muted); }
 .albi-stat span{ display:block; margin-top:6px; color:var(--muted); font-size:13px; }
 @media (max-width:900px){ .albi-stat-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } .albi-form-row{ grid-template-columns:1fr; } }
 @media (max-width:520px){ .albi-stat-grid{ grid-template-columns:1fr; } }
-:host { color: #0f172a; }
-:host input, :host select, :host textarea, :host table, :host .panel, :host .hero, :host .card, :host .modal-card { color: #0f172a; }
-:host input::placeholder, :host textarea::placeholder { color: #64748b; }
-/* Fallback leggibilità: qualunque superficie chiara mantiene testo scuro. */
-input, select, textarea { color: #0f172a; }
-input::placeholder, textarea::placeholder { color: #64748b; }
-option { color: #0f172a; background: #ffffff; }
 
-
-/* === ALBI CSS-only visual unification patch === */
+/* === ALBI v7: due sfondi globali + accenti coerenti per progetto === */
 :root{
-  --project-accent: var(--accent);
-  --project-accent-soft: rgba(124,92,255,.16);
-  --project-accent-mid: rgba(124,92,255,.42);
-  --surface-0: rgba(255,255,255,.045);
-  --surface-1: rgba(255,255,255,.075);
-  --surface-2: rgba(255,255,255,.115);
+  --blue-bg:#0b1020;
+  --white-bg:#ffffff;
+  --text-on-blue:#f8fbff;
+  --text-on-white:#111827;
+  --muted-on-blue:#b8c2e6;
+  --muted-on-white:#4b5563;
+  --surface-blue:#0f172a;
+  --surface-white:#ffffff;
+  --project-sanremo:#7c5cff;
+  --project-regali:#ec4899;
+  --project-spese:#3b82f6;
+  --project-pingpong:#f59e0b;
+  --project-frigo:#ef4444;
+  --project-valigia:#eab308;
 }
 
-/* Layout coerente: tutte le app usano la stessa struttura visiva; cambiano solo gli accenti. */
-.shell{
+html:not([data-theme='light']){
+  --bg:var(--blue-bg);
+  --card:var(--surface-blue);
+  --text:var(--text-on-blue);
+  --muted:var(--muted-on-blue);
+  --border:rgba(255,255,255,.12);
+  --surface-0:rgba(255,255,255,.035);
+  --surface-1:rgba(255,255,255,.065);
+}
+
+html[data-theme='light']{
+  --bg:var(--white-bg);
+  --card:var(--surface-white);
+  --text:var(--text-on-white);
+  --muted:var(--muted-on-white);
+  --border:rgba(15,23,42,.14);
+  --surface-0:#ffffff;
+  --surface-1:#ffffff;
+}
+
+body,
+.shell,
+.topbar-shell{
+  color:var(--text);
+}
+
+html:not([data-theme='light']) body,
+html:not([data-theme='light']) .shell{
   background:
-    radial-gradient(circle at 12% 4%, var(--project-accent-soft), transparent 27rem),
-    radial-gradient(circle at 88% 10%, rgba(44,226,162,.10), transparent 24rem),
-    linear-gradient(180deg, #0b1020 0%, #0c1224 50%, #080d1b 100%);
-  color: var(--text);
+    radial-gradient(circle at 16% 0%, color-mix(in srgb,var(--project-accent,var(--accent)) 20%, transparent), transparent 25rem),
+    linear-gradient(180deg,var(--blue-bg) 0%, #0c1224 48%, #080d1b 100%);
+  color:var(--text-on-blue);
+}
+
+html[data-theme='light'] body,
+html[data-theme='light'] .shell{
+  background:var(--white-bg);
+  color:var(--text-on-white);
 }
 
 .card,
 .panel,
 .tile,
 .hero,
-.modal-card{
-  background: linear-gradient(180deg, var(--surface-1), var(--surface-0));
-  border-color: var(--border);
-  color: var(--text);
+.modal-card,
+.albi-stat{
+  background:linear-gradient(180deg,var(--surface-1),var(--surface-0));
+  color:var(--text);
+  border-color:var(--border);
 }
 
-.tile:hover,
-.card:hover{
-  border-color: var(--project-accent-mid);
+html:not([data-theme='light']) .card,
+html:not([data-theme='light']) .panel,
+html:not([data-theme='light']) .tile,
+html:not([data-theme='light']) .hero,
+html:not([data-theme='light']) .modal-card,
+html:not([data-theme='light']) .albi-stat{
+  color:var(--text-on-blue);
 }
 
-.btn.primary,
-button.primary,
-a.primary{
-  background: linear-gradient(135deg, var(--project-accent), color-mix(in srgb, var(--project-accent) 55%, transparent));
-  color: #fff;
+html[data-theme='light'] .card,
+html[data-theme='light'] .panel,
+html[data-theme='light'] .tile,
+html[data-theme='light'] .hero,
+html[data-theme='light'] .modal-card,
+html[data-theme='light'] .albi-stat{
+  color:var(--text-on-white);
+  box-shadow:0 14px 36px rgba(15,23,42,.08);
 }
 
+.h1,
+h1,
+h2,
+h3,
+.tile-title,
+.brand-title{
+  color:var(--project-accent,var(--accent));
+}
+
+.small,
+.badge,
+p,
+label,
+.albi-stat span{
+  color:var(--muted);
+}
+
+/* Campi e superfici bianche: sempre testo scuro. */
 input,
 select,
 textarea,
-.table,
-table,
-.white,
+option,
 .bg-white,
-.surface-white{
-  color: #0f172a;
+.white,
+.surface-white,
+table,
+.table{
+  background-color:#fff;
+  color:var(--text-on-white);
 }
+input::placeholder,
+textarea::placeholder{ color:#64748b; }
 
-input,
-select,
-textarea{
-  background-color: #fff;
+/* Pulsanti: testo leggibile su entrambi i temi. */
+.btn{ color:var(--text); }
+.btn.primary,
+button.primary,
+a.primary,
+.project-tile .status-badge.available,
+.hub-btn{
+  color:#fff;
 }
-
-select option{
+html[data-theme='light'] .btn:not(.primary):not(.danger){
   background:#fff;
-  color:#0f172a;
+  color:var(--text-on-white);
 }
 
-@media (max-width: 640px){
-  .grid{ gap: 12px; }
-  .h1{ font-size: 23px; }
-  .btn{ min-height: 42px; }
-}
+/* Mappa accenti per sotto-progetto anche nella home. */
+.project-tile[data-project='sanremo'], .theme-violet{ --project-accent:var(--project-sanremo); }
+.project-tile[data-project='regali'], .theme-pink{ --project-accent:var(--project-regali); }
+.project-tile[data-project='spese'], .theme-blue{ --project-accent:var(--project-spese); }
+.project-tile[data-project='pingpong'], .theme-orange{ --project-accent:var(--project-pingpong); }
+.project-tile[data-project='frigo'], .theme-red{ --project-accent:var(--project-frigo); }
+.project-tile[data-project='valigia'], .theme-yellow{ --project-accent:var(--project-valigia); }

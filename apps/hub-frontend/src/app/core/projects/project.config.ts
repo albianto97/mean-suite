@@ -5,7 +5,7 @@ export type ProjectConfig = {
   label: string;
   route: string;
   dashboardRoute: string;
-  theme: 'violet' | 'green' | 'blue' | 'orange';
+  theme: 'violet' | 'green' | 'blue' | 'orange' | 'pink' | 'red' | 'yellow';
 };
 
 export const PROJECTS: ProjectConfig[] = [
@@ -21,7 +21,7 @@ export const PROJECTS: ProjectConfig[] = [
     label: 'Sito regali',
     route: '/regali',
     dashboardRoute: '/regali/prodotti',
-    theme: 'green',
+    theme: 'pink',
   },
   {
     key: 'spese',
@@ -42,14 +42,14 @@ export const PROJECTS: ProjectConfig[] = [
     label: 'Frigo',
     route: '/frigo',
     dashboardRoute: '/frigo/dashboard',
-    theme: 'green',
+    theme: 'red',
   },
   {
     key: 'valigia',
     label: 'Valigia',
     route: '/valigia',
     dashboardRoute: '/valigia',
-    theme: 'orange',
+    theme: 'yellow',
   },
 ];
 

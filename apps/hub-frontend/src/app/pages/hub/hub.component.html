@@ -19,7 +19,7 @@
 </section>
 
 <div class="grid projects-grid">
-    <div class="tile project-tile" *ngFor="let p of projectCards()" [class.locked]="!p.available">
+    <div class="tile project-tile" *ngFor="let p of projectCards()" [attr.data-project]="p.key" [class.locked]="!p.available">
         <a class="tile-main" [routerLink]="p.available ? p.route : null" [class.disabled-link]="!p.available">
             <div class="tile-top">
                 <div class="tile-title">{{ p.label }} <button class="favorite-toggle" type="button" (click)="toggleFavorite(p, $event)">{{ (preferences().favorites || []).includes(p.key) ? '★' : '☆' }}</button></div>
