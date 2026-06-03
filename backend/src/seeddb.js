@@ -14,15 +14,12 @@
  * Nota: questo script NON modifica passwordHash degli utenti esistenti.
  */
 
-let mongoose;
-try {
-  mongoose = require('mongoose');
-} catch (err) {
-  console.error('Dipendenza mancante: mongoose. Esegui npm install nel backend prima di lanciare seeddb.js');
-  process.exit(1);
-}
+import mongoose from "mongoose";
+import { ObjectId } from "mongodb";
 
-const { ObjectId } = mongoose.Types;
+import { connectDb } from "./config/db.js";
+
+await connectDb();
 
 const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/main_project';
 const DB_NAME = process.env.DB_NAME || process.env.MONGO_DB || 'main_project';
@@ -66,7 +63,6 @@ const collections = {
     byUser(USER_2, { _id: oid('770000000000000000000033'), name: 'Palestra', amount: 35.00, category: 'Salute', frequency: 'monthly', dayOfMonth: 5, active: true, nextRunAt: daysFromNow(2) })
   ],
   spese_legends: [
-    byUser(USER_1, { _id: oid('770000000000000000000041'), key: 'priority-high', label: 'Priorità alta', color: '#ef4444' }),
     byUser(USER_1, { _id: oid('770000000000000000000042'), key: 'priority-medium', label: 'Priorità media', color: '#f59e0b' })
   ],
 
@@ -99,18 +95,12 @@ const collections = {
     byUser(USER_2, { _id: oid('772000000000000000000042'), title: 'Lista di albi1', privacy: 'public', items: ['Cena degustazione', 'Zaino weekend'] })
   ],
 
-  pingpong_players: [
-    byUser(USER_1, { _id: oid('773000000000000000000001'), name: 'Albi', userRef: USER_1, rating: 1420, wins: 8, losses: 3, hand: 'right' }),
-    byUser(USER_2, { _id: oid('773000000000000000000002'), name: 'Albi 1', userRef: USER_2, rating: 1360, wins: 5, losses: 5, hand: 'left' }),
-    demo({ _id: oid('773000000000000000000003'), name: 'Marta', rating: 1485, wins: 10, losses: 2, seeded: true })
-  ],
+
   pingpong_matches: [
     demo({ _id: oid('773000000000000000000011'), playerA: oid('773000000000000000000001'), playerB: oid('773000000000000000000002'), scoreA: 3, scoreB: 1, winner: oid('773000000000000000000001'), playedAt: daysFromNow(-4), projectKey: 'pingpong', createdBy: USER_1, seeded: true }),
     demo({ _id: oid('773000000000000000000012'), playerA: oid('773000000000000000000001'), playerB: oid('773000000000000000000003'), scoreA: 2, scoreB: 3, winner: oid('773000000000000000000003'), playedAt: daysFromNow(-2), projectKey: 'pingpong', createdBy: USER_2, seeded: true })
   ],
-  pingpong_tournaments: [
-    demo({ _id: oid('773000000000000000000021'), name: 'Torneo Primavera', status: 'active', startDate: daysFromNow(-10), endDate: daysFromNow(20), players: [oid('773000000000000000000001'), oid('773000000000000000000002'), oid('773000000000000000000003')], createdBy: USER_1, seeded: true })
-  ],
+
   pingpong_clubs: [
     demo({ _id: oid('773000000000000000000031'), name: 'ALBI Ping Pong Club', city: 'Pesaro', members: [USER_1, USER_2], createdBy: USER_1, seeded: true })
   ],
@@ -132,10 +122,7 @@ const collections = {
     demo({ _id: oid('774000000000000000000012'), editionId: oid('774000000000000000000001'), name: 'Marco Sole', song: 'Resta ancora', color: '#f59e0b', votes: 12, average: 7.4, createdBy: USER_1, seeded: true }),
     demo({ _id: oid('774000000000000000000013'), editionId: oid('774000000000000000000001'), name: 'Le Meteore', song: 'Gravità', color: '#ec4899', votes: 15, average: 7.9, createdBy: USER_2, seeded: true })
   ],
-  sanremo_nights: [
-    demo({ _id: oid('774000000000000000000021'), editionId: oid('774000000000000000000001'), name: 'Prima serata', date: daysFromNow(250), type: 'opening', createdBy: USER_1, seeded: true }),
-    demo({ _id: oid('774000000000000000000022'), editionId: oid('774000000000000000000001'), name: 'Finale', date: daysFromNow(254), type: 'final', createdBy: USER_1, seeded: true })
-  ],
+
   sanremo_votes: [
     demo({ _id: oid('774000000000000000000031'), user: USER_1, userId: USER_1, artistId: oid('774000000000000000000011'), score: 9, comment: 'Ritornello fortissimo', nightId: oid('774000000000000000000021'), createdBy: USER_1, seeded: true }),
     demo({ _id: oid('774000000000000000000032'), user: USER_2, userId: USER_2, artistId: oid('774000000000000000000013'), score: 8, comment: 'Molto radiofonica', nightId: oid('774000000000000000000021'), createdBy: USER_2, seeded: true })
@@ -169,20 +156,13 @@ const collections = {
     byUser(USER_1, { _id: oid('775000000000000000000011'), title: 'Weekend a Rimini', destination: 'Rimini', startDate: daysFromNow(12), endDate: daysFromNow(15), travelers: 2, items: [{ name: 'Costume', packed: false }, { name: 'Caricatore', packed: true }, { name: 'Documento', packed: true }], weatherHint: 'Sole e vento leggero' }),
     byUser(USER_2, { _id: oid('775000000000000000000012'), title: 'Roma lavoro', destination: 'Roma', startDate: daysFromNow(22), endDate: daysFromNow(24), travelers: 1, items: [{ name: 'Notebook', packed: true }, { name: 'Camicia', packed: false }], weatherHint: 'Caldo' })
   ],
-  valigia_settings: [
-    byUser(USER_1, { _id: oid('775000000000000000000021'), defaultCurrency: 'EUR', defaultChecklistMode: 'smart', preferredTransport: 'auto' }),
-    byUser(USER_2, { _id: oid('775000000000000000000022'), defaultCurrency: 'EUR', defaultChecklistMode: 'minimal', preferredTransport: 'treno' })
-  ],
 
   shared_notifications: [
     byUser(USER_1, { _id: oid('776000000000000000000001'), title: 'Budget quasi superato', message: 'Hai raggiunto l\'80% del budget Ristorante.', type: 'warning', projectKey: 'spese', read: false }),
     byUser(USER_1, { _id: oid('776000000000000000000002'), title: 'Prodotto in scadenza', message: 'Latte scade tra 2 giorni.', type: 'info', projectKey: 'frigo', read: false }),
     byUser(USER_2, { _id: oid('776000000000000000000003'), title: 'Regalo prenotato', message: 'Hai prenotato un regalo per Compleanno Marta.', type: 'success', projectKey: 'regali', read: true })
   ],
-  shared_user_preferences: [
-    byUser(USER_1, { _id: oid('776000000000000000000011'), theme: 'dark', onboardingCompleted: true, favorites: ['spese', 'frigo', 'regali'], widgets: ['spese-month', 'frigo-expiring', 'notifications'], projectFilters: { spese: { category: 'Casa' }, frigo: { sort: 'expiryDate' } } }),
-    byUser(USER_2, { _id: oid('776000000000000000000012'), theme: 'light', onboardingCompleted: false, favorites: ['regali', 'sanremo'], widgets: ['gift-lists', 'sanremo-ranking'], projectFilters: { regali: { visibility: 'public' } } })
-  ],
+
   shared_activity_logs: [
     demo({ _id: oid('776000000000000000000021'), actor: USER_1, user: USER_1, projectKey: 'spese', action: 'create', entity: 'movement', entityId: oid('770000000000000000000012'), message: 'Creata spesa Netflix', createdBy: USER_1, seeded: true, createdAt: daysFromNow(-3), updatedAt: daysFromNow(-3) }),
     demo({ _id: oid('776000000000000000000022'), actor: USER_2, user: USER_2, projectKey: 'regali', action: 'reserve', entity: 'product', entityId: oid('772000000000000000000012'), message: 'Prenotata Pianta da interno', createdBy: USER_2, seeded: true, createdAt: daysFromNow(-1), updatedAt: daysFromNow(-1) })
