@@ -1,0 +1,1902 @@
+{
+  "metadata": {
+    "name": "ALBI demo seed",
+    "generatedAt": {
+      "$date": "2026-06-03T12:00:00Z"
+    },
+    "targetDatabase": "main_project",
+    "format": "single JSON object; each key is a MongoDB collection name; values are documents in Mongo Extended JSON",
+    "notes": "Dati fittizi per sviluppo/test. Non usare in produzione senza cambiare passwordHash e dati demo."
+  },
+  "collections": {
+    "users": [
+      {
+        "_id": {
+          "$oid": "665000000000000000000001"
+        },
+        "email": "admin@albi.local",
+        "passwordHash": "$2b$10$abcdefghijklmnopqrstuu4zu0LOkFRABdIgfO3NPPOoOqX6oN2K.",
+        "allowedProjects": [
+          "spese",
+          "frigo",
+          "regali",
+          "pingpong",
+          "sanremo",
+          "valigia"
+        ],
+        "projectRoles": {
+          "spese": "admin",
+          "frigo": "admin",
+          "regali": "admin",
+          "pingpong": "admin",
+          "sanremo": "admin",
+          "valigia": "admin"
+        },
+        "role": "admin",
+        "createdAt": {
+          "$date": "2026-03-05T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": "665000000000000000000002"
+        },
+        "email": "marco@albi.local",
+        "passwordHash": "$2b$10$abcdefghijklmnopqrstuu4zu0LOkFRABdIgfO3NPPOoOqX6oN2K.",
+        "allowedProjects": [
+          "spese",
+          "frigo",
+          "regali",
+          "pingpong",
+          "sanremo",
+          "valigia"
+        ],
+        "projectRoles": {
+          "spese": "editor",
+          "frigo": "editor",
+          "regali": "editor",
+          "pingpong": "editor",
+          "sanremo": "editor",
+          "valigia": "editor"
+        },
+        "role": "user",
+        "createdAt": {
+          "$date": "2026-03-25T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": "665000000000000000000003"
+        },
+        "email": "anna@albi.local",
+        "passwordHash": "$2b$10$abcdefghijklmnopqrstuu4zu0LOkFRABdIgfO3NPPOoOqX6oN2K.",
+        "allowedProjects": [
+          "regali",
+          "pingpong",
+          "sanremo",
+          "valigia"
+        ],
+        "projectRoles": {
+          "regali": "editor",
+          "pingpong": "editor",
+          "sanremo": "viewer",
+          "valigia": "viewer"
+        },
+        "role": "user",
+        "createdAt": {
+          "$date": "2026-04-14T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": "665000000000000000000004"
+        },
+        "email": "luca@albi.local",
+        "passwordHash": "$2b$10$abcdefghijklmnopqrstuu4zu0LOkFRABdIgfO3NPPOoOqX6oN2K.",
+        "allowedProjects": [
+          "frigo",
+          "regali",
+          "pingpong"
+        ],
+        "projectRoles": {
+          "frigo": "viewer",
+          "regali": "viewer",
+          "pingpong": "editor"
+        },
+        "role": "user",
+        "createdAt": {
+          "$date": "2026-05-04T12:00:00Z"
+        }
+      }
+    ],
+    "access_requests": [
+      {
+        "_id": {
+          "$oid": 11
+        },
+        "user": {
+          "$oid": "665000000000000000000004"
+        },
+        "email": "luca@albi.local",
+        "projectKey": "spese",
+        "status": "pending",
+        "message": "Vorrei vedere le statistiche spese condivise.",
+        "reviewedBy": null,
+        "reviewedAt": null,
+        "createdAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      }
+    ],
+    "shared_user_preferences": [
+      {
+        "_id": {
+          "$oid": 21
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "onboardingCompleted": true,
+        "theme": "dark",
+        "favorites": [
+          "spese",
+          "frigo",
+          "notifiche"
+        ],
+        "projectFilters": {
+          "spese": {
+            "month": 6,
+            "year": 2026,
+            "category": "Casa"
+          },
+          "frigo": {
+            "location": "frigo",
+            "sort": "expiryDate"
+          }
+        },
+        "quickActions": {
+          "spese": [
+            "new-movement",
+            "new-budget"
+          ],
+          "frigo": [
+            "new-product",
+            "shopping-list"
+          ]
+        },
+        "createdAt": {
+          "$date": "2026-05-14T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-01T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": 22
+        },
+        "userId": {
+          "$oid": "665000000000000000000003"
+        },
+        "onboardingCompleted": false,
+        "theme": "light",
+        "favorites": [
+          "regali",
+          "sanremo"
+        ],
+        "projectFilters": {},
+        "quickActions": {
+          "regali": [
+            "new-wishlist"
+          ]
+        },
+        "createdAt": {
+          "$date": "2026-05-24T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      }
+    ],
+    "shared_notifications": [
+      {
+        "_id": {
+          "$oid": 31
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "projectKey": "spese",
+        "title": "Budget Casa quasi superato",
+        "message": "Hai raggiunto l’85% del budget Casa di giugno.",
+        "read": false,
+        "meta": {
+          "category": "Casa",
+          "ratio": 0.85
+        },
+        "createdAt": {
+          "$date": "2026-06-03T04:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-03T04:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": 32
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "projectKey": "frigo",
+        "title": "Prodotti in scadenza",
+        "message": "Mozzarella e yogurt scadono entro 3 giorni.",
+        "read": false,
+        "meta": {
+          "count": 2
+        },
+        "createdAt": {
+          "$date": "2026-06-03T09:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-03T09:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": 33
+        },
+        "userId": {
+          "$oid": "665000000000000000000003"
+        },
+        "projectKey": "regali",
+        "title": "Nuovo regalo prenotato",
+        "message": "Marco ha prenotato un prodotto dalla tua lista.",
+        "read": true,
+        "meta": {
+          "wishlistId": "665000000000000000000141"
+        },
+        "createdAt": {
+          "$date": "2026-06-01T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      }
+    ],
+    "shared_activity_logs": [
+      {
+        "_id": {
+          "$oid": 41
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "email": "marco@albi.local",
+        "projectKey": "spese",
+        "action": "create",
+        "entityType": "movement",
+        "entityId": "6650000000000000000001a5",
+        "message": "Creata spesa Supermercato",
+        "meta": {
+          "amount": 48.75
+        },
+        "createdAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": 42
+        },
+        "userId": {
+          "$oid": "665000000000000000000003"
+        },
+        "email": "anna@albi.local",
+        "projectKey": "regali",
+        "action": "update",
+        "entityType": "wishlist",
+        "entityId": "665000000000000000000141",
+        "message": "Aggiornata wishlist Compleanno Anna",
+        "meta": {
+          "items": 3
+        },
+        "createdAt": {
+          "$date": "2026-06-01T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-01T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": 43
+        },
+        "userId": {
+          "$oid": "665000000000000000000004"
+        },
+        "email": "luca@albi.local",
+        "projectKey": "pingpong",
+        "action": "create",
+        "entityType": "match",
+        "entityId": "665000000000000000000083",
+        "message": "Registrata partita Ping Pong",
+        "meta": {
+          "winner": "luca@albi.local"
+        },
+        "createdAt": {
+          "$date": "2026-05-30T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-30T12:00:00Z"
+        }
+      }
+    ],
+    "shared_global_chat_messages": [
+      {
+        "_id": {
+          "$oid": 51
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "username": "Marco",
+        "email": "marco@albi.local",
+        "text": "Ho aggiornato il frigo, attenzione alla mozzarella.",
+        "targetType": "global",
+        "recipientId": null,
+        "recipientEmail": "",
+        "readBy": [
+          {
+            "$oid": "665000000000000000000003"
+          }
+        ],
+        "expiresAt": {
+          "$date": "2026-07-03T12:00:00Z"
+        },
+        "createdAt": {
+          "$date": "2026-06-03T06:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-03T06:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": 52
+        },
+        "userId": {
+          "$oid": "665000000000000000000003"
+        },
+        "username": "Anna",
+        "email": "anna@albi.local",
+        "text": "Ho aggiunto nuove idee regalo nella lista.",
+        "targetType": "broadcast",
+        "recipientId": null,
+        "recipientEmail": "",
+        "readBy": [],
+        "expiresAt": {
+          "$date": "2026-07-03T12:00:00Z"
+        },
+        "createdAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      }
+    ],
+    "spese_legends": [
+      {
+        "_id": {
+          "$oid": 61
+        },
+        "description": "Supermercato",
+        "category": "Casa",
+        "priority": "Primarie 🟢",
+        "color": "#2563eb",
+        "createdAt": {
+          "$date": "2026-05-04T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-04T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": 62
+        },
+        "description": "Netflix",
+        "category": "Abbonamenti",
+        "priority": "Secondarie 🟤",
+        "color": "#ef4444",
+        "createdAt": {
+          "$date": "2026-05-04T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-04T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": 63
+        },
+        "description": "Stipendio",
+        "category": "Entrate",
+        "priority": "Guadagno 🪙",
+        "color": "#22c55e",
+        "createdAt": {
+          "$date": "2026-05-04T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-04T12:00:00Z"
+        }
+      }
+    ],
+    "spese_accounts": [
+      {
+        "_id": {
+          "$oid": 411
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "name": "Conto principale",
+        "type": "bank",
+        "openingBalance": 1200,
+        "color": "#2563eb",
+        "active": true,
+        "createdAt": {
+          "$date": "2026-04-04T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-29T12:00:00Z"
+        }
+      }
+    ],
+    "spese_budgets": [
+      {
+        "_id": {
+          "$oid": 71
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "year": 2026,
+        "month": 6,
+        "category": "Casa",
+        "priority": "Primarie 🟢",
+        "limitAmount": 500,
+        "color": "#2563eb",
+        "createdAt": {
+          "$date": "2026-05-28T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": 72
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "year": 2026,
+        "month": 6,
+        "category": "Abbonamenti",
+        "priority": "Secondarie 🟤",
+        "limitAmount": 80,
+        "color": "#ef4444",
+        "createdAt": {
+          "$date": "2026-05-28T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      }
+    ],
+    "spese_recurring": [
+      {
+        "_id": {
+          "$oid": 401
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "description": "Netflix",
+        "amount": 12.99,
+        "note": "Abbonamento mensile",
+        "frequency": "monthly",
+        "dayOfMonth": 5,
+        "active": true,
+        "lastGeneratedAt": {
+          "$date": "2026-05-05T12:00:00Z"
+        },
+        "category": "Abbonamenti",
+        "priority": "Secondarie 🟤",
+        "accountId": {
+          "$oid": "66500000000000000000019b"
+        },
+        "createdAt": {
+          "$date": "2026-03-15T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-05T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": 402
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "description": "Affitto",
+        "amount": 450,
+        "note": "Canone casa",
+        "frequency": "monthly",
+        "dayOfMonth": 1,
+        "active": true,
+        "lastGeneratedAt": {
+          "$date": "2026-06-01T12:00:00Z"
+        },
+        "category": "Casa",
+        "priority": "Primarie 🟢",
+        "accountId": {
+          "$oid": "66500000000000000000019b"
+        },
+        "createdAt": {
+          "$date": "2026-03-15T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-01T12:00:00Z"
+        }
+      }
+    ],
+    "spese_movements": [
+      {
+        "_id": {
+          "$oid": 421
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "description": "Supermercato",
+        "amount": -48.75,
+        "date": {
+          "$date": "2026-06-02T12:00:00Z"
+        },
+        "notes": "Spesa settimanale",
+        "recurringId": null,
+        "createdAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": 422
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "description": "Netflix",
+        "amount": -12.99,
+        "date": {
+          "$date": "2026-05-05T12:00:00Z"
+        },
+        "notes": "Generata da ricorrente",
+        "recurringId": {
+          "$oid": "665000000000000000000191"
+        },
+        "createdAt": {
+          "$date": "2026-05-05T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-05T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": 423
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "description": "Stipendio",
+        "amount": 1600,
+        "date": {
+          "$date": "2026-05-31T12:00:00Z"
+        },
+        "notes": "Entrata mensile",
+        "recurringId": null,
+        "createdAt": {
+          "$date": "2026-05-31T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-31T12:00:00Z"
+        }
+      }
+    ],
+    "frigo_products": [
+      {
+        "_id": {
+          "$oid": 81
+        },
+        "name": "Mozzarella",
+        "description": "Confezione da 2",
+        "quantity": 2,
+        "minQuantity": 1,
+        "unit": "pz",
+        "category": "Latticini",
+        "location": "frigo",
+        "expiryDate": {
+          "$date": "2026-06-05T12:00:00Z"
+        },
+        "notes": "Da consumare presto",
+        "inShoppingList": false,
+        "createdBy": "665000000000000000000002",
+        "createdAt": {
+          "$date": "2026-05-30T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": 82
+        },
+        "name": "Yogurt greco",
+        "description": "Vasetti",
+        "quantity": 4,
+        "minQuantity": 2,
+        "unit": "pz",
+        "category": "Colazione",
+        "location": "frigo",
+        "expiryDate": {
+          "$date": "2026-06-06T12:00:00Z"
+        },
+        "notes": "",
+        "inShoppingList": false,
+        "createdBy": "665000000000000000000002",
+        "createdAt": {
+          "$date": "2026-05-27T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": 83
+        },
+        "name": "Pasta",
+        "description": "Penne rigate",
+        "quantity": 1,
+        "minQuantity": 2,
+        "unit": "kg",
+        "category": "Dispensa",
+        "location": "dispensa",
+        "expiryDate": {
+          "$date": "2026-11-30T12:00:00Z"
+        },
+        "notes": "Sotto soglia",
+        "inShoppingList": true,
+        "createdBy": "665000000000000000000002",
+        "createdAt": {
+          "$date": "2026-05-14T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      }
+    ],
+    "regali_products": [
+      {
+        "_id": {
+          "$oid": 301
+        },
+        "name": "Libro illustrato",
+        "description": "Libro fotografico da regalare",
+        "stock": 5,
+        "reserved": 1,
+        "link": "https://example.com/libro",
+        "createdAt": {
+          "$date": "2026-05-22T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": 302
+        },
+        "name": "Cuffie wireless",
+        "description": "Cuffie Bluetooth con custodia",
+        "stock": 3,
+        "reserved": 0,
+        "link": "https://example.com/cuffie",
+        "createdAt": {
+          "$date": "2026-05-24T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": 303
+        },
+        "name": "Set tazze colorate",
+        "description": "Set da 4 tazze",
+        "stock": 8,
+        "reserved": 2,
+        "link": "https://example.com/tazze",
+        "createdAt": {
+          "$date": "2026-05-26T12:00:00Z"
+        }
+      }
+    ],
+    "regali_reservations": [
+      {
+        "_id": {
+          "$oid": 304
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "products": [
+          {
+            "productId": {
+              "$oid": "66500000000000000000012d"
+            },
+            "quantity": 1
+          }
+        ],
+        "createdAt": {
+          "$date": "2026-05-31T12:00:00Z"
+        }
+      }
+    ],
+    "regali_events": [
+      {
+        "_id": {
+          "$oid": 311
+        },
+        "userId": {
+          "$oid": "665000000000000000000003"
+        },
+        "name": "Compleanno Anna",
+        "date": {
+          "$date": "2026-06-28T12:00:00Z"
+        },
+        "budget": 120,
+        "notes": "Cena e regalo condiviso",
+        "participants": [
+          {
+            "$oid": "665000000000000000000002"
+          },
+          {
+            "$oid": "665000000000000000000004"
+          }
+        ],
+        "visibility": "shared",
+        "createdAt": {
+          "$date": "2026-05-19T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-01T12:00:00Z"
+        }
+      }
+    ],
+    "regali_wishlists": [
+      {
+        "_id": {
+          "$oid": 321
+        },
+        "userId": {
+          "$oid": "665000000000000000000003"
+        },
+        "eventId": {
+          "$oid": "665000000000000000000137"
+        },
+        "title": "Lista Anna",
+        "items": [
+          {
+            "title": "Libro illustrato",
+            "price": 28,
+            "priority": "alta",
+            "status": "idea"
+          },
+          {
+            "title": "Cuffie wireless",
+            "price": 59.9,
+            "priority": "media",
+            "status": "prenotato"
+          },
+          {
+            "title": "Set tazze colorate",
+            "price": 22,
+            "priority": "bassa",
+            "status": "idea"
+          }
+        ],
+        "sharedWith": [
+          {
+            "$oid": "665000000000000000000002"
+          },
+          {
+            "$oid": "665000000000000000000004"
+          }
+        ],
+        "visibility": "shared",
+        "createdAt": {
+          "$date": "2026-05-20T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-01T12:00:00Z"
+        }
+      }
+    ],
+    "regali_purchases": [
+      {
+        "_id": {
+          "$oid": 331
+        },
+        "productId": {
+          "$oid": "66500000000000000000012d"
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "status": "planned",
+        "tracking": "",
+        "notes": "Da ordinare entro la prossima settimana",
+        "createdAt": {
+          "$date": "2026-06-01T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-01T12:00:00Z"
+        }
+      }
+    ],
+    "pingpong_players": [
+      {
+        "_id": {
+          "$oid": "665000000000000000000065"
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "username": "Marco",
+        "singleRating": 1218,
+        "lastSingleRatingDelta": 18,
+        "stats": {
+          "matchesPlayed": 4,
+          "wins": 3,
+          "losses": 1,
+          "setsWon": 8,
+          "setsLost": 4,
+          "pointsFor": 126,
+          "pointsAgainst": 104
+        },
+        "createdAt": {
+          "$date": "2026-04-24T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-31T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": "665000000000000000000066"
+        },
+        "userId": {
+          "$oid": "665000000000000000000003"
+        },
+        "username": "Anna",
+        "singleRating": 1190,
+        "lastSingleRatingDelta": -10,
+        "stats": {
+          "matchesPlayed": 3,
+          "wins": 1,
+          "losses": 2,
+          "setsWon": 4,
+          "setsLost": 6,
+          "pointsFor": 86,
+          "pointsAgainst": 97
+        },
+        "createdAt": {
+          "$date": "2026-04-24T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-31T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": "665000000000000000000067"
+        },
+        "userId": {
+          "$oid": "665000000000000000000004"
+        },
+        "username": "Luca",
+        "singleRating": 1235,
+        "lastSingleRatingDelta": 22,
+        "stats": {
+          "matchesPlayed": 5,
+          "wins": 4,
+          "losses": 1,
+          "setsWon": 10,
+          "setsLost": 5,
+          "pointsFor": 151,
+          "pointsAgainst": 129
+        },
+        "createdAt": {
+          "$date": "2026-04-24T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-31T12:00:00Z"
+        }
+      }
+    ],
+    "pingpong_pairs": [
+      {
+        "_id": {
+          "$oid": "66500000000000000000006f"
+        },
+        "key": "665000000000000000000065_665000000000000000000066",
+        "players": [
+          {
+            "$oid": "665000000000000000000065"
+          },
+          {
+            "$oid": "665000000000000000000066"
+          }
+        ],
+        "doubleRating": 1012,
+        "lastDoubleRatingDelta": 12,
+        "stats": {
+          "matchesPlayed": 2,
+          "wins": 1,
+          "losses": 1,
+          "setsWon": 3,
+          "setsLost": 3,
+          "pointsFor": 62,
+          "pointsAgainst": 60,
+          "tournamentsPlayed": 1,
+          "tournamentsWon": 0
+        },
+        "createdAt": {
+          "$date": "2026-05-14T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-30T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": "665000000000000000000070"
+        },
+        "key": "665000000000000000000065_665000000000000000000067",
+        "players": [
+          {
+            "$oid": "665000000000000000000065"
+          },
+          {
+            "$oid": "665000000000000000000067"
+          }
+        ],
+        "doubleRating": 1044,
+        "lastDoubleRatingDelta": 24,
+        "stats": {
+          "matchesPlayed": 2,
+          "wins": 2,
+          "losses": 0,
+          "setsWon": 4,
+          "setsLost": 1,
+          "pointsFor": 58,
+          "pointsAgainst": 41,
+          "tournamentsPlayed": 1,
+          "tournamentsWon": 1
+        },
+        "createdAt": {
+          "$date": "2026-05-14T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-30T12:00:00Z"
+        }
+      }
+    ],
+    "pingpong_matches": [
+      {
+        "_id": {
+          "$oid": "665000000000000000000083"
+        },
+        "type": "single",
+        "player1": {
+          "$oid": "665000000000000000000065"
+        },
+        "player2": {
+          "$oid": "665000000000000000000067"
+        },
+        "team1Players": [],
+        "team2Players": [],
+        "pair1": null,
+        "pair2": null,
+        "sets": [
+          {
+            "p1": 11,
+            "p2": 8
+          },
+          {
+            "p1": 9,
+            "p2": 11
+          },
+          {
+            "p1": 7,
+            "p2": 11
+          }
+        ],
+        "bestOf": 3,
+        "pointsToWin": 11,
+        "winner": {
+          "$oid": "665000000000000000000067"
+        },
+        "loser": {
+          "$oid": "665000000000000000000065"
+        },
+        "winningPair": null,
+        "losingPair": null,
+        "winnerSide": "side2",
+        "ratingBefore": {
+          "side1": 1200,
+          "side2": 1213
+        },
+        "ratingAfter": {
+          "side1": 1188,
+          "side2": 1225
+        },
+        "ratingDelta": {
+          "side1": -12,
+          "side2": 12
+        },
+        "kFactor": 32,
+        "tournamentId": {
+          "$oid": "665000000000000000000079"
+        },
+        "scheduledMatchId": null,
+        "round": 1,
+        "stage": "Girone",
+        "status": "completed",
+        "createdBy": {
+          "$oid": "665000000000000000000004"
+        },
+        "createdAt": {
+          "$date": "2026-05-30T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-30T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": "665000000000000000000084"
+        },
+        "type": "single",
+        "player1": {
+          "$oid": "665000000000000000000065"
+        },
+        "player2": {
+          "$oid": "665000000000000000000066"
+        },
+        "team1Players": [],
+        "team2Players": [],
+        "pair1": null,
+        "pair2": null,
+        "sets": [
+          {
+            "p1": 11,
+            "p2": 6
+          },
+          {
+            "p1": 11,
+            "p2": 9
+          }
+        ],
+        "bestOf": 3,
+        "pointsToWin": 11,
+        "winner": {
+          "$oid": "665000000000000000000065"
+        },
+        "loser": {
+          "$oid": "665000000000000000000066"
+        },
+        "winningPair": null,
+        "losingPair": null,
+        "winnerSide": "side1",
+        "ratingBefore": {
+          "side1": 1206,
+          "side2": 1200
+        },
+        "ratingAfter": {
+          "side1": 1218,
+          "side2": 1188
+        },
+        "ratingDelta": {
+          "side1": 12,
+          "side2": -12
+        },
+        "kFactor": 32,
+        "tournamentId": {
+          "$oid": "665000000000000000000079"
+        },
+        "scheduledMatchId": null,
+        "round": 1,
+        "stage": "Girone",
+        "status": "completed",
+        "createdBy": {
+          "$oid": "665000000000000000000002"
+        },
+        "createdAt": {
+          "$date": "2026-05-31T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-31T12:00:00Z"
+        }
+      }
+    ],
+    "pingpong_tournaments": [
+      {
+        "_id": {
+          "$oid": "665000000000000000000079"
+        },
+        "name": "Torneo Primavera",
+        "format": "round_robin",
+        "type": "single",
+        "status": "active",
+        "players": [
+          {
+            "$oid": "665000000000000000000065"
+          },
+          {
+            "$oid": "665000000000000000000066"
+          },
+          {
+            "$oid": "665000000000000000000067"
+          }
+        ],
+        "pairs": [],
+        "participants": [
+          {
+            "participantType": "player",
+            "playerId": {
+              "$oid": "665000000000000000000065"
+            },
+            "pairId": null,
+            "seed": 1,
+            "ratingAtSeed": 1200
+          },
+          {
+            "participantType": "player",
+            "playerId": {
+              "$oid": "665000000000000000000066"
+            },
+            "pairId": null,
+            "seed": 2,
+            "ratingAtSeed": 1200
+          },
+          {
+            "participantType": "player",
+            "playerId": {
+              "$oid": "665000000000000000000067"
+            },
+            "pairId": null,
+            "seed": 3,
+            "ratingAtSeed": 1213
+          }
+        ],
+        "settings": {
+          "bestOf": 3,
+          "pointsToWin": 11,
+          "tournamentKFactor": 40,
+          "thirdPlaceFinal": false
+        },
+        "matches": [],
+        "standings": [
+          {
+            "participantType": "player",
+            "playerId": {
+              "$oid": "665000000000000000000067"
+            },
+            "pairId": null,
+            "seed": 3,
+            "played": 1,
+            "wins": 1,
+            "losses": 0,
+            "setsWon": 2,
+            "setsLost": 1,
+            "pointsFor": 30,
+            "pointsAgainst": 27,
+            "eloDelta": 12,
+            "atpPoints": 3
+          },
+          {
+            "participantType": "player",
+            "playerId": {
+              "$oid": "665000000000000000000065"
+            },
+            "pairId": null,
+            "seed": 1,
+            "played": 2,
+            "wins": 1,
+            "losses": 1,
+            "setsWon": 3,
+            "setsLost": 2,
+            "pointsFor": 49,
+            "pointsAgainst": 45,
+            "eloDelta": 0,
+            "atpPoints": 3
+          }
+        ],
+        "winnerPlayer": null,
+        "winnerPair": null,
+        "startedAt": {
+          "$date": "2026-05-29T12:00:00Z"
+        },
+        "completedAt": null,
+        "createdBy": {
+          "$oid": "665000000000000000000001"
+        },
+        "createdAt": {
+          "$date": "2026-05-24T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-31T12:00:00Z"
+        }
+      }
+    ],
+    "pingpong_clubs": [
+      {
+        "_id": {
+          "$oid": 141
+        },
+        "name": "ALBI Ping Pong Club",
+        "description": "Gruppo prove torneo ufficio",
+        "members": [
+          {
+            "$oid": "665000000000000000000002"
+          },
+          {
+            "$oid": "665000000000000000000003"
+          },
+          {
+            "$oid": "665000000000000000000004"
+          }
+        ],
+        "createdAt": {
+          "$date": "2026-05-04T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-31T12:00:00Z"
+        }
+      }
+    ],
+    "pingpong_advanced_stats": [
+      {
+        "_id": {
+          "$oid": 142
+        },
+        "playerId": {
+          "$oid": "665000000000000000000067"
+        },
+        "streak": 3,
+        "recentForm": [
+          "W",
+          "W",
+          "L",
+          "W",
+          "W"
+        ],
+        "winRate": 0.8,
+        "bestOpponent": {
+          "playerId": "665000000000000000000065",
+          "wins": 2
+        },
+        "worstOpponent": {
+          "playerId": "665000000000000000000066",
+          "losses": 1
+        },
+        "tournamentStats": {
+          "played": 1,
+          "won": 0
+        },
+        "createdAt": {
+          "$date": "2026-05-31T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      }
+    ],
+    "pingpong_schedules": [
+      {
+        "_id": {
+          "$oid": 143
+        },
+        "tournamentId": {
+          "$oid": "665000000000000000000079"
+        },
+        "round": 2,
+        "plannedAt": {
+          "$date": "2026-06-05T12:00:00Z"
+        },
+        "court": "Tavolo 1",
+        "matchRef": {
+          "side1": "Anna",
+          "side2": "Luca"
+        },
+        "status": "planned",
+        "createdAt": {
+          "$date": "2026-06-01T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-01T12:00:00Z"
+        }
+      }
+    ],
+    "sanremo_editions": [
+      {
+        "_id": {
+          "$oid": "6650000000000000000000c9"
+        },
+        "year": 2026,
+        "name": "Sanremo Social 2026",
+        "status": "active",
+        "notes": "Edizione demo ALBI",
+        "createdAt": {
+          "$date": "2026-02-23T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      }
+    ],
+    "sanremo_artists": [
+      {
+        "_id": {
+          "$oid": "6650000000000000000000d3"
+        },
+        "name": "Aurora Blu",
+        "song": "Mille luci",
+        "nights": [
+          1,
+          3,
+          5
+        ],
+        "active": true,
+        "order": 1,
+        "createdAt": {
+          "$date": "2026-03-05T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": "6650000000000000000000d4"
+        },
+        "name": "I Satelliti",
+        "song": "Ritorno a casa",
+        "nights": [
+          1,
+          2,
+          5
+        ],
+        "active": true,
+        "order": 2,
+        "createdAt": {
+          "$date": "2026-03-05T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": "6650000000000000000000d5"
+        },
+        "name": "Marta Sole",
+        "song": "Giallo estate",
+        "nights": [
+          2,
+          4,
+          5
+        ],
+        "active": true,
+        "order": 3,
+        "createdAt": {
+          "$date": "2026-03-05T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": "6650000000000000000000d6"
+        },
+        "name": "DJ Prisma",
+        "song": "Notte veloce",
+        "nights": [
+          3,
+          4,
+          5
+        ],
+        "active": true,
+        "order": 4,
+        "createdAt": {
+          "$date": "2026-03-05T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      }
+    ],
+    "sanremo_nights": [
+      {
+        "_id": {
+          "$oid": 221
+        },
+        "number": 1,
+        "title": "Prima serata",
+        "categories": [
+          "song",
+          "look",
+          "performance"
+        ],
+        "status": "open",
+        "rankingsVisible": true,
+        "topLimit": 5,
+        "createdAt": {
+          "$date": "2026-05-04T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": 222
+        },
+        "number": 2,
+        "title": "Seconda serata",
+        "categories": [
+          "song",
+          "look",
+          "performance"
+        ],
+        "status": "readonly",
+        "rankingsVisible": false,
+        "topLimit": 5,
+        "createdAt": {
+          "$date": "2026-05-04T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      }
+    ],
+    "sanremo_votes": [
+      {
+        "_id": {
+          "$oid": 231
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "artistId": {
+          "$oid": "6650000000000000000000d3"
+        },
+        "night": 1,
+        "category": "song",
+        "value": 9,
+        "createdAt": {
+          "$date": "2026-05-29T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-29T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": 232
+        },
+        "userId": {
+          "$oid": "665000000000000000000003"
+        },
+        "artistId": {
+          "$oid": "6650000000000000000000d4"
+        },
+        "night": 1,
+        "category": "performance",
+        "value": 8,
+        "createdAt": {
+          "$date": "2026-05-29T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-29T12:00:00Z"
+        }
+      },
+      {
+        "_id": {
+          "$oid": 233
+        },
+        "userId": {
+          "$oid": "665000000000000000000004"
+        },
+        "artistId": {
+          "$oid": "6650000000000000000000d5"
+        },
+        "night": 2,
+        "category": "look",
+        "value": 7,
+        "createdAt": {
+          "$date": "2026-05-30T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-30T12:00:00Z"
+        }
+      }
+    ],
+    "sanremo_predictions": [
+      {
+        "_id": {
+          "$oid": 241
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "winnerArtistId": {
+          "$oid": "6650000000000000000000d3"
+        },
+        "top5": [
+          {
+            "artistId": {
+              "$oid": "6650000000000000000000d3"
+            },
+            "position": 1
+          },
+          {
+            "artistId": {
+              "$oid": "6650000000000000000000d4"
+            },
+            "position": 2
+          },
+          {
+            "artistId": {
+              "$oid": "6650000000000000000000d5"
+            },
+            "position": 3
+          }
+        ],
+        "notes": "Aurora favorita",
+        "createdAt": {
+          "$date": "2026-05-24T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-01T12:00:00Z"
+        }
+      }
+    ],
+    "sanremo_advanced_predictions": [
+      {
+        "_id": {
+          "$oid": 242
+        },
+        "editionYear": 2026,
+        "userId": {
+          "$oid": "665000000000000000000003"
+        },
+        "winnerArtistId": {
+          "$oid": "6650000000000000000000d4"
+        },
+        "top5": [
+          {
+            "$oid": "6650000000000000000000d4"
+          },
+          {
+            "$oid": "6650000000000000000000d3"
+          },
+          {
+            "$oid": "6650000000000000000000d6"
+          },
+          {
+            "$oid": "6650000000000000000000d5"
+          }
+        ],
+        "bestLookArtistId": {
+          "$oid": "6650000000000000000000d5"
+        },
+        "bestPerformanceArtistId": {
+          "$oid": "6650000000000000000000d4"
+        },
+        "surpriseArtistId": {
+          "$oid": "6650000000000000000000d6"
+        },
+        "score": 12,
+        "locked": false,
+        "createdAt": {
+          "$date": "2026-05-26T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      }
+    ],
+    "sanremo_ranking_snapshots": [
+      {
+        "_id": {
+          "$oid": 251
+        },
+        "editionYear": 2026,
+        "nightNumber": 1,
+        "type": "night",
+        "generatedBy": {
+          "$oid": "665000000000000000000001"
+        },
+        "generatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        },
+        "ranking": [
+          {
+            "artistId": {
+              "$oid": "6650000000000000000000d3"
+            },
+            "artistName": "Aurora Blu",
+            "song": "Mille luci",
+            "totalScore": 27,
+            "averageScore": 9,
+            "totalVotes": 3,
+            "position": 1
+          },
+          {
+            "artistId": {
+              "$oid": "6650000000000000000000d4"
+            },
+            "artistName": "I Satelliti",
+            "song": "Ritorno a casa",
+            "totalScore": 24,
+            "averageScore": 8,
+            "totalVotes": 3,
+            "position": 2
+          }
+        ],
+        "createdAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      }
+    ],
+    "sanremo_activity_feed": [
+      {
+        "_id": {
+          "$oid": 261
+        },
+        "editionId": {
+          "$oid": "6650000000000000000000c9"
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "type": "vote",
+        "message": "Marco ha votato Aurora Blu",
+        "meta": {
+          "artistId": "6650000000000000000000d3",
+          "night": 1
+        },
+        "createdAt": {
+          "$date": "2026-05-29T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-29T12:00:00Z"
+        }
+      }
+    ],
+    "sanremo_reactions": [
+      {
+        "_id": {
+          "$oid": 262
+        },
+        "editionId": {
+          "$oid": "6650000000000000000000c9"
+        },
+        "userId": {
+          "$oid": "665000000000000000000003"
+        },
+        "targetType": "artist",
+        "targetId": "6650000000000000000000d3",
+        "reaction": "fire",
+        "createdAt": {
+          "$date": "2026-05-30T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-30T12:00:00Z"
+        }
+      }
+    ],
+    "sanremo_social_ranking_snapshots": [
+      {
+        "_id": {
+          "$oid": 263
+        },
+        "editionId": {
+          "$oid": "6650000000000000000000c9"
+        },
+        "nightNumber": 1,
+        "kind": "night",
+        "ranking": [
+          {
+            "artistId": "6650000000000000000000d3",
+            "name": "Aurora Blu",
+            "score": 9.1
+          }
+        ],
+        "generatedBy": {
+          "$oid": "665000000000000000000001"
+        },
+        "createdAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      }
+    ],
+    "valigia_presets": [
+      {
+        "_id": {
+          "$oid": "6650000000000000000001ff"
+        },
+        "userId": null,
+        "name": "Weekend città",
+        "description": "Preset globale per 2-3 giorni in città",
+        "global": true,
+        "items": [
+          {
+            "key": "documenti",
+            "label": "Documenti",
+            "qty": 1,
+            "category": "essenziali",
+            "notes": "Carta identità e tessera sanitaria",
+            "weightGrams": 50,
+            "volumeLiters": 0.1
+          },
+          {
+            "key": "caricatore",
+            "label": "Caricatore telefono",
+            "qty": 1,
+            "category": "tech",
+            "notes": "",
+            "weightGrams": 80,
+            "volumeLiters": 0.2
+          }
+        ],
+        "createdAt": {
+          "$date": "2026-04-04T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-05-14T12:00:00Z"
+        }
+      }
+    ],
+    "valigia_settings": [
+      {
+        "_id": {
+          "$oid": 512
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "defaultStyle": "standard",
+        "defaultLuggageType": "carry_on",
+        "includeWeightEstimate": true,
+        "reminderDaysBefore": 2,
+        "createdAt": {
+          "$date": "2026-05-04T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-01T12:00:00Z"
+        }
+      }
+    ],
+    "valigia_trips": [
+      {
+        "_id": {
+          "$oid": "6650000000000000000001f5"
+        },
+        "userId": {
+          "$oid": "665000000000000000000002"
+        },
+        "answers": {
+          "title": "Weekend a Bologna",
+          "days": 3,
+          "destinationType": "citta",
+          "season": "estate",
+          "tripType": "vacanza",
+          "transport": "treno",
+          "luggageType": "carry_on",
+          "accommodation": "hotel",
+          "laundry": false,
+          "style": "standard",
+          "activities": [
+            "passeggiate",
+            "ristoranti"
+          ],
+          "weather": {
+            "cold": false,
+            "rain": true,
+            "hot": true
+          }
+        },
+        "items": [
+          {
+            "key": "documenti",
+            "label": "Documenti",
+            "qty": 1,
+            "category": "essenziali",
+            "checked": true,
+            "custom": false,
+            "suggestedBy": [
+              "base"
+            ],
+            "notes": "",
+            "weightGrams": 50,
+            "volumeLiters": 0.1
+          },
+          {
+            "key": "ombrello",
+            "label": "Ombrello pieghevole",
+            "qty": 1,
+            "category": "meteo",
+            "checked": false,
+            "custom": false,
+            "suggestedBy": [
+              "rain"
+            ],
+            "notes": "Prevista pioggia",
+            "weightGrams": 250,
+            "volumeLiters": 1.0
+          }
+        ],
+        "notes": "Ricordare biglietti treno",
+        "sharedWith": [
+          {
+            "userId": {
+              "$oid": "665000000000000000000003"
+            },
+            "email": "anna@albi.local",
+            "role": "viewer",
+            "addedAt": {
+              "$date": "2026-06-02T12:00:00Z"
+            }
+          }
+        ],
+        "createdAt": {
+          "$date": "2026-05-29T12:00:00Z"
+        },
+        "updatedAt": {
+          "$date": "2026-06-02T12:00:00Z"
+        }
+      }
+    ]
+  }
+}

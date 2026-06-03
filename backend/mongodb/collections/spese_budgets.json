@@ -1,0 +1,42 @@
+[
+  {
+    "_id": {
+      "$oid": 71
+    },
+    "userId": {
+      "$oid": "665000000000000000000002"
+    },
+    "year": 2026,
+    "month": 6,
+    "category": "Casa",
+    "priority": "Primarie 🟢",
+    "limitAmount": 500,
+    "color": "#2563eb",
+    "createdAt": {
+      "$date": "2026-05-28T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-06-02T12:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": 72
+    },
+    "userId": {
+      "$oid": "665000000000000000000002"
+    },
+    "year": 2026,
+    "month": 6,
+    "category": "Abbonamenti",
+    "priority": "Secondarie 🟤",
+    "limitAmount": 80,
+    "color": "#ef4444",
+    "createdAt": {
+      "$date": "2026-05-28T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-06-02T12:00:00Z"
+    }
+  }
+]

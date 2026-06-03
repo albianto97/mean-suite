@@ -1,0 +1,20 @@
+[
+  {
+    "_id": {
+      "$oid": 512
+    },
+    "userId": {
+      "$oid": "665000000000000000000002"
+    },
+    "defaultStyle": "standard",
+    "defaultLuggageType": "carry_on",
+    "includeWeightEstimate": true,
+    "reminderDaysBefore": 2,
+    "createdAt": {
+      "$date": "2026-05-04T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-06-01T12:00:00Z"
+    }
+  }
+]

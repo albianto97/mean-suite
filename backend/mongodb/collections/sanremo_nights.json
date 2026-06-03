@@ -1,0 +1,44 @@
+[
+  {
+    "_id": {
+      "$oid": 221
+    },
+    "number": 1,
+    "title": "Prima serata",
+    "categories": [
+      "song",
+      "look",
+      "performance"
+    ],
+    "status": "open",
+    "rankingsVisible": true,
+    "topLimit": 5,
+    "createdAt": {
+      "$date": "2026-05-04T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-06-02T12:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": 222
+    },
+    "number": 2,
+    "title": "Seconda serata",
+    "categories": [
+      "song",
+      "look",
+      "performance"
+    ],
+    "status": "readonly",
+    "rankingsVisible": false,
+    "topLimit": 5,
+    "createdAt": {
+      "$date": "2026-05-04T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-06-02T12:00:00Z"
+    }
+  }
+]

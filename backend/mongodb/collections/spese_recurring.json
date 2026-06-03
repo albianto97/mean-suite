@@ -1,0 +1,58 @@
+[
+  {
+    "_id": {
+      "$oid": 401
+    },
+    "userId": {
+      "$oid": "665000000000000000000002"
+    },
+    "description": "Netflix",
+    "amount": 12.99,
+    "note": "Abbonamento mensile",
+    "frequency": "monthly",
+    "dayOfMonth": 5,
+    "active": true,
+    "lastGeneratedAt": {
+      "$date": "2026-05-05T12:00:00Z"
+    },
+    "category": "Abbonamenti",
+    "priority": "Secondarie 🟤",
+    "accountId": {
+      "$oid": "66500000000000000000019b"
+    },
+    "createdAt": {
+      "$date": "2026-03-15T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-05-05T12:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": 402
+    },
+    "userId": {
+      "$oid": "665000000000000000000002"
+    },
+    "description": "Affitto",
+    "amount": 450,
+    "note": "Canone casa",
+    "frequency": "monthly",
+    "dayOfMonth": 1,
+    "active": true,
+    "lastGeneratedAt": {
+      "$date": "2026-06-01T12:00:00Z"
+    },
+    "category": "Casa",
+    "priority": "Primarie 🟢",
+    "accountId": {
+      "$oid": "66500000000000000000019b"
+    },
+    "createdAt": {
+      "$date": "2026-03-15T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-06-01T12:00:00Z"
+    }
+  }
+]

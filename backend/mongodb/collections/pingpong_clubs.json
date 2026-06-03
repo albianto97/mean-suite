@@ -1,0 +1,26 @@
+[
+  {
+    "_id": {
+      "$oid": 141
+    },
+    "name": "ALBI Ping Pong Club",
+    "description": "Gruppo prove torneo ufficio",
+    "members": [
+      {
+        "$oid": "665000000000000000000002"
+      },
+      {
+        "$oid": "665000000000000000000003"
+      },
+      {
+        "$oid": "665000000000000000000004"
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-05-04T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-05-31T12:00:00Z"
+    }
+  }
+]

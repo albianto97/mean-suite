@@ -1,0 +1,47 @@
+[
+  {
+    "_id": {
+      "$oid": 61
+    },
+    "description": "Supermercato",
+    "category": "Casa",
+    "priority": "Primarie 🟢",
+    "color": "#2563eb",
+    "createdAt": {
+      "$date": "2026-05-04T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-05-04T12:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": 62
+    },
+    "description": "Netflix",
+    "category": "Abbonamenti",
+    "priority": "Secondarie 🟤",
+    "color": "#ef4444",
+    "createdAt": {
+      "$date": "2026-05-04T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-05-04T12:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": 63
+    },
+    "description": "Stipendio",
+    "category": "Entrate",
+    "priority": "Guadagno 🪙",
+    "color": "#22c55e",
+    "createdAt": {
+      "$date": "2026-05-04T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-05-04T12:00:00Z"
+    }
+  }
+]

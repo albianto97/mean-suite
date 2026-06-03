@@ -1,0 +1,80 @@
+[
+  {
+    "_id": {
+      "$oid": "665000000000000000000065"
+    },
+    "userId": {
+      "$oid": "665000000000000000000002"
+    },
+    "username": "Marco",
+    "singleRating": 1218,
+    "lastSingleRatingDelta": 18,
+    "stats": {
+      "matchesPlayed": 4,
+      "wins": 3,
+      "losses": 1,
+      "setsWon": 8,
+      "setsLost": 4,
+      "pointsFor": 126,
+      "pointsAgainst": 104
+    },
+    "createdAt": {
+      "$date": "2026-04-24T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-05-31T12:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665000000000000000000066"
+    },
+    "userId": {
+      "$oid": "665000000000000000000003"
+    },
+    "username": "Anna",
+    "singleRating": 1190,
+    "lastSingleRatingDelta": -10,
+    "stats": {
+      "matchesPlayed": 3,
+      "wins": 1,
+      "losses": 2,
+      "setsWon": 4,
+      "setsLost": 6,
+      "pointsFor": 86,
+      "pointsAgainst": 97
+    },
+    "createdAt": {
+      "$date": "2026-04-24T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-05-31T12:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665000000000000000000067"
+    },
+    "userId": {
+      "$oid": "665000000000000000000004"
+    },
+    "username": "Luca",
+    "singleRating": 1235,
+    "lastSingleRatingDelta": 22,
+    "stats": {
+      "matchesPlayed": 5,
+      "wins": 4,
+      "losses": 1,
+      "setsWon": 10,
+      "setsLost": 5,
+      "pointsFor": 151,
+      "pointsAgainst": 129
+    },
+    "createdAt": {
+      "$date": "2026-04-24T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-05-31T12:00:00Z"
+    }
+  }
+]

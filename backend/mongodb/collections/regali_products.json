@@ -1,0 +1,41 @@
+[
+  {
+    "_id": {
+      "$oid": 301
+    },
+    "name": "Libro illustrato",
+    "description": "Libro fotografico da regalare",
+    "stock": 5,
+    "reserved": 1,
+    "link": "https://example.com/libro",
+    "createdAt": {
+      "$date": "2026-05-22T12:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": 302
+    },
+    "name": "Cuffie wireless",
+    "description": "Cuffie Bluetooth con custodia",
+    "stock": 3,
+    "reserved": 0,
+    "link": "https://example.com/cuffie",
+    "createdAt": {
+      "$date": "2026-05-24T12:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": 303
+    },
+    "name": "Set tazze colorate",
+    "description": "Set da 4 tazze",
+    "stock": 8,
+    "reserved": 2,
+    "link": "https://example.com/tazze",
+    "createdAt": {
+      "$date": "2026-05-26T12:00:00Z"
+    }
+  }
+]

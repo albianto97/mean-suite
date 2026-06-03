@@ -1,0 +1,49 @@
+[
+  {
+    "_id": {
+      "$oid": 321
+    },
+    "userId": {
+      "$oid": "665000000000000000000003"
+    },
+    "eventId": {
+      "$oid": "665000000000000000000137"
+    },
+    "title": "Lista Anna",
+    "items": [
+      {
+        "title": "Libro illustrato",
+        "price": 28,
+        "priority": "alta",
+        "status": "idea"
+      },
+      {
+        "title": "Cuffie wireless",
+        "price": 59.9,
+        "priority": "media",
+        "status": "prenotato"
+      },
+      {
+        "title": "Set tazze colorate",
+        "price": 22,
+        "priority": "bassa",
+        "status": "idea"
+      }
+    ],
+    "sharedWith": [
+      {
+        "$oid": "665000000000000000000002"
+      },
+      {
+        "$oid": "665000000000000000000004"
+      }
+    ],
+    "visibility": "shared",
+    "createdAt": {
+      "$date": "2026-05-20T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-06-01T12:00:00Z"
+    }
+  }
+]

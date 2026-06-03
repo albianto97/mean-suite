@@ -1,0 +1,17 @@
+[
+  {
+    "_id": {
+      "$oid": "6650000000000000000000c9"
+    },
+    "year": 2026,
+    "name": "Sanremo Social 2026",
+    "status": "active",
+    "notes": "Edizione demo ALBI",
+    "createdAt": {
+      "$date": "2026-02-23T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-06-02T12:00:00Z"
+    }
+  }
+]

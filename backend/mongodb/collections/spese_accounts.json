@@ -1,0 +1,21 @@
+[
+  {
+    "_id": {
+      "$oid": 411
+    },
+    "userId": {
+      "$oid": "665000000000000000000002"
+    },
+    "name": "Conto principale",
+    "type": "bank",
+    "openingBalance": 1200,
+    "color": "#2563eb",
+    "active": true,
+    "createdAt": {
+      "$date": "2026-04-04T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-05-29T12:00:00Z"
+    }
+  }
+]

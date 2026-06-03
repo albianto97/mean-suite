@@ -1,0 +1,37 @@
+[
+  {
+    "_id": {
+      "$oid": "6650000000000000000001ff"
+    },
+    "userId": null,
+    "name": "Weekend città",
+    "description": "Preset globale per 2-3 giorni in città",
+    "global": true,
+    "items": [
+      {
+        "key": "documenti",
+        "label": "Documenti",
+        "qty": 1,
+        "category": "essenziali",
+        "notes": "Carta identità e tessera sanitaria",
+        "weightGrams": 50,
+        "volumeLiters": 0.1
+      },
+      {
+        "key": "caricatore",
+        "label": "Caricatore telefono",
+        "qty": 1,
+        "category": "tech",
+        "notes": "",
+        "weightGrams": 80,
+        "volumeLiters": 0.2
+      }
+    ],
+    "createdAt": {
+      "$date": "2026-04-04T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-05-14T12:00:00Z"
+    }
+  }
+]

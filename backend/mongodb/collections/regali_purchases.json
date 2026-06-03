@@ -1,0 +1,22 @@
+[
+  {
+    "_id": {
+      "$oid": 331
+    },
+    "productId": {
+      "$oid": "66500000000000000000012d"
+    },
+    "userId": {
+      "$oid": "665000000000000000000002"
+    },
+    "status": "planned",
+    "tracking": "",
+    "notes": "Da ordinare entro la prossima settimana",
+    "createdAt": {
+      "$date": "2026-06-01T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-06-01T12:00:00Z"
+    }
+  }
+]

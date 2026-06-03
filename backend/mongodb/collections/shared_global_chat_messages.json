@@ -1,0 +1,54 @@
+[
+  {
+    "_id": {
+      "$oid": 51
+    },
+    "userId": {
+      "$oid": "665000000000000000000002"
+    },
+    "username": "Marco",
+    "email": "marco@albi.local",
+    "text": "Ho aggiornato il frigo, attenzione alla mozzarella.",
+    "targetType": "global",
+    "recipientId": null,
+    "recipientEmail": "",
+    "readBy": [
+      {
+        "$oid": "665000000000000000000003"
+      }
+    ],
+    "expiresAt": {
+      "$date": "2026-07-03T12:00:00Z"
+    },
+    "createdAt": {
+      "$date": "2026-06-03T06:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-06-03T06:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": 52
+    },
+    "userId": {
+      "$oid": "665000000000000000000003"
+    },
+    "username": "Anna",
+    "email": "anna@albi.local",
+    "text": "Ho aggiunto nuove idee regalo nella lista.",
+    "targetType": "broadcast",
+    "recipientId": null,
+    "recipientEmail": "",
+    "readBy": [],
+    "expiresAt": {
+      "$date": "2026-07-03T12:00:00Z"
+    },
+    "createdAt": {
+      "$date": "2026-06-02T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-06-02T12:00:00Z"
+    }
+  }
+]

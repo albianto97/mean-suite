@@ -1,0 +1,138 @@
+[
+  {
+    "_id": {
+      "$oid": "665000000000000000000083"
+    },
+    "type": "single",
+    "player1": {
+      "$oid": "665000000000000000000065"
+    },
+    "player2": {
+      "$oid": "665000000000000000000067"
+    },
+    "team1Players": [],
+    "team2Players": [],
+    "pair1": null,
+    "pair2": null,
+    "sets": [
+      {
+        "p1": 11,
+        "p2": 8
+      },
+      {
+        "p1": 9,
+        "p2": 11
+      },
+      {
+        "p1": 7,
+        "p2": 11
+      }
+    ],
+    "bestOf": 3,
+    "pointsToWin": 11,
+    "winner": {
+      "$oid": "665000000000000000000067"
+    },
+    "loser": {
+      "$oid": "665000000000000000000065"
+    },
+    "winningPair": null,
+    "losingPair": null,
+    "winnerSide": "side2",
+    "ratingBefore": {
+      "side1": 1200,
+      "side2": 1213
+    },
+    "ratingAfter": {
+      "side1": 1188,
+      "side2": 1225
+    },
+    "ratingDelta": {
+      "side1": -12,
+      "side2": 12
+    },
+    "kFactor": 32,
+    "tournamentId": {
+      "$oid": "665000000000000000000079"
+    },
+    "scheduledMatchId": null,
+    "round": 1,
+    "stage": "Girone",
+    "status": "completed",
+    "createdBy": {
+      "$oid": "665000000000000000000004"
+    },
+    "createdAt": {
+      "$date": "2026-05-30T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-05-30T12:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665000000000000000000084"
+    },
+    "type": "single",
+    "player1": {
+      "$oid": "665000000000000000000065"
+    },
+    "player2": {
+      "$oid": "665000000000000000000066"
+    },
+    "team1Players": [],
+    "team2Players": [],
+    "pair1": null,
+    "pair2": null,
+    "sets": [
+      {
+        "p1": 11,
+        "p2": 6
+      },
+      {
+        "p1": 11,
+        "p2": 9
+      }
+    ],
+    "bestOf": 3,
+    "pointsToWin": 11,
+    "winner": {
+      "$oid": "665000000000000000000065"
+    },
+    "loser": {
+      "$oid": "665000000000000000000066"
+    },
+    "winningPair": null,
+    "losingPair": null,
+    "winnerSide": "side1",
+    "ratingBefore": {
+      "side1": 1206,
+      "side2": 1200
+    },
+    "ratingAfter": {
+      "side1": 1218,
+      "side2": 1188
+    },
+    "ratingDelta": {
+      "side1": 12,
+      "side2": -12
+    },
+    "kFactor": 32,
+    "tournamentId": {
+      "$oid": "665000000000000000000079"
+    },
+    "scheduledMatchId": null,
+    "round": 1,
+    "stage": "Girone",
+    "status": "completed",
+    "createdBy": {
+      "$oid": "665000000000000000000002"
+    },
+    "createdAt": {
+      "$date": "2026-05-31T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-05-31T12:00:00Z"
+    }
+  }
+]

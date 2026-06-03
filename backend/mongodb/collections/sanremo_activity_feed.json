@@ -1,0 +1,25 @@
+[
+  {
+    "_id": {
+      "$oid": 261
+    },
+    "editionId": {
+      "$oid": "6650000000000000000000c9"
+    },
+    "userId": {
+      "$oid": "665000000000000000000002"
+    },
+    "type": "vote",
+    "message": "Marco ha votato Aurora Blu",
+    "meta": {
+      "artistId": "6650000000000000000000d3",
+      "night": 1
+    },
+    "createdAt": {
+      "$date": "2026-05-29T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-05-29T12:00:00Z"
+    }
+  }
+]

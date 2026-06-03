@@ -1,0 +1,66 @@
+[
+  {
+    "_id": {
+      "$oid": 31
+    },
+    "userId": {
+      "$oid": "665000000000000000000002"
+    },
+    "projectKey": "spese",
+    "title": "Budget Casa quasi superato",
+    "message": "Hai raggiunto l’85% del budget Casa di giugno.",
+    "read": false,
+    "meta": {
+      "category": "Casa",
+      "ratio": 0.85
+    },
+    "createdAt": {
+      "$date": "2026-06-03T04:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-06-03T04:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": 32
+    },
+    "userId": {
+      "$oid": "665000000000000000000002"
+    },
+    "projectKey": "frigo",
+    "title": "Prodotti in scadenza",
+    "message": "Mozzarella e yogurt scadono entro 3 giorni.",
+    "read": false,
+    "meta": {
+      "count": 2
+    },
+    "createdAt": {
+      "$date": "2026-06-03T09:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-06-03T09:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": 33
+    },
+    "userId": {
+      "$oid": "665000000000000000000003"
+    },
+    "projectKey": "regali",
+    "title": "Nuovo regalo prenotato",
+    "message": "Marco ha prenotato un prodotto dalla tua lista.",
+    "read": true,
+    "meta": {
+      "wishlistId": "665000000000000000000141"
+    },
+    "createdAt": {
+      "$date": "2026-06-01T12:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-06-02T12:00:00Z"
+    }
+  }
+]
