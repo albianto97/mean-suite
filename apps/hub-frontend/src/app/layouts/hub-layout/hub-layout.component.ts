@@ -15,7 +15,6 @@ export class HubLayoutComponent {
     { label: 'Assistente', route: '/assistant' },
     { label: 'Notifiche', route: '/notifiche' },
     { label: 'Attività', route: '/activity' },
-    { label: 'Chat', route: '/chat' },
     { label: 'Onboarding', route: '/onboarding' },
     { label: 'Admin dashboard', route: '/admin/dashboard' },
   ];

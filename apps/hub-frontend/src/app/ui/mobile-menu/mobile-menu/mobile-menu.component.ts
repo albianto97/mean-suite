@@ -17,6 +17,7 @@ export class MobileMenuComponent {
   @Input() title = 'Menu';
   @Input() links: MobileMenuLink[] = [];
   @Input() showAdminLink = false;
+  @Input() showGlobalLinks = true;
   @Output() logoutClick = new EventEmitter<void>();
   open = false;
   theme = this.themeService.theme;

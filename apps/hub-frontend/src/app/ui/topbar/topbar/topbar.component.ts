@@ -27,8 +27,24 @@ export class TopbarComponent {
   isAdmin = this.auth.isAdmin;
   theme = this.themeService.theme;
 
-  get primaryLinks(): MobileMenuLink[] { return this.links.slice(0, 5); }
-  get overflowLinks(): MobileMenuLink[] { return this.links.slice(5); }
+  private isGlobalRoute(link: MobileMenuLink): boolean {
+    return ['/chat', '/notifiche', '/notifications', '/notification'].includes(link.route);
+  }
+
+  private isAdminRoute(link: MobileMenuLink): boolean {
+    return link.route.startsWith('/admin') || link.label.toLowerCase().includes('admin');
+  }
+
+  get visibleLinks(): MobileMenuLink[] {
+    return this.links.filter(link => {
+      if (this.project && this.isGlobalRoute(link)) return false;
+      if (this.isAdminRoute(link) && !this.isAdmin()) return false;
+      return true;
+    });
+  }
+
+  get primaryLinks(): MobileMenuLink[] { return this.visibleLinks.slice(0, 5); }
+  get overflowLinks(): MobileMenuLink[] { return this.visibleLinks.slice(5); }
   get hasOverflow(): boolean { return this.overflowLinks.length > 0; }
 
   toggleTheme(): void { this.themeService.toggle(); }

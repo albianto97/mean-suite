@@ -520,3 +520,44 @@
 :host-context([data-theme='light']) textarea{
   background:#ffffff !important;color:#101827 !important;border-color:rgba(15,23,42,.18) !important;
 }
+
+
+/* ALBI v10.3 dark theme local fallback */
+:host-context([data-theme='dark']) .hero,
+:host-context([data-theme='dark']) .page-hero,
+:host-context([data-theme='dark']) .panel,
+:host-context([data-theme='dark']) .card,
+:host-context([data-theme='dark']) .product-card,
+:host-context([data-theme='dark']) .stat,
+:host-context([data-theme='dark']) .stat-card,
+:host-context([data-theme='dark']) .summary-card,
+:host-context([data-theme='dark']) .form-shell,
+:host-context([data-theme='dark']) .admin-toolbar,
+:host-context([data-theme='dark']) .table-wrap,
+:host-context([data-theme='dark']) article{
+  background:linear-gradient(180deg,var(--albi-blue-surface,#102447),var(--albi-blue-surface-2,#142b52)) !important;
+  color:#f8fbff !important;
+  border-color:rgba(255,255,255,.14) !important;
+}
+:host-context([data-theme='dark']) table,
+:host-context([data-theme='dark']) thead,
+:host-context([data-theme='dark']) tbody,
+:host-context([data-theme='dark']) tr,
+:host-context([data-theme='dark']) th,
+:host-context([data-theme='dark']) td{
+  background:transparent !important;
+  color:#f8fbff !important;
+  border-color:rgba(255,255,255,.14) !important;
+}
+:host-context([data-theme='dark']) .muted,
+:host-context([data-theme='dark']) .page-subtitle,
+:host-context([data-theme='dark']) small,
+:host-context([data-theme='dark']) p{
+  color:#c9d6f2 !important;
+}
+:host-context([data-theme='dark']) h1,
+:host-context([data-theme='dark']) h2,
+:host-context([data-theme='dark']) h3,
+:host-context([data-theme='dark']) .eyebrow{
+  color:var(--project-accent,var(--accent)) !important;
+}
