@@ -8,29 +8,8 @@ import { ImportDataService, ImportResult } from '../../../core/import/import-dat
   selector: 'app-import-data',
   standalone: true,
   imports: [CommonModule],
-  template: `
-  <section class="import-page panel">
-    <p class="badge">Import</p>
-    <h1>Importa dati {{ projectKey() }}</h1>
-    <p class="small">CSV gestito dal backend. Excel/XLSX viene letto nel browser e inviato come righe JSON.</p>
-    <input type="file" accept=".csv,.xlsx,.xls" (change)="fileSelected($event)">
-    <div class="help">
-      <strong>Colonne riconosciute</strong>
-      <p><b>Spese:</b> description/descrizione, amount/importo, date/data, notes/note.</p>
-      <p><b>Frigo:</b> name/nome, quantity/quantita, expiryDate/scadenza, category/categoria, location/posizione.</p>
-      <p><b>Regali:</b> type/tipo, title/nome/regalo, price/prezzo, status/stato, visibility/visibilita.</p>
-    </div>
-    <div class="result" *ngIf="result() as r">
-      <h2>Import completato</h2>
-      <p>Righe lette: <strong>{{ r.rows }}</strong></p>
-      <p *ngIf="r.errors?.length">Errori: {{ r.errors?.length }}</p>
-      <ul><li *ngFor="let e of r.errors">Riga {{ e.row }}: {{ e.error }}</li></ul>
-    </div>
-    <p class="error" *ngIf="error()">{{ error() }}</p>
-  </section>
-  `,
-  styles: [`.import-page{max-width:860px;margin:0 auto;display:grid;gap:1rem}.import-page h1{margin:.1rem 0;font-size:clamp(2rem,5vw,3rem)}input{padding:1rem;border-radius:18px;background:#fff;color:#111;border:1px solid rgba(15,23,42,.14)}.help,.result{padding:1rem;border-radius:18px;background:rgba(15,23,42,.04)}.small,.help p{color:var(--muted)}.error{color:#b91c1c;font-weight:900}`]
-})
+  templateUrl: './import-data.component.html',
+  styleUrls: ['./import-data.component.css']})
 export class ImportDataComponent {
   private route = inject(ActivatedRoute);
   private api = inject(ImportDataService);

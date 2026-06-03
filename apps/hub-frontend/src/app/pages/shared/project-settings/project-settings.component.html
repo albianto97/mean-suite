@@ -1,0 +1,48 @@
+  <section class="card panel settings-page">
+    <p class="badge">Impostazioni</p>
+    <h1 class="h1">{{ project?.label || 'Progetto' }}</h1>
+    <p class="small">Preferenze salvate nel browser dell'utente: tema, notifiche, modalità compatta e filtri predefiniti.</p>
+
+    <div class="hr"></div>
+
+    <div class="albi-form-row">
+      <label> Tema globale
+        <select [ngModel]="theme()" (ngModelChange)="setTheme($event)">
+          <option value="dark">Scuro</option>
+          <option value="light">Chiaro</option>
+        </select>
+      </label>
+      <label> Ordinamento predefinito
+        <select [(ngModel)]="prefs.defaultSort" (ngModelChange)="save()">
+          <option value="recent">Più recenti</option>
+          <option value="name">Nome</option>
+          <option value="priority">Priorità</option>
+          <option value="expiry">Scadenza</option>
+          <option value="amount">Importo</option>
+        </select>
+      </label>
+      <label> Filtro rapido
+        <input [(ngModel)]="prefs.defaultFilter" (ngModelChange)="save()" placeholder="es. mese corrente, aperti, scadenza" />
+      </label>
+      <label> Notifiche progetto
+        <select [(ngModel)]="prefs.notifications" (ngModelChange)="save()">
+          <option [ngValue]="true">Attive</option>
+          <option [ngValue]="false">Disattive</option>
+        </select>
+      </label>
+      <label> Modalità compatta
+        <select [(ngModel)]="prefs.compactMode" (ngModelChange)="save()">
+          <option [ngValue]="false">Normale</option>
+          <option [ngValue]="true">Compatta</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="hr"></div>
+    <div class="albi-actions">
+      <button class="btn primary" type="button" (click)="save()">Salva impostazioni</button>
+      <button class="btn" type="button" (click)="reset()">Ripristina default</button>
+      <button class="btn danger" type="button" (click)="deleteSavedFilters()">Elimina filtri preferiti</button>
+      <span class="small" *ngIf="saved()">{{ feedback() }}</span>
+    </div>
+  </section>

@@ -1,0 +1,26 @@
+  <section class="search-page card panel">
+    <div class="head">
+      <p class="badge">Ricerca globale</p>
+      <h1>Cerca in tutta ALBI</h1>
+      <p class="small">Un campo unico per spese, frigo, regali, viaggi, ping pong e Sanremo. I risultati rispettano i permessi del tuo utente.</p>
+    </div>
+
+    <div class="search-row">
+      <input class="search-input" [(ngModel)]="query" (ngModelChange)="changed($event)" placeholder="Cerca almeno 2 caratteri...">
+      <button class="btn" type="button" (click)="clear()" *ngIf="query">Pulisci</button>
+    </div>
+
+    <div class="filters" *ngIf="results().length">
+      <button class="chip" [class.active]="activeProject()===''" type="button" (click)="activeProject.set('')">Tutti</button>
+      <button class="chip" *ngFor="let p of visibleProjects()" [class.active]="activeProject()===p" type="button" (click)="activeProject.set(p)">{{ projectLabel(p) }}</button>
+    </div>
+
+    <div class="results">
+      <a class="result" *ngFor="let r of filteredResults()" [routerLink]="r.route" [attr.data-project]="r.projectKey">
+        <span class="project">{{ projectLabel(r.projectKey) }}</span>
+        <strong>{{ r.title }}</strong>
+        <small>{{ r.type }} · {{ r.subtitle || 'Apri risultato' }}</small>
+      </a>
+      <p class="empty" *ngIf="query.length >= 2 && !results().length">Nessun risultato trovato.</p>
+    </div>
+  </section>

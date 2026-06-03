@@ -1,0 +1,14 @@
+    .social-page{ display:grid; gap:16px; }
+    .hero-social{ max-width:1080px; margin:0 auto; width:100%; }
+    .filters select{ min-height:42px; border-radius:14px; padding:0 12px; border:1px solid var(--border); }
+    .social-stats{ max-width:1080px; margin:0 auto; width:100%; }
+    .social-grid{ display:grid; grid-template-columns:1.1fr .9fr; gap:16px; max-width:1080px; margin:0 auto; width:100%; }
+    h2{ margin:0 0 12px; }
+    .artist-list{ display:grid; gap:10px; }
+    .artist{ display:flex; justify-content:space-between; gap:12px; align-items:center; padding:12px; border:1px solid var(--border); border-radius:16px; background:rgba(255,255,255,.04); }
+    .reactions{ display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+    .reactions .btn{ min-width:42px; justify-content:center; padding:8px; }
+    .activity{ padding:12px; border:1px solid var(--border); border-radius:16px; margin-bottom:10px; background:rgba(255,255,255,.04); }
+    .activity p{ margin:6px 0; }
+    .activity small{ color:var(--muted); }
+    @media(max-width:900px){ .social-grid{ grid-template-columns:1fr; } .artist{ flex-direction:column; align-items:flex-start; } .reactions{ justify-content:flex-start; } }

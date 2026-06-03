@@ -15,44 +15,8 @@ type Stat = { label: string; value: string | number; hint: string };
   selector: 'app-project-dashboard',
   standalone: true,
   imports: [CommonModule, RouterLink],
-  template: `
-  <section class="card panel dashboard-page">
-    <div class="dashboard-head">
-      <div>
-        <p class="badge">Dashboard</p>
-        <h1 class="h1">{{ project?.label || 'Progetto' }}</h1>
-        <p class="small">Statistiche sintetiche e scorciatoie operative. I valori si aggiornano usando gli endpoint disponibili.</p>
-      </div>
-      <div class="dash-actions"><button class="btn" type="button" (click)="toggleFavorite()">{{ isFavorite() ? '★ Preferito' : '☆ Aggiungi preferito' }}</button><a class="btn" [href]="backupUrl()" target="_blank">Export dati</a><a class="btn" routerLink="/activity">Log attività</a><a class="btn" [routerLink]="['/', projectKey, 'settings']">Impostazioni</a></div>
-    </div>
-
-    <div class="hr"></div>
-
-    <div class="albi-stat-grid">
-      <div class="albi-stat" *ngFor="let stat of stats()">
-        <strong>{{ stat.value }}</strong>
-        <span>{{ stat.label }}</span>
-        <small>{{ stat.hint }}</small>
-      </div>
-    </div>
-
-    <div class="hr"></div>
-    <div class="grid quick-grid">
-      <a class="tile" *ngFor="let action of actions" [routerLink]="action.route">
-        <h3 class="tile-title">{{ action.label }}</h3>
-        <p class="small">{{ action.hint }}</p>
-      </a>
-    </div>
-  </section>
-  `,
-  styles: [`
-    .dashboard-page{ max-width:1080px; margin:0 auto; }
-    .dashboard-head{ display:flex; justify-content:space-between; gap:16px; align-items:flex-start; }.dash-actions{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
-    .albi-stat small{ display:block; margin-top:8px; color:var(--muted); }
-    .quick-grid .tile{ grid-column:span 4; }
-    @media(max-width:860px){ .quick-grid .tile{ grid-column:span 12; } .dashboard-head{ flex-direction:column; } }
-  `]
-})
+  templateUrl: './project-dashboard.component.html',
+  styleUrls: ['./project-dashboard.component.css']})
 export class ProjectDashboardComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private http = inject(HttpClient);

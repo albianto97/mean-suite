@@ -7,6 +7,9 @@ import { AccessRequest, AccessRequestsService } from '../../core/access-requests
 import { ToastService } from '../../ui/toast/toast.service';
 import { HubApiService, HubPreferences } from '../../core/hub/hub-api.service';
 
+type HubWidget = { key: string; label: string; enabled: boolean; order: number };
+
+
 @Component({
   selector: 'app-hub',
   standalone: true,
@@ -14,8 +17,6 @@ import { HubApiService, HubPreferences } from '../../core/hub/hub-api.service';
   templateUrl: './hub.component.html',
   styleUrls: ['./hub.component.css'],
 })
-type HubWidget = { key: string; label: string; enabled: boolean; order: number };
-
 export class HubComponent {
   private auth = inject(AuthService);
   private accessRequests = inject(AccessRequestsService);

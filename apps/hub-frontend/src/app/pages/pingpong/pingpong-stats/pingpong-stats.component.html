@@ -1,0 +1,22 @@
+  <section class="stats-page">
+    <header class="hero"><div><p class="eyebrow">Ping Pong Stats</p><h1>Dashboard prestazioni</h1><p>Statistiche aggregate, andamento ELO, migliori giocatori e storico partite senza JSON grezzo.</p></div><button class="primary" (click)="load()">Aggiorna</button></header>
+
+    <div class="toolbar">
+      <label>Giocatore<select [(ngModel)]="selectedPlayerId"><option value="">Tutti</option><option *ngFor="let p of players()" [value]="p._id">{{p.username}}</option></select></label>
+      <label>Tipo<select [(ngModel)]="typeFilter"><option value="all">Tutti</option><option value="single">Singolo</option><option value="double">Doppio</option></select></label>
+    </div>
+
+    <div class="stats-grid">
+      <article><span>{{filteredMatches().length}}</span><small>partite</small></article>
+      <article><span>{{winRate() | number:'1.0-0'}}%</span><small>win rate</small></article>
+      <article><span>{{setsBalance()}}</span><small>saldo set</small></article>
+      <article><span>{{pointsBalance()}}</span><small>saldo punti</small></article>
+    </div>
+
+    <div class="grid two">
+      <article class="panel"><h2>Classifica giocatori</h2><ul class="rank-list"><li *ngFor="let p of topPlayers(); let i=index"><span class="pos">{{i+1}}</span><div><strong>{{p.username}}</strong><small>{{p.singleRating || 1000}} ELO · {{p.stats?.wins || 0}}V/{{p.stats?.losses || 0}}S</small></div><b>{{playerWinRate(p)}}%</b></li></ul></article>
+      <article class="panel"><h2>Trend recente</h2><div class="trend" *ngIf="recentMatches().length; else noMatches"><div *ngFor="let m of recentMatches()" class="bar" [style.height.%]="barHeight(m)"><span>{{matchDelta(m)}}</span></div></div><ng-template #noMatches><div class="empty">Nessuna partita registrata.</div></ng-template><p class="muted">Le barre sintetizzano il delta ELO delle ultime partite: sopra zero crescita, sotto zero calo.</p></article>
+    </div>
+
+    <article class="panel"><h2>Ultime partite</h2><div class="match-list"><article *ngFor="let m of recentMatches()" class="match"><div><strong>{{matchTitle(m)}}</strong><small>{{m.createdAt | date:'dd/MM/yyyy HH:mm'}} · {{m.type}}</small></div><span class="pill">{{setsText(m)}}</span></article></div></article>
+  </section>

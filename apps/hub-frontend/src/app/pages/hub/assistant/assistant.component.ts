@@ -12,42 +12,8 @@ type AssistantResponse = { answer: string; cards: AssistantCard[]; suggestions: 
   selector: 'app-assistant',
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
-  template: `
-    <section class="assistant-page albi-page card panel">
-      <div class="assistant-hero">
-        <div>
-          <p class="eyebrow">Assistente ALBI</p>
-          <h1>Domande rapide sui tuoi dati</h1>
-          <p class="small">Interroga spese, frigo, regali, viaggi e ping pong con risposte sintetiche generate dagli endpoint disponibili.</p>
-        </div>
-      </div>
-
-      <form class="assistant-box" (ngSubmit)="ask()">
-        <input [(ngModel)]="question" name="question" placeholder="Es. Quanto ho speso questo mese? Cosa scade nel frigo?" />
-        <button class="btn primary" [disabled]="loading() || question.trim().length < 2">{{ loading() ? 'Analisi…' : 'Chiedi' }}</button>
-      </form>
-
-      <div class="suggestions">
-        <button class="btn" type="button" *ngFor="let s of suggestions()" (click)="useSuggestion(s)">{{ s }}</button>
-      </div>
-
-      <article class="answer" *ngIf="response() as r">
-        <h2>Risposta</h2>
-        <p>{{ r.answer }}</p>
-        <div class="albi-stat-grid" *ngIf="r.cards.length">
-          <a class="albi-stat" *ngFor="let c of r.cards" [routerLink]="c.route || null">
-            <strong>{{ c.value }}</strong>
-            <span>{{ c.title }}</span>
-            <small>{{ c.hint }}</small>
-          </a>
-        </div>
-      </article>
-    </section>
-  `,
-  styles: [`
-    .assistant-page{max-width:1040px;margin:0 auto}.assistant-hero h1{font-size:clamp(2rem,6vw,4rem);margin:.2rem 0}.assistant-box{display:grid;grid-template-columns:1fr auto;gap:.75rem;margin:1rem 0}.assistant-box input{border:1px solid var(--field-border);border-radius:18px;padding:1rem 1.1rem;background:var(--field-bg);color:var(--field-text);font-size:1rem}.suggestions{display:flex;gap:.55rem;flex-wrap:wrap}.answer{margin-top:1rem;padding:1rem;border-radius:20px;background:var(--surface-white);color:var(--text-on-white);border:1px solid var(--border-soft)}.answer h2{margin-top:0}.answer p{line-height:1.55}.albi-stat{text-decoration:none}@media(max-width:720px){.assistant-box{grid-template-columns:1fr}.assistant-box .btn{justify-content:center}}
-  `]
-})
+  templateUrl: './assistant.component.html',
+  styleUrls: ['./assistant.component.css']})
 export class AssistantComponent {
   private http = inject(HttpClient);
   question = '';

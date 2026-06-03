@@ -1,0 +1,28 @@
+  <section class="card panel dashboard-page">
+    <div class="dashboard-head">
+      <div>
+        <p class="badge">Dashboard</p>
+        <h1 class="h1">{{ project?.label || 'Progetto' }}</h1>
+        <p class="small">Statistiche sintetiche e scorciatoie operative. I valori si aggiornano usando gli endpoint disponibili.</p>
+      </div>
+      <div class="dash-actions"><button class="btn" type="button" (click)="toggleFavorite()">{{ isFavorite() ? '★ Preferito' : '☆ Aggiungi preferito' }}</button><a class="btn" [href]="backupUrl()" target="_blank">Export dati</a><a class="btn" routerLink="/activity">Log attività</a><a class="btn" [routerLink]="['/', projectKey, 'settings']">Impostazioni</a></div>
+    </div>
+
+    <div class="hr"></div>
+
+    <div class="albi-stat-grid">
+      <div class="albi-stat" *ngFor="let stat of stats()">
+        <strong>{{ stat.value }}</strong>
+        <span>{{ stat.label }}</span>
+        <small>{{ stat.hint }}</small>
+      </div>
+    </div>
+
+    <div class="hr"></div>
+    <div class="grid quick-grid">
+      <a class="tile" *ngFor="let action of actions" [routerLink]="action.route">
+        <h3 class="tile-title">{{ action.label }}</h3>
+        <p class="small">{{ action.hint }}</p>
+      </a>
+    </div>
+  </section>

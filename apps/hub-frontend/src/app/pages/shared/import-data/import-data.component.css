@@ -1,0 +1,1 @@
+.import-page{max-width:860px;margin:0 auto;display:grid;gap:1rem}.import-page h1{margin:.1rem 0;font-size:clamp(2rem,5vw,3rem)}input{padding:1rem;border-radius:18px;background:#fff;color:#111;border:1px solid rgba(15,23,42,.14)}.help,.result{padding:1rem;border-radius:18px;background:rgba(15,23,42,.04)}.small,.help p{color:var(--muted)}.error{color:#b91c1c;font-weight:900}

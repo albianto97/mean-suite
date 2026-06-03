@@ -3,13 +3,7 @@ import { Component, Input } from '@angular/core';
 @Component({
   selector: 'app-stat-card',
   standalone: true,
-  template: `
-    <article class="stat-card">
-      <span>{{ label }}</span>
-      <strong>{{ value }}</strong>
-      <small *ngIf="hint">{{ hint }}</small>
-    </article>
-  `,
+  templateUrl: './stat-card.component.html',
   styleUrl: './stat-card.component.scss'
 })
 export class StatCardComponent {

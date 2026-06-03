@@ -1,0 +1,46 @@
+    <button *ngIf="user()" class="chat-fab" type="button" (click)="toggle()" aria-label="Apri chat">
+      <span>💬</span>
+      <strong *ngIf="unreadCount()">{{ unreadCount() }}</strong>
+    </button>
+
+    <section *ngIf="user() && open()" class="chat-panel" aria-label="Chat utenti">
+      <header class="chat-header">
+        <div>
+          <h2>Chat</h2>
+          <p>Generale o privata tra due utenti. I messaggi scadono dopo 1 ora.</p>
+        </div>
+        <button type="button" (click)="toggle()" aria-label="Chiudi chat">×</button>
+      </header>
+
+      <div class="conversation-picker">
+        <button type="button" [class.active]="mode() === 'global'" (click)="setGlobal()">
+          🌐 Chat generale
+        </button>
+        <label>
+          Chat privata
+          <select [(ngModel)]="recipientId" name="recipientId" (ngModelChange)="loadPrivate($event)">
+            <option value="">Seleziona utente...</option>
+            <option *ngFor="let u of otherUsers()" [value]="u._id">
+              {{ u.email }}{{ u.role === 'admin' ? ' · admin' : '' }}
+            </option>
+          </select>
+        </label>
+      </div>
+
+      <div class="chat-list">
+        <article *ngFor="let m of messages()" [class.mine]="m.userId === user()?.sub" [class.unread]="!m.read && m.userId !== user()?.sub">
+          <div class="meta">
+            <strong>{{ m.userId === user()?.sub ? 'Tu' : (m.username || m.email) }}</strong>          </div>
+          <p>{{ m.text }}</p>
+          <small>{{ m.createdAt | date:'shortTime' }} · scade {{ m.expiresAt | date:'shortTime' }}</small>
+        </article>
+
+        <p *ngIf="mode() === 'private' && !recipientId" class="empty">Seleziona un utente per caricare solo i messaggi tra voi due.</p>
+        <p *ngIf="(mode() === 'global' || recipientId) && !messages().length" class="empty">Nessun messaggio recente.</p>
+      </div>
+
+      <form (ngSubmit)="send()" *ngIf="mode() === 'global' || recipientId">
+        <input [(ngModel)]="text" name="text" maxlength="1000" [placeholder]="mode() === 'global' ? 'Scrivi nella chat generale...' : 'Scrivi un messaggio privato...'" />
+        <button type="submit">Invia</button>
+      </form>
+    </section>

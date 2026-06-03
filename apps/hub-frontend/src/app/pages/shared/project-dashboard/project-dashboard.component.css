@@ -1,0 +1,5 @@
+    .dashboard-page{ max-width:1080px; margin:0 auto; }
+    .dashboard-head{ display:flex; justify-content:space-between; gap:16px; align-items:flex-start; }.dash-actions{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+    .albi-stat small{ display:block; margin-top:8px; color:var(--muted); }
+    .quick-grid .tile{ grid-column:span 4; }
+    @media(max-width:860px){ .quick-grid .tile{ grid-column:span 12; } .dashboard-head{ flex-direction:column; } }

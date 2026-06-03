@@ -1,0 +1,35 @@
+    <button *ngIf="user()" class="notify-fab" type="button" (click)="toggle()" aria-label="Apri notifiche">
+      <span>🔔</span>
+      <strong *ngIf="unreadCount()">{{ unreadCount() }}</strong>
+    </button>
+
+    <section *ngIf="user() && open()" class="notify-panel" aria-label="Notifiche">
+      <header>
+        <div>
+          <h2>Notifiche</h2>
+          <p>Avvisi di sistema, richieste accesso, messaggi e comunicazioni admin.</p>
+        </div>
+        <button class="close" type="button" (click)="toggle()" aria-label="Chiudi notifiche">×</button>
+      </header>
+
+      <form *ngIf="isAdmin()" class="broadcast" (ngSubmit)="sendBroadcast()">
+        <strong>Notifica a tutti</strong>
+        <input [(ngModel)]="broadcastTitle" name="broadcastTitle" maxlength="120" placeholder="Titolo" />
+        <textarea [(ngModel)]="broadcastMessage" name="broadcastMessage" maxlength="1000" rows="3" placeholder="Messaggio per tutti gli utenti..."></textarea>
+        <button type="submit">Invia notifica</button>
+      </form>
+
+      <div class="actions">
+        <button type="button" (click)="markAllRead()">Segna tutte lette</button>
+      </div>
+
+      <div class="list">
+        <article *ngFor="let n of notifications()" [class.unread]="!n.read">
+          <button class="delete" type="button" (click)="deleteNotification(n._id)" aria-label="Elimina notifica">×</button>
+          <strong>{{ n.title }}</strong>
+          <p>{{ n.message }}</p>
+          <small>{{ n.createdAt | date:'short' }}</small>
+        </article>
+        <p *ngIf="!notifications().length" class="empty">Nessuna notifica.</p>
+      </div>
+    </section>

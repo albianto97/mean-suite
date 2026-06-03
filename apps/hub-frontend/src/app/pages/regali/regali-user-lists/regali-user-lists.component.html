@@ -1,0 +1,65 @@
+  <section class="gift-lists-page">
+    <header class="hero-card">
+      <div>
+        <p class="eyebrow">Regali personali</p>
+        <h1>{{ selectedUser()?.isMe ? 'La tua lista' : 'La lista di ' + shortName(selectedUser()?.email) }}</h1>
+        <p>Ogni utente ha la propria schermata. Puoi vedere le liste condivise dagli altri e gestire le tue.</p>
+      </div>
+      <button class="primary" type="button" (click)="selectMe()">La tua lista</button>
+    </header>
+
+    <nav class="user-tabs" aria-label="Liste utenti">
+      <button *ngFor="let u of users()" type="button" [class.active]="u._id === selectedUserId()" (click)="selectUser(u)">
+        {{ u.isMe ? 'La tua lista' : 'La lista di ' + shortName(u.email) }}
+      </button>
+    </nav>
+
+    <div class="grid two">
+      <article class="panel" *ngIf="selectedUser()?.isMe">
+        <h2>Nuovo evento</h2>
+        <label>Nome<input [(ngModel)]="draftEvent.name" placeholder="Compleanno, Natale, Laurea"></label>
+        <label>Data<input type="date" [(ngModel)]="draftEvent.date"></label>
+        <label>Budget<input type="number" [(ngModel)]="draftEvent.budget"></label>
+        <label>Visibilità<select [(ngModel)]="draftEvent.visibility"><option value="private">Privata</option><option value="shared">Condivisa</option></select></label>
+        <label>Note<textarea [(ngModel)]="draftEvent.notes"></textarea></label>
+        <button class="primary" type="button" [disabled]="!draftEvent.name || !draftEvent.date" (click)="createEvent()">Salva evento</button>
+      </article>
+
+      <article class="panel" *ngIf="selectedUser()?.isMe">
+        <h2>Nuova lista</h2>
+        <label>Titolo<input [(ngModel)]="draftWishlist.title" placeholder="Lista Natale"></label>
+        <label>Visibilità<select [(ngModel)]="draftWishlist.visibility"><option value="private">Privata</option><option value="shared">Condivisa</option></select></label>
+        <button class="primary" type="button" [disabled]="!draftWishlist.title" (click)="createWishlist()">Salva lista</button>
+      </article>
+    </div>
+
+    <div class="summary-grid">
+      <article><strong>{{ events().length }}</strong><span>eventi visibili</span></article>
+      <article><strong>{{ wishlists().length }}</strong><span>liste visibili</span></article>
+      <article><strong>{{ sharedCount() }}</strong><span>elementi condivisi</span></article>
+    </div>
+
+    <div class="grid two">
+      <article class="panel">
+        <h2>Eventi</h2>
+        <div class="empty" *ngIf="!events().length">Nessun evento visibile per questo utente.</div>
+        <ul class="list">
+          <li *ngFor="let event of events()">
+            <div><strong>{{ event.name }}</strong><small>{{ event.date | date:'dd/MM/yyyy' }} · {{ event.budget || 0 | currency:'EUR' }}</small><p>{{ event.notes }}</p></div>
+            <span class="visibility">{{ event.visibility || 'private' }}</span>
+          </li>
+        </ul>
+      </article>
+
+      <article class="panel">
+        <h2>Wishlist</h2>
+        <div class="empty" *ngIf="!wishlists().length">Nessuna lista visibile per questo utente.</div>
+        <ul class="list">
+          <li *ngFor="let wishlist of wishlists()">
+            <div><strong>{{ wishlist.title }}</strong><small>{{ wishlist.items?.length || 0 }} idee</small></div>
+            <span class="visibility">{{ wishlist.visibility || 'private' }}</span>
+          </li>
+        </ul>
+      </article>
+    </div>
+  </section>

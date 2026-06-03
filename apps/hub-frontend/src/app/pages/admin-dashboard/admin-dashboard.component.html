@@ -1,0 +1,40 @@
+  <section class="admin-dashboard">
+    <div class="hero panel">
+      <p class="badge">Admin</p>
+      <h1>Dashboard amministrazione</h1>
+      <p>Utenti, accessi progetto, moduli più popolati, notifiche e attività recenti.</p>
+      <div class="actions"><a routerLink="/admin/users">Gestisci utenti</a><a routerLink="/activity">Log attività</a></div>
+    </div>
+
+    <ng-container *ngIf="data() as d; else loading">
+      <div class="cards">
+        <article><span>Utenti</span><strong>{{ d.cards.usersTotal }}</strong></article>
+        <article><span>Admin</span><strong>{{ d.cards.adminsTotal }}</strong></article>
+        <article><span>Utenti standard</span><strong>{{ d.cards.normalUsers }}</strong></article>
+        <article><span>Notifiche non lette</span><strong>{{ d.cards.unreadNotifications }}</strong></article>
+      </div>
+
+      <div class="grid">
+        <section class="panel">
+          <h2>Dati per modulo</h2>
+          <div class="row" *ngFor="let m of d.modules"><span>{{ m.label }}</span><strong>{{ m.value ?? 'n/d' }}</strong></div>
+        </section>
+        <section class="panel">
+          <h2>Accessi per progetto</h2>
+          <div class="row" *ngFor="let p of d.projectAccess"><span>{{ p.projectKey }}</span><strong>{{ p.users }}</strong></div>
+        </section>
+      </div>
+
+      <div class="grid">
+        <section class="panel">
+          <h2>Ultimi utenti</h2>
+          <div class="user" *ngFor="let u of d.recentUsers"><strong>{{ u.email }}</strong><small>{{ u.role }} · {{ (u.allowedProjects || []).join(', ') || 'nessun progetto' }}</small></div>
+        </section>
+        <section class="panel">
+          <h2>Attività recenti</h2>
+          <div class="activity" *ngFor="let a of d.recentActivity"><strong>{{ a.projectKey || 'hub' }} · {{ a.action }}</strong><small>{{ a.message }}</small></div>
+        </section>
+      </div>
+    </ng-container>
+    <ng-template #loading><p class="panel">Caricamento dashboard...</p></ng-template>
+  </section>

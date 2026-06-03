@@ -1,0 +1,19 @@
+  <section class="import-page panel">
+    <p class="badge">Import</p>
+    <h1>Importa dati {{ projectKey() }}</h1>
+    <p class="small">CSV gestito dal backend. Excel/XLSX viene letto nel browser e inviato come righe JSON.</p>
+    <input type="file" accept=".csv,.xlsx,.xls" (change)="fileSelected($event)">
+    <div class="help">
+      <strong>Colonne riconosciute</strong>
+      <p><b>Spese:</b> description/descrizione, amount/importo, date/data, notes/note.</p>
+      <p><b>Frigo:</b> name/nome, quantity/quantita, expiryDate/scadenza, category/categoria, location/posizione.</p>
+      <p><b>Regali:</b> type/tipo, title/nome/regalo, price/prezzo, status/stato, visibility/visibilita.</p>
+    </div>
+    <div class="result" *ngIf="result() as r">
+      <h2>Import completato</h2>
+      <p>Righe lette: <strong>{{ r.rows }}</strong></p>
+      <p *ngIf="r.errors?.length">Errori: {{ r.errors?.length }}</p>
+      <ul><li *ngFor="let e of r.errors">Riga {{ e.row }}: {{ e.error }}</li></ul>
+    </div>
+    <p class="error" *ngIf="error()">{{ error() }}</p>
+  </section>

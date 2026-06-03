@@ -1,0 +1,11 @@
+    <section class="page-shell">
+      <header class="page-shell__header" *ngIf="title || subtitle">
+        <div>
+          <p class="page-shell__eyebrow" *ngIf="eyebrow">{{ eyebrow }}</p>
+          <h1>{{ title }}</h1>
+          <p *ngIf="subtitle">{{ subtitle }}</p>
+        </div>
+        <div class="page-shell__actions"><ng-content select="[actions]"></ng-content></div>
+      </header>
+      <ng-content></ng-content>
+    </section>

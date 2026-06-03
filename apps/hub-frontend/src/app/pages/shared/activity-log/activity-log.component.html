@@ -1,0 +1,31 @@
+    <section class="activity card panel">
+      <div class="head">
+        <div>
+          <p class="badge">Centro attività</p>
+          <h1>Timeline operativa</h1>
+          <p class="small">Una cronologia leggibile di creazioni, modifiche ed eliminazioni su tutti i progetti.</p>
+        </div>
+        <select [(ngModel)]="projectKey" (ngModelChange)="load()">
+          <option value="">Tutti i progetti</option>
+          <option *ngFor="let p of projects" [value]="p.key">{{p.label}}</option>
+        </select>
+      </div>
+
+      <div class="summary albi-stat-grid">
+        <div class="albi-stat"><strong>{{ logs().length }}</strong><span>Azioni</span><small>Risultati caricati</small></div>
+        <div class="albi-stat"><strong>{{ createCount() }}</strong><span>Create</span><small>Nuovi record</small></div>
+        <div class="albi-stat"><strong>{{ updateCount() }}</strong><span>Modifiche</span><small>Aggiornamenti</small></div>
+        <div class="albi-stat"><strong>{{ deleteCount() }}</strong><span>Delete</span><small>Rimozioni</small></div>
+      </div>
+
+      <div class="timeline">
+        <article *ngFor="let log of logs()" [attr.data-project]="log.projectKey">
+          <div class="dot"></div>
+          <div class="body">
+            <strong>{{log.message || readableAction(log.action)}}</strong>
+            <small>{{projectLabel(log.projectKey)}} · {{log.email || 'utente'}} · {{log.createdAt | date:'short'}}</small>
+          </div>
+        </article>
+        <p class="empty" *ngIf="!logs().length">Nessuna attività tracciata.</p>
+      </div>
+    </section>

@@ -1,0 +1,57 @@
+  <section class="social-page">
+    <div class="card panel hero-social">
+      <p class="badge">Sanremo Social</p>
+      <h1 class="h1">Bacheca, reaction e classifiche social</h1>
+      <p class="small">Una vista unica per attività recenti, artisti dell'edizione e snapshot classifiche. I filtri vengono salvati per utente.</p>
+      <div class="albi-actions filters">
+        <select [(ngModel)]="selectedEditionId" (ngModelChange)="persistAndReload()">
+          <option value="">Tutte le edizioni</option>
+          <option *ngFor="let edition of editions()" [value]="edition._id">{{ edition.title || ('Sanremo ' + (edition.year || '')) }}</option>
+        </select>
+        <select [(ngModel)]="selectedType" (ngModelChange)="persistAndReload()">
+          <option value="">Tutte le attività</option>
+          <option value="reaction">Reaction</option>
+          <option value="ranking">Classifiche</option>
+          <option value="comment">Commenti</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="albi-stat-grid social-stats">
+      <div class="albi-stat"><strong>{{ filteredActivity().length }}</strong><span>Attività</span><small>Nel feed filtrato</small></div>
+      <div class="albi-stat"><strong>{{ artists().length }}</strong><span>Artisti</span><small>Nell'edizione selezionata</small></div>
+      <div class="albi-stat"><strong>{{ snapshots().length }}</strong><span>Snapshot</span><small>Classifiche salvate</small></div>
+      <div class="albi-stat"><strong>{{ topType() }}</strong><span>Trend</span><small>Tipo più presente</small></div>
+    </div>
+
+    <div class="social-grid">
+      <section class="card panel">
+        <h2>Artisti</h2>
+        <div class="artist-list" *ngIf="artists().length; else noArtists">
+          <article class="artist" *ngFor="let artist of artists()">
+            <div>
+              <strong>{{ artist.name || artist.artist || artist.title || 'Artista' }}</strong>
+              <p class="small">{{ artist.song || artist.brano || artist.track || 'Brano non indicato' }}</p>
+            </div>
+            <div class="reactions">
+              <button class="btn" (click)="react(artist, 'like')">👍</button>
+              <button class="btn" (click)="react(artist, 'fire')">🔥</button>
+              <button class="btn" (click)="react(artist, 'wow')">🤩</button>
+              <button class="btn" (click)="react(artist, 'meh')">😐</button>
+            </div>
+          </article>
+        </div>
+        <ng-template #noArtists><p class="small">Nessun artista presente nell'edizione selezionata.</p></ng-template>
+      </section>
+
+      <section class="card panel">
+        <h2>Feed live</h2>
+        <article class="activity" *ngFor="let a of filteredActivity()">
+          <strong>{{ a.type }}</strong>
+          <p>{{ a.message }}</p>
+          <small>{{ a.createdAt | date:'short' }}</small>
+        </article>
+        <p class="small" *ngIf="!filteredActivity().length">Nessuna attività da mostrare.</p>
+      </section>
+    </div>
+  </section>

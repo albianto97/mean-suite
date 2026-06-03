@@ -1,0 +1,74 @@
+  <section class="smart-page">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Frigo Smart</p>
+        <h1>Scadenze, sprechi e suggerimenti automatici</h1>
+        <p>Una vista operativa per consumare prima quello che scade, generare la lista spesa e trovare idee rapide con gli ingredienti già presenti.</p>
+      </div>
+      <button type="button" class="primary" (click)="load()">Aggiorna</button>
+    </header>
+
+    <div class="stats-grid">
+      <article><span>{{products().length}}</span><small>prodotti totali</small></article>
+      <article><span>{{expired().length}}</span><small>scaduti</small></article>
+      <article><span>{{expiringSoon().length}}</span><small>in scadenza</small></article>
+      <article><span>{{shoppingItems().length}}</span><small>da comprare</small></article>
+    </div>
+
+    <div class="grid two">
+      <article class="panel urgent">
+        <h2>Priorità consumo</h2>
+        <p class="muted">Prodotti scaduti o con scadenza entro 7 giorni.</p>
+        <ul class="item-list" *ngIf="priorityProducts().length; else noExpiry">
+          <li *ngFor="let p of priorityProducts()">
+            <div>
+              <strong>{{p.name}}</strong>
+              <small>{{p.category || 'Senza categoria'}} · {{p.location}} · {{p.quantity}} {{p.unit}}</small>
+            </div>
+            <span class="pill" [class.bad]="p.daysToExpiry < 0">{{expiryLabel(p)}}</span>
+          </li>
+        </ul>
+        <ng-template #noExpiry><div class="empty">Nessuna urgenza: il frigo è sotto controllo.</div></ng-template>
+      </article>
+
+      <article class="panel">
+        <h2>Lista spesa intelligente</h2>
+        <p class="muted">Include prodotti sotto scorta o già marcati nella lista spesa.</p>
+        <ul class="item-list" *ngIf="shoppingItems().length; else noShopping">
+          <li *ngFor="let p of shoppingItems()">
+            <div>
+              <strong>{{p.name}}</strong>
+              <small>Scorta {{p.quantity}}/{{p.minQuantity || 1}} {{p.unit}}</small>
+            </div>
+            <span class="pill">{{p.lowStock ? 'sotto scorta' : 'segnato'}}</span>
+          </li>
+        </ul>
+        <ng-template #noShopping><div class="empty">Nessun prodotto da aggiungere alla spesa.</div></ng-template>
+      </article>
+    </div>
+
+    <article class="panel">
+      <h2>Ricette svuota-frigo</h2>
+      <p class="muted">Suggerimenti statici calcolati sugli ingredienti presenti. In futuro puoi collegare una API ricette.</p>
+      <div class="recipes">
+        <article *ngFor="let r of recipes()" class="recipe">
+          <div class="recipe-head">
+            <h3>{{r.title}}</h3>
+            <span class="score">{{r.score | number:'1.0-0'}}%</span>
+          </div>
+          <p>{{r.description}}</p>
+          <small>Ingredienti trovati: {{r.ingredients.join(', ') || 'nessuno'}}</small>
+          <small *ngIf="r.missing.length">Da comprare: {{r.missing.join(', ')}}</small>
+        </article>
+      </div>
+    </article>
+
+    <article class="panel">
+      <h2>Stima anti-spreco</h2>
+      <div class="waste-box">
+        <strong>{{wasteRisk()}}</strong>
+        <span>prodotti a rischio spreco entro una settimana</span>
+      </div>
+      <p class="muted">Consiglio: consuma prima i prodotti nella sezione priorità e sposta automaticamente in lista spesa quelli sotto scorta.</p>
+    </article>
+  </section>

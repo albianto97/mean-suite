@@ -1,0 +1,5 @@
+<section class="onboarding card panel">
+  <p class="badge">Primo avvio</p><h1>Configura ALBI</h1><p class="small">Scegli i preferiti e completa i passaggi essenziali. Potrai cambiare tutto dall’Hub.</p>
+  <div class="steps"><article *ngFor="let s of steps; let i=index" [class.done]="i < current()"><strong>{{i+1}}. {{s.title}}</strong><p>{{s.text}}</p></article></div>
+  <div class="actions"><button class="btn primary" (click)="next()">{{ current() >= steps.length ? 'Entra nell’Hub' : 'Avanti' }}</button><a class="btn" routerLink="/">Salta</a></div>
+</section>
