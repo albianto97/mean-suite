@@ -1,5 +1,6 @@
 import express from 'express';
 import multer from 'multer';
+import { uploadFileFilter, importUploadLimits } from '../../../middleware/upload-guard.js';
 import { parse } from 'csv-parse/sync';
 import { z } from 'zod';
 import { requireAuth, requireProjectAccess, requireProjectRole } from '../../../middleware/auth.js';
@@ -11,7 +12,8 @@ import { logActivity } from '../activity/activity-log.service.js';
 import { notifyUser } from '../notifications/notifications.service.js';
 
 const router = express.Router();
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
+const MAX_IMPORT_ROWS = 1000;
+const upload = multer({ storage: multer.memoryStorage(), limits: importUploadLimits, fileFilter: uploadFileFilter });
 
 router.param('projectKey', (req, _res, next, projectKey) => {
   req.projectKey = projectKey;
@@ -112,6 +114,7 @@ router.post('/:projectKey/csv', upload.single('file'), async (req, res, next) =>
   try {
     if (!req.file) return res.status(400).json({ error: 'File CSV mancante' });
     const rows = parse(req.file.buffer.toString('utf8'), { columns: true, skip_empty_lines: true, trim: true });
+    if (rows.length > MAX_IMPORT_ROWS) return res.status(400).json({ error: 'Troppe righe', message: `Limite massimo ${MAX_IMPORT_ROWS} righe per import.` });
     const result = await runImport(req.params.projectKey, rows, req.user.sub);
     await logActivity(req, { projectKey: req.params.projectKey, action: 'import:csv', entityType: 'import', message: `Import CSV: ${rows.length} righe` });
     await notifyUser(req.user.sub, { projectKey: req.params.projectKey, title: 'Import completato', message: `Importate ${rows.length} righe`, meta: { type: 'import_csv', rows: rows.length } });
@@ -121,7 +124,7 @@ router.post('/:projectKey/csv', upload.single('file'), async (req, res, next) =>
 
 router.post('/:projectKey/json', async (req, res, next) => {
   try {
-    const { rows } = z.object({ rows: z.array(z.record(z.any())).min(1).max(2000) }).parse(req.body);
+    const { rows } = z.object({ rows: z.array(z.record(z.any())).min(1).max(MAX_IMPORT_ROWS) }).parse(req.body);
     const result = await runImport(req.params.projectKey, rows, req.user.sub);
     await logActivity(req, { projectKey: req.params.projectKey, action: 'import:excel-json', entityType: 'import', message: `Import Excel/JSON: ${rows.length} righe` });
     await notifyUser(req.user.sub, { projectKey: req.params.projectKey, title: 'Import completato', message: `Importate ${rows.length} righe`, meta: { type: 'import_json', rows: rows.length } });

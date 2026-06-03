@@ -22,16 +22,25 @@ export class RegisterComponent {
 
   register() {
     this.error = '';
+    const email = this.email.trim();
+    if (!email || !email.includes('@')) {
+      this.error = 'Inserisci un indirizzo email valido';
+      return;
+    }
+    if (!this.password || this.password.length < 8) {
+      this.error = 'La password deve contenere almeno 8 caratteri';
+      return;
+    }
     this.loading = true;
 
-    this.auth.register(this.email.trim(), this.password).subscribe({
+    this.auth.register(email, this.password).subscribe({
       next: () => {
         this.loading = false;
         this.router.navigateByUrl('/login');
       },
       error: (e) => {
         this.loading = false;
-        this.error = e?.error?.error || 'Registrazione fallita';
+        this.error = e?.userMessage || e?.error?.message || e?.error?.error || 'Registrazione fallita';
       },
     });
   }

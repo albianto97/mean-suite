@@ -14,3 +14,17 @@ input{
 :host { color: #0f172a; }
 :host input, :host select, :host textarea, :host table, :host .panel, :host .hero, :host .card, :host .modal-card { color: #0f172a; }
 :host input::placeholder, :host textarea::placeholder { color: #64748b; }
+
+/* v9: leggibilità campi su sfondo blu */
+:host { color: #ffffff; }
+:host label, :host h1, :host h2, :host p, :host a { color: #ffffff; }
+:host input, :host select, :host textarea {
+  background: rgba(15,23,42,.55) !important;
+  color: #ffffff !important;
+  border-color: rgba(255,255,255,.42) !important;
+}
+:host input::placeholder, :host textarea::placeholder { color: rgba(255,255,255,.72) !important; }
+:host input:-webkit-autofill {
+  -webkit-text-fill-color: #ffffff !important;
+  transition: background-color 9999s ease-in-out 0s;
+}

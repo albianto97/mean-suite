@@ -1,6 +1,7 @@
 import http from "http";
 import { env } from "./config/env.js";
 import { connectDb } from "./config/db.js";
+import { ensureAppIndexes } from "./config/indexes.js";
 import { buildApp } from "./app.js";
 import { initSocket } from "./socket.js";
 import { registerChatSocket } from "./modules/shared/chat/chat.socket.js";
@@ -8,6 +9,7 @@ import { registerNotificationSocket } from "./modules/shared/notifications/notif
 
 async function main() {
   await connectDb();
+  await ensureAppIndexes();
 
   const app = buildApp();
   const httpServer = http.createServer(app);

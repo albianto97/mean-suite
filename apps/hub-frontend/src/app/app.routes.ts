@@ -12,6 +12,10 @@ export const routes: Routes = [
     path: 'register',
     loadComponent: () => import('./pages/register/register.component').then(m => m.RegisterComponent),
   },
+  {
+    path: 'errore',
+    loadComponent: () => import('./pages/hub/global-error/global-error.component').then(m => m.GlobalErrorComponent),
+  },
 
   {
     path: '',
@@ -42,6 +46,7 @@ export const routes: Routes = [
       { path: 'search', loadComponent: () => import('./pages/hub/global-search/global-search.component').then(m => m.GlobalSearchComponent) },
       { path: 'assistant', loadComponent: () => import('./pages/hub/assistant/assistant.component').then(m => m.AssistantComponent) },
       { path: 'onboarding', loadComponent: () => import('./pages/hub/onboarding/onboarding.component').then(m => m.OnboardingComponent) },
+      { path: 'errore', loadComponent: () => import('./pages/hub/global-error/global-error.component').then(m => m.GlobalErrorComponent) },
       { path: 'activity', loadComponent: () => import('./pages/shared/activity-log/activity-log.component').then(m => m.ActivityLogComponent) },
       { path: 'import/:projectKey', loadComponent: () => import('./pages/shared/import-data/import-data.component').then(m => m.ImportDataComponent) },
     ],

@@ -22,15 +22,24 @@ export class LoginComponent {
 
   login() {
     this.error = '';
+    const email = this.email.trim();
+    if (!email || !email.includes('@')) {
+      this.error = 'Inserisci un indirizzo email valido';
+      return;
+    }
+    if (!this.password) {
+      this.error = 'Inserisci la password';
+      return;
+    }
     this.loading = true;
-    this.auth.login(this.email.trim(), this.password).subscribe({
+    this.auth.login(email, this.password).subscribe({
       next: () => {
         this.loading = false;
         this.router.navigateByUrl('/');
       },
       error: (e) => {
         this.loading = false;
-        this.error = e?.error?.error || 'Login fallito';
+        this.error = e?.userMessage || e?.error?.message || e?.error?.error || 'Login fallito';
       },
     });
   }

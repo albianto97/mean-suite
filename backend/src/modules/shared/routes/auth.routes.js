@@ -8,14 +8,16 @@ import {
   verifyRefreshToken,
 } from "../services/auth.service.js";
 import { requireAuth } from "../../../middleware/auth.js";
+import { validateBody } from "../../../middleware/validate.js";
 
 const router = express.Router();
 
-router.post("/register", async (req, res, next) => {
+const registerSchema = z.object({ email: z.string().email(), password: z.string().min(8, "Password minima 8 caratteri") });
+const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1) });
+
+router.post("/register", validateBody(registerSchema), async (req, res, next) => {
   try {
-    const { email, password } = z
-      .object({ email: z.string().email(), password: z.string().min(6) })
-      .parse(req.body);
+    const { email, password } = req.body;
 
     const exists = await User.findOne({ email }).lean();
     if (exists) return res.status(409).json({ error: "Email already exists" });
@@ -33,11 +35,9 @@ router.post("/register", async (req, res, next) => {
   }
 });
 
-router.post("/login", async (req, res, next) => {
+router.post("/login", validateBody(loginSchema), async (req, res, next) => {
   try {
-    const { email, password } = z
-      .object({ email: z.string().email(), password: z.string().min(1) })
-      .parse(req.body);
+    const { email, password } = req.body;
 
     const user = await User.findOne({ email });
     if (!user) return res.status(401).json({ error: "Bad credentials" });
