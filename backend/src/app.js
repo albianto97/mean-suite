@@ -31,6 +31,7 @@ import globalSearchRouter from './modules/shared/search/global-search.routes.js'
 import backupRouter from './modules/shared/backup/backup.routes.js';
 import adminDashboardRouter from './modules/shared/routes/admin-dashboard.routes.js';
 import importRouter from './modules/shared/import/import.routes.js';
+import assistantRouter from './modules/shared/assistant/assistant.routes.js';
 
 
 
@@ -76,6 +77,7 @@ export function buildApp() {
   app.use('/api/search', globalSearchRouter);
   app.use('/api/backup', backupRouter);
   app.use('/api/import', importRouter);
+  app.use('/api/assistant', assistantRouter);
 
   app.use('/api/frigo/advanced', ...requireProjectAutoRole('frigo'), frigoAdvancedRouter);
   app.use('/api/regali/advanced', ...requireProjectAutoRole('regali'), regaliAdvancedRouter);

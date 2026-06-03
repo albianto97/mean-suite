@@ -7,6 +7,8 @@ import { PingpongPlayer } from '../../projects/pingpong/models/pingpongPlayer.mo
 import { PingpongMatch } from '../../projects/pingpong/models/pingpongMatch.model.js';
 import { SpeseMovement } from '../../projects/spese/models/spese-movement.model.js';
 import { ValigiaTrip } from '../../projects/valigia/models/valigiaTrip.model.js';
+import { SanremoArtist } from '../../projects/sanremo/models/sanremo.model.js';
+import { SanremoActivity } from '../../projects/sanremo/models/sanremo-social.model.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -50,6 +52,14 @@ router.get('/', async (req, res, next) => {
     if (allowed(req, 'valigia')) {
       const trips = await ValigiaTrip.find({ userId: req.user.sub, $or: [{ destination: r }, { title: r }] }).limit(8).lean();
       trips.forEach(x => results.push({ projectKey: 'valigia', type: 'viaggio', title: x.title || x.destination, subtitle: x.destination, route: `/valigia/${x._id}` }));
+    }
+    if (allowed(req, 'sanremo')) {
+      const [artists, activities] = await Promise.all([
+        SanremoArtist.find({ $or: [{ name: r }, { song: r }] }).limit(8).lean(),
+        SanremoActivity.find({ message: r }).limit(8).lean(),
+      ]);
+      artists.forEach(x => results.push({ projectKey: 'sanremo', type: 'artista', title: x.name, subtitle: x.song, route: '/sanremo/social' }));
+      activities.forEach(x => results.push({ projectKey: 'sanremo', type: 'social', title: x.message, subtitle: x.type, route: '/sanremo/social' }));
     }
     res.json({ results: results.slice(0, 40) });
   } catch (e) { next(e); }

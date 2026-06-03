@@ -14,6 +14,8 @@ import { HubApiService, HubPreferences } from '../../core/hub/hub-api.service';
   templateUrl: './hub.component.html',
   styleUrls: ['./hub.component.css'],
 })
+type HubWidget = { key: string; label: string; enabled: boolean; order: number };
+
 export class HubComponent {
   private auth = inject(AuthService);
   private accessRequests = inject(AccessRequestsService);
@@ -27,6 +29,15 @@ export class HubComponent {
   requests = signal<AccessRequest[]>([]);
   requesting = signal<Record<string, boolean>>({});
   preferences = signal<HubPreferences>({});
+  private defaultWidgets: HubWidget[] = [
+    { key: 'favorites', label: 'Preferiti', enabled: true, order: 1 },
+    { key: 'overview', label: 'Panoramica smart', enabled: true, order: 2 },
+    { key: 'projects', label: 'Progetti', enabled: true, order: 3 },
+  ];
+  widgets = computed<HubWidget[]>(() => {
+    const saved = this.preferences().widgets || [];
+    return this.defaultWidgets.map(w => ({ ...w, ...(saved.find(s => s.key === w.key) || {}) })).sort((a,b) => a.order - b.order);
+  });
 
   projectCards = computed(() => {
     const user = this.user();
@@ -55,9 +66,26 @@ export class HubComponent {
   }
 
   widgetEnabled(key: string): boolean {
-    const widgets = this.preferences().widgets;
-    if (!widgets?.length) return true;
-    return widgets.find(w => w.key === key)?.enabled !== false;
+    return this.widgets().find(w => w.key === key)?.enabled !== false;
+  }
+
+  toggleWidget(key: string): void {
+    const next = this.widgets().map(w => w.key === key ? { ...w, enabled: !w.enabled } : w);
+    this.saveWidgets(next);
+  }
+
+  moveWidget(key: string, direction: -1 | 1): void {
+    const list = [...this.widgets()];
+    const index = list.findIndex(w => w.key === key);
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= list.length) return;
+    [list[index], list[target]] = [list[target], list[index]];
+    this.saveWidgets(list.map((w, order) => ({ ...w, order: order + 1 })));
+  }
+
+  private saveWidgets(next: HubWidget[]): void {
+    this.preferences.update(p => ({ ...p, widgets: next }));
+    this.hubApi.savePreferences({ widgets: next }).subscribe();
   }
 
   canOpen(project: ProjectConfig): boolean {

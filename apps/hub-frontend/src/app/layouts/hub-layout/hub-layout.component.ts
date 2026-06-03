@@ -10,5 +10,13 @@ import {TopbarComponent} from "../../ui/topbar/topbar/topbar.component";
   styleUrls: ['./hub-layout.component.css'],
 })
 export class HubLayoutComponent {
-  links = [];
+  links = [
+    { label: 'Ricerca', route: '/search' },
+    { label: 'Assistente', route: '/assistant' },
+    { label: 'Notifiche', route: '/notifiche' },
+    { label: 'Attività', route: '/activity' },
+    { label: 'Chat', route: '/chat' },
+    { label: 'Onboarding', route: '/onboarding' },
+    { label: 'Admin dashboard', route: '/admin/dashboard' },
+  ];
 }

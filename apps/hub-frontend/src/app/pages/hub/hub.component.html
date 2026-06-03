@@ -2,50 +2,78 @@
     <div>
         <div class="eyebrow">ALBI Suite</div>
         <div class="h1">Hub progetti</div>
-        <div class="small">Tutti i progetti sono visibili. Apri quelli disponibili oppure richiedi accesso all’admin.</div>
+        <div class="small">Una sola home per progetti, widget, ricerca, notifiche e assistente interno.</div>
     </div>
 
     <div class="hero-actions">
         <a class="btn" routerLink="/search">Ricerca globale</a>
+        <a class="btn" routerLink="/assistant">Assistente IA</a>
         <a class="btn" routerLink="/notifiche">Centro notifiche</a>
         <a class="btn" routerLink="/onboarding">Onboarding</a>
-        <a class="btn primary" routerLink="/admin/users" *ngIf="isAdmin()">Admin utenti</a>
+        <a class="btn primary" routerLink="/admin/dashboard" *ngIf="isAdmin()">Admin dashboard</a>
     </div>
 </section>
 
+<section class="widget-manager card panel">
+  <div>
+    <p class="eyebrow">Home personalizzabile</p>
+    <h2>Widget</h2>
+    <p class="small">Attiva, disattiva e riordina le sezioni principali dell'Hub.</p>
+  </div>
+  <div class="widget-controls">
+    <div class="chip" *ngFor="let w of widgets()" [class.off]="!w.enabled">
+      <button class="chip-main" type="button" (click)="toggleWidget(w.key)">{{ w.enabled ? '✓' : '○' }} {{ w.label }}</button>
+      <span class="mini-actions">
+        <button type="button" (click)="moveWidget(w.key, -1)">↑</button>
+        <button type="button" (click)="moveWidget(w.key, 1)">↓</button>
+      </span>
+    </div>
+  </div>
+</section>
+
 <section class="card panel quick-home" *ngIf="widgetEnabled('favorites') && favoriteProjects().length">
-  <div><p class="eyebrow">Preferiti</p><h2>Azioni rapide</h2></div>
+  <div><p class="eyebrow">Preferiti</p><h2>Azioni rapide</h2><p class="small">I progetti contrassegnati con la stella restano sempre a portata.</p></div>
   <div class="quick-actions"><a class="btn" *ngFor="let p of favoriteProjects()" [routerLink]="p.route">Apri {{p.label}}</a></div>
 </section>
 
-<div class="grid projects-grid">
+<section class="smart-widgets" *ngIf="widgetEnabled('overview')">
+  <article class="card panel smart-widget">
+    <strong>Ricerca unica</strong>
+    <p class="small">Trova spese, prodotti, regali, viaggi e partite in un punto solo.</p>
+    <a class="btn" routerLink="/search">Cerca ora</a>
+  </article>
+  <article class="card panel smart-widget">
+    <strong>Assistente dati</strong>
+    <p class="small">Fai domande operative sui dati accessibili al tuo account.</p>
+    <a class="btn" routerLink="/assistant">Apri assistente</a>
+  </article>
+  <article class="card panel smart-widget">
+    <strong>Timeline attività</strong>
+    <p class="small">Controlla cosa è stato creato, modificato o eliminato.</p>
+    <a class="btn" routerLink="/activity">Vedi log</a>
+  </article>
+</section>
+
+<div class="grid projects-grid" *ngIf="widgetEnabled('projects')">
     <div class="tile project-tile" *ngFor="let p of projectCards()" [attr.data-project]="p.key" [class.locked]="!p.available">
         <a class="tile-main" [routerLink]="p.available ? p.route : null" [class.disabled-link]="!p.available">
             <div class="tile-top">
-                <div class="tile-title">{{ p.label }} <button class="favorite-toggle" type="button" (click)="toggleFavorite(p, $event)">{{ (preferences().favorites || []).includes(p.key) ? '★' : '☆' }}</button></div>
+                <div class="tile-title">{{ p.label }} <button class="favorite-toggle" type="button" (click)="toggleFavorite(p, $event)" [attr.aria-label]="'Preferito '+p.label">{{ (preferences().favorites || []).includes(p.key) ? '★' : '☆' }}</button></div>
 
-                <span class="status-badge available" *ngIf="p.available">
-                    ● Disponibile
-                </span>
-
-                <span class="status-badge unavailable" *ngIf="!p.available">
-                    ● Non disponibile
-                </span>
+                <span class="status-badge available" *ngIf="p.available">● Disponibile</span>
+                <span class="status-badge unavailable" *ngIf="!p.available">● Non disponibile</span>
             </div>
 
-            <div class="small tile-description" *ngIf="p.available">
-                Hai i diritti di accesso. Tocca per entrare nel progetto.
-            </div>
-
-            <div class="small tile-description" *ngIf="!p.available">
-                Non hai ancora i permessi per questo progetto.
-            </div>
+            <div class="small tile-description" *ngIf="p.available">Apri dashboard, dati e impostazioni del progetto.</div>
+            <div class="small tile-description" *ngIf="!p.available">Non hai ancora i permessi per questo progetto.</div>
         </a>
 
-        <div class="tile-actions" *ngIf="!p.available">
+        <div class="tile-actions">
+            <a class="btn" *ngIf="p.available" [routerLink]="p.dashboardRoute">Dashboard</a>
             <button
                 class="btn request-btn"
                 type="button"
+                *ngIf="!p.available"
                 [disabled]="latestRequestStatus(p.key) === 'pending' || requesting()[p.key]"
                 (click)="requestAccess(p)"
             >
