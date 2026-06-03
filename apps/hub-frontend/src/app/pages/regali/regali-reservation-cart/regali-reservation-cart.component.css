@@ -454,3 +454,42 @@
 :host-context([data-theme='dark']) .eyebrow{
   color:var(--project-accent,var(--accent)) !important;
 }
+
+/* ALBI v10.4 component hard fix */
+:host-context(html[data-theme='dark']) .page-hero,
+:host-context(html[data-theme='dark']) .state-card,
+:host-context(html[data-theme='dark']) .product-card,
+:host-context(html[data-theme='dark']) .reservation-card,
+:host-context(html[data-theme='dark']) .metric-box,
+:host-context(html[data-theme='dark']) .summary-pill,
+:host-context([data-theme='dark']) .page-hero,
+:host-context([data-theme='dark']) .state-card,
+:host-context([data-theme='dark']) .product-card,
+:host-context([data-theme='dark']) .reservation-card,
+:host-context([data-theme='dark']) .metric-box,
+:host-context([data-theme='dark']) .summary-pill{
+  background:linear-gradient(180deg,var(--albi-blue-surface,#102447),var(--albi-blue-surface-2,#142b52)) !important;
+  color:#f8fbff !important;
+  border-color:rgba(255,255,255,.14) !important;
+  box-shadow:0 18px 45px rgba(0,0,0,.24) !important;
+}
+:host-context(html[data-theme='dark']) h1,
+:host-context(html[data-theme='dark']) h2,
+:host-context(html[data-theme='dark']) h3,
+:host-context(html[data-theme='dark']) .eyebrow,
+:host-context(html[data-theme='dark']) .product-card__title,
+:host-context(html[data-theme='dark']) .metric-box strong,
+:host-context([data-theme='dark']) h1,
+:host-context([data-theme='dark']) h2,
+:host-context([data-theme='dark']) h3,
+:host-context([data-theme='dark']) .eyebrow,
+:host-context([data-theme='dark']) .product-card__title,
+:host-context([data-theme='dark']) .metric-box strong{color:var(--project-accent,#ec4899) !important;}
+:host-context(html[data-theme='dark']) p,
+:host-context(html[data-theme='dark']) span,
+:host-context(html[data-theme='dark']) .product-card__description,
+:host-context(html[data-theme='dark']) .availability-caption,
+:host-context([data-theme='dark']) p,
+:host-context([data-theme='dark']) span,
+:host-context([data-theme='dark']) .product-card__description,
+:host-context([data-theme='dark']) .availability-caption{color:#c9d6f2 !important;}

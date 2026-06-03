@@ -1061,3 +1061,104 @@ html[data-theme='dark'] app-sanremo-layout textarea{
   color:#ffffff !important;
   border-color:rgba(255,255,255,.24) !important;
 }
+
+/* === ALBI v10.4 Regali hard fix ===
+   Uniforma Lista Regali, Prodotti e Prenotazioni allo stile della dashboard Regali.
+   Non usa _ngcontent perché gli attributi Angular cambiano a ogni build. */
+html[data-theme='dark'] app-regali-layout app-regali-product-list .regali-page,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .regali-page{
+  color:#f8fbff !important;
+}
+
+html[data-theme='dark'] app-regali-layout app-regali-product-list .page-hero,
+html[data-theme='dark'] app-regali-layout app-regali-product-list .state-card,
+html[data-theme='dark'] app-regali-layout app-regali-product-list .product-card,
+html[data-theme='dark'] app-regali-layout app-regali-product-list .metric-box,
+html[data-theme='dark'] app-regali-layout app-regali-product-list .hero-note,
+html[data-theme='dark'] app-regali-layout app-regali-product-list .pagination-bar,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .page-hero,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .state-card,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .product-card,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .reservation-card,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .metric-box,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .summary-pill{
+  background:linear-gradient(180deg,var(--albi-blue-surface,#102447),var(--albi-blue-surface-2,#142b52)) !important;
+  color:#f8fbff !important;
+  border:1px solid rgba(255,255,255,.14) !important;
+  box-shadow:0 18px 45px rgba(0,0,0,.24) !important;
+}
+
+html[data-theme='dark'] app-regali-layout app-regali-product-list .state-card h3,
+html[data-theme='dark'] app-regali-layout app-regali-product-list .page-header h1,
+html[data-theme='dark'] app-regali-layout app-regali-product-list .eyebrow,
+html[data-theme='dark'] app-regali-layout app-regali-product-list .product-card__title,
+html[data-theme='dark'] app-regali-layout app-regali-product-list .metric-box strong,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .state-card h3,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .page-header h1,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .eyebrow,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .product-card__title,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .metric-box strong{
+  color:var(--project-accent,var(--project-regali,#ec4899)) !important;
+}
+
+html[data-theme='dark'] app-regali-layout app-regali-product-list .state-card p,
+html[data-theme='dark'] app-regali-layout app-regali-product-list .page-subtitle,
+html[data-theme='dark'] app-regali-layout app-regali-product-list .hero-note span,
+html[data-theme='dark'] app-regali-layout app-regali-product-list .product-card__description,
+html[data-theme='dark'] app-regali-layout app-regali-product-list .metric-label,
+html[data-theme='dark'] app-regali-layout app-regali-product-list .availability-caption,
+html[data-theme='dark'] app-regali-layout app-regali-product-list .page-counter,
+html[data-theme='dark'] app-regali-layout app-regali-product-list .toolbar-label,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .state-card p,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .page-subtitle,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .summary-pill span,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .product-card__description,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .metric-label,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .availability-caption{
+  color:#c9d6f2 !important;
+}
+
+html[data-theme='dark'] app-regali-layout app-regali-product-list .product-card__icon,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .product-card__icon{
+  background:rgba(236,72,153,.14) !important;
+  color:var(--project-accent,var(--project-regali,#ec4899)) !important;
+  border:1px solid rgba(236,72,153,.30) !important;
+}
+
+html[data-theme='dark'] app-regali-layout app-regali-product-list .availability-bar{
+  background:rgba(255,255,255,.12) !important;
+}
+
+html[data-theme='dark'] app-regali-layout app-regali-product-list .status-badge,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .status-badge{
+  border:1px solid rgba(255,255,255,.16) !important;
+}
+
+html[data-theme='dark'] app-regali-layout app-regali-product-list .btn,
+html[data-theme='dark'] app-regali-layout app-regali-product-list .link-inline,
+html[data-theme='dark'] app-regali-layout app-regali-product-list .size-chip,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .btn,
+html[data-theme='dark'] app-regali-layout app-regali-reservation-cart .link-inline{
+  background:rgba(236,72,153,.14) !important;
+  color:#ffffff !important;
+  border:1px solid rgba(236,72,153,.42) !important;
+}
+
+html[data-theme='dark'] app-regali-layout app-regali-product-list .btn-primary,
+html[data-theme='dark'] app-regali-layout app-regali-product-list .size-chip.active{
+  background:linear-gradient(135deg,var(--project-accent,var(--project-regali,#ec4899)),#be185d) !important;
+  color:#ffffff !important;
+  border-color:transparent !important;
+}
+
+html[data-theme='light'] app-regali-layout app-regali-product-list .state-card,
+html[data-theme='light'] app-regali-layout app-regali-product-list .product-card,
+html[data-theme='light'] app-regali-layout app-regali-product-list .page-hero,
+html[data-theme='light'] app-regali-layout app-regali-product-list .metric-box,
+html[data-theme='light'] app-regali-layout app-regali-reservation-cart .state-card,
+html[data-theme='light'] app-regali-layout app-regali-reservation-cart .product-card,
+html[data-theme='light'] app-regali-layout app-regali-reservation-cart .page-hero,
+html[data-theme='light'] app-regali-layout app-regali-reservation-cart .metric-box{
+  background:#ffffff !important;
+  color:#101827 !important;
+}
