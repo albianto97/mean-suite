@@ -504,3 +504,197 @@ input,select,textarea{background:var(--field-bg);color:var(--field-text);border-
 .albi-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}.albi-stat{padding:1rem;border-radius:20px;background:var(--surface-white);color:var(--text-on-white);border:1px solid var(--border-soft);box-shadow:0 10px 28px rgba(15,23,42,.08)}.albi-stat strong{display:block;font-size:clamp(1.5rem,4vw,2.45rem);line-height:1}.albi-stat span{display:block;font-weight:900;margin-top:.45rem}.albi-stat small{display:block;color:var(--muted-on-white);margin-top:.35rem}.albi-section-title{color:var(--project-accent,var(--accent));font-weight:950}.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--project-accent,var(--accent)) 55%,white);outline-offset:2px}.fab{position:fixed;right:18px;bottom:88px;z-index:1050;width:56px;height:56px;border-radius:999px;display:grid;place-items:center;border:0;background:linear-gradient(135deg,var(--project-accent,var(--accent)),color-mix(in srgb,var(--project-accent,var(--accent)) 55%,transparent));color:#fff;font-size:1.8rem;box-shadow:0 18px 44px color-mix(in srgb,var(--project-accent,var(--accent)) 34%,transparent)}
 @media(max-width:920px){.albi-stat-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.albi-stat-grid{grid-template-columns:1fr}.fab{right:16px;bottom:84px}.content-container{padding-bottom:96px}}
+
+
+/* ======================================================================
+   ALBI v10 RESTYLING COMPLETO
+   Regola base richiesta:
+   - tema scuro/blu: sfondo blu in ogni contenitore, testi bianchi,
+     titoli e micro-titoli con colore progetto.
+   - tema chiaro/bianco: sfondo bianco in ogni contenitore, testi neri,
+     titoli e micro-titoli con colore progetto.
+   ====================================================================== */
+:root{
+  --albi-blue-bg:#071329;
+  --albi-blue-bg-2:#0b1b36;
+  --albi-blue-surface:#102447;
+  --albi-blue-surface-2:#142b52;
+  --albi-white-bg:#f6f8fc;
+  --albi-white-surface:#ffffff;
+  --albi-dark-text:#101827;
+  --albi-light-text:#f8fbff;
+  --albi-light-muted:#c9d6f2;
+  --albi-dark-muted:#526173;
+  --albi-line-dark:rgba(255,255,255,.14);
+  --albi-line-light:rgba(15,23,42,.12);
+
+  --surface-white:var(--albi-blue-surface);
+  --surface-card:var(--albi-blue-surface);
+  --surface-card-2:var(--albi-blue-surface-2);
+  --text-on-white:var(--albi-light-text);
+  --muted-on-white:var(--albi-light-muted);
+  --field-bg:rgba(8,19,41,.72);
+  --field-text:#ffffff;
+  --field-border:rgba(255,255,255,.24);
+  --border-soft:var(--albi-line-dark);
+}
+
+:root[data-theme='dark']{
+  --bg:var(--albi-blue-bg);
+  --card:var(--albi-blue-surface);
+  --text:var(--albi-light-text);
+  --muted:var(--albi-light-muted);
+  --border:var(--albi-line-dark);
+  --surface-0:rgba(16,36,71,.94);
+  --surface-1:rgba(20,43,82,.96);
+  --surface-2:rgba(28,58,106,.98);
+  --surface-white:var(--albi-blue-surface);
+  --surface-card:var(--albi-blue-surface);
+  --surface-card-2:var(--albi-blue-surface-2);
+  --text-on-white:var(--albi-light-text);
+  --muted-on-white:var(--albi-light-muted);
+  --field-bg:rgba(8,19,41,.76);
+  --field-text:#ffffff;
+  --field-border:rgba(255,255,255,.26);
+  --border-soft:var(--albi-line-dark);
+}
+
+:root[data-theme='light']{
+  --bg:var(--albi-white-bg);
+  --card:var(--albi-white-surface);
+  --text:var(--albi-dark-text);
+  --muted:var(--albi-dark-muted);
+  --border:var(--albi-line-light);
+  --surface-0:#ffffff;
+  --surface-1:#ffffff;
+  --surface-2:#f0f4fb;
+  --surface-white:#ffffff;
+  --surface-card:#ffffff;
+  --surface-card-2:#f8fafc;
+  --text-on-white:var(--albi-dark-text);
+  --muted-on-white:var(--albi-dark-muted);
+  --field-bg:#ffffff;
+  --field-text:#101827;
+  --field-border:rgba(15,23,42,.18);
+  --border-soft:var(--albi-line-light);
+  --shadow:0 18px 42px rgba(15,23,42,.10);
+}
+
+html[data-theme='dark'], html[data-theme='dark'] body{
+  background:
+    radial-gradient(circle at 12% 8%, color-mix(in srgb,var(--project-accent,#7c5cff) 24%, transparent), transparent 30rem),
+    radial-gradient(circle at 88% 14%, rgba(44,226,162,.12), transparent 28rem),
+    linear-gradient(180deg,var(--albi-blue-bg) 0%,var(--albi-blue-bg-2) 50%,#061022 100%) !important;
+  color:var(--text) !important;
+}
+html[data-theme='light'], html[data-theme='light'] body{
+  background:
+    radial-gradient(circle at 12% 8%, color-mix(in srgb,var(--project-accent,#7c5cff) 11%, transparent), transparent 30rem),
+    linear-gradient(180deg,#ffffff 0%,var(--albi-white-bg) 56%,#edf2fa 100%) !important;
+  color:var(--text) !important;
+}
+
+.shell{
+  background:
+    radial-gradient(circle at 12% 4%, color-mix(in srgb,var(--project-accent,#7c5cff) 24%, transparent), transparent 27rem),
+    radial-gradient(circle at 88% 10%, rgba(44,226,162,.10), transparent 24rem),
+    linear-gradient(180deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 92%,#000 8%) 100%) !important;
+  color:var(--text) !important;
+}
+html[data-theme='light'] .shell{
+  background:
+    radial-gradient(circle at 12% 4%, color-mix(in srgb,var(--project-accent,#7c5cff) 10%, transparent), transparent 27rem),
+    linear-gradient(180deg,#ffffff 0%,var(--albi-white-bg) 100%) !important;
+}
+
+.content-container{width:min(var(--content-max), calc(100% - (var(--page-pad-x) * 2))) !important;margin-inline:auto !important;}
+.card,.panel,.tile,.hero,.modal-card,.form-card,.body,.albi-stat,.smart-widget,.widget-manager,
+section.card,article.card,div.card,section.panel,article.panel,div.panel{
+  background:linear-gradient(180deg,var(--surface-card),var(--surface-card-2)) !important;
+  color:var(--text-on-white) !important;
+  border-color:var(--border-soft) !important;
+  box-shadow:var(--shadow) !important;
+}
+html[data-theme='light'] .card,html[data-theme='light'] .panel,html[data-theme='light'] .tile,
+html[data-theme='light'] .hero,html[data-theme='light'] .modal-card,html[data-theme='light'] .form-card,
+html[data-theme='light'] .body,html[data-theme='light'] .albi-stat,html[data-theme='light'] .smart-widget,
+html[data-theme='light'] .widget-manager{
+  background:#ffffff !important;
+  color:#101827 !important;
+}
+
+.h1,h1,h2,h3,.eyebrow,.tile-title,.card-title,.section-title,.stat-title,.badge,strong.value,
+.card strong,.panel strong,.hero strong{
+  color:var(--project-accent,var(--accent)) !important;
+}
+p,span,li,td,th,label,small,.small,.muted,.empty,.tile-description,.body small,.albi-stat small,.albi-stat span{
+  color:var(--text-on-white) !important;
+}
+html[data-theme='light'] p,html[data-theme='light'] span,html[data-theme='light'] li,
+html[data-theme='light'] td,html[data-theme='light'] th,html[data-theme='light'] label,
+html[data-theme='light'] small,html[data-theme='light'] .small,html[data-theme='light'] .muted,
+html[data-theme='light'] .empty,html[data-theme='light'] .tile-description,html[data-theme='light'] .body small,
+html[data-theme='light'] .albi-stat small,html[data-theme='light'] .albi-stat span{
+  color:#101827 !important;
+}
+html[data-theme='dark'] .small,html[data-theme='dark'] small,html[data-theme='dark'] .muted,
+html[data-theme='dark'] .empty,html[data-theme='dark'] .body small{color:var(--albi-light-muted) !important;}
+
+.btn,button.btn,a.btn,.primary,.ghost,.request-btn{
+  color:var(--text-on-white) !important;
+  border-color:color-mix(in srgb,var(--project-accent,var(--accent)) 46%, transparent) !important;
+}
+.btn.primary,button.primary,.primary{
+  background:linear-gradient(135deg,var(--project-accent,var(--accent)),color-mix(in srgb,var(--project-accent,var(--accent)) 72%,#0b1020 28%)) !important;
+  color:#ffffff !important;
+  border-color:transparent !important;
+}
+html[data-theme='light'] .btn:not(.primary),html[data-theme='light'] button.btn:not(.primary),html[data-theme='light'] a.btn:not(.primary),html[data-theme='light'] .ghost{
+  background:#ffffff !important;
+  color:var(--project-accent,var(--accent)) !important;
+  border-color:color-mix(in srgb,var(--project-accent,var(--accent)) 38%, transparent) !important;
+}
+
+input,select,textarea,.search-box{
+  background:var(--field-bg) !important;
+  color:var(--field-text) !important;
+  border-color:var(--field-border) !important;
+}
+input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--field-text) 62%, transparent) !important;}
+option{background:#ffffff !important;color:#101827 !important;}
+
+/* Hub: in chiaro le card progetto mantengono testo nero e titoli colore progetto. */
+html[data-theme='light'] .project-tile .tile-title,
+html[data-theme='light'] .project-tile .favorite-toggle{color:var(--tile-accent,var(--project-accent)) !important;}
+html[data-theme='light'] .project-tile .tile-description{color:#101827 !important;}
+html[data-theme='dark'] .project-tile .tile-title{color:var(--tile-accent,var(--project-accent)) !important;}
+html[data-theme='dark'] .project-tile .tile-description{color:#ffffff !important;}
+
+/* Timeline: niente grigi chiari invisibili su bianco. */
+.timeline .body,.timeline article .body{background:var(--surface-card) !important;color:var(--text-on-white) !important;}
+html[data-theme='light'] .timeline .body,html[data-theme='light'] .timeline article .body{background:#ffffff !important;color:#101827 !important;}
+html[data-theme='light'] .timeline .body small{color:#526173 !important;}
+
+/* Login/register: leggibili in entrambi i temi. */
+.auth-theme-toggle{display:flex;justify-content:flex-end;margin-bottom:12px;}
+html[data-theme='dark'] app-login input,html[data-theme='dark'] app-register input{background:rgba(8,19,41,.78) !important;color:#ffffff !important;border-color:rgba(255,255,255,.32) !important;}
+html[data-theme='light'] app-login input,html[data-theme='light'] app-register input{background:#ffffff !important;color:#101827 !important;border-color:rgba(15,23,42,.22) !important;}
+html[data-theme='light'] app-login label,html[data-theme='light'] app-register label,
+html[data-theme='light'] app-login .small,html[data-theme='light'] app-register .small,
+html[data-theme='light'] app-login a,html[data-theme='light'] app-register a{color:#101827 !important;}
+
+/* Ping Pong centrato come gli altri progetti. */
+app-pingpong-home,app-pingpong-dashboard,app-pingpong-stats,app-pingpong-ranking,app-pingpong-rankings-advanced,
+app-pingpong-matches,app-pingpong-tournaments,app-pingpong-tournament-detail,app-pingpong-admin,
+app-pingpong-profile,app-pingpong-match-new,app-pingpong-double-match-new,app-pingpong-admin-tournament-form{
+  display:block;
+  width:100%;
+  max-width:var(--content-max);
+  margin-inline:auto;
+}
+.pp-page,.stats-page{width:100%;max-width:var(--content-max);margin-inline:auto;}
+
+@media (max-width:640px){
+  .card,.panel,.tile,.hero,.modal-card,.form-card{border-radius:16px !important;}
+  .content-container{width:calc(100% - 20px) !important;}
+}

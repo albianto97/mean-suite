@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { ThemeService } from '../../core/preferences/theme.service';
 
 @Component({
   selector: 'app-register',
@@ -14,11 +15,14 @@ import { AuthService } from '../../core/auth/auth.service';
 export class RegisterComponent {
   private auth = inject(AuthService);
   private router = inject(Router);
+  readonly themeService = inject(ThemeService);
 
   email = '';
   password = '';
   loading = false;
   error = '';
+
+  toggleTheme(): void { this.themeService.toggle(); }
 
   register() {
     this.error = '';

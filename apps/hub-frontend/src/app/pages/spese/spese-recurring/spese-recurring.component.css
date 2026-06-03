@@ -1,1 +1,81 @@
 .spese-page{padding:24px;max-width:1180px;margin:0 auto;color:#0f172a}.hero,.panel{background:#fff;border:1px solid #e2e8f0;border-radius:24px;box-shadow:0 18px 45px rgba(15,23,42,.08);padding:22px;margin-bottom:18px}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-weight:900;color:#2563eb;font-size:.78rem}.muted{color:#64748b}.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.compact{max-width:460px}.field{display:flex;flex-direction:column;gap:6px;font-weight:800}.field input,.field select{border:1px solid #cbd5e1;border-radius:12px;padding:10px;background:#fff;color:#0f172a}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.btn{border:0;border-radius:14px;padding:10px 14px;background:#0f172a;color:#fff;font-weight:900;cursor:pointer}.btn.secondary{background:#e2e8f0;color:#0f172a}.btn.danger{background:#dc2626;color:#fff}.table-wrap{overflow:auto;border:1px solid #e2e8f0;border-radius:18px}table{width:100%;border-collapse:collapse;background:#fff;color:#0f172a}th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left}th{background:#f8fafc;color:#475569}.pill{display:inline-flex;border-radius:999px;padding:5px 9px;background:#f1f5f9;font-weight:800}.row-actions{display:flex;gap:8px;flex-wrap:wrap}.success{color:#15803d;font-weight:800}.error{color:#dc2626;font-weight:800}:host{color:#0f172a}
+
+
+/* ALBI v10 scoped theme override */
+:host{--surface-white:var(--surface-card);--text-on-white:var(--text);--muted-on-white:var(--muted);}
+:host-context([data-theme='dark']) .card,
+:host-context([data-theme='dark']) .panel,
+:host-context([data-theme='dark']) .tile,
+:host-context([data-theme='dark']) .hero,
+:host-context([data-theme='dark']) .modal-card,
+:host-context([data-theme='dark']) .form-card,
+:host-context([data-theme='dark']) .body,
+:host-context([data-theme='dark']) article,
+:host-context([data-theme='dark']) .albi-stat{
+  background:linear-gradient(180deg,var(--albi-blue-surface,#102447),var(--albi-blue-surface-2,#142b52)) !important;
+  color:#f8fbff !important;
+  border-color:rgba(255,255,255,.14) !important;
+}
+:host-context([data-theme='light']) .card,
+:host-context([data-theme='light']) .panel,
+:host-context([data-theme='light']) .tile,
+:host-context([data-theme='light']) .hero,
+:host-context([data-theme='light']) .modal-card,
+:host-context([data-theme='light']) .form-card,
+:host-context([data-theme='light']) .body,
+:host-context([data-theme='light']) article,
+:host-context([data-theme='light']) .albi-stat{
+  background:#ffffff !important;
+  color:#101827 !important;
+  border-color:rgba(15,23,42,.12) !important;
+}
+:host-context([data-theme='dark']) .h1,
+:host-context([data-theme='dark']) h1,
+:host-context([data-theme='dark']) h2,
+:host-context([data-theme='dark']) h3,
+:host-context([data-theme='dark']) .eyebrow,
+:host-context([data-theme='dark']) .tile-title,
+:host-context([data-theme='dark']) strong{
+  color:var(--project-accent,var(--accent)) !important;
+}
+:host-context([data-theme='dark']) p,
+:host-context([data-theme='dark']) span,
+:host-context([data-theme='dark']) label,
+:host-context([data-theme='dark']) li,
+:host-context([data-theme='dark']) td,
+:host-context([data-theme='dark']) th,
+:host-context([data-theme='dark']) .small,
+:host-context([data-theme='dark']) small,
+:host-context([data-theme='dark']) .muted{
+  color:#f8fbff !important;
+}
+:host-context([data-theme='light']) p,
+:host-context([data-theme='light']) span,
+:host-context([data-theme='light']) label,
+:host-context([data-theme='light']) li,
+:host-context([data-theme='light']) td,
+:host-context([data-theme='light']) th,
+:host-context([data-theme='light']) .small,
+:host-context([data-theme='light']) small,
+:host-context([data-theme='light']) .muted{
+  color:#101827 !important;
+}
+:host-context([data-theme='light']) .h1,
+:host-context([data-theme='light']) h1,
+:host-context([data-theme='light']) h2,
+:host-context([data-theme='light']) h3,
+:host-context([data-theme='light']) .eyebrow,
+:host-context([data-theme='light']) .tile-title,
+:host-context([data-theme='light']) strong{
+  color:var(--project-accent,var(--accent)) !important;
+}
+:host-context([data-theme='dark']) input,
+:host-context([data-theme='dark']) select,
+:host-context([data-theme='dark']) textarea{
+  background:rgba(8,19,41,.76) !important;color:#ffffff !important;border-color:rgba(255,255,255,.26) !important;
+}
+:host-context([data-theme='light']) input,
+:host-context([data-theme='light']) select,
+:host-context([data-theme='light']) textarea{
+  background:#ffffff !important;color:#101827 !important;border-color:rgba(15,23,42,.18) !important;
+}
