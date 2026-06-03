@@ -1,3 +1,7 @@
+@import './app/theme/tokens.css';
+@import './app/theme/components.css';
+@import './app/theme/projects.css';
+
 :root{
   --bg:#0b1020;
   --card:#121a33;
@@ -892,4 +896,21 @@ body:has(app-valigia-layout) :is(app-global-chat,app-notification-center){
   app-spese-navbar .links{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;}
   app-spese-navbar a,
   app-spese-navbar .nav-link{white-space:nowrap;}
+}
+
+
+/* === ALBI v10.2 theme aliases ===
+   Compatibilità per componenti/IDE che cercavano ancora --surface.
+   La variabile canonica è --surface-card. */
+:root{
+  --surface: var(--surface-card, #102447);
+  --surface-soft: var(--surface-card-2, #142b52);
+}
+:root[data-theme='light'], html[data-theme='light']{
+  --surface: #ffffff;
+  --surface-soft: #f8fafc;
+}
+:root[data-theme='dark'], html[data-theme='dark']{
+  --surface: var(--albi-blue-surface, #102447);
+  --surface-soft: var(--albi-blue-surface-2, #142b52);
 }

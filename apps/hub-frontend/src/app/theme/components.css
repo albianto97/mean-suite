@@ -1,0 +1,46 @@
+/* ALBI Shared Components
+   Regole riutilizzabili per card, panel, form, pulsanti e tabelle. */
+.card,.panel,.tile,.hero,.modal-card,.form-card,.albi-stat,.smart-widget,.widget-manager{
+  background:linear-gradient(180deg,var(--surface-card),var(--surface-card-2));
+  color:var(--text-on-white);
+  border-color:var(--border-soft);
+}
+html[data-theme='light'] .card,
+html[data-theme='light'] .panel,
+html[data-theme='light'] .tile,
+html[data-theme='light'] .hero,
+html[data-theme='light'] .modal-card,
+html[data-theme='light'] .form-card,
+html[data-theme='light'] .albi-stat,
+html[data-theme='light'] .smart-widget,
+html[data-theme='light'] .widget-manager{
+  background:#ffffff;
+  color:#101827;
+}
+
+h1,h2,h3,h4,.h1,.eyebrow,.tile-title,.card-title,.section-title,.stat-title{
+  color:var(--project-accent,var(--accent));
+}
+
+input,select,textarea{
+  background:var(--field-bg);
+  color:var(--field-text);
+  border-color:var(--field-border);
+}
+
+.btn.primary,button.primary,a.primary{
+  background:linear-gradient(135deg,var(--project-accent,var(--accent)),color-mix(in srgb,var(--project-accent,var(--accent)) 72%,#0b1020 28%));
+  color:#fff;
+  border-color:transparent;
+}
+
+html[data-theme='dark'] table,
+html[data-theme='dark'] thead,
+html[data-theme='dark'] tbody,
+html[data-theme='dark'] tr,
+html[data-theme='dark'] th,
+html[data-theme='dark'] td{
+  background:transparent;
+  color:#f8fbff;
+  border-color:rgba(255,255,255,.14);
+}

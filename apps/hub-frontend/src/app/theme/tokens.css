@@ -1,0 +1,67 @@
+/* ALBI Design Tokens
+   Variabili condivise usate da tutto il frontend.
+   Il progetto usa due basi cromatiche: dark/blu e light/bianco.
+   I singoli moduli cambiano solo --project-accent. */
+:root{
+  --albi-blue-bg:#071329;
+  --albi-blue-bg-2:#0b1b36;
+  --albi-blue-surface:#102447;
+  --albi-blue-surface-2:#142b52;
+  --albi-white-bg:#f6f8fc;
+  --albi-white-surface:#ffffff;
+  --albi-dark-text:#101827;
+  --albi-light-text:#f8fbff;
+  --albi-light-muted:#c9d6f2;
+  --albi-dark-muted:#526173;
+  --albi-line-dark:rgba(255,255,255,.14);
+  --albi-line-light:rgba(15,23,42,.12);
+
+  --project-sanremo:#7c5cff;
+  --project-regali:#ec4899;
+  --project-spese:#3b82f6;
+  --project-pingpong:#f59e0b;
+  --project-frigo:#ef4444;
+  --project-valigia:#eab308;
+
+  --project-accent:var(--accent,#7c5cff);
+  --surface:var(--surface-card,#102447);
+  --surface-soft:var(--surface-card-2,#142b52);
+}
+
+html[data-theme='dark'], :root[data-theme='dark']{
+  --bg:var(--albi-blue-bg);
+  --card:var(--albi-blue-surface);
+  --text:var(--albi-light-text);
+  --muted:var(--albi-light-muted);
+  --border:var(--albi-line-dark);
+  --surface-card:var(--albi-blue-surface);
+  --surface-card-2:var(--albi-blue-surface-2);
+  --surface:var(--albi-blue-surface);
+  --surface-soft:var(--albi-blue-surface-2);
+  --surface-white:var(--albi-blue-surface);
+  --text-on-white:var(--albi-light-text);
+  --muted-on-white:var(--albi-light-muted);
+  --field-bg:rgba(8,19,41,.76);
+  --field-text:#ffffff;
+  --field-border:rgba(255,255,255,.26);
+  --border-soft:var(--albi-line-dark);
+}
+
+html[data-theme='light'], :root[data-theme='light']{
+  --bg:var(--albi-white-bg);
+  --card:var(--albi-white-surface);
+  --text:var(--albi-dark-text);
+  --muted:var(--albi-dark-muted);
+  --border:var(--albi-line-light);
+  --surface-card:#ffffff;
+  --surface-card-2:#f8fafc;
+  --surface:#ffffff;
+  --surface-soft:#f8fafc;
+  --surface-white:#ffffff;
+  --text-on-white:var(--albi-dark-text);
+  --muted-on-white:var(--albi-dark-muted);
+  --field-bg:#ffffff;
+  --field-text:#101827;
+  --field-border:rgba(15,23,42,.18);
+  --border-soft:var(--albi-line-light);
+}

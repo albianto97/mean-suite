@@ -1,0 +1,19 @@
+/* ALBI Project Accents
+   Mappa gli accenti cromatici dei sotto-progetti. */
+.project-tile[data-project='sanremo'], .theme-violet, app-sanremo-layout{ --project-accent:var(--project-sanremo); }
+.project-tile[data-project='regali'], .theme-pink, app-regali-layout{ --project-accent:var(--project-regali); }
+.project-tile[data-project='spese'], .theme-blue, app-spese-layout{ --project-accent:var(--project-spese); }
+.project-tile[data-project='pingpong'], .theme-orange, app-pingpong-layout{ --project-accent:var(--project-pingpong); }
+.project-tile[data-project='frigo'], .theme-red, app-frigo-layout{ --project-accent:var(--project-frigo); }
+.project-tile[data-project='valigia'], .theme-yellow, app-valigia-layout{ --project-accent:var(--project-valigia); }
+
+html[data-theme='dark'] .project-tile .tile-title,
+html[data-theme='light'] .project-tile .tile-title{
+  color:var(--tile-accent,var(--project-accent));
+}
+html[data-theme='light'] .project-tile .tile-description{
+  color:#101827;
+}
+html[data-theme='dark'] .project-tile .tile-description{
+  color:#ffffff;
+}
