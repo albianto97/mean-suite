@@ -38,8 +38,8 @@ export class TopbarComponent {
   get visibleLinks(): MobileMenuLink[] {
     return this.links.filter(link => {
       if (this.project && this.isGlobalRoute(link)) return false;
-      if (this.isAdminRoute(link) && !this.isAdmin()) return false;
-      return true;
+      return !(this.isAdminRoute(link) && !this.isAdmin());
+
     });
   }
 
