@@ -698,3 +698,198 @@ app-pingpong-profile,app-pingpong-match-new,app-pingpong-double-match-new,app-pi
   .card,.panel,.tile,.hero,.modal-card,.form-card{border-radius:16px !important;}
   .content-container{width:calc(100% - 20px) !important;}
 }
+
+/* ======================================================================
+   ALBI v10.1 progetto restyle patch
+   - forza superfici progetto scure in dark mode, bianche in light mode
+   - corregge Regali lista/prodotti, Sanremo classifiche, Spese
+   - uniforma nav/pulsanti Spese allo stile pill Sanremo
+   ====================================================================== */
+
+:root{
+  --project-panel-dark: linear-gradient(180deg, var(--albi-blue-surface,#102447), var(--albi-blue-surface-2,#142b52));
+  --project-panel-light: #ffffff;
+}
+
+/* Regola trasversale per qualunque pagina progetto: niente blocchi bianchi in dark mode. */
+html[data-theme='dark'] :is(
+  .page-hero,.product-card,.hero-note,.filters,.form,.row,.table-card,.summary-card,.budget-card,
+  .movement-card,.recurring-card,.legend-preview,.analysis-card,.ranking-card,.ranking-list,
+  .ranking-table,.rankings-table,.standings-table,.admin-card,.list-card,.event-card,.gift-card,
+  .wishlist-card,.reservation-card,.catalog-card,.stat,.metric,.kpi,.box,.container-card,
+  .smart-card,.smart-widget,.suggestion-card,.warning-card,.table-wrapper,.table-container,
+  .panel,.card,article,section
+){
+  background: var(--project-panel-dark) !important;
+  color: var(--albi-light-text,#f8fbff) !important;
+  border-color: var(--albi-line-dark,rgba(255,255,255,.14)) !important;
+  box-shadow: 0 18px 42px rgba(0,0,0,.24) !important;
+}
+
+html[data-theme='light'] :is(
+  .page-hero,.product-card,.hero-note,.filters,.form,.row,.table-card,.summary-card,.budget-card,
+  .movement-card,.recurring-card,.legend-preview,.analysis-card,.ranking-card,.ranking-list,
+  .ranking-table,.rankings-table,.standings-table,.admin-card,.list-card,.event-card,.gift-card,
+  .wishlist-card,.reservation-card,.catalog-card,.stat,.metric,.kpi,.box,.container-card,
+  .smart-card,.smart-widget,.suggestion-card,.warning-card,.table-wrapper,.table-container,
+  .panel,.card,article,section
+){
+  background: var(--project-panel-light) !important;
+  color: var(--albi-dark-text,#101827) !important;
+  border-color: var(--albi-line-light,rgba(15,23,42,.12)) !important;
+}
+
+/* Tabelle: Sanremo classifiche e tabelle Spese leggibili in dark mode. */
+html[data-theme='dark'] table,
+html[data-theme='dark'] thead,
+html[data-theme='dark'] tbody,
+html[data-theme='dark'] tr,
+html[data-theme='dark'] th,
+html[data-theme='dark'] td{
+  background: transparent !important;
+  color: var(--albi-light-text,#f8fbff) !important;
+  border-color: rgba(255,255,255,.14) !important;
+}
+html[data-theme='light'] table,
+html[data-theme='light'] thead,
+html[data-theme='light'] tbody,
+html[data-theme='light'] tr,
+html[data-theme='light'] th,
+html[data-theme='light'] td{
+  background: transparent !important;
+  color: var(--albi-dark-text,#101827) !important;
+  border-color: rgba(15,23,42,.12) !important;
+}
+html[data-theme='dark'] th{ color: var(--project-accent,var(--accent)) !important; }
+
+/* Titoli, microtitoli e valori progetto sempre accentati. */
+html[data-theme='dark'] :is(
+  .eyebrow,.page-header h1,.page-hero h1,h1,h2,h3,h4,.card-title,.section-title,.stat-title,
+  .product-card h2,.product-card h3,.product-card__title,.status-badge,.amount,.value,.total,
+  .metric strong,.kpi strong,.info strong,.nav-link.active
+){
+  color: var(--project-accent,var(--accent)) !important;
+}
+html[data-theme='light'] :is(
+  .eyebrow,.page-header h1,.page-hero h1,h1,h2,h3,h4,.card-title,.section-title,.stat-title,
+  .product-card h2,.product-card h3,.product-card__title,.status-badge,.amount,.value,.total,
+  .metric strong,.kpi strong,.info strong,.nav-link.active
+){
+  color: var(--project-accent,var(--accent)) !important;
+}
+
+/* Testi normali: bianchi su blu, neri su bianco. */
+html[data-theme='dark'] :is(.page-subtitle,.description,.muted,.empty,.small,small,p,li,label,span:not(.status-badge):not(.badge)){
+  color: var(--albi-light-muted,#c9d6f2) !important;
+}
+html[data-theme='dark'] :is(.product-card p,.product-card span:not(.status-badge):not(.badge),.row span,.table-card span,.panel p,.card p){
+  color: var(--albi-light-text,#f8fbff) !important;
+}
+html[data-theme='light'] :is(.page-subtitle,.description,.muted,.empty,.small,small,p,li,label,span:not(.status-badge):not(.badge)){
+  color: var(--albi-dark-text,#101827) !important;
+}
+
+/* Regali: lista/prodotti uguale al dashboard come impostazione cromatica. */
+html[data-theme='dark'] app-regali-product-list :is(.regali-page,.page-hero,.product-card,.hero-note),
+html[data-theme='dark'] app-regali-user-lists :is(.regali-page,.page-hero,.product-card,.hero-note,.list-card,.gift-card),
+html[data-theme='dark'] app-regali-events :is(.regali-page,.page-hero,.event-card,.gift-card),
+html[data-theme='dark'] app-regali-reservation-cart :is(.regali-page,.page-hero,.reservation-card,.product-card){
+  background: var(--project-panel-dark) !important;
+  color: #f8fbff !important;
+  border-color: rgba(255,255,255,.14) !important;
+}
+html[data-theme='light'] app-regali-product-list :is(.regali-page,.page-hero,.product-card,.hero-note),
+html[data-theme='light'] app-regali-user-lists :is(.regali-page,.page-hero,.product-card,.hero-note,.list-card,.gift-card),
+html[data-theme='light'] app-regali-events :is(.regali-page,.page-hero,.event-card,.gift-card),
+html[data-theme='light'] app-regali-reservation-cart :is(.regali-page,.page-hero,.reservation-card,.product-card){
+  background: #ffffff !important;
+  color: #101827 !important;
+}
+
+/* Sanremo classifiche: niente ngcontent bianco in tema scuro. */
+html[data-theme='dark'] app-sanremo-rankings :is(.panel,table,thead,tbody,tr,th,td),
+html[data-theme='dark'] app-sanremo-rankings-advanced :is(.panel,table,thead,tbody,tr,th,td),
+html[data-theme='dark'] app-sanremo-ranking-table :is(table,thead,tbody,tr,th,td){
+  background: transparent !important;
+  color: #f8fbff !important;
+  border-color: rgba(255,255,255,.14) !important;
+}
+html[data-theme='dark'] app-sanremo-rankings .panel,
+html[data-theme='dark'] app-sanremo-rankings-advanced .panel,
+html[data-theme='dark'] app-sanremo-ranking-table table{
+  background: var(--project-panel-dark) !important;
+}
+
+/* Spese: tutte le card/form/righe blu in dark mode. */
+html[data-theme='dark'] app-spese-home :is(.hero,.card,.panel,.stat,.tile),
+html[data-theme='dark'] app-spese-dashboard :is(.hero,.card,.panel,.stat,.tile,.summary-card),
+html[data-theme='dark'] app-spese-movement-list :is(.hero,.card,.panel,.filters,.row,.movement-card,.table-card),
+html[data-theme='dark'] app-spese-movement-form :is(.hero,.card,.panel,.form,.form-card),
+html[data-theme='dark'] app-budget-manager :is(.budget,.form,.row,.legend-preview),
+html[data-theme='dark'] app-spese-analysis :is(.page,.filters,.table-card,.anomaly,.panel,.card),
+html[data-theme='dark'] app-spese-summary :is(.page,.card,.panel,.summary-card,.table-card),
+html[data-theme='dark'] app-spese-recurring :is(.page,.card,.panel,.form,.row,.recurring-card),
+html[data-theme='dark'] app-spese-budget-advanced :is(.page,.card,.panel,.budget-card,.table-card,.row){
+  background: var(--project-panel-dark) !important;
+  color: #f8fbff !important;
+  border-color: rgba(255,255,255,.14) !important;
+}
+
+/* Navbar Spese come bottoni pill Sanremo. */
+app-spese-navbar nav,
+.spese-nav,
+.spese-links,
+app-spese-navbar .links{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+}
+app-spese-navbar a,
+app-spese-navbar .nav-link,
+app-spese-navbar button{
+  display:inline-flex !important;
+  align-items:center;
+  justify-content:center;
+  min-height:40px;
+  padding:9px 14px !important;
+  border-radius:999px !important;
+  border:1px solid color-mix(in srgb,var(--project-accent,var(--accent)) 42%, transparent) !important;
+  background:rgba(255,255,255,.06) !important;
+  color:#f8fbff !important;
+  font-weight:850 !important;
+  text-decoration:none !important;
+}
+html[data-theme='light'] app-spese-navbar a,
+html[data-theme='light'] app-spese-navbar .nav-link,
+html[data-theme='light'] app-spese-navbar button{
+  background:#ffffff !important;
+  color:var(--project-accent,var(--accent)) !important;
+}
+app-spese-navbar a.active,
+app-spese-navbar .nav-link.active,
+app-spese-navbar a:hover,
+app-spese-navbar .nav-link:hover{
+  background:linear-gradient(135deg,var(--project-accent,var(--accent)),color-mix(in srgb,var(--project-accent,var(--accent)) 72%,#0b1020 28%)) !important;
+  color:#ffffff !important;
+  border-color:transparent !important;
+}
+
+/* Floating actions generali: fallback CSS se una rotta progetto li rendesse comunque. */
+body:has(app-sanremo-layout) :is(app-global-chat,app-notification-center),
+body:has(app-regali-layout) :is(app-global-chat,app-notification-center),
+body:has(app-spese-layout) :is(app-global-chat,app-notification-center),
+body:has(app-pingpong-layout) :is(app-global-chat,app-notification-center),
+body:has(app-frigo-layout) :is(app-global-chat,app-notification-center),
+body:has(app-valigia-layout) :is(app-global-chat,app-notification-center){
+  display:none !important;
+}
+
+@media (max-width:760px){
+  app-spese-navbar nav,
+  .spese-nav,
+  .spese-links,
+  app-spese-navbar .links{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;}
+  app-spese-navbar a,
+  app-spese-navbar .nav-link{white-space:nowrap;}
+}

@@ -1,5 +1,6 @@
 import {Component, inject} from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import {NgIf} from '@angular/common';
+import {Router, RouterOutlet} from '@angular/router';
 import {ToastHostComponent} from "./ui/toast/toast-host/toast-host.component";
 import {GlobalChatComponent} from './shared/chat/global-chat.component';
 import {NotificationCenterComponent} from './shared/notifications/notification-center.component';
@@ -10,16 +11,24 @@ import {ThemeService} from './core/preferences/theme.service';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, ToastHostComponent, GlobalChatComponent, NotificationCenterComponent, BottomNavComponent],
+  imports: [NgIf, RouterOutlet, ToastHostComponent, GlobalChatComponent, NotificationCenterComponent, BottomNavComponent],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css'],
 })
 export class AppComponent {
   private projectAccessSync = inject(ProjectAccessSyncService);
   private themeService = inject(ThemeService);
+  private router = inject(Router);
 
   constructor() {
     this.projectAccessSync.start();
     this.themeService.theme();
   }
+
+  showGlobalFloatingActions(): boolean {
+    const url = this.router.url.split('?')[0].split('#')[0];
+    const projectRoots = ['/sanremo', '/regali', '/spese', '/pingpong', '/frigo', '/valigia'];
+    return !projectRoots.some(root => url === root || url.startsWith(`${root}/`));
+  }
+
 }
