@@ -15,7 +15,7 @@ const schemaDef = {
   },
   priority: {
     type: String,
-    enum: ["Guadagno 🪙", "Primarie 🟢", "Secondarie 🟤", "Futuro 🔴"],
+    enum: ["Guadagno 🪙", "Primarie 🟢", "Secondarie 🟤", "Futuro 🔴", "Contestate 🔵"],
     required: true,
   },
   color: {

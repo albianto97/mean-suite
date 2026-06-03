@@ -6,6 +6,7 @@
   "scripts": {
     "seed": "node src/seed.js",
     "dev": "nodemon src/server.js",
+    "db-legends": "node src/spese-legends.seed.js",
     "dev:seed": "npm run seed && npm run dev",
     "dev:start": "npm run seed && npm run start",
     "start": "node src/server.js"
@@ -22,7 +23,7 @@
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.9.5",
     "morgan": "^1.10.0",
-    "multer": "^1.4.5-lts.1",
+    "multer": "2.1.1",
     "node-cron": "^3.0.3",
     "socket.io": "^4.8.3",
     "zod": "^3.23.8"
