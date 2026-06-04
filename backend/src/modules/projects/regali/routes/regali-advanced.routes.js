@@ -127,6 +127,65 @@ router.delete('/wishlists/:id', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+
+
+router.post('/wishlists/:id/items', async (req, res, next) => {
+  try {
+    const payload = {
+      name: String(req.body.name || '').trim(),
+      description: req.body.description || '',
+      url: req.body.url || '',
+      imageUrl: req.body.imageUrl || '',
+      price: Number(req.body.price || 0),
+      notes: req.body.notes || '',
+      status: req.body.status || 'wanted',
+      reservedBy: req.body.reservedBy || null,
+    };
+    if (!payload.name) return res.status(400).json({ error: 'Nome regalo obbligatorio' });
+
+    const wishlist = await RegaliWishlist.findOneAndUpdate(
+      { _id: req.params.id, ...ownerOnly(req) },
+      { $push: { items: payload } },
+      { new: true, runValidators: true }
+    );
+    if (!wishlist) return res.status(404).json({ error: 'Lista non trovata' });
+    await logActivity(req, { projectKey: 'regali', action: 'wishlist:item:create', entityType: 'wishlist', entityId: wishlist._id, message: `Aggiunto regalo alla lista: ${payload.name}` });
+    emitRegali(req, 'regali:wishlist-updated', { wishlist });
+    res.status(201).json({ wishlist, item: wishlist.items[wishlist.items.length - 1] });
+  } catch (e) { next(e); }
+});
+
+router.patch('/wishlists/:id/items/:itemId', async (req, res, next) => {
+  try {
+    const set = {};
+    for (const key of ['name', 'description', 'url', 'imageUrl', 'price', 'notes', 'status', 'reservedBy']) {
+      if (Object.prototype.hasOwnProperty.call(req.body, key)) set[`items.$.${key}`] = req.body[key];
+    }
+    if (set['items.$.name'] !== undefined) set['items.$.name'] = String(set['items.$.name']).trim();
+    const wishlist = await RegaliWishlist.findOneAndUpdate(
+      { _id: req.params.id, 'items._id': req.params.itemId, ...ownerOnly(req) },
+      { $set: set },
+      { new: true, runValidators: true }
+    );
+    if (!wishlist) return res.status(404).json({ error: 'Regalo non trovato' });
+    emitRegali(req, 'regali:wishlist-updated', { wishlist });
+    res.json({ wishlist });
+  } catch (e) { next(e); }
+});
+
+router.delete('/wishlists/:id/items/:itemId', async (req, res, next) => {
+  try {
+    const wishlist = await RegaliWishlist.findOneAndUpdate(
+      { _id: req.params.id, ...ownerOnly(req) },
+      { $pull: { items: { _id: req.params.itemId } } },
+      { new: true }
+    );
+    if (!wishlist) return res.status(404).json({ error: 'Lista non trovata' });
+    emitRegali(req, 'regali:wishlist-updated', { wishlist });
+    res.json({ ok: true, wishlist });
+  } catch (e) { next(e); }
+});
+
 router.post('/purchases', async (req, res, next) => {
   try {
     const purchase = await RegaliPurchase.create({ ...req.body, userId: req.user.sub });
