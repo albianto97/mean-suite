@@ -21,8 +21,23 @@ export class LoginComponent {
   password = '';
   loading = false;
   error = '';
+  resetMessage = '';
 
   toggleTheme(): void { this.themeService.toggle(); }
+
+  requestPasswordReset() {
+    this.error = '';
+    this.resetMessage = '';
+    const email = this.email.trim();
+    if (!email || !email.includes('@')) {
+      this.error = 'Inserisci la tua email per chiedere il recupero password';
+      return;
+    }
+    this.auth.requestPasswordReset(email).subscribe({
+      next: (res) => this.resetMessage = res.message || 'Richiesta inviata all'admin.',
+      error: (e) => this.error = e?.error?.error || 'Richiesta recupero password fallita',
+    });
+  }
 
   login() {
     this.error = '';

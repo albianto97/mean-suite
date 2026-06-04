@@ -43,6 +43,39 @@
 
   <div class="hr"></div>
 
+  <section class="requests-box">
+    <div class="section-head">
+      <div>
+        <div class="section-title">Richieste recupero password</div>
+        <div class="small">L'admin non vede mai la vecchia password: può solo impostare una password temporanea dopo una richiesta.</div>
+      </div>
+      <span class="badge">pending: {{ pendingPasswordResetRequests.length }}</span>
+    </div>
+
+    <div class="request-list" *ngIf="pendingPasswordResetRequests.length">
+      <div class="request-row" *ngFor="let u of pendingPasswordResetRequests">
+        <div>
+          <div class="email">{{ u.email }}</div>
+          <div class="meta">
+            <span class="badge">{{ u.passwordResetStatus }}</span>
+            <span class="badge" *ngIf="u.passwordResetRequestedAt">{{ u.passwordResetRequestedAt }}</span>
+          </div>
+        </div>
+
+        <div class="role-actions">
+          <button class="btn primary" (click)="resetPassword(u)">Imposta password temporanea</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="small" *ngIf="!pendingPasswordResetRequests.length">
+      Nessuna richiesta password in attesa.
+    </div>
+  </section>
+
+
+  <div class="hr"></div>
+
   <div class="small" *ngIf="loading">Caricamento…</div>
   <div class="small" style="color: var(--danger)" *ngIf="error">{{ error }}</div>
 
@@ -53,6 +86,8 @@
           <div class="email">{{ u.email }}</div>
           <div class="meta">
             <span class="badge">role: {{ u.role }}</span>
+            <span class="badge" *ngIf="u.passwordResetStatus && u.passwordResetStatus !== 'none'">password: {{ u.passwordResetStatus }}</span>
+            <span class="badge" *ngIf="u.mustChangePassword">cambio password obbligatorio</span>
             <span class="badge">id: {{ u._id }}</span>
           </div>
         </div>

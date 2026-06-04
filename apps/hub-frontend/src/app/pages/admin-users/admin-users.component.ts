@@ -14,6 +14,9 @@ type UserRow = {
   role: 'user' | 'admin' | string;
   allowedProjects: string[];
   createdAt: string;
+  mustChangePassword?: boolean;
+  passwordResetStatus?: 'none' | 'pending' | 'resolved';
+  passwordResetRequestedAt?: string | null;
 };
 
 @Component({
@@ -32,6 +35,7 @@ export class AdminUsersComponent {
 
   users: UserRow[] = [];
   requests: AccessRequest[] = [];
+  passwordResetRequests: UserRow[] = [];
   loading = false;
   requestsLoading = false;
   error = '';
@@ -41,6 +45,7 @@ export class AdminUsersComponent {
   ngOnInit() {
     this.load();
     this.loadRequests();
+    this.loadPasswordResetRequests();
     this.socket.onAccessRequestCreated((payload) => {
       const request = payload.request as AccessRequest;
       this.requests = [request, ...this.requests.filter((r) => r._id !== request._id)];
@@ -58,6 +63,11 @@ export class AdminUsersComponent {
   get pendingRequests() {
     return this.requests.filter((r) => r.status === 'pending');
   }
+
+  get pendingPasswordResetRequests() {
+    return this.passwordResetRequests.filter((u) => u.passwordResetStatus === 'pending');
+  }
+
 
   getProjectLabel(key: string) {
     return getProjectLabel(key);
@@ -89,6 +99,32 @@ export class AdminUsersComponent {
       error: () => {
         this.requestsLoading = false;
       },
+    });
+  }
+
+
+  loadPasswordResetRequests() {
+    this.http.get<{ requests: UserRow[] }>(`${environment.apiBaseUrl}/api/admin/password-reset-requests`).subscribe({
+      next: (res) => {
+        this.passwordResetRequests = res.requests || [];
+      },
+      error: () => {
+        this.passwordResetRequests = [];
+      },
+    });
+  }
+
+  resetPassword(u: UserRow) {
+    const newPassword = window.prompt(`Nuova password temporanea per ${u.email}. Minimo 8 caratteri.`);
+    if (!newPassword) return;
+
+    this.http.post<{ ok: true }>(`${environment.apiBaseUrl}/api/admin/users/${u._id}/reset-password`, { newPassword }).subscribe({
+      next: () => {
+        this.toast.success('Password temporanea impostata. Al prossimo login l\'utente dovrà cambiarla.');
+        this.load();
+        this.loadPasswordResetRequests();
+      },
+      error: (e) => this.toast.error(e?.error?.error || 'Reset password fallito'),
     });
   }
 

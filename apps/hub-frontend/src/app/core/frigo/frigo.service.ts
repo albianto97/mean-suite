@@ -17,6 +17,9 @@ export type FrigoProduct = {
     notes: string;
     inShoppingList: boolean;
     createdBy: string;
+    owner?: string;
+    visibility?: 'private' | 'shared';
+    sharedWith?: { userId: string; email: string; role: 'viewer' | 'editor'; addedAt?: string }[];
     status: 'ok' | 'expiring' | 'expired';
     daysToExpiry: number;
     lowStock: boolean;
@@ -29,6 +32,8 @@ export type FrigoDashboardResponse = {
         expiring: number;
         shoppingList: number;
         lowStock: number;
+        mine?: number;
+        shared?: number;
     };
     products: FrigoProduct[];
 };
@@ -85,5 +90,13 @@ export class FrigoService {
 
     toggleShopping(id: string) {
         return this.http.patch<{ product: FrigoProduct }>(`${this.base}/products/${id}/toggle-shopping`, {});
+    }
+
+    shareProduct(id: string, email: string, role: 'viewer' | 'editor' = 'viewer') {
+        return this.http.post<{ product: FrigoProduct }>(`${this.base}/products/${id}/share`, { email, role });
+    }
+
+    unshareProduct(id: string, userId: string) {
+        return this.http.delete<{ product: FrigoProduct }>(`${this.base}/products/${id}/share/${userId}`);
     }
 }

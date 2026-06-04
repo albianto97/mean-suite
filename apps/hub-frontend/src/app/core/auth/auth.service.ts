@@ -71,6 +71,17 @@ export class AuthService {
         return this.http.post(`${environment.apiBaseUrl}/api/auth/register`, { email, password });
     }
 
+    changePassword(currentPassword: string, newPassword: string) {
+        return this.http.post<{ ok: true }>(`${environment.apiBaseUrl}/api/auth/change-password`, {
+            currentPassword,
+            newPassword,
+        });
+    }
+
+    requestPasswordReset(email: string) {
+        return this.http.post<{ ok: true; message: string }>(`${environment.apiBaseUrl}/api/auth/request-password-reset`, { email });
+    }
+
     loadMe() {
         return this.http
             .get<MeResponse>(`${environment.apiBaseUrl}/api/auth/me`)

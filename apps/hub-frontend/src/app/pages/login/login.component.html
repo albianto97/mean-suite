@@ -17,7 +17,12 @@
         {{ loading ? 'Accesso…' : 'Entra' }}
       </button>
 
+      <button class="btn" type="button" (click)="requestPasswordReset()" [disabled]="loading">
+        Ho dimenticato la password
+      </button>
+
       <div class="small" style="color: var(--danger)" *ngIf="error">{{ error }}</div>
+      <div class="small" style="color: var(--success)" *ngIf="resetMessage">{{ resetMessage }}</div>
 
       <div class="small" style="margin-top:10px">
         Non hai un account? <a routerLink="/register"><b>Registrati</b></a>
