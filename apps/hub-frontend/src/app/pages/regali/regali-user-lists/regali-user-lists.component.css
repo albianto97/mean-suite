@@ -124,3 +124,5 @@
 :host-context([data-theme='dark']) .eyebrow{
   color:var(--project-accent,var(--accent)) !important;
 }
+
+.wishlist-row{align-items:flex-start}.wishlist-main{display:grid;gap:.75rem;flex:1}.gift-items{display:grid;gap:.5rem;margin-top:.35rem}.gift-item{display:flex;justify-content:space-between;gap:.75rem;border:1px solid rgba(15,23,42,.10);border-radius:14px;padding:.7rem;background:rgba(255,255,255,.55)}.gift-item a{font-weight:900;color:var(--project-accent,#16a34a);text-decoration:none}.add-gift-form{display:grid;grid-template-columns:1fr 1fr .6fr;gap:.5rem;margin-top:.4rem}.add-gift-form textarea{grid-column:1/-1;min-height:64px}.add-gift-form button{justify-self:start}.danger{border:0;border-radius:999px;background:#dc2626;color:#fff;font-weight:900;cursor:pointer}.small-btn{padding:.45rem .7rem;align-self:flex-start}@media(max-width:840px){.add-gift-form{grid-template-columns:1fr}.gift-item{flex-direction:column}}

@@ -20,7 +20,7 @@
         <label>Nome<input [(ngModel)]="draftEvent.name" placeholder="Compleanno, Natale, Laurea"></label>
         <label>Data<input type="date" [(ngModel)]="draftEvent.date"></label>
         <label>Budget<input type="number" [(ngModel)]="draftEvent.budget"></label>
-        <label>Visibilità<select [(ngModel)]="draftEvent.visibility"><option value="private">Privata</option><option value="shared">Condivisa</option></select></label>
+        <label>Visibilità<select [(ngModel)]="draftEvent.visibility"><option value="public">Pubblica nel progetto</option><option value="private">Privata</option><option value="shared">Condivisa</option></select></label>
         <label>Note<textarea [(ngModel)]="draftEvent.notes"></textarea></label>
         <button class="primary" type="button" [disabled]="!draftEvent.name || !draftEvent.date" (click)="createEvent()">Salva evento</button>
       </article>
@@ -28,7 +28,7 @@
       <article class="panel" *ngIf="selectedUser()?.isMe">
         <h2>Nuova lista</h2>
         <label>Titolo<input [(ngModel)]="draftWishlist.title" placeholder="Lista Natale"></label>
-        <label>Visibilità<select [(ngModel)]="draftWishlist.visibility"><option value="private">Privata</option><option value="shared">Condivisa</option></select></label>
+        <label>Visibilità<select [(ngModel)]="draftWishlist.visibility"><option value="public">Pubblica nel progetto</option><option value="private">Privata</option><option value="shared">Condivisa</option></select></label>
         <button class="primary" type="button" [disabled]="!draftWishlist.title" (click)="createWishlist()">Salva lista</button>
       </article>
     </div>
@@ -55,8 +55,28 @@
         <h2>Wishlist</h2>
         <div class="empty" *ngIf="!wishlists().length">Nessuna lista visibile per questo utente.</div>
         <ul class="list">
-          <li *ngFor="let wishlist of wishlists()">
-            <div><strong>{{ wishlist.title }}</strong><small>{{ wishlist.items?.length || 0 }} idee</small></div>
+          <li *ngFor="let wishlist of wishlists()" class="wishlist-row">
+            <div class="wishlist-main">
+              <div><strong>{{ wishlist.title }}</strong><small>{{ wishlist.items?.length || 0 }} idee</small></div>
+              <div class="gift-items" *ngIf="wishlist.items?.length">
+                <article class="gift-item" *ngFor="let item of wishlist.items">
+                  <div>
+                    <strong>{{ item.name }}</strong>
+                    <small *ngIf="item.price">{{ item.price | currency:'EUR' }}</small>
+                    <p *ngIf="item.description">{{ item.description }}</p>
+                    <a *ngIf="item.url" [href]="item.url" target="_blank" rel="noopener">Apri link</a>
+                  </div>
+                  <button *ngIf="canEdit(wishlist)" class="danger small-btn" type="button" (click)="deleteItem(wishlist, item)">Rimuovi</button>
+                </article>
+              </div>
+              <form class="add-gift-form" *ngIf="canEdit(wishlist)" (ngSubmit)="addItem(wishlist)">
+                <input name="giftName{{wishlist._id}}" [(ngModel)]="draftFor(wishlist).name" placeholder="Nome regalo desiderato" required>
+                <input name="giftUrl{{wishlist._id}}" [(ngModel)]="draftFor(wishlist).url" placeholder="Link prodotto opzionale">
+                <input name="giftPrice{{wishlist._id}}" type="number" [(ngModel)]="draftFor(wishlist).price" placeholder="Prezzo">
+                <textarea name="giftDescription{{wishlist._id}}" [(ngModel)]="draftFor(wishlist).description" placeholder="Descrizione / note"></textarea>
+                <button class="primary" type="submit" [disabled]="!draftFor(wishlist).name">Aggiungi regalo</button>
+              </form>
+            </div>
             <span class="visibility">{{ wishlist.visibility || 'private' }}</span>
           </li>
         </ul>

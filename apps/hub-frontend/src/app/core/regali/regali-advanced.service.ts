@@ -5,7 +5,8 @@ import { environment } from '../../../environments/environment';
 
 export type RegaliUser = { _id: string; email: string; role: string; isMe?: boolean };
 export type GiftEvent = { _id?: string; name: string; date: string; budget?: number; visibility?: 'public'|'private'|'shared'; notes?: string; userId?: string; owner?: string; createdBy?: string };
-export type Wishlist = { _id?: string; title: string; eventId?: string; visibility?: 'public'|'private'|'shared'; items?: { name: string; description?: string; url?: string; imageUrl?: string; price?: number; status?: string; reservedBy?: string | null; notes?: string }[]; userId?: string; owner?: string; createdBy?: string };
+export type WishlistItem = { _id?: string; name: string; description?: string; url?: string; imageUrl?: string; price?: number; status?: string; reservedBy?: string | null; notes?: string };
+export type Wishlist = { _id?: string; title: string; eventId?: string; visibility?: 'public'|'private'|'shared'; items?: WishlistItem[]; userId?: string; owner?: string; createdBy?: string };
 
 @Injectable({ providedIn: 'root' })
 export class RegaliAdvancedService {
@@ -27,4 +28,7 @@ export class RegaliAdvancedService {
   createWishlist(wishlist: Wishlist): Observable<{ wishlist: Wishlist }> { return this.http.post<{ wishlist: Wishlist }>(`${this.base}/wishlists`, wishlist); }
   updateWishlist(id: string, wishlist: Partial<Wishlist>): Observable<{ wishlist: Wishlist }> { return this.http.patch<{ wishlist: Wishlist }>(`${this.base}/wishlists/${id}`, wishlist); }
   deleteWishlist(id: string): Observable<{ ok: true }> { return this.http.delete<{ ok: true }>(`${this.base}/wishlists/${id}`); }
+  addWishlistItem(id: string, item: WishlistItem): Observable<{ wishlist: Wishlist; item: WishlistItem }> { return this.http.post<{ wishlist: Wishlist; item: WishlistItem }>(`${this.base}/wishlists/${id}/items`, item); }
+  updateWishlistItem(id: string, itemId: string, item: Partial<WishlistItem>): Observable<{ wishlist: Wishlist }> { return this.http.patch<{ wishlist: Wishlist }>(`${this.base}/wishlists/${id}/items/${itemId}`, item); }
+  deleteWishlistItem(id: string, itemId: string): Observable<{ ok: true; wishlist: Wishlist }> { return this.http.delete<{ ok: true; wishlist: Wishlist }>(`${this.base}/wishlists/${id}/items/${itemId}`); }
 }
