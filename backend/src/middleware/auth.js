@@ -71,7 +71,7 @@ export function requireProjectAccess(req, res, next) {
 }
 
 export function requireProjectRole(requiredRole = "viewer") {
-  const levels = { viewer: 1, editor: 2, admin: 3 };
+  const levels = { viewer: 1, editor: 2, manager: 3, admin: 4 };
   return (req, res, next) => {
     if (req.user?.role === "admin") return next();
     const role = req.projectRole || "viewer";

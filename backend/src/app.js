@@ -34,6 +34,9 @@ import backupRouter from './modules/shared/backup/backup.routes.js';
 import adminDashboardRouter from './modules/shared/routes/admin-dashboard.routes.js';
 import importRouter from './modules/shared/import/import.routes.js';
 import assistantRouter from './modules/shared/assistant/assistant.routes.js';
+import friendsRouter from './modules/shared/friends/friends.routes.js';
+import smartDashboardRouter from './modules/shared/dashboard/smart-dashboard.routes.js';
+import calendarRouter from './modules/shared/calendar/calendar.routes.js';
 
 
 
@@ -82,6 +85,9 @@ export function buildApp() {
   app.use('/api/backup', backupRouter);
   app.use('/api/import', importRouter);
   app.use('/api/assistant', assistantRouter);
+  app.use('/api/friends', friendsRouter);
+  app.use('/api/dashboard', smartDashboardRouter);
+  app.use('/api/calendar', calendarRouter);
 
   app.use('/api/frigo/advanced', ...requireProjectAutoRole('frigo'), frigoAdvancedRouter);
   app.use('/api/regali/advanced', ...requireProjectAutoRole('regali'), regaliAdvancedRouter);

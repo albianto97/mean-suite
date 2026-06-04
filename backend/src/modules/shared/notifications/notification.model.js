@@ -6,6 +6,8 @@ const notificationSchema = new mongoose.Schema({
   title: { type: String, required: true, trim: true },
   message: { type: String, required: true, trim: true },
   read: { type: Boolean, default: false, index: true },
+  readAt: { type: Date, default: null, index: true },
+  resolvedAt: { type: Date, default: null, index: true },
   meta: { type: Object, default: {} }
 }, { timestamps: true, collection: 'shared_notifications' });
 

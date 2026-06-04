@@ -72,6 +72,7 @@
                   <ng-template #reservationActions>
                     <div class="gift-actions">
                       <button *ngIf="!isReserved(item)" class="primary small-btn" type="button" (click)="reserveItem(wishlist, item)">Prenota</button>
+                      <button *ngIf="!isReserved(item)" class="small-btn" type="button" (click)="buyItem(wishlist, item)">Prenota e compra</button>
                       <button *ngIf="isReservedByMe(item)" class="small-btn" type="button" (click)="unreserveItem(wishlist, item)">Annulla prenotazione</button>
                       <span *ngIf="isReserved(item) && !isReservedByMe(item)" class="reserved-badge">Già prenotato</span>
                     </div>

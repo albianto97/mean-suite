@@ -99,4 +99,8 @@ export class FrigoService {
     unshareProduct(id: string, userId: string) {
         return this.http.delete<{ product: FrigoProduct }>(`${this.base}/products/${id}/share/${userId}`);
     }
+
+    addExpense(id: string, payload: { amount: number; description?: string; date?: string; notes?: string }) {
+        return this.http.post<{ movement: any }>(`${this.base}/products/${id}/add-expense`, payload);
+    }
 }

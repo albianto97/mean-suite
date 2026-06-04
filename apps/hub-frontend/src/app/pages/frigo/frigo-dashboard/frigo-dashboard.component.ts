@@ -43,6 +43,16 @@ export class FrigoDashboardComponent {
     }
   }
 
+  addExpense(productId: string, name: string) {
+    const value = window.prompt(`Importo spesa per ${name}`);
+    const amount = Number(value);
+    if (!amount || amount <= 0) return;
+    this.frigo.addExpense(productId, { amount, description: 'Spesa' }).subscribe({
+      next: () => this.toast.success('Spesa registrata nel progetto Spese', 'Frigo'),
+      error: (e) => this.toast.error(e?.error?.error || 'Non è stato possibile registrare la spesa', 'Frigo'),
+    });
+  }
+
   load() {
     this.frigo.getDashboard().subscribe({
       next: (res) => {

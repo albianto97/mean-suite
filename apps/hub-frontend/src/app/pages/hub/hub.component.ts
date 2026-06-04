@@ -6,6 +6,7 @@ import { PROJECTS, ProjectConfig } from '../../core/projects/project.config';
 import { AccessRequest, AccessRequestsService } from '../../core/access-requests/access-requests.service';
 import { ToastService } from '../../ui/toast/toast.service';
 import { HubApiService, HubPreferences } from '../../core/hub/hub-api.service';
+import { SmartDashboardItem, SmartDashboardService } from '../../core/dashboard/smart-dashboard.service';
 
 type HubWidget = { key: string; label: string; enabled: boolean; order: number };
 
@@ -22,12 +23,15 @@ export class HubComponent {
   private accessRequests = inject(AccessRequestsService);
   private toast = inject(ToastService);
   private hubApi = inject(HubApiService);
+  private smartDashboard = inject(SmartDashboardService);
 
   projects = PROJECTS;
   user = this.auth.user;
   isAdmin = this.auth.isAdmin;
 
   requests = signal<AccessRequest[]>([]);
+  smartItems = signal<SmartDashboardItem[]>([]);
+  smartStats = signal<Record<string, any>>({});
   requesting = signal<Record<string, boolean>>({});
   preferences = signal<HubPreferences>({});
   private defaultWidgets: HubWidget[] = [
@@ -54,6 +58,7 @@ export class HubComponent {
   ngOnInit() {
     this.loadRequests();
     this.hubApi.preferences().subscribe(r => this.preferences.set(r.preferences || {}));
+    this.smartDashboard.summary().subscribe(r => { this.smartItems.set(r.items || []); this.smartStats.set(r.stats || {}); });
   }
 
   favoriteProjects() { const fav = new Set(this.preferences().favorites || []); return this.projectCards().filter(p => fav.has(p.key)); }

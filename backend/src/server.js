@@ -6,6 +6,8 @@ import { buildApp } from "./app.js";
 import { initSocket } from "./socket.js";
 import { registerChatSocket } from "./modules/shared/chat/chat.socket.js";
 import { registerNotificationSocket } from "./modules/shared/notifications/notifications.socket.js";
+import cron from "node-cron";
+import { cleanupResolvedNotifications } from "./modules/shared/notifications/notification-cleanup.service.js";
 
 async function main() {
   await connectDb();
@@ -17,6 +19,15 @@ async function main() {
   const io = initSocket(httpServer, app);
   registerChatSocket(io);
   registerNotificationSocket(io);
+
+  cron.schedule("17 3 * * *", async () => {
+    try {
+      const deleted = await cleanupResolvedNotifications(10);
+      if (deleted) console.log(`[notifications] cleanup removed ${deleted} resolved notifications`);
+    } catch (err) {
+      console.warn("[notifications] cleanup failed", err.message);
+    }
+  });
 
   httpServer.listen(env.port, () => {
     console.log(`[server] listening on :${env.port}`);

@@ -140,3 +140,5 @@
 :host-context([data-theme='dark']) .project-tile .favorite-toggle{color:var(--tile-accent) !important;}
 :host-context([data-theme='dark']) .project-tile .tile-description{color:#f8fbff !important;}
 :host-context([data-theme='light']) .status-badge.available{color:var(--tile-accent) !important;background:color-mix(in srgb,var(--tile-accent) 10%,#fff 90%) !important;}
+
+.smart-list{display:grid;gap:10px}.smart-item{display:grid;gap:3px;padding:12px;border:1px solid rgba(148,163,184,.35);border-radius:14px;text-decoration:none;color:inherit}.smart-item[data-severity='warning']{border-color:#f59e0b}.smart-item[data-severity='danger']{border-color:#ef4444}.smart-item small{opacity:.7}

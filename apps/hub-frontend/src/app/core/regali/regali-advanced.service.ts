@@ -33,5 +33,6 @@ export class RegaliAdvancedService {
   deleteWishlistItem(id: string, itemId: string): Observable<{ ok: true; wishlist: Wishlist }> { return this.http.delete<{ ok: true; wishlist: Wishlist }>(`${this.base}/wishlists/${id}/items/${itemId}`); }
   reserveWishlistItem(id: string, itemId: string): Observable<{ wishlist: Wishlist }> { return this.http.post<{ wishlist: Wishlist }>(`${this.base}/wishlists/${id}/items/${itemId}/reserve`, {}); }
   unreserveWishlistItem(id: string, itemId: string): Observable<{ wishlist: Wishlist }> { return this.http.delete<{ wishlist: Wishlist }>(`${this.base}/wishlists/${id}/items/${itemId}/reserve`); }
+  buyWishlistItem(id: string, itemId: string, payload: { amount?: number; description?: string; date?: string; notes?: string } = {}): Observable<{ wishlist: Wishlist; expenseCreated: boolean }> { return this.http.post<{ wishlist: Wishlist; expenseCreated: boolean }>(`${this.base}/wishlists/${id}/items/${itemId}/buy`, payload); }
 }
 

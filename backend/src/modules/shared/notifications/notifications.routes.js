@@ -21,8 +21,15 @@ router.get('/', async (req, res, next) => {
 
 router.patch('/read-all', async (req, res, next) => {
   try {
-    await Notification.updateMany({ userId: req.user.sub, read: false }, { $set: { read: true } });
+    await Notification.updateMany({ userId: req.user.sub, read: false }, { $set: { read: true, readAt: new Date(), resolvedAt: new Date() } });
     res.json({ ok: true });
+  } catch (err) { next(err); }
+});
+
+router.patch('/:id/read', async (req, res, next) => {
+  try {
+    const notification = await Notification.findOneAndUpdate({ _id: req.params.id, userId: req.user.sub }, { read: true, readAt: new Date(), resolvedAt: new Date() }, { new: true });
+    res.json({ notification });
   } catch (err) { next(err); }
 });
 

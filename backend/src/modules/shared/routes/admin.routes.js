@@ -116,7 +116,7 @@ router.patch("/users/:id/role", requireAuth, requireAdmin, async (req, res, next
 
 router.patch("/users/:id/project-roles", requireAuth, requireAdmin, async (req, res, next) => {
   try {
-    const { projectRoles } = z.object({ projectRoles: z.record(z.enum(["viewer", "editor", "admin"])) }).parse(req.body);
+    const { projectRoles } = z.object({ projectRoles: z.record(z.enum(["viewer", "editor", "manager", "admin"])) }).parse(req.body);
     const filtered = Object.fromEntries(Object.entries(projectRoles).filter(([key]) => !env.projectKeys.length || env.projectKeys.includes(key)));
     const user = await User.findByIdAndUpdate(
       req.params.id,

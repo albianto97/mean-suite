@@ -4,6 +4,8 @@ import { requireAuth, requireProjectAccess } from '../../../../middleware/auth.j
 import { User } from '../../../shared/models/User.js';
 import { RegaliEvent, RegaliPurchase, RegaliWishlist } from '../models/regali-advanced.model.js';
 import { logActivity } from '../../../shared/activity/activity-log.service.js';
+import { SpeseMovementModel } from '../../spese/models/spese-movement.model.js';
+import { notifyUser } from '../../../shared/notifications/notifications.service.js';
 
 const router = Router();
 
@@ -213,6 +215,58 @@ router.post('/wishlists/:id/items/:itemId/reserve', async (req, res, next) => {
     await logActivity(req, { projectKey: 'regali', action: 'wishlist:item:reserve', entityType: 'wishlist', entityId: wishlist._id, message: 'Prenotato un regalo da una lista' });
     emitRegali(req, 'regali:wishlist-updated', { wishlist: sanitizeWishlistForUser(wishlist, req) });
     res.json({ wishlist: sanitizeWishlistForUser(wishlist, req) });
+  } catch (e) { next(e); }
+});
+
+
+router.post('/wishlists/:id/items/:itemId/buy', async (req, res, next) => {
+  try {
+    const wishlist = await RegaliWishlist.findOne({ _id: req.params.id, ...publicOrAccessible(req) });
+    if (!wishlist) return res.status(404).json({ error: 'Lista non trovata' });
+    if (isWishlistOwner(wishlist, req)) return res.status(403).json({ error: 'Non puoi acquistare un regalo della tua lista' });
+
+    const item = wishlist.items.id(req.params.itemId);
+    if (!item) return res.status(404).json({ error: 'Regalo non trovato' });
+    const me = String(req.user.sub);
+    if (item.reservedBy && String(item.reservedBy) !== me) return res.status(409).json({ error: 'Regalo già prenotato da un altro utente' });
+
+    item.status = 'reserved';
+    item.reservedBy = currentId(req);
+    await wishlist.save();
+
+    const purchase = await RegaliPurchase.create({
+      wishlistId: wishlist._id,
+      itemId: item._id,
+      userId: currentId(req),
+      owner: wishlist.owner,
+      status: 'bought',
+      notes: req.body.notes || '',
+      amount: Number(req.body.amount ?? item.price ?? 0),
+    });
+
+    let movement = null;
+    const hasSpese = req.user?.role === 'admin' || (req.user?.allowedProjects || []).includes('spese');
+    const amount = Number(req.body.amount ?? item.price ?? 0);
+    if (hasSpese && amount > 0) {
+      const Movement = SpeseMovementModel();
+      movement = await Movement.create({
+        userId: currentId(req),
+        description: req.body.description || 'Regalo',
+        amount,
+        date: req.body.date ? new Date(req.body.date) : new Date(),
+        notes: `Acquisto regalo: ${item.name}`,
+      });
+      await notifyUser(currentId(req), {
+        projectKey: 'spese',
+        title: 'Spesa regalo registrata',
+        message: `${item.name}: € ${amount.toFixed(2)}`,
+        meta: { type: 'gift_purchase_expense', wishlistId: String(wishlist._id), itemId: String(item._id), movementId: String(movement._id) },
+      });
+    }
+
+    await logActivity(req, { projectKey: 'regali', action: 'wishlist:item:buy', entityType: 'wishlist', entityId: wishlist._id, message: 'Acquistato regalo da una lista', meta: { purchaseId: String(purchase._id), movementId: movement ? String(movement._id) : null } });
+    emitRegali(req, 'regali:wishlist-updated', { wishlist: sanitizeWishlistForUser(wishlist, req) });
+    res.json({ wishlist: sanitizeWishlistForUser(wishlist, req), purchase, movement, expenseCreated: Boolean(movement) });
   } catch (e) { next(e); }
 });
 

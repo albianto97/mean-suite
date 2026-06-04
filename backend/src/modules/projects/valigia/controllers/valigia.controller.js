@@ -54,6 +54,18 @@ function normalizeItem(item) {
   };
 }
 
+
+function buildWeatherHint(answers = {}) {
+  const season = answers.season || '';
+  const destinationType = answers.destinationType || '';
+  const flags = answers.weather || {};
+  const hints = [];
+  if (flags.rain || season === 'autunno') hints.push('possibile pioggia: ombrello o giacca impermeabile');
+  if (flags.hot || season === 'estate' || destinationType === 'mare') hints.push('caldo/sole: crema solare, cappello e borraccia');
+  if (flags.cold || season === 'inverno' || destinationType === 'montagna') hints.push('freddo: felpa, giacca pesante e scarpe adatte');
+  return hints.length ? hints.join('; ') : 'Meteo non collegato a provider esterno: checklist generata con stagione e destinazione.';
+}
+
 function estimateTrip(trip) {
   const totals = (trip.items || []).reduce(
     (acc, item) => {
@@ -109,7 +121,7 @@ async function loadAuthorizedTrip(req, permission = 'read') {
 export async function generateTrip(req, res, next) {
   try {
     const items = generatePackingList(req.body).map(normalizeItem);
-    res.json({ items, estimate: estimateTrip({ items }) });
+    res.json({ items, estimate: estimateTrip({ items }), weatherHint: buildWeatherHint(req.body) });
   } catch (err) {
     next(err);
   }
@@ -124,7 +136,7 @@ export async function createTrip(req, res, next) {
       luggageType: req.body.luggageType || settings?.defaultLuggageType || 'grande',
     };
     const items = generatePackingList(answers).map(normalizeItem);
-    const trip = await ValigiaTrip.create({ userId: userId(req), answers, items, notes: req.body.notes || '' });
+    const trip = await ValigiaTrip.create({ userId: userId(req), answers, items, notes: req.body.notes || '', weatherHint: buildWeatherHint(answers) });
 
     emitTrip(req, trip.toObject(), 'valigia:trip-created');
     res.status(201).json({ trip, estimate: estimateTrip(trip) });
@@ -165,6 +177,7 @@ export async function updateTrip(req, res, next) {
     if (req.body.answers) trip.answers = req.body.answers;
     if (typeof req.body.notes === 'string') trip.notes = req.body.notes;
     if (req.body.regenerate) trip.items = generatePackingList(trip.answers).map(normalizeItem);
+    if (req.body.answers || req.body.regenerate) trip.weatherHint = buildWeatherHint(trip.answers);
 
     await trip.save();
     emitTrip(req, trip.toObject(), 'valigia:trip-updated');

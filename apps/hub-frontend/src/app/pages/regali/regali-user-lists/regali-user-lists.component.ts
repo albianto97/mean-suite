@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe, CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RegaliAdvancedService, RegaliUser, GiftEvent, Wishlist, WishlistItem } from '../../../core/regali/regali-advanced.service';
+import { ToastService } from '../../../ui/toast/toast.service';
 
 @Component({
   selector: 'app-regali-user-lists',
@@ -11,6 +12,7 @@ import { RegaliAdvancedService, RegaliUser, GiftEvent, Wishlist, WishlistItem } 
   styleUrls: ['./regali-user-lists.component.css']})
 export class RegaliUserListsComponent implements OnInit {
   private api = inject(RegaliAdvancedService);
+  private toast = inject(ToastService);
   users = signal<RegaliUser[]>([]); selectedUserId = signal<string>(''); events = signal<GiftEvent[]>([]); wishlists = signal<Wishlist[]>([]);
   selectedUser = computed(() => this.users().find(u => u._id === this.selectedUserId()) || this.users()[0]);
   sharedCount = computed(() => [...this.events(), ...this.wishlists()].filter(x => x.visibility === 'shared').length);
@@ -47,6 +49,13 @@ export class RegaliUserListsComponent implements OnInit {
     if (!wishlist._id || !item._id || this.canEdit(wishlist)) return;
     this.api.reserveWishlistItem(wishlist._id, item._id).subscribe(r => {
       this.wishlists.update(list => list.map(w => w._id === wishlist._id ? r.wishlist : w));
+    });
+  }
+  buyItem(wishlist: Wishlist, item: WishlistItem){
+    if (!wishlist._id || !item._id || this.canEdit(wishlist)) return;
+    this.api.buyWishlistItem(wishlist._id, item._id, { amount: item.price || 0, description: 'Regalo' }).subscribe(r => {
+      this.wishlists.update(list => list.map(w => w._id === wishlist._id ? r.wishlist : w));
+      this.toast.success(r.expenseCreated ? 'Prenotato e spesa registrata' : 'Prenotato. Spesa non registrata perché non hai accesso a Spese');
     });
   }
   unreserveItem(wishlist: Wishlist, item: WishlistItem){

@@ -6,6 +6,7 @@ import { FrigoProductModel } from "../models/frigo-product.model.js";
 import { enrichProduct } from "../services/frigo.services.js";
 import { notifyUser } from "../../../shared/notifications/notifications.service.js";
 import { User } from "../../../shared/models/User.js";
+import { SpeseMovementModel } from "../../spese/models/spese-movement.model.js";
 
 const router = express.Router();
 
@@ -217,6 +218,39 @@ router.patch("/products/:id/toggle-shopping", requireAuth, requireProjectAccess,
     } catch (e) {
         next(e);
     }
+});
+
+
+router.post("/products/:id/add-expense", requireAuth, requireProjectAccess, async (req, res, next) => {
+    try {
+        const hasSpese = req.user?.role === "admin" || (req.user?.allowedProjects || []).includes("spese");
+        if (!hasSpese) return res.status(403).json({ error: "Non hai accesso al progetto spese" });
+
+        const Product = FrigoProductModel();
+        const product = await Product.findOne({ _id: req.params.id, ...readableFilter(req) }).lean();
+        if (!product) return res.status(404).json({ error: "Product not found" });
+
+        const amount = Number(req.body.amount || 0);
+        if (amount <= 0) return res.status(400).json({ error: "Importo obbligatorio" });
+
+        const Movement = SpeseMovementModel();
+        const movement = await Movement.create({
+            userId: currentObjectId(req),
+            description: req.body.description || "Spesa",
+            amount,
+            date: req.body.date ? new Date(req.body.date) : new Date(),
+            notes: req.body.notes || `Acquisto alimento: ${product.name}`,
+        });
+
+        await notifyUser(currentUserId(req), {
+            projectKey: "spese",
+            title: "Spesa alimentare registrata",
+            message: `${product.name}: € ${amount.toFixed(2)}`,
+            meta: { type: "frigo_expense", productId: String(product._id), movementId: String(movement._id) },
+        });
+
+        res.status(201).json({ movement });
+    } catch (e) { next(e); }
 });
 
 router.post("/products/:id/share", requireAuth, requireProjectAccess, async (req, res, next) => {

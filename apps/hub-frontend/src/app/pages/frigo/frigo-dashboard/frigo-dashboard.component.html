@@ -68,6 +68,7 @@
             <div class="row" *ngFor="let p of shoppingList()">
                 <strong>{{ p.name }}</strong>
                 <span class="badge">{{ p.quantity }} {{ p.unit }}</span>
+                <button class="btn" type="button" (click)="addExpense(p._id, p.name)">Registra spesa</button>
             </div>
         </div>
 

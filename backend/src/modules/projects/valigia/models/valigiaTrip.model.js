@@ -62,6 +62,7 @@ const ValigiaTripSchema = new mongoose.Schema(
     answers: { type: TripAnswersSchema, required: true },
     items: { type: [PackingItemSchema], default: [] },
     notes: { type: String, default: '' },
+    weatherHint: { type: String, default: '' },
     sharedWith: { type: [SharedWithSchema], default: [] },
   },
   { timestamps: true, collection: 'valigia_trips' }
