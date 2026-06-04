@@ -14,6 +14,8 @@ const router = express.Router();
 
 const registerSchema = z.object({ email: z.string().email(), password: z.string().min(8, "Password minima 8 caratteri") });
 const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1) });
+const changePasswordSchema = z.object({ currentPassword: z.string().min(1), newPassword: z.string().min(8, "Password minima 8 caratteri") });
+const requestResetSchema = z.object({ email: z.string().email() });
 
 router.post("/register", validateBody(registerSchema), async (req, res, next) => {
   try {
@@ -51,6 +53,7 @@ router.post("/login", validateBody(loginSchema), async (req, res, next) => {
       role: user.role,
       allowedProjects: user.allowedProjects,
       projectRoles: user.projectRoles || {},
+      mustChangePassword: Boolean(user.mustChangePassword),
     };
 
     const accessToken = signAccessToken(payload);
@@ -89,9 +92,52 @@ router.post("/refresh", async (req, res, next) => {
       role: user.role,
       allowedProjects: user.allowedProjects,
       projectRoles: user.projectRoles || {},
+      mustChangePassword: Boolean(user.mustChangePassword),
     };
 
     res.json({ accessToken: signAccessToken(payload), user: payload });
+  } catch (e) {
+    next(e);
+  }
+});
+
+router.post("/change-password", requireAuth, validateBody(changePasswordSchema), async (req, res, next) => {
+  try {
+    const user = await User.findById(req.user.sub);
+    if (!user) return res.status(404).json({ error: "User not found" });
+
+    const ok = await user.verifyPassword(req.body.currentPassword);
+    if (!ok) return res.status(401).json({ error: "Password attuale non corretta" });
+
+    user.passwordHash = await hashPassword(req.body.newPassword);
+    user.mustChangePassword = false;
+    user.passwordResetStatus = "none";
+    user.passwordResetRequestedAt = null;
+    await user.save();
+
+    res.json({ ok: true });
+  } catch (e) {
+    next(e);
+  }
+});
+
+router.post("/request-password-reset", validateBody(requestResetSchema), async (req, res, next) => {
+  try {
+    const user = await User.findOne({ email: req.body.email.toLowerCase() });
+
+    // Risposta neutra: non rivela se l'email esiste.
+    if (user) {
+      user.passwordResetStatus = "pending";
+      user.passwordResetRequestedAt = new Date();
+      await user.save();
+
+      req.app.get("io")?.to("admins").emit("admin:password-reset-requested", {
+        userId: String(user._id),
+        email: user.email,
+      });
+    }
+
+    res.json({ ok: true, message: "Se l'utente esiste, la richiesta è stata inviata all'admin." });
   } catch (e) {
     next(e);
   }

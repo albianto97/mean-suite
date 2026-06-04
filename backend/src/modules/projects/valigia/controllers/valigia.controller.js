@@ -136,7 +136,8 @@ export async function createTrip(req, res, next) {
 export async function listTrips(req, res, next) {
   try {
     const id = asObjectId(userId(req));
-    const trips = await ValigiaTrip.find({ $or: [{ userId: id }, { 'sharedWith.userId': id }] })
+    const filter = isAdmin(req) ? {} : { $or: [{ userId: id }, { 'sharedWith.userId': id }] };
+    const trips = await ValigiaTrip.find(filter)
       .sort({ updatedAt: -1 })
       .lean();
 

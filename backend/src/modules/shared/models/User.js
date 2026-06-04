@@ -8,6 +8,10 @@ const schema = new mongoose.Schema(
     allowedProjects: { type: [String], default: [] },
     projectRoles: { type: Map, of: { type: String, enum: ["viewer", "editor", "admin"] }, default: {} },
     role: { type: String, enum: ["user", "admin"], default: "user" },
+    mustChangePassword: { type: Boolean, default: false },
+    passwordResetRequestedAt: { type: Date, default: null },
+    passwordResetResolvedAt: { type: Date, default: null },
+    passwordResetStatus: { type: String, enum: ["none", "pending", "resolved"], default: "none", index: true },
     createdAt: { type: Date, default: Date.now },
   },
   { versionKey: false }

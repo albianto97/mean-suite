@@ -1,13 +1,14 @@
 import express from "express";
+import mongoose from "mongoose";
 import { z } from "zod";
 import { requireAuth, requireProjectAccess } from "../../../../middleware/auth.js";
 import { FrigoProductModel } from "../models/frigo-product.model.js";
 import { enrichProduct } from "../services/frigo.services.js";
 import { notifyUser } from "../../../shared/notifications/notifications.service.js";
+import { User } from "../../../shared/models/User.js";
 
 const router = express.Router();
 
-// Imposta il projectKey per tutte le route di questo modulo
 router.use((req, res, next) => {
     req.projectKey = "frigo";
     next();
@@ -39,11 +40,73 @@ const updateSchema = z.object({
     inShoppingList: z.boolean().optional(),
 });
 
+const shareSchema = z.object({
+    email: z.string().email(),
+    role: z.enum(["viewer", "editor"]).optional().default("viewer"),
+});
+
+function currentUserId(req) {
+    return String(req.user.sub);
+}
+
+function currentObjectId(req) {
+    return new mongoose.Types.ObjectId(currentUserId(req));
+}
+
+function isAdmin(req) {
+    return req.user?.role === "admin";
+}
+
+function readableFilter(req) {
+    if (isAdmin(req)) return {};
+    const id = currentObjectId(req);
+    return {
+        $or: [
+            { owner: id },
+            { createdBy: id },
+            { "sharedWith.userId": id },
+        ],
+    };
+}
+
+function writableFilter(req) {
+    if (isAdmin(req)) return {};
+    const id = currentObjectId(req);
+    return {
+        $or: [
+            { owner: id },
+            { createdBy: id },
+            { sharedWith: { $elemMatch: { userId: id, role: "editor" } } },
+        ],
+    };
+}
+
+function manageableFilter(req) {
+    if (isAdmin(req)) return {};
+    const id = currentObjectId(req);
+    return { $or: [{ owner: id }, { createdBy: id }] };
+}
+
+function emitProduct(req, eventName, productOrPayload) {
+    const io = req.app.get("io");
+    if (!io) return;
+    const product = productOrPayload?.product || productOrPayload;
+    const recipients = new Set([
+        String(product.owner || product.createdBy),
+        String(product.createdBy),
+        ...(product.sharedWith || []).map((entry) => String(entry.userId)),
+    ]);
+    for (const id of recipients) io.to(`user:${id}`).emit(eventName, productOrPayload);
+}
+
+async function findUserByEmail(email) {
+    return User.findOne({ email: String(email || "").trim().toLowerCase() }).select("_id email").lean();
+}
+
 router.get("/products", requireAuth, requireProjectAccess, async (req, res, next) => {
     try {
         const Product = FrigoProductModel();
-        const docs = await Product.find({}).sort({ expiryDate: 1, createdAt: -1 }).lean();
-
+        const docs = await Product.find(readableFilter(req)).sort({ expiryDate: 1, createdAt: -1 }).lean();
         const products = docs.map((p) => enrichProduct(p));
         res.json({ products });
     } catch (e) {
@@ -54,12 +117,14 @@ router.get("/products", requireAuth, requireProjectAccess, async (req, res, next
 router.get("/dashboard", requireAuth, requireProjectAccess, async (req, res, next) => {
     try {
         const Product = FrigoProductModel();
-        const docs = await Product.find({}).lean();
+        const docs = await Product.find(readableFilter(req)).lean();
 
         const products = docs.map((p) => enrichProduct(p));
 
         const stats = {
             total: products.length,
+            mine: products.filter((p) => String(p.owner || p.createdBy) === currentUserId(req)).length,
+            shared: products.filter((p) => String(p.owner || p.createdBy) !== currentUserId(req)).length,
             expired: products.filter((p) => p.status === "expired").length,
             expiring: products.filter((p) => p.status === "expiring").length,
             shoppingList: products.filter((p) => p.inShoppingList).length,
@@ -76,27 +141,26 @@ router.post("/products", requireAuth, requireProjectAccess, async (req, res, nex
     try {
         const body = createSchema.parse(req.body);
         const Product = FrigoProductModel();
+        const userId = currentObjectId(req);
 
         const doc = await Product.create({
             ...body,
             expiryDate: new Date(body.expiryDate),
-            createdBy: req.user.sub,
+            createdBy: userId,
+            owner: userId,
+            sharedWith: [],
+            visibility: "private",
         });
 
         const payload = enrichProduct(doc.toObject());
+        emitProduct(req, "frigo:product-created", { product: payload });
 
-        const io = req.app.get("io");
-        if (io) {
-            io.to("project:frigo").emit("frigo:product-created", {
-                product: payload,
-            });
-        }
-        if (payload.status === 'expiring' || payload.status === 'expired' || payload.lowStock) {
-            await notifyUser(req.user.sub, {
-                projectKey: 'frigo',
-                title: payload.status === 'expired' ? 'Prodotto scaduto' : payload.lowStock ? 'Prodotto sotto scorta' : 'Prodotto in scadenza',
+        if (payload.status === "expiring" || payload.status === "expired" || payload.lowStock) {
+            await notifyUser(currentUserId(req), {
+                projectKey: "frigo",
+                title: payload.status === "expired" ? "Prodotto scaduto" : payload.lowStock ? "Prodotto sotto scorta" : "Prodotto in scadenza",
                 message: `${payload.name} richiede attenzione`,
-                meta: { type: 'frigo_alert', productId: String(payload._id), status: payload.status, lowStock: payload.lowStock }
+                meta: { type: "frigo_alert", productId: String(payload._id), status: payload.status, lowStock: payload.lowStock },
             });
         }
 
@@ -112,25 +176,13 @@ router.patch("/products/:id", requireAuth, requireProjectAccess, async (req, res
         const Product = FrigoProductModel();
 
         const update = { ...body };
-        if (body.expiryDate) {
-            update.expiryDate = new Date(body.expiryDate);
-        }
+        if (body.expiryDate) update.expiryDate = new Date(body.expiryDate);
 
-        const doc = await Product.findByIdAndUpdate(req.params.id, update, { new: true }).lean();
-
-        if (!doc) {
-            return res.status(404).json({ error: "Product not found" });
-        }
+        const doc = await Product.findOneAndUpdate({ _id: req.params.id, ...writableFilter(req) }, update, { new: true }).lean();
+        if (!doc) return res.status(404).json({ error: "Product not found" });
 
         const payload = enrichProduct(doc);
-
-        const io = req.app.get("io");
-        if (io) {
-            io.to("project:frigo").emit("frigo:product-updated", {
-                product: payload,
-            });
-        }
-
+        emitProduct(req, "frigo:product-updated", { product: payload });
         res.json({ product: payload });
     } catch (e) {
         next(e);
@@ -140,19 +192,10 @@ router.patch("/products/:id", requireAuth, requireProjectAccess, async (req, res
 router.delete("/products/:id", requireAuth, requireProjectAccess, async (req, res, next) => {
     try {
         const Product = FrigoProductModel();
-        const doc = await Product.findByIdAndDelete(req.params.id).lean();
+        const doc = await Product.findOneAndDelete({ _id: req.params.id, ...manageableFilter(req) }).lean();
+        if (!doc) return res.status(404).json({ error: "Product not found" });
 
-        if (!doc) {
-            return res.status(404).json({ error: "Product not found" });
-        }
-
-        const io = req.app.get("io");
-        if (io) {
-            io.to("project:frigo").emit("frigo:product-deleted", {
-                productId: String(doc._id),
-            });
-        }
-
+        emitProduct(req, "frigo:product-deleted", { productId: String(doc._id), product: doc });
         res.json({ ok: true });
     } catch (e) {
         next(e);
@@ -162,33 +205,70 @@ router.delete("/products/:id", requireAuth, requireProjectAccess, async (req, re
 router.patch("/products/:id/toggle-shopping", requireAuth, requireProjectAccess, async (req, res, next) => {
     try {
         const Product = FrigoProductModel();
-        const current = await Product.findById(req.params.id);
-
-        if (!current) {
-            return res.status(404).json({ error: "Product not found" });
-        }
+        const current = await Product.findOne({ _id: req.params.id, ...writableFilter(req) });
+        if (!current) return res.status(404).json({ error: "Product not found" });
 
         current.inShoppingList = !current.inShoppingList;
         await current.save();
 
         const payload = enrichProduct(current.toObject());
-
-        const io = req.app.get("io");
-        if (io) {
-            io.to("project:frigo").emit("frigo:product-updated", {
-                product: payload,
-            });
-        }
-
+        emitProduct(req, "frigo:product-updated", { product: payload });
         res.json({ product: payload });
     } catch (e) {
         next(e);
     }
 });
 
-router.get('/expiry-alerts', async(req,res)=>{res.json({alerts:[], note:'Collega frigo_products filtrando expiryDate entro X giorni e lowStock.'})});
-router.get('/recipes/suggestions', async(req,res)=>{res.json({recipes:[{title:'Pasta svuota frigo', ingredients:['pasta','pomodoro'], score:0.7}], note:'Versione base: match ingredienti presenti con ricette statiche o future API.'})});
-router.post('/consumption/:productId', async(req,res)=>{res.json({ok:true, productId:req.params.productId, note:'Registra consumo e aggiorna quantità prodotto.'})});
-router.get('/smart-shopping-list', async(req,res)=>{res.json({items:[], note:'Genera lista da prodotti sotto minQuantity, scadenze e consumo medio.'})});
+router.post("/products/:id/share", requireAuth, requireProjectAccess, async (req, res, next) => {
+    try {
+        const body = shareSchema.parse(req.body);
+        const Product = FrigoProductModel();
+        const product = await Product.findOne({ _id: req.params.id, ...manageableFilter(req) });
+        if (!product) return res.status(404).json({ error: "Product not found" });
+
+        const target = await findUserByEmail(body.email);
+        if (!target) return res.status(404).json({ error: "User not found" });
+        if (String(target._id) === String(product.owner || product.createdBy)) return res.status(400).json({ error: "Il prodotto è già del proprietario" });
+
+        const existing = product.sharedWith.find((entry) => String(entry.userId) === String(target._id));
+        if (existing) {
+            existing.role = body.role;
+            existing.email = target.email;
+        } else {
+            product.sharedWith.push({ userId: target._id, email: target.email, role: body.role });
+        }
+        product.visibility = product.sharedWith.length ? "shared" : "private";
+        await product.save();
+
+        const payload = enrichProduct(product.toObject());
+        emitProduct(req, "frigo:product-shared", { product: payload });
+        res.json({ product: payload });
+    } catch (e) {
+        next(e);
+    }
+});
+
+router.delete("/products/:id/share/:userId", requireAuth, requireProjectAccess, async (req, res, next) => {
+    try {
+        const Product = FrigoProductModel();
+        const product = await Product.findOne({ _id: req.params.id, ...manageableFilter(req) });
+        if (!product) return res.status(404).json({ error: "Product not found" });
+
+        product.sharedWith = product.sharedWith.filter((entry) => String(entry.userId) !== String(req.params.userId));
+        product.visibility = product.sharedWith.length ? "shared" : "private";
+        await product.save();
+
+        const payload = enrichProduct(product.toObject());
+        emitProduct(req, "frigo:product-shared", { product: payload });
+        res.json({ product: payload });
+    } catch (e) {
+        next(e);
+    }
+});
+
+router.get('/expiry-alerts', requireAuth, requireProjectAccess, async(req,res)=>{res.json({alerts:[], note:'Collega frigo_products filtrando expiryDate entro X giorni e lowStock.'})});
+router.get('/recipes/suggestions', requireAuth, requireProjectAccess, async(req,res)=>{res.json({recipes:[{title:'Pasta svuota frigo', ingredients:['pasta','pomodoro'], score:0.7}], note:'Versione base: match ingredienti presenti con ricette statiche o future API.'})});
+router.post('/consumption/:productId', requireAuth, requireProjectAccess, async(req,res)=>{res.json({ok:true, productId:req.params.productId, note:'Registra consumo e aggiorna quantità prodotto.'})});
+router.get('/smart-shopping-list', requireAuth, requireProjectAccess, async(req,res)=>{res.json({items:[], note:'Genera lista da prodotti sotto minQuantity, scadenze e consumo medio.'})});
 
 export default router;

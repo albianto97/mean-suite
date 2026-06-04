@@ -1,4 +1,15 @@
+import mongoose from "mongoose";
 import { makeProjectModel } from "../../projectModelFactory.js";
+
+const sharedWithSchema = new mongoose.Schema(
+    {
+        userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
+        email: { type: String, required: true, trim: true, lowercase: true },
+        role: { type: String, enum: ["viewer", "editor"], default: "viewer" },
+        addedAt: { type: Date, default: Date.now },
+    },
+    { _id: false }
+);
 
 export function FrigoProductModel() {
     return makeProjectModel("frigo", "products", {
@@ -16,6 +27,12 @@ export function FrigoProductModel() {
         expiryDate: { type: Date, required: true },
         notes: { type: String, default: "", trim: true },
         inShoppingList: { type: Boolean, default: false },
-        createdBy: { type: String, required: true },
+
+        // Proprietà: l'alimento resta sempre collegato a chi l'ha inserito.
+        // Se una condivisione viene rimossa, ogni utente mantiene solo i propri alimenti.
+        createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
+        owner: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
+        sharedWith: { type: [sharedWithSchema], default: [] },
+        visibility: { type: String, enum: ["private", "shared"], default: "private", index: true },
     });
 }

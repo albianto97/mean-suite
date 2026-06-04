@@ -4,13 +4,14 @@ import { requireAuth } from "../../../middleware/auth.js";
 import { requireAdmin } from "../../../middleware/admin.js";
 import { User } from "../models/User.js";
 import { env } from "../../../config/env.js";
+import { hashPassword } from "../services/auth.service.js";
 
 const router = express.Router();
 
 router.get("/users", requireAuth, requireAdmin, async (req, res, next) => {
   try {
     const users = await User.find({})
-        .select("_id email role allowedProjects projectRoles createdAt")
+        .select("_id email role allowedProjects projectRoles mustChangePassword passwordResetStatus passwordResetRequestedAt passwordResetResolvedAt createdAt")
         .sort({ createdAt: -1 })
         .lean();
 
@@ -33,7 +34,7 @@ router.patch("/users/:id/projects", requireAuth, requireAdmin, async (req, res, 
         : allowedProjects;
 
     const prevUser = await User.findById(req.params.id)
-        .select("_id email role allowedProjects projectRoles createdAt");
+        .select("_id email role allowedProjects projectRoles mustChangePassword passwordResetStatus passwordResetRequestedAt passwordResetResolvedAt createdAt");
 
     if (!prevUser) {
       return res.status(404).json({ error: "User not found" });
@@ -45,7 +46,7 @@ router.patch("/users/:id/projects", requireAuth, requireAdmin, async (req, res, 
         req.params.id,
         { allowedProjects: filtered },
         { new: true }
-    ).select("_id email role allowedProjects projectRoles createdAt");
+    ).select("_id email role allowedProjects projectRoles mustChangePassword passwordResetStatus passwordResetRequestedAt passwordResetResolvedAt createdAt");
 
     if (!user) {
       return res.status(404).json({ error: "User not found" });
@@ -87,7 +88,7 @@ router.patch("/users/:id/role", requireAuth, requireAdmin, async (req, res, next
         req.params.id,
         { role },
         { new: true }
-    ).select("_id email role allowedProjects projectRoles createdAt");
+    ).select("_id email role allowedProjects projectRoles mustChangePassword passwordResetStatus passwordResetRequestedAt passwordResetResolvedAt createdAt");
 
     if (!user) {
       return res.status(404).json({ error: "User not found" });
@@ -121,11 +122,57 @@ router.patch("/users/:id/project-roles", requireAuth, requireAdmin, async (req, 
       req.params.id,
       { projectRoles: filtered, allowedProjects: Object.keys(filtered) },
       { new: true }
-    ).select("_id email role allowedProjects projectRoles createdAt");
+    ).select("_id email role allowedProjects projectRoles mustChangePassword passwordResetStatus passwordResetRequestedAt passwordResetResolvedAt createdAt");
     if (!user) return res.status(404).json({ error: "User not found" });
     req.app.get("io")?.to(`user:${String(user._id)}`).emit("user:projects-updated", { user });
     res.json({ user });
   } catch (e) { next(e); }
+});
+
+router.get("/password-reset-requests", requireAuth, requireAdmin, async (req, res, next) => {
+  try {
+    const users = await User.find({ passwordResetStatus: "pending" })
+      .select("_id email role passwordResetStatus passwordResetRequestedAt createdAt")
+      .sort({ passwordResetRequestedAt: -1 })
+      .lean();
+
+    res.json({ requests: users });
+  } catch (e) {
+    next(e);
+  }
+});
+
+router.post("/users/:id/reset-password", requireAuth, requireAdmin, async (req, res, next) => {
+  try {
+    const { newPassword } = z.object({ newPassword: z.string().min(8, "Password minima 8 caratteri") }).parse(req.body);
+
+    const user = await User.findOne({ _id: req.params.id, passwordResetStatus: "pending" });
+    if (!user) {
+      return res.status(404).json({ error: "Richiesta recupero password non trovata per questo utente" });
+    }
+
+    user.passwordHash = await hashPassword(newPassword);
+    user.mustChangePassword = true;
+    user.passwordResetStatus = "resolved";
+    user.passwordResetResolvedAt = new Date();
+    await user.save();
+
+    req.app.get("io")?.to(`user:${String(user._id)}`).emit("user:password-reset-resolved", {
+      mustChangePassword: true,
+    });
+
+    res.json({
+      ok: true,
+      user: {
+        _id: String(user._id),
+        email: user.email,
+        mustChangePassword: user.mustChangePassword,
+        passwordResetStatus: user.passwordResetStatus,
+      },
+    });
+  } catch (e) {
+    next(e);
+  }
 });
 
 export default router;

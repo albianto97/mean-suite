@@ -1,31 +1,68 @@
 import mongoose from 'mongoose';
 
+const sharedUserSchema = new mongoose.Schema(
+  {
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    email: { type: String, required: true, trim: true, lowercase: true },
+    role: { type: String, enum: ['viewer', 'editor'], default: 'viewer' },
+    addedAt: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
+
 const regaliEventSchema = new mongoose.Schema({
-  userId: { type: mongoose.Schema.Types.ObjectId, index: true },
-  name: String,
-  date: Date,
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  name: { type: String, required: true, trim: true },
+  date: { type: Date, required: true, index: true },
   budget: { type: Number, default: 0 },
   notes: { type: String, default: '' },
-  participants: [mongoose.Schema.Types.ObjectId],
-  visibility: { type: String, enum: ['private', 'shared'], default: 'private' }
+  participants: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+  visibility: { type: String, enum: ['public', 'shared', 'private'], default: 'public', index: true },
+  sharedWith: { type: [sharedUserSchema], default: [] },
 }, { timestamps: true, collection: 'regali_events' });
 
+const wishlistItemSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    description: { type: String, default: '' },
+    url: { type: String, default: '' },
+    imageUrl: { type: String, default: '' },
+    price: { type: Number, default: 0 },
+    status: { type: String, enum: ['wanted', 'reserved', 'received', 'archived'], default: 'wanted' },
+    reservedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    notes: { type: String, default: '' },
+  },
+  { _id: true }
+);
+
 const regaliWishlistSchema = new mongoose.Schema({
-  userId: { type: mongoose.Schema.Types.ObjectId, index: true },
-  eventId: mongoose.Schema.Types.ObjectId,
-  title: String,
-  items: [Object],
-  sharedWith: [mongoose.Schema.Types.ObjectId],
-  visibility: { type: String, enum: ['private', 'shared'], default: 'private' }
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  eventId: { type: mongoose.Schema.Types.ObjectId, ref: 'RegaliEvent', default: null, index: true },
+  title: { type: String, required: true, trim: true },
+  items: { type: [wishlistItemSchema], default: [] },
+  // Le liste regalo sono cataloghi pubblici associati all'utente che desidera ricevere quei regali.
+  visibility: { type: String, enum: ['public', 'shared', 'private'], default: 'public', index: true },
+  sharedWith: { type: [sharedUserSchema], default: [] },
 }, { timestamps: true, collection: 'regali_wishlists' });
 
 const regaliPurchaseSchema = new mongoose.Schema({
+  wishlistId: mongoose.Schema.Types.ObjectId,
+  itemId: mongoose.Schema.Types.ObjectId,
   productId: mongoose.Schema.Types.ObjectId,
   userId: mongoose.Schema.Types.ObjectId,
+  owner: mongoose.Schema.Types.ObjectId,
   status: { type: String, enum: ['planned', 'bought', 'shipped', 'delivered'], default: 'planned' },
   tracking: String,
   notes: String
 }, { timestamps: true, collection: 'regali_purchases' });
+
+regaliEventSchema.index({ visibility: 1, date: 1 });
+regaliWishlistSchema.index({ owner: 1, visibility: 1 });
+regaliWishlistSchema.index({ eventId: 1, owner: 1 });
 
 export const RegaliEvent = mongoose.models.RegaliEvent || mongoose.model('RegaliEvent', regaliEventSchema);
 export const RegaliWishlist = mongoose.models.RegaliWishlist || mongoose.model('RegaliWishlist', regaliWishlistSchema);
