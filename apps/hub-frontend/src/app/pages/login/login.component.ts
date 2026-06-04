@@ -34,7 +34,7 @@ export class LoginComponent {
       return;
     }
     this.auth.requestPasswordReset(email).subscribe({
-      next: (res) => this.resetMessage = res.message || 'Richiesta inviata all'admin.',
+      next: (res) => this.resetMessage = res.message || "Richiesta inviata all'admin.",
       error: (e) => this.error = e?.error?.error || 'Richiesta recupero password fallita',
     });
   }
