@@ -43,6 +43,21 @@ export class RegaliUserListsComponent implements OnInit {
       this.wishlists.update(list => list.map(w => w._id === wishlist._id ? r.wishlist : w));
     });
   }
+  reserveItem(wishlist: Wishlist, item: WishlistItem){
+    if (!wishlist._id || !item._id || this.canEdit(wishlist)) return;
+    this.api.reserveWishlistItem(wishlist._id, item._id).subscribe(r => {
+      this.wishlists.update(list => list.map(w => w._id === wishlist._id ? r.wishlist : w));
+    });
+  }
+  unreserveItem(wishlist: Wishlist, item: WishlistItem){
+    if (!wishlist._id || !item._id) return;
+    this.api.unreserveWishlistItem(wishlist._id, item._id).subscribe(r => {
+      this.wishlists.update(list => list.map(w => w._id === wishlist._id ? r.wishlist : w));
+    });
+  }
   canEdit(wishlist: Wishlist){ const me = this.users().find(u=>u.isMe); return !!me && (wishlist.owner === me._id || wishlist.createdBy === me._id || wishlist.userId === me._id); }
+  isReservedByMe(item: WishlistItem){ const me = this.users().find(u=>u.isMe); return !!me && !!item.reservedBy && item.reservedBy === me._id; }
+  isReserved(item: WishlistItem){ return item.status === 'reserved' || !!item.reservedBy; }
   shortName(email?: string){ return (email || '').split('@')[0] || 'utente'; }
 }
+

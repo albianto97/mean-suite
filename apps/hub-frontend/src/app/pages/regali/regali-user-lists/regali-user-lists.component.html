@@ -66,7 +66,16 @@
                     <p *ngIf="item.description">{{ item.description }}</p>
                     <a *ngIf="item.url" [href]="item.url" target="_blank" rel="noopener">Apri link</a>
                   </div>
-                  <button *ngIf="canEdit(wishlist)" class="danger small-btn" type="button" (click)="deleteItem(wishlist, item)">Rimuovi</button>
+                  <div class="gift-actions" *ngIf="canEdit(wishlist); else reservationActions">
+                    <button class="danger small-btn" type="button" (click)="deleteItem(wishlist, item)">Rimuovi</button>
+                  </div>
+                  <ng-template #reservationActions>
+                    <div class="gift-actions">
+                      <button *ngIf="!isReserved(item)" class="primary small-btn" type="button" (click)="reserveItem(wishlist, item)">Prenota</button>
+                      <button *ngIf="isReservedByMe(item)" class="small-btn" type="button" (click)="unreserveItem(wishlist, item)">Annulla prenotazione</button>
+                      <span *ngIf="isReserved(item) && !isReservedByMe(item)" class="reserved-badge">Già prenotato</span>
+                    </div>
+                  </ng-template>
                 </article>
               </div>
               <form class="add-gift-form" *ngIf="canEdit(wishlist)" (ngSubmit)="addItem(wishlist)">

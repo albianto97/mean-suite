@@ -96,6 +96,24 @@
                     <div class="small expiry-label" *ngIf="p.status !== 'ok'">
                         {{ getExpiryLabel(p) }}
                     </div>
+
+                    <div class="share-panel" *ngIf="canManageSharing(p)">
+                        <div class="small">Condivisione prodotto</div>
+                        <div class="share-row">
+                            <input [ngModel]="shareDraft(p).email" (ngModelChange)="setShareEmail(p, $event)" placeholder="Email utente" />
+                            <select [ngModel]="shareDraft(p).role" (ngModelChange)="setShareRole(p, $event)">
+                                <option value="viewer">Solo lettura</option>
+                                <option value="editor">Può modificare</option>
+                            </select>
+                            <button class="btn" type="button" (click)="share(p)">Condividi</button>
+                        </div>
+                        <div class="shared-list" *ngIf="p.sharedWith?.length">
+                            <span class="badge" *ngFor="let entry of p.sharedWith">
+                                {{ entry.email }} · {{ entry.role === 'editor' ? 'modifica' : 'lettura' }}
+                                <button class="mini-remove" type="button" (click)="unshare(p, entry.userId)">×</button>
+                            </span>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="actions">

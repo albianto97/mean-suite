@@ -9,6 +9,7 @@ import {
   FrigoStore,
 } from '../../../core/frigo/frigo.store';
 import { ToastService } from '../../../ui/toast/toast.service';
+import { AuthService } from '../../../core/auth/auth.service';
 
 type FrigoForm = {
   name: string;
@@ -34,6 +35,7 @@ export class FrigoHomeComponent implements OnInit {
   private frigo = inject(FrigoService);
   private store = inject(FrigoStore);
   private toast = inject(ToastService);
+  private auth = inject(AuthService);
 
   products = this.store.filteredProducts;
   loaded = this.store.loaded;
@@ -52,6 +54,8 @@ export class FrigoHomeComponent implements OnInit {
 
   showFormModal = signal(false);
   form: FrigoForm = this.emptyForm();
+  shareDrafts: Record<string, { email: string; role: 'viewer' | 'editor' }> = {};
+  currentUser = this.auth.user;
 
   ngOnInit() {
     if (!this.loaded()) {
@@ -122,6 +126,57 @@ export class FrigoHomeComponent implements OnInit {
 
   cancelEdit() {
     this.closeFormModal();
+  }
+
+  shareDraft(product: FrigoProduct) {
+    if (!this.shareDrafts[product._id]) {
+      this.shareDrafts[product._id] = { email: '', role: 'viewer' };
+    }
+    return this.shareDrafts[product._id];
+  }
+
+  canManageSharing(product: FrigoProduct) {
+    const me = this.currentUser();
+    return !!me && (me.role === 'admin' || product.owner === me.sub || product.createdBy === me.sub);
+  }
+
+  setShareEmail(product: FrigoProduct, email: string) {
+    this.shareDraft(product).email = email;
+  }
+
+  setShareRole(product: FrigoProduct, role: string) {
+    this.shareDraft(product).role = role === 'editor' ? 'editor' : 'viewer';
+  }
+
+  share(product: FrigoProduct) {
+    const draft = this.shareDraft(product);
+    if (!draft.email.trim()) {
+      this.toast.warning('Inserisci una email da condividere', 'Frigo');
+      return;
+    }
+
+    this.frigo.shareProduct(product._id, draft.email.trim(), draft.role).subscribe({
+      next: (res) => {
+        this.store.upsertProduct(res.product);
+        this.shareDrafts[product._id] = { email: '', role: 'viewer' };
+        this.toast.success('Prodotto condiviso', 'Frigo');
+      },
+      error: () => {
+        this.toast.error('Errore durante la condivisione', 'Frigo');
+      },
+    });
+  }
+
+  unshare(product: FrigoProduct, userId: string) {
+    this.frigo.unshareProduct(product._id, userId).subscribe({
+      next: (res) => {
+        this.store.upsertProduct(res.product);
+        this.toast.info('Condivisione rimossa', 'Frigo');
+      },
+      error: () => {
+        this.toast.error('Errore durante la rimozione della condivisione', 'Frigo');
+      },
+    });
   }
 
   submit() {
