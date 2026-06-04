@@ -45,6 +45,25 @@ function normalizeOwnable(req, body, defaults = {}) {
 function emitRegali(req, eventName, payload) {
   req.app.get('io')?.to('project:regali').emit(eventName, payload);
 }
+function isWishlistOwner(wishlist, req) {
+  const me = String(req.user.sub);
+  return [wishlist?.owner, wishlist?.createdBy, wishlist?.userId].some((value) => String(value || '') === me);
+}
+function sanitizeWishlistForUser(wishlist, req) {
+  const plain = typeof wishlist?.toObject === 'function' ? wishlist.toObject() : { ...(wishlist || {}) };
+  // Il proprietario della lista non deve sapere se un suo regalo è stato prenotato.
+  if (isWishlistOwner(plain, req)) {
+    plain.items = (plain.items || []).map((item) => ({
+      ...item,
+      status: item.status === 'received' || item.status === 'archived' ? item.status : 'wanted',
+      reservedBy: null,
+    }));
+  }
+  return plain;
+}
+function sanitizeWishlistsForUser(wishlists, req) {
+  return (wishlists || []).map((wishlist) => sanitizeWishlistForUser(wishlist, req));
+}
 
 router.get('/users', async (req, res, next) => {
   try {
@@ -95,7 +114,7 @@ router.get('/wishlists', async (req, res, next) => {
   try {
     const ownerId = toId(req.query.userId);
     const wishlists = await RegaliWishlist.find(publicOrAccessible(req, ownerId)).sort({ updatedAt: -1 }).lean();
-    res.json({ wishlists, ownerId: ownerId ? String(ownerId) : null });
+    res.json({ wishlists: sanitizeWishlistsForUser(wishlists, req), ownerId: ownerId ? String(ownerId) : null });
   } catch (e) { next(e); }
 });
 
@@ -104,7 +123,7 @@ router.post('/wishlists', async (req, res, next) => {
     const wishlist = await RegaliWishlist.create(normalizeOwnable(req, req.body, { visibility: req.body.visibility || 'public' }));
     await logActivity(req, { projectKey: 'regali', action: 'wishlist:create', entityType: 'wishlist', entityId: wishlist._id, message: `Creata lista regalo: ${wishlist.title || 'senza titolo'}` });
     emitRegali(req, 'regali:wishlist-created', { wishlist });
-    res.status(201).json({ wishlist });
+    res.status(201).json({ wishlist: sanitizeWishlistForUser(wishlist, req) });
   } catch (e) { next(e); }
 });
 
@@ -114,7 +133,7 @@ router.patch('/wishlists/:id', async (req, res, next) => {
     if (!wishlist) return res.status(404).json({ error: 'Lista non trovata' });
     await logActivity(req, { projectKey: 'regali', action: 'wishlist:update', entityType: 'wishlist', entityId: wishlist._id, message: `Aggiornata lista regalo: ${wishlist.title || ''}` });
     emitRegali(req, 'regali:wishlist-updated', { wishlist });
-    res.json({ wishlist });
+    res.json({ wishlist: sanitizeWishlistForUser(wishlist, req) });
   } catch (e) { next(e); }
 });
 
@@ -138,8 +157,8 @@ router.post('/wishlists/:id/items', async (req, res, next) => {
       imageUrl: req.body.imageUrl || '',
       price: Number(req.body.price || 0),
       notes: req.body.notes || '',
-      status: req.body.status || 'wanted',
-      reservedBy: req.body.reservedBy || null,
+      status: 'wanted',
+      reservedBy: null,
     };
     if (!payload.name) return res.status(400).json({ error: 'Nome regalo obbligatorio' });
 
@@ -151,14 +170,15 @@ router.post('/wishlists/:id/items', async (req, res, next) => {
     if (!wishlist) return res.status(404).json({ error: 'Lista non trovata' });
     await logActivity(req, { projectKey: 'regali', action: 'wishlist:item:create', entityType: 'wishlist', entityId: wishlist._id, message: `Aggiunto regalo alla lista: ${payload.name}` });
     emitRegali(req, 'regali:wishlist-updated', { wishlist });
-    res.status(201).json({ wishlist, item: wishlist.items[wishlist.items.length - 1] });
+    const sanitized = sanitizeWishlistForUser(wishlist, req);
+    res.status(201).json({ wishlist: sanitized, item: sanitized.items[sanitized.items.length - 1] });
   } catch (e) { next(e); }
 });
 
 router.patch('/wishlists/:id/items/:itemId', async (req, res, next) => {
   try {
     const set = {};
-    for (const key of ['name', 'description', 'url', 'imageUrl', 'price', 'notes', 'status', 'reservedBy']) {
+    for (const key of ['name', 'description', 'url', 'imageUrl', 'price', 'notes', 'status']) {
       if (Object.prototype.hasOwnProperty.call(req.body, key)) set[`items.$.${key}`] = req.body[key];
     }
     if (set['items.$.name'] !== undefined) set['items.$.name'] = String(set['items.$.name']).trim();
@@ -169,7 +189,52 @@ router.patch('/wishlists/:id/items/:itemId', async (req, res, next) => {
     );
     if (!wishlist) return res.status(404).json({ error: 'Regalo non trovato' });
     emitRegali(req, 'regali:wishlist-updated', { wishlist });
-    res.json({ wishlist });
+    res.json({ wishlist: sanitizeWishlistForUser(wishlist, req) });
+  } catch (e) { next(e); }
+});
+
+
+router.post('/wishlists/:id/items/:itemId/reserve', async (req, res, next) => {
+  try {
+    const wishlist = await RegaliWishlist.findOne({ _id: req.params.id, ...publicOrAccessible(req) });
+    if (!wishlist) return res.status(404).json({ error: 'Lista non trovata' });
+    if (isWishlistOwner(wishlist, req)) return res.status(403).json({ error: 'Non puoi prenotare un regalo della tua lista' });
+
+    const item = wishlist.items.id(req.params.itemId);
+    if (!item) return res.status(404).json({ error: 'Regalo non trovato' });
+    if (item.reservedBy && String(item.reservedBy) !== String(req.user.sub)) {
+      return res.status(409).json({ error: 'Regalo già prenotato' });
+    }
+
+    item.status = 'reserved';
+    item.reservedBy = currentId(req);
+    await wishlist.save();
+
+    await logActivity(req, { projectKey: 'regali', action: 'wishlist:item:reserve', entityType: 'wishlist', entityId: wishlist._id, message: 'Prenotato un regalo da una lista' });
+    emitRegali(req, 'regali:wishlist-updated', { wishlist: sanitizeWishlistForUser(wishlist, req) });
+    res.json({ wishlist: sanitizeWishlistForUser(wishlist, req) });
+  } catch (e) { next(e); }
+});
+
+router.delete('/wishlists/:id/items/:itemId/reserve', async (req, res, next) => {
+  try {
+    const wishlist = await RegaliWishlist.findOne({ _id: req.params.id, ...publicOrAccessible(req) });
+    if (!wishlist) return res.status(404).json({ error: 'Lista non trovata' });
+
+    const item = wishlist.items.id(req.params.itemId);
+    if (!item) return res.status(404).json({ error: 'Regalo non trovato' });
+    const me = String(req.user.sub);
+    if (!isAdmin(req) && String(item.reservedBy || '') !== me) {
+      return res.status(403).json({ error: 'Puoi annullare solo una tua prenotazione' });
+    }
+
+    item.status = 'wanted';
+    item.reservedBy = null;
+    await wishlist.save();
+
+    await logActivity(req, { projectKey: 'regali', action: 'wishlist:item:unreserve', entityType: 'wishlist', entityId: wishlist._id, message: 'Annullata prenotazione regalo' });
+    emitRegali(req, 'regali:wishlist-updated', { wishlist: sanitizeWishlistForUser(wishlist, req) });
+    res.json({ wishlist: sanitizeWishlistForUser(wishlist, req) });
   } catch (e) { next(e); }
 });
 
@@ -182,7 +247,7 @@ router.delete('/wishlists/:id/items/:itemId', async (req, res, next) => {
     );
     if (!wishlist) return res.status(404).json({ error: 'Lista non trovata' });
     emitRegali(req, 'regali:wishlist-updated', { wishlist });
-    res.json({ ok: true, wishlist });
+    res.json({ ok: true, wishlist: sanitizeWishlistForUser(wishlist, req) });
   } catch (e) { next(e); }
 });
 
