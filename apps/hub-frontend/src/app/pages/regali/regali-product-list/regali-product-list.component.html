@@ -8,6 +8,10 @@
                     Scegli un prodotto e gestisci la tua prenotazione.
                 </p>
             </div>
+            <div class="header-actions" *ngIf="isAdmin()">
+                <a routerLink="/regali/admin/product/new" class="btn btn-primary header-btn">＋ Nuovo prodotto</a>
+                <a routerLink="/regali/admin" class="btn btn-secondary header-btn">Gestione prodotti</a>
+            </div>
         </div>
 
         <div class="hero-note" *ngIf="!isAdmin()">

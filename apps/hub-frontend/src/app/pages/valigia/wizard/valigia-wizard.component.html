@@ -46,6 +46,15 @@
 
 <section class="panel" *ngIf="items.length">
   <h2>Anteprima valigia</h2>
-  <p class="small" *ngIf="weatherHint">Meteo: {{ weatherHint }}</p>
+  <div class="weather-card" *ngIf="weatherHint || weatherInfo">
+    <h3>Meteo destinazione</h3>
+    <p class="small" *ngIf="weatherHint">{{ weatherHint }}</p>
+    <p class="small" *ngIf="weatherInfo?.provider">Fonte: {{ weatherInfo.provider }}</p>
+    <p class="small" *ngIf="weatherInfo?.error">Meteo non disponibile: {{ weatherInfo.error }}</p>
+    <div class="item" *ngFor="let day of (weatherInfo?.daily || [])">
+      <b>{{ day.date }}</b>
+      <span>{{ day.minTemp }}° / {{ day.maxTemp }}° · pioggia {{ day.precipitationProbability || 0 }}%</span>
+    </div>
+  </div>
   <div class="item" *ngFor="let item of items"><b>{{ item.label }}</b><span>{{ item.qty }} · {{ item.category }}</span></div>
 </section>

@@ -8,6 +8,7 @@
       <h1>{{ currentTrip.answers.title }}</h1>
       <p>{{ currentTrip.answers.days }} giorni · {{ currentTrip.answers.destinationType }} · {{ currentTrip.answers.season }} · {{ currentTrip.answers.style }}</p>
       <p class="small" *ngIf="estimate">Stima: {{ estimate.weightKg }} kg · {{ estimate.volumeLiters }} L</p>
+      <p class="small" *ngIf="currentTrip.weatherHint">Meteo: {{ currentTrip.weatherHint }}</p>
     </div>
     <a [routerLink]="['/valigia', currentTrip._id, 'checklist']" class="primary">Apri checklist</a>
   </div>
@@ -17,6 +18,19 @@
     <button type="button" (click)="duplicate()" [disabled]="saving">Duplica</button>
     <button type="button" (click)="exportJson()">Export JSON</button>
     <button type="button" class="danger" (click)="remove()" [disabled]="saving || !canManage()">Elimina</button>
+  </div>
+</section>
+
+<section class="panel" *ngIf="!loading && trip?.weatherInfo as weather">
+  <h2>Meteo viaggio</h2>
+  <p class="small" *ngIf="weather.provider">Fonte: {{ weather.provider }}</p>
+  <p class="small" *ngIf="weather.summary">{{ weather.summary }}</p>
+  <p class="small" *ngIf="weather.error">Meteo non disponibile: {{ weather.error }}</p>
+  <div class="group" *ngIf="weather.daily?.length">
+    <div class="item" *ngFor="let day of weather.daily">
+      <span>{{ day.date }}</span>
+      <span>{{ day.minTemp }}° / {{ day.maxTemp }}° · pioggia {{ day.precipitationProbability || 0 }}%</span>
+    </div>
   </div>
 </section>
 

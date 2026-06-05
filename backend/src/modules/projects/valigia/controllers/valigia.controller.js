@@ -166,6 +166,17 @@ export async function getTrip(req, res, next) {
   try {
     const trip = await loadAuthorizedTrip(req, 'read');
     if (!trip) return res.status(404).json({ message: 'Viaggio non trovato' });
+
+    // Compatibilità con viaggi creati prima dell'integrazione meteo:
+    // se esiste una città ma non c'è ancora weatherInfo, lo calcoliamo al primo accesso.
+    if (!trip.weatherInfo && trip.answers?.destinationCity) {
+      const enriched = await enrichAnswersWithWeather(trip.answers);
+      trip.answers = enriched.answers;
+      trip.weatherHint = enriched.weatherInfo?.summary || buildWeatherHint(enriched.answers);
+      trip.weatherInfo = enriched.weatherInfo;
+      await trip.save();
+    }
+
     res.json({ trip, estimate: estimateTrip(trip) });
   } catch (err) {
     next(err);
