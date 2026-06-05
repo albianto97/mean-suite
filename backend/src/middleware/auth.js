@@ -1,7 +1,20 @@
 import { verifyAccessToken } from "../modules/shared/services/auth.service.js";
 import { env } from "../config/env.js";
+import { User } from "../modules/shared/models/User.js";
 
-export function requireAuth(req, res, next) {
+function serializeAuthUser(user, decoded = {}) {
+  return {
+    ...decoded,
+    sub: String(user._id),
+    email: user.email,
+    role: user.role,
+    allowedProjects: Array.isArray(user.allowedProjects) ? user.allowedProjects.map(String) : [],
+    projectRoles: user.projectRoles || {},
+    mustChangePassword: Boolean(user.mustChangePassword),
+  };
+}
+
+export async function requireAuth(req, res, next) {
   const auth = req.headers.authorization || "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : null;
 
@@ -10,14 +23,20 @@ export function requireAuth(req, res, next) {
   }
 
   try {
-    req.user = verifyAccessToken(token);
+    const decoded = verifyAccessToken(token);
+    const user = await User.findById(decoded.sub).select("_id email role allowedProjects projectRoles mustChangePassword");
+    if (!user) return res.status(401).json({ error: "User not found" });
+
+    // I permessi vengono sempre riletti dal DB: così approvazioni/rimozioni progetto
+    // diventano effettive subito anche se il JWT emesso prima contiene permessi vecchi.
+    req.user = serializeAuthUser(user, decoded);
     return next();
   } catch {
     return res.status(401).json({ error: "Invalid/expired token" });
   }
 }
 
-export function optionalAuth(req, res, next) {
+export async function optionalAuth(req, res, next) {
   const auth = req.headers.authorization || "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : null;
 
@@ -27,7 +46,9 @@ export function optionalAuth(req, res, next) {
   }
 
   try {
-    req.user = verifyAccessToken(token);
+    const decoded = verifyAccessToken(token);
+    const user = await User.findById(decoded.sub).select("_id email role allowedProjects projectRoles mustChangePassword");
+    req.user = user ? serializeAuthUser(user, decoded) : null;
     return next();
   } catch {
     req.user = null;
@@ -54,7 +75,6 @@ export function requireProjectAccess(req, res, next) {
     return res.status(400).json({ error: "Missing projectKey" });
   }
 
-  // blocca chiavi non registrate
   if (env.projectKeys.length && !env.projectKeys.includes(projectKey)) {
     return res.status(404).json({ error: "Unknown projectKey" });
   }
@@ -66,7 +86,7 @@ export function requireProjectAccess(req, res, next) {
   }
 
   req.projectKey = projectKey;
-  req.projectRole = req.user?.role === "admin" ? "admin" : (req.user?.projectRoles?.[projectKey] || req.user?.projectRoles?.get?.(projectKey) || "editor");
+  req.projectRole = req.user?.role === "admin" ? "admin" : (req.user?.projectRoles?.[projectKey] || "editor");
   next();
 }
 
