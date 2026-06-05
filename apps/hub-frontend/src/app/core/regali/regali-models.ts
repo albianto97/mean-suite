@@ -19,6 +19,10 @@ export interface RegaliProductsResponse {
 export interface RegaliReservationItem {
     productId: RegaliProduct;
     quantity: number;
+    purchased?: boolean;
+    purchasedAt?: string | null;
+    purchaseAmount?: number;
+    purchaseMovementId?: string | null;
 }
 
 export interface RegaliReservation {

@@ -9,6 +9,8 @@ export type ShareRole = 'viewer' | 'editor';
 
 export type TripAnswers = {
   title: string;
+  destinationCity?: string;
+  startDate?: string;
   days: number;
   destinationType: DestinationType;
   season: Season;
@@ -55,6 +57,8 @@ export type ValigiaTrip = {
   answers: TripAnswers;
   items: PackingItem[];
   notes?: string;
+  weatherHint?: string;
+  weatherInfo?: any;
   sharedWith?: ValigiaShare[];
   createdAt: string;
   updatedAt: string;

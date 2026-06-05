@@ -14,6 +14,7 @@
   <a class="btn" routerLink="/regali/import">Import</a>
   <a class="btn" routerLink="/regali/liste">Liste utenti</a>
   <a class="btn" routerLink="/regali/events">Eventi</a>
+  <a class="btn" routerLink="/regali/admin" *ngIf="isAdmin">Admin prodotti</a>
 
   <a class="btn" routerLink="/">Hub</a>
   <button class="btn danger" (click)="logout()" *ngIf="loggedIn">Logout</button>

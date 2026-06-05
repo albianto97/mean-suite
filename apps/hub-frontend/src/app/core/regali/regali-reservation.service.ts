@@ -22,6 +22,10 @@ export class RegaliReservationService {
         return this.http.delete(`${this.apiUrl}/remove/${productId}`);
     }
 
+    markPurchased(productId: string, amount: number, description?: string): Observable<any> {
+        return this.http.patch(`${this.apiUrl}/purchase/${productId}`, { amount, description });
+    }
+
     clearReservations(): Observable<any> {
         return this.http.delete(`${this.apiUrl}/clear`);
     }

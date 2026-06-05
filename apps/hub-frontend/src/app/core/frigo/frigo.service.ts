@@ -93,11 +93,11 @@ export class FrigoService {
     }
 
     shareProduct(id: string, email: string, role: 'viewer' | 'editor' = 'viewer') {
-        return this.http.post<{ product: FrigoProduct }>(`${this.base}/products/${id}/share`, { email, role });
+        return this.http.post<{ product?: FrigoProduct; products?: FrigoProduct[] }>(`${this.base}/products/${id}/share`, { email, role });
     }
 
     unshareProduct(id: string, userId: string) {
-        return this.http.delete<{ product: FrigoProduct }>(`${this.base}/products/${id}/share/${userId}`);
+        return this.http.delete<{ product?: FrigoProduct; products?: FrigoProduct[] }>(`${this.base}/products/${id}/share/${userId}`);
     }
 
     addExpense(id: string, payload: { amount: number; description?: string; date?: string; notes?: string }) {

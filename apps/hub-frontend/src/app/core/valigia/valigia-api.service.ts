@@ -17,8 +17,8 @@ export class ValigiaApiService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiBaseUrl}/api/valigia`;
 
-  generateTrip(answers: TripAnswers): Observable<{ items: PackingItem[]; estimate?: ValigiaEstimate }> {
-    return this.http.post<{ items: PackingItem[]; estimate?: ValigiaEstimate }>(`${this.baseUrl}/trips/generate`, answers);
+  generateTrip(answers: TripAnswers): Observable<{ items: PackingItem[]; estimate?: ValigiaEstimate; weatherHint?: string; weatherInfo?: any }> {
+    return this.http.post<{ items: PackingItem[]; estimate?: ValigiaEstimate; weatherHint?: string; weatherInfo?: any }>(`${this.baseUrl}/trips/generate`, answers);
   }
 
   createTrip(answers: TripAnswers): Observable<{ trip: ValigiaTrip; estimate?: ValigiaEstimate }> {

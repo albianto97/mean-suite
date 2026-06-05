@@ -157,9 +157,9 @@ export class FrigoHomeComponent implements OnInit {
 
     this.frigo.shareProduct(product._id, draft.email.trim(), draft.role).subscribe({
       next: (res) => {
-        this.store.upsertProduct(res.product);
+        for (const updated of (res.products || (res.product ? [res.product] : []))) this.store.upsertProduct(updated);
         this.shareDrafts[product._id] = { email: '', role: 'viewer' };
-        this.toast.success('Prodotto condiviso', 'Frigo');
+        this.toast.success('Frigo e lista spesa condivisi', 'Frigo');
       },
       error: () => {
         this.toast.error('Errore durante la condivisione', 'Frigo');
@@ -170,8 +170,8 @@ export class FrigoHomeComponent implements OnInit {
   unshare(product: FrigoProduct, userId: string) {
     this.frigo.unshareProduct(product._id, userId).subscribe({
       next: (res) => {
-        this.store.upsertProduct(res.product);
-        this.toast.info('Condivisione rimossa', 'Frigo');
+        for (const updated of (res.products || (res.product ? [res.product] : []))) this.store.upsertProduct(updated);
+        this.toast.info('Condivisione frigo rimossa', 'Frigo');
       },
       error: () => {
         this.toast.error('Errore durante la rimozione della condivisione', 'Frigo');

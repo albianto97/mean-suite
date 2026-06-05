@@ -13,6 +13,7 @@ import { AuthService } from '../../core/auth/auth.service';
 export class RegaliNavbarComponent {
   private auth = inject(AuthService);
   get loggedIn() { return this.auth.isLoggedIn(); }
+  get isAdmin() { return this.auth.isAdmin(); }
   logout() {
     this.auth.logout().subscribe({
       next: () => (location.href = '/login'),
