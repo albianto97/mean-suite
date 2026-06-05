@@ -18,6 +18,7 @@ export class ValigiaWizardComponent {
   private router = inject(Router);
   step = 0;
   items: PackingItem[] = [];
+  weatherHint = '';
   activities: string[] = [];
   activityOptions = [
     { key: 'trekking', label: 'Trekking' }, { key: 'piscina', label: 'Piscina' }, { key: 'palestra', label: 'Palestra' },
@@ -25,7 +26,7 @@ export class ValigiaWizardComponent {
   ];
 
   form = this.fb.nonNullable.group({
-    title: ['', Validators.required], days: [3, [Validators.required, Validators.min(1)]], tripType: ['vacanza'],
+    title: ['', Validators.required], destinationCity: [''], startDate: [''], days: [3, [Validators.required, Validators.min(1)]], tripType: ['vacanza'],
     destinationType: ['citta'], season: ['estate'], cold: [false], rain: [false], hot: [false],
     transport: ['auto'], luggageType: ['grande'], accommodation: ['hotel'], laundry: [false], style: ['standard'],
   });
@@ -36,6 +37,6 @@ export class ValigiaWizardComponent {
     const v = this.form.getRawValue() as any;
     return { ...v, activities: this.activities, weather: { cold: v.cold, rain: v.rain, hot: v.hot } };
   }
-  preview() { if (this.form.valid) this.api.generateTrip(this.answers()).subscribe(({ items }) => this.items = items); }
+  preview() { if (this.form.valid) this.api.generateTrip(this.answers()).subscribe(({ items, weatherHint, weatherInfo }) => { this.items = items; this.weatherHint = weatherInfo?.summary || weatherHint || ''; }); }
   save() { if (this.form.valid) this.api.createTrip(this.answers()).subscribe(({ trip }) => this.router.navigate(['/valigia', trip._id])); }
 }

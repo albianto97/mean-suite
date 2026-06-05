@@ -8,6 +8,10 @@ const reservationItemSchema = new mongoose.Schema(
             required: true,
         },
         quantity: { type: Number, default: 1, min: 1 },
+        purchased: { type: Boolean, default: false },
+        purchasedAt: { type: Date, default: null },
+        purchaseAmount: { type: Number, min: 0, default: 0 },
+        purchaseMovementId: { type: mongoose.Schema.Types.ObjectId, default: null },
     },
     { _id: false }
 );

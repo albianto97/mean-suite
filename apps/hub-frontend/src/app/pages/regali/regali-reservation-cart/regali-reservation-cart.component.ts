@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 
 import { ToastService } from '../../../ui/toast/toast.service';
 import { RegaliReservationService } from '../../../core/regali/regali-reservation.service';
@@ -9,7 +10,7 @@ import { RegaliStore } from '../../../core/regali/regali-store.service';
 @Component({
   selector: 'app-regali-reservation-cart',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, FormsModule],
   templateUrl: './regali-reservation-cart.component.html',
   styleUrls: ['./regali-reservation-cart.component.css'],
 })
@@ -20,6 +21,7 @@ export class RegaliReservationCartComponent implements OnInit {
 
   products = this.store.reservations;
   loading = true;
+  purchaseDrafts: Record<string, number | null> = {};
 
   ngOnInit(): void {
     this.loadReservations();
@@ -55,6 +57,25 @@ export class RegaliReservationCartComponent implements OnInit {
       },
       error: () => {
         this.toast.warning('Errore nel rilascio del prodotto.', 'Regali');
+      }
+    });
+  }
+
+  markPurchased(productId?: string): void {
+    if (!productId) return;
+    const amount = Number(this.purchaseDrafts[productId] || 0);
+    if (!amount || amount <= 0) {
+      this.toast.warning('Inserisci un importo valido.', 'Regali');
+      return;
+    }
+
+    this.reservationService.markPurchased(productId, amount).subscribe({
+      next: (res) => {
+        this.store.setReservations(res.reservation?.products || []);
+        this.toast.success?.('Acquisto registrato nelle spese.', 'Regali');
+      },
+      error: (e) => {
+        this.toast.warning(e?.error?.error || 'Errore nella registrazione acquisto.', 'Regali');
       }
     });
   }

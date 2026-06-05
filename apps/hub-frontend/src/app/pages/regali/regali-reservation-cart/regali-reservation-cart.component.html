@@ -46,7 +46,7 @@
         <article class="product-card reservation-card" *ngFor="let item of products()">
             <div class="product-card__top">
                 <div class="product-card__icon">🛍️</div>
-                <span class="status-badge reserved">Prenotato</span>
+                <span class="status-badge reserved">{{ item.purchased ? 'Acquistato' : 'Prenotato' }}</span>
             </div>
 
             <div class="product-card__content">
@@ -76,6 +76,22 @@
 
             <div class="availability-caption">
                 {{ item.quantity }} unità nella tua lista
+                <span *ngIf="item.purchased"> · € {{ item.purchaseAmount }} registrati nelle spese</span>
+            </div>
+
+            <div class="product-card__metrics" *ngIf="!item.purchased">
+                <div class="metric-row">
+                    <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            placeholder="Importo €"
+                            [ngModel]="purchaseDrafts[item.productId._id || '']" (ngModelChange)="purchaseDrafts[item.productId._id || ''] = $event"
+                    />
+                    <button type="button" class="btn btn-primary" (click)="markPurchased(item.productId._id)">
+                        Segna acquistato
+                    </button>
+                </div>
             </div>
 
             <div class="product-card__actions">

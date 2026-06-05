@@ -145,13 +145,19 @@ router.post("/products", requireAuth, requireProjectAccess, async (req, res, nex
         const Product = FrigoProductModel();
         const userId = currentObjectId(req);
 
+        const inheritedShareSource = await Product.findOne({
+            $or: [{ owner: userId }, { createdBy: userId }],
+            sharedWith: { $exists: true, $ne: [] },
+        }).lean();
+        const inheritedShares = inheritedShareSource?.sharedWith || [];
+
         const doc = await Product.create({
             ...body,
             expiryDate: new Date(body.expiryDate),
             createdBy: userId,
             owner: userId,
-            sharedWith: [],
-            visibility: "private",
+            sharedWith: inheritedShares,
+            visibility: inheritedShares.length ? "shared" : "private",
         });
 
         const payload = enrichProduct(doc.toObject());
@@ -264,21 +270,27 @@ router.post("/products/:id/share", requireAuth, requireProjectAccess, async (req
 
         const target = await findUserByEmail(body.email);
         if (!target) return res.status(404).json({ error: "User not found" });
-        if (String(target._id) === String(product.owner || product.createdBy)) return res.status(400).json({ error: "Il prodotto è già del proprietario" });
+        const ownerId = product.owner || product.createdBy;
+        if (String(target._id) === String(ownerId)) return res.status(400).json({ error: "Il frigo è già del proprietario" });
 
-        const existing = product.sharedWith.find((entry) => String(entry.userId) === String(target._id));
-        if (existing) {
-            existing.role = body.role;
-            existing.email = target.email;
-        } else {
-            product.sharedWith.push({ userId: target._id, email: target.email, role: body.role });
+        const ownerFilter = { $or: [{ owner: ownerId }, { createdBy: ownerId }] };
+        const products = await Product.find(ownerFilter);
+        for (const p of products) {
+            const existing = p.sharedWith.find((entry) => String(entry.userId) === String(target._id));
+            if (existing) {
+                existing.role = body.role;
+                existing.email = target.email;
+            } else {
+                p.sharedWith.push({ userId: target._id, email: target.email, role: body.role });
+            }
+            p.visibility = p.sharedWith.length ? "shared" : "private";
+            await p.save();
         }
-        product.visibility = product.sharedWith.length ? "shared" : "private";
-        await product.save();
 
-        const payload = enrichProduct(product.toObject());
-        emitProduct(req, "frigo:product-shared", { product: payload });
-        res.json({ product: payload });
+        const docs = await Product.find(ownerFilter).lean();
+        const payloadProducts = docs.map((p) => enrichProduct(p));
+        for (const payload of payloadProducts) emitProduct(req, "frigo:product-shared", { product: payload });
+        res.json({ ok: true, products: payloadProducts, message: "Frigo e lista spesa condivisi con l'utente" });
     } catch (e) {
         next(e);
     }
@@ -290,13 +302,19 @@ router.delete("/products/:id/share/:userId", requireAuth, requireProjectAccess, 
         const product = await Product.findOne({ _id: req.params.id, ...manageableFilter(req) });
         if (!product) return res.status(404).json({ error: "Product not found" });
 
-        product.sharedWith = product.sharedWith.filter((entry) => String(entry.userId) !== String(req.params.userId));
-        product.visibility = product.sharedWith.length ? "shared" : "private";
-        await product.save();
+        const ownerId = product.owner || product.createdBy;
+        const ownerFilter = { $or: [{ owner: ownerId }, { createdBy: ownerId }] };
+        const products = await Product.find(ownerFilter);
+        for (const p of products) {
+            p.sharedWith = p.sharedWith.filter((entry) => String(entry.userId) !== String(req.params.userId));
+            p.visibility = p.sharedWith.length ? "shared" : "private";
+            await p.save();
+        }
 
-        const payload = enrichProduct(product.toObject());
-        emitProduct(req, "frigo:product-shared", { product: payload });
-        res.json({ product: payload });
+        const docs = await Product.find(ownerFilter).lean();
+        const payloadProducts = docs.map((p) => enrichProduct(p));
+        for (const payload of payloadProducts) emitProduct(req, "frigo:product-shared", { product: payload });
+        res.json({ ok: true, products: payloadProducts, message: "Condivisione frigo rimossa" });
     } catch (e) {
         next(e);
     }

@@ -19,6 +19,8 @@ const PackingItemSchema = new mongoose.Schema(
 const TripAnswersSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true },
+    destinationCity: { type: String, trim: true, default: '' },
+    startDate: { type: Date, default: null },
     days: { type: Number, required: true, min: 1, max: 365 },
     destinationType: {
       type: String,
@@ -63,6 +65,7 @@ const ValigiaTripSchema = new mongoose.Schema(
     items: { type: [PackingItemSchema], default: [] },
     notes: { type: String, default: '' },
     weatherHint: { type: String, default: '' },
+    weatherInfo: { type: mongoose.Schema.Types.Mixed, default: null },
     sharedWith: { type: [SharedWithSchema], default: [] },
   },
   { timestamps: true, collection: 'valigia_trips' }

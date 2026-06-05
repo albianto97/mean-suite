@@ -3,6 +3,7 @@ import { ValigiaTrip } from '../models/valigiaTrip.model.js';
 import { ValigiaSettings } from '../models/valigiaSettings.model.js';
 import { ValigiaPreset } from '../models/valigiaPreset.model.js';
 import { generatePackingList } from '../services/packingRules.service.js';
+import { enrichAnswersWithWeather } from '../services/weather.service.js';
 import { User } from '../../../shared/models/User.js';
 
 function userId(req) {
@@ -120,8 +121,9 @@ async function loadAuthorizedTrip(req, permission = 'read') {
 
 export async function generateTrip(req, res, next) {
   try {
-    const items = generatePackingList(req.body).map(normalizeItem);
-    res.json({ items, estimate: estimateTrip({ items }), weatherHint: buildWeatherHint(req.body) });
+    const enriched = await enrichAnswersWithWeather(req.body);
+    const items = generatePackingList(enriched.answers).map(normalizeItem);
+    res.json({ items, estimate: estimateTrip({ items }), weatherHint: buildWeatherHint(enriched.answers), weatherInfo: enriched.weatherInfo });
   } catch (err) {
     next(err);
   }
@@ -135,8 +137,9 @@ export async function createTrip(req, res, next) {
       style: req.body.style || settings?.defaultStyle || 'standard',
       luggageType: req.body.luggageType || settings?.defaultLuggageType || 'grande',
     };
-    const items = generatePackingList(answers).map(normalizeItem);
-    const trip = await ValigiaTrip.create({ userId: userId(req), answers, items, notes: req.body.notes || '', weatherHint: buildWeatherHint(answers) });
+    const enriched = await enrichAnswersWithWeather(answers);
+    const items = generatePackingList(enriched.answers).map(normalizeItem);
+    const trip = await ValigiaTrip.create({ userId: userId(req), answers: enriched.answers, items, notes: req.body.notes || '', weatherHint: enriched.weatherInfo?.summary || buildWeatherHint(enriched.answers), weatherInfo: enriched.weatherInfo });
 
     emitTrip(req, trip.toObject(), 'valigia:trip-created');
     res.status(201).json({ trip, estimate: estimateTrip(trip) });
@@ -176,8 +179,13 @@ export async function updateTrip(req, res, next) {
 
     if (req.body.answers) trip.answers = req.body.answers;
     if (typeof req.body.notes === 'string') trip.notes = req.body.notes;
-    if (req.body.regenerate) trip.items = generatePackingList(trip.answers).map(normalizeItem);
-    if (req.body.answers || req.body.regenerate) trip.weatherHint = buildWeatherHint(trip.answers);
+    if (req.body.answers || req.body.regenerate) {
+      const enriched = await enrichAnswersWithWeather(trip.answers);
+      trip.answers = enriched.answers;
+      if (req.body.regenerate) trip.items = generatePackingList(enriched.answers).map(normalizeItem);
+      trip.weatherHint = enriched.weatherInfo?.summary || buildWeatherHint(enriched.answers);
+      trip.weatherInfo = enriched.weatherInfo;
+    }
 
     await trip.save();
     emitTrip(req, trip.toObject(), 'valigia:trip-updated');

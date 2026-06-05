@@ -6,6 +6,8 @@
   <form [formGroup]="form" (ngSubmit)="save()">
     <div *ngIf="step===0" class="form-grid">
       <label>Nome viaggio<input formControlName="title" placeholder="Weekend in montagna"></label>
+      <label>Città destinazione<input formControlName="destinationCity" placeholder="Es. Londra"></label>
+      <label>Data partenza<input type="date" formControlName="startDate"></label>
       <label>Giorni<input type="number" formControlName="days" min="1"></label>
       <label>Tipo viaggio<select formControlName="tripType"><option value="vacanza">Vacanza</option><option value="lavoro">Lavoro</option><option value="misto">Misto</option></select></label>
     </div>
@@ -44,5 +46,6 @@
 
 <section class="panel" *ngIf="items.length">
   <h2>Anteprima valigia</h2>
+  <p class="small" *ngIf="weatherHint">Meteo: {{ weatherHint }}</p>
   <div class="item" *ngFor="let item of items"><b>{{ item.label }}</b><span>{{ item.qty }} · {{ item.category }}</span></div>
 </section>
