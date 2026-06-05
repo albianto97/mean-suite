@@ -71,6 +71,7 @@ const tournamentSchema = new mongoose.Schema(
 
     matches: { type: [scheduledMatchSchema], default: [] },
     standings: { type: [standingSchema], default: [] },
+    startDate: { type: Date, default: null, index: true },
     winnerPlayer: { type: mongoose.Schema.Types.ObjectId, ref: "PingpongPlayer", default: null },
     winnerPair: { type: mongoose.Schema.Types.ObjectId, ref: "PingpongPair", default: null },
     startedAt: { type: Date, default: null },

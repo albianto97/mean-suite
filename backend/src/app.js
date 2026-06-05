@@ -37,6 +37,7 @@ import assistantRouter from './modules/shared/assistant/assistant.routes.js';
 import friendsRouter from './modules/shared/friends/friends.routes.js';
 import smartDashboardRouter from './modules/shared/dashboard/smart-dashboard.routes.js';
 import calendarRouter from './modules/shared/calendar/calendar.routes.js';
+import trashRouter from './modules/shared/trash/trash.routes.js';
 
 
 
@@ -54,11 +55,12 @@ export function buildApp() {
       .split(",")
       .map((origin) => origin.trim())
       .filter(Boolean);
+  const allowAllCors = allowedOrigins.includes("*") && !env.isProduction;
 
   app.use(
       cors({
         origin(origin, callback) {
-          if (!origin || allowedOrigins.includes(origin)) {
+          if (!origin || allowAllCors || allowedOrigins.includes(origin)) {
             return callback(null, true);
           }
 
@@ -88,6 +90,7 @@ export function buildApp() {
   app.use('/api/friends', friendsRouter);
   app.use('/api/dashboard', smartDashboardRouter);
   app.use('/api/calendar', calendarRouter);
+  app.use('/api/trash', trashRouter);
 
   app.use('/api/frigo/advanced', ...requireProjectAutoRole('frigo'), frigoAdvancedRouter);
   app.use('/api/regali/advanced', ...requireProjectAutoRole('regali'), regaliAdvancedRouter);

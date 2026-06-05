@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
@@ -10,6 +11,6 @@ export class CalendarApiService {
     const params: Record<string, string> = {};
     if (from) params['from'] = from;
     if (to) params['to'] = to;
-    return this.http.get<{ events: CalendarEvent[] }>('/api/calendar/events', { params });
+    return this.http.get<{ events: CalendarEvent[] }>(`${environment.apiBaseUrl}/api/calendar/events`, { params });
   }
 }

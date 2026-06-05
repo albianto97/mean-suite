@@ -5,6 +5,8 @@ import { RegaliEvent } from '../../projects/regali/models/regali-advanced.model.
 import { ValigiaTrip } from '../../projects/valigia/models/valigiaTrip.model.js';
 import { PingpongTournament } from '../../projects/pingpong/models/pingpongTournament.model.js';
 import { SanremoNight } from '../../projects/sanremo/models/sanremo.model.js';
+import { FrigoProductModel } from '../../projects/frigo/models/frigo-product.model.js';
+import { enrichProduct } from '../../projects/frigo/services/frigo.services.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -23,13 +25,18 @@ router.get('/events', async (req, res, next) => {
     const me = oid(req);
     const events = [];
 
+    if (hasProject(req, 'frigo')) {
+      const Product = FrigoProductModel();
+      const rows = (await Product.find({ expiryDate: { $gte: from, $lte: to }, $or: [{ owner: me }, { createdBy: me }, { 'sharedWith.userId': me }] }).lean()).map(enrichProduct);
+      events.push(...rows.map(p => ({ projectKey: 'frigo', title: `${p.name} in scadenza`, date: p.expiryDate, route: '/frigo/dashboard', sourceId: String(p._id), type: 'expiry' })));
+    }
     if (hasProject(req, 'regali')) {
       const rows = await RegaliEvent.find({ date: { $gte: from, $lte: to }, $or: [{ visibility: 'public' }, { owner: me }, { createdBy: me }, { participants: me }, { 'sharedWith.userId': me }] }).lean();
       events.push(...rows.map(e => ({ projectKey: 'regali', title: e.name, date: e.date, route: '/regali/events', sourceId: String(e._id) })));
     }
     if (hasProject(req, 'valigia')) {
       const trips = await ValigiaTrip.find({ $or: [{ userId: me }, { 'sharedWith.userId': me }] }).lean();
-      events.push(...trips.map(t => ({ projectKey: 'valigia', title: t.answers?.title || 'Viaggio', date: t.createdAt, route: '/valigia', sourceId: String(t._id) })));
+      events.push(...trips.map(t => ({ projectKey: 'valigia', title: t.answers?.title || 'Viaggio', date: t.answers?.startDate || t.createdAt, route: '/valigia', sourceId: String(t._id) })));
     }
     if (hasProject(req, 'pingpong')) {
       const tournaments = await PingpongTournament.find({ startDate: { $gte: from, $lte: to } }).lean();

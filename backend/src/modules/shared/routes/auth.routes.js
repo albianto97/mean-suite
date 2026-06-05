@@ -62,7 +62,7 @@ router.post("/login", validateBody(loginSchema), async (req, res, next) => {
     res.cookie("refresh_token", refreshToken, {
       httpOnly: true,
       sameSite: "lax",
-      secure: false,
+      secure: process.env.NODE_ENV === "production",
       path: "/api/auth/refresh",
     });
 
@@ -144,7 +144,7 @@ router.post("/request-password-reset", validateBody(requestResetSchema), async (
 });
 
 router.post("/logout", async (req, res) => {
-  res.clearCookie("refresh_token", { path: "/api/auth/refresh" });
+  res.clearCookie("refresh_token", { path: "/api/auth/refresh", sameSite: "lax", secure: process.env.NODE_ENV === "production" });
   res.json({ ok: true });
 });
 

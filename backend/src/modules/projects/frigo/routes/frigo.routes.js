@@ -7,6 +7,7 @@ import { enrichProduct } from "../services/frigo.services.js";
 import { notifyUser } from "../../../shared/notifications/notifications.service.js";
 import { User } from "../../../shared/models/User.js";
 import { SpeseMovementModel } from "../../spese/models/spese-movement.model.js";
+import { moveToTrash } from "../../../shared/trash/trash.service.js";
 
 const router = express.Router();
 
@@ -195,6 +196,7 @@ router.delete("/products/:id", requireAuth, requireProjectAccess, async (req, re
         const Product = FrigoProductModel();
         const doc = await Product.findOneAndDelete({ _id: req.params.id, ...manageableFilter(req) }).lean();
         if (!doc) return res.status(404).json({ error: "Product not found" });
+        await moveToTrash(req, { projectKey: "frigo", entityType: "product", entityId: doc._id, title: doc.name, snapshot: doc });
 
         emitProduct(req, "frigo:product-deleted", { productId: String(doc._id), product: doc });
         res.json({ ok: true });
@@ -300,9 +302,5 @@ router.delete("/products/:id/share/:userId", requireAuth, requireProjectAccess, 
     }
 });
 
-router.get('/expiry-alerts', requireAuth, requireProjectAccess, async(req,res)=>{res.json({alerts:[], note:'Collega frigo_products filtrando expiryDate entro X giorni e lowStock.'})});
-router.get('/recipes/suggestions', requireAuth, requireProjectAccess, async(req,res)=>{res.json({recipes:[{title:'Pasta svuota frigo', ingredients:['pasta','pomodoro'], score:0.7}], note:'Versione base: match ingredienti presenti con ricette statiche o future API.'})});
-router.post('/consumption/:productId', requireAuth, requireProjectAccess, async(req,res)=>{res.json({ok:true, productId:req.params.productId, note:'Registra consumo e aggiorna quantità prodotto.'})});
-router.get('/smart-shopping-list', requireAuth, requireProjectAccess, async(req,res)=>{res.json({items:[], note:'Genera lista da prodotti sotto minQuantity, scadenze e consumo medio.'})});
 
 export default router;

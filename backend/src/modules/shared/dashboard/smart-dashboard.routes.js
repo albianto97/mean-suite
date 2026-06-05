@@ -6,6 +6,7 @@ import { RegaliEvent, RegaliWishlist } from '../../projects/regali/models/regali
 import { ValigiaTrip } from '../../projects/valigia/models/valigiaTrip.model.js';
 import { SpeseMovementModel } from '../../projects/spese/models/spese-movement.model.js';
 import { SpeseLegendModel } from '../../projects/spese/models/spese-legend.model.js';
+import { PingpongTournament } from '../../projects/pingpong/models/pingpongTournament.model.js';
 import { enrichProduct } from '../../projects/frigo/services/frigo.services.js';
 
 const router = Router();
@@ -37,9 +38,16 @@ router.get('/summary', async (req, res, next) => {
     }
 
     if (hasProject(req, 'valigia')) {
-      const trips = await ValigiaTrip.find({ 'answers.startDate': { $exists: false }, $or: [{ userId: me }, { 'sharedWith.userId': me }] }).sort({ updatedAt: -1 }).limit(4).lean();
-      stats.valigia = { activeTrips: trips.length };
-      for (const t of trips) items.push({ projectKey: 'valigia', type: 'trip', title: t.answers?.title || 'Viaggio', message: `${(t.items || []).filter(i => !i.checked).length} elementi ancora da preparare`, date: t.updatedAt, route: '/valigia', severity: 'info' });
+      const trips = await ValigiaTrip.find({ $or: [{ userId: me }, { 'sharedWith.userId': me }] }).sort({ updatedAt: -1 }).limit(8).lean();
+      const upcomingTrips = trips.filter(t => t.answers?.startDate && new Date(t.answers.startDate) >= now()).slice(0, 6);
+      stats.valigia = { activeTrips: trips.length, upcomingTrips: upcomingTrips.length };
+      for (const t of upcomingTrips) items.push({ projectKey: 'valigia', type: 'trip', title: t.answers?.title || t.answers?.destination || 'Viaggio', message: `${(t.items || []).filter(i => !i.checked).length} elementi ancora da preparare`, date: t.answers?.startDate || t.updatedAt, route: '/valigia', severity: 'info' });
+    }
+
+    if (hasProject(req, 'pingpong')) {
+      const tournaments = await PingpongTournament.find({ startDate: { $gte: now(), $lte: addDays(30) } }).sort({ startDate: 1 }).limit(6).lean();
+      stats.pingpong = { upcomingTournaments: tournaments.length };
+      for (const t of tournaments) items.push({ projectKey: 'pingpong', type: 'pingpong_event', title: t.name, message: 'Torneo o allenamento ping pong in arrivo', date: t.startDate, route: '/pingpong/tournaments', severity: 'info' });
     }
 
     if (hasProject(req, 'spese')) {

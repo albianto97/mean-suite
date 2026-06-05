@@ -128,9 +128,9 @@ router.patch("/:id/review", requireAuth, requireAdmin, async (req, res, next) =>
     if (status === "approved") {
       updatedUser = await User.findByIdAndUpdate(
         request.user,
-        { $addToSet: { allowedProjects: request.projectKey } },
+        { $addToSet: { allowedProjects: request.projectKey }, $set: { [`projectRoles.${request.projectKey}`]: 'editor' } },
         { new: true }
-      ).select("_id email role allowedProjects createdAt");
+      ).select("_id email role allowedProjects projectRoles createdAt");
 
       if (updatedUser) {
         io?.to(`user:${String(updatedUser._id)}`).emit("user:projects-updated", {
@@ -139,6 +139,7 @@ router.patch("/:id/review", requireAuth, requireAdmin, async (req, res, next) =>
             email: updatedUser.email,
             role: updatedUser.role,
             allowedProjects: updatedUser.allowedProjects,
+            projectRoles: updatedUser.projectRoles || {},
           },
           addedProjects: [request.projectKey],
           removedProjects: [],

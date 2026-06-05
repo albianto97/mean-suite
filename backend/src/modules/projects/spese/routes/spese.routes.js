@@ -8,6 +8,7 @@ import analysisRoutes from "./spese-analysis.routes.js";
 import budgetRoutes from "./spese-budget.routes.js";
 import recurringRoutes from "./spese-recurring.routes.js";
 import { notifyUser } from "../../../shared/notifications/notifications.service.js";
+import { moveToTrash } from "../../../shared/trash/trash.service.js";
 
 import {
   PRIORITIES,
@@ -145,7 +146,9 @@ router.delete("/movements/:id", async (req, res, next) => {
     const existing = await Movement.findOne({ _id: req.params.id, userId: req.user.sub });
     if (!existing) return res.status(404).json({ error: "Movement not found" });
     if (!canEditMovement(existing.date)) return res.status(403).json({ error: "Movement can be deleted only within 10 days" });
+    const snapshot = existing.toObject();
     await existing.deleteOne();
+    await moveToTrash(req, { projectKey: "spese", entityType: "movement", entityId: snapshot._id, title: snapshot.description, snapshot });
     req.app.get("io")?.to(`user:${req.user.sub}`).emit("spese:movement-deleted", { movementId: req.params.id });
     res.json({ ok: true });
   } catch (e) {
@@ -195,6 +198,7 @@ router.delete("/legends/:id", requireProjectAdmin, async (req, res, next) => {
     const Legend = SpeseLegendModel();
     const legend = await Legend.findByIdAndDelete(req.params.id).lean();
     if (!legend) return res.status(404).json({ error: "Legend not found" });
+    await moveToTrash(req, { projectKey: "spese", entityType: "legend", entityId: legend._id, title: legend.description, snapshot: legend });
     req.app.get("io")?.to("project:spese").emit("spese:legend-deleted", { legendId: req.params.id });
     res.json({ ok: true });
   } catch (e) {

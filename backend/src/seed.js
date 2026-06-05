@@ -10,7 +10,7 @@ async function seed() {
   await connectDb();
 
   const email = process.env.SEED_ADMIN_EMAIL || "admin@admin.it";
-  const password = process.env.SEED_ADMIN_PASSWORD || "12345";
+  const password = process.env.SEED_ADMIN_PASSWORD || "ChangeMe123!";
   const projects = parseCsv(process.env.SEED_ADMIN_PROJECTS);
 
   const existing = await User.findOne({ email });

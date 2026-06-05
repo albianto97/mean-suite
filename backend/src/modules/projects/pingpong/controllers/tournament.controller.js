@@ -70,6 +70,7 @@ export async function createTournament(req, res, next) {
         tournamentKFactor: Number(rules.tournamentKFactor || 40),
         thirdPlaceFinal: Boolean(rules.thirdPlaceFinal || false),
       },
+      startDate: startDate ? new Date(startDate) : null,
       matches,
       standings: createStandings(participants),
       createdBy: req.user.sub,
@@ -102,6 +103,7 @@ export async function regenerateSchedule(req, res, next) {
     tournament.matches = tournament.format === "round_robin"
       ? generateRoundRobinMatches(tournament.participants, startDate)
       : generateSingleEliminationBracket(tournament.participants, startDate);
+    tournament.startDate = startDate ? new Date(startDate) : tournament.startDate;
     tournament.status = "scheduled";
     await tournament.save();
     res.json({ tournament });

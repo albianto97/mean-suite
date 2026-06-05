@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 
@@ -14,5 +15,5 @@ export type SmartDashboardItem = {
 @Injectable({ providedIn: 'root' })
 export class SmartDashboardService {
   private http = inject(HttpClient);
-  summary() { return this.http.get<{ stats: Record<string, any>; items: SmartDashboardItem[] }>('/api/dashboard/summary'); }
+  summary() { return this.http.get<{ stats: Record<string, any>; items: SmartDashboardItem[] }>(`${environment.apiBaseUrl}/api/dashboard/summary`); }
 }

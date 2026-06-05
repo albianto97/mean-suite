@@ -6,6 +6,7 @@ import { RegaliEvent, RegaliPurchase, RegaliWishlist } from '../models/regali-ad
 import { logActivity } from '../../../shared/activity/activity-log.service.js';
 import { SpeseMovementModel } from '../../spese/models/spese-movement.model.js';
 import { notifyUser } from '../../../shared/notifications/notifications.service.js';
+import { moveToTrash } from '../../../shared/trash/trash.service.js';
 
 const router = Router();
 
@@ -106,6 +107,7 @@ router.delete('/events/:id', async (req, res, next) => {
   try {
     const event = await RegaliEvent.findOneAndDelete({ _id: req.params.id, ...ownerOnly(req) }).lean();
     if (!event) return res.status(404).json({ error: 'Evento non trovato' });
+    await moveToTrash(req, { projectKey: 'regali', entityType: 'event', entityId: event._id, title: event.name, snapshot: event });
     emitRegali(req, 'regali:event-deleted', { eventId: String(event._id) });
     res.json({ ok: true });
   } catch (e) { next(e); }
@@ -143,6 +145,7 @@ router.delete('/wishlists/:id', async (req, res, next) => {
   try {
     const wishlist = await RegaliWishlist.findOneAndDelete({ _id: req.params.id, ...ownerOnly(req) }).lean();
     if (!wishlist) return res.status(404).json({ error: 'Lista non trovata' });
+    await moveToTrash(req, { projectKey: 'regali', entityType: 'wishlist', entityId: wishlist._id, title: wishlist.title, snapshot: wishlist });
     emitRegali(req, 'regali:wishlist-deleted', { wishlistId: String(wishlist._id) });
     res.json({ ok: true });
   } catch (e) { next(e); }
