@@ -561,3 +561,18 @@
 :host-context([data-theme='dark']) .eyebrow{
   color:var(--project-accent,var(--accent)) !important;
 }
+
+/* Statistiche admin leggibili su sfondo blu */
+.stat-card{
+    background:#ffffff !important;
+    color:#0f172a !important;
+    border-color:rgba(15,23,42,.16) !important;
+}
+.stat-card .stat-label,
+.stat-card strong{
+    color:#0f172a !important;
+}
+:host-context([data-theme='dark']) .stat-card{
+    background:#f8fafc !important;
+    color:#0f172a !important;
+}

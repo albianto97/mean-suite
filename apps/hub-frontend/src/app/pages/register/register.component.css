@@ -122,3 +122,8 @@ input{
 :host-context([data-theme='light']) a{color:#101827 !important;}
 :host-context([data-theme='dark']) input{background:rgba(8,19,41,.78) !important;color:#ffffff !important;border-color:rgba(255,255,255,.32) !important;}
 :host-context([data-theme='light']) input{background:#ffffff !important;color:#101827 !important;border-color:rgba(15,23,42,.22) !important;}
+
+
+/* Register allineato alla pagina login */
+:host{display:block;min-height:calc(100vh - 96px);padding:32px 16px;box-sizing:border-box;}
+.form{width:min(420px,100%);margin:0 auto;}

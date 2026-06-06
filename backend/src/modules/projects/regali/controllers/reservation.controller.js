@@ -20,6 +20,7 @@ export async function getMyReservations(req, res, next) {
 
 export async function addProduct(req, res, next) {
     try {
+        if (req.user?.role === 'admin') return res.status(403).json({ error: "L'admin vede e gestisce i regali, ma non può prenotare" });
         const userId = req.user.sub;
         const productId =
             req.params.productId || req.params.id || req.body.productId;
@@ -83,6 +84,7 @@ export async function addProduct(req, res, next) {
 
 export async function removeProduct(req, res, next) {
     try {
+        if (req.user?.role === 'admin') return res.status(403).json({ error: "L'admin non può modificare prenotazioni come acquirente" });
         const userId = req.user.sub;
         const { productId } = req.params;
 
@@ -137,6 +139,7 @@ export async function removeProduct(req, res, next) {
 
 export async function clearReservations(req, res, next) {
     try {
+        if (req.user?.role === 'admin') return res.status(403).json({ error: "L'admin non può modificare prenotazioni come acquirente" });
         const userId = req.user.sub;
 
         const reservation = await RegaliReservation.findOne({ userId });
@@ -164,6 +167,7 @@ export async function clearReservations(req, res, next) {
 }
 export async function markPurchased(req, res, next) {
     try {
+        if (req.user?.role === 'admin') return res.status(403).json({ error: "L'admin non può acquistare regali come utente" });
         const userId = req.user.sub;
         const { productId } = req.params;
         const amount = Number(req.body.amount || 0);
@@ -184,7 +188,7 @@ export async function markPurchased(req, res, next) {
         const product = await RegaliProduct.findById(productId).lean();
         if (!product) return res.status(404).json({ error: "Prodotto non trovato" });
 
-        const hasSpese = req.user?.role === "admin" || (req.user?.allowedProjects || []).includes("spese");
+        const hasSpese = (req.user?.allowedProjects || []).includes("spese");
         if (!hasSpese) return res.status(403).json({ error: "Non hai accesso al progetto spese" });
 
         let movementId = item.purchaseMovementId;

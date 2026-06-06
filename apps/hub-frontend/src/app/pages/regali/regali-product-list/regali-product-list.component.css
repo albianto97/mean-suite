@@ -587,3 +587,20 @@
 :host-context([data-theme='dark']) span,
 :host-context([data-theme='dark']) .product-card__description,
 :host-context([data-theme='dark']) .availability-caption{color:#c9d6f2 !important;}
+
+/* Numeri stock/prenotati/disponibili sempre leggibili anche su sfondo blu */
+.metric-box,
+.metric-box--highlight{
+    background:#ffffff !important;
+    color:#0f172a !important;
+    border-color:rgba(15,23,42,.16) !important;
+}
+.metric-box .metric-label,
+.metric-box strong{
+    color:#0f172a !important;
+}
+:host-context([data-theme='dark']) .metric-box,
+:host-context([data-theme='dark']) .metric-box--highlight{
+    background:#f8fafc !important;
+    color:#0f172a !important;
+}

@@ -28,7 +28,7 @@
             </details>
 
             <a class="btn" routerLink="/notifiche" *ngIf="!project">Notifiche</a>
-            <button class="btn" type="button" (click)="toggleTheme()">{{ theme() === 'dark' ? 'Chiaro' : 'Scuro' }}</button>
+            <button class="btn" type="button" *ngIf="!project" (click)="toggleTheme()">{{ theme() === 'dark' ? 'Chiaro' : 'Scuro' }}</button>
 
             <a class="btn" routerLink="/admin/users" *ngIf="showAdminLink && isAdmin()">Admin utenti</a>
             <button class="btn danger" (click)="logout()" *ngIf="loggedIn()">Logout</button>

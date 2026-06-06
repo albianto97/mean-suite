@@ -26,7 +26,6 @@ export class SpeseLayoutComponent implements OnInit, OnDestroy {
     { label: 'Budget', route: '/spese/budget' },
     { label: 'Ricorrenti', route: '/spese/ricorrenti' },
     { label: 'Legenda', route: '/spese/legenda' },
-    { label: 'Import', route: '/spese/import' },
     { label: 'Impostazioni', route: '/spese/settings' },
   ];
 

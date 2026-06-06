@@ -30,8 +30,19 @@ const wishlistItemSchema = new mongoose.Schema(
     url: { type: String, default: '' },
     imageUrl: { type: String, default: '' },
     price: { type: Number, default: 0 },
+    quantity: { type: Number, min: 1, default: 1 },
     status: { type: String, enum: ['wanted', 'reserved', 'received', 'archived'], default: 'wanted' },
     reservedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    reservations: {
+      type: [{
+        userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+        quantity: { type: Number, min: 1, required: true },
+        status: { type: String, enum: ['reserved', 'bought'], default: 'reserved' },
+        createdAt: { type: Date, default: Date.now },
+        boughtAt: { type: Date, default: null },
+      }],
+      default: [],
+    },
     notes: { type: String, default: '' },
   },
   { _id: true }
@@ -56,6 +67,8 @@ const regaliPurchaseSchema = new mongoose.Schema({
   userId: mongoose.Schema.Types.ObjectId,
   owner: mongoose.Schema.Types.ObjectId,
   status: { type: String, enum: ['planned', 'bought', 'shipped', 'delivered'], default: 'planned' },
+  quantity: { type: Number, min: 1, default: 1 },
+  amount: { type: Number, default: 0 },
   tracking: String,
   notes: String
 }, { timestamps: true, collection: 'regali_purchases' });

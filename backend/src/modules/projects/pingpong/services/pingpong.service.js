@@ -32,6 +32,9 @@ export function validateSets(sets, pointsToWin = 11, bestOf = 3) {
 }
 
 export async function ensurePlayerForUser(user) {
+  if (user?.role === 'admin') {
+    throw Object.assign(new Error('Gli admin gestiscono Ping Pong ma non sono giocatori.'), { status: 403 });
+  }
   const username = user.email.split("@")[0];
   return PingpongPlayer.findOneAndUpdate({ userId: user.sub }, { $setOnInsert: { userId: user.sub, username } }, { new: true, upsert: true });
 }

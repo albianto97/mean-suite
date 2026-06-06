@@ -28,8 +28,8 @@ router.post('/', async (req, res) => {
   ];
 
   if (allowed(req, 'spese')) {
-    const movements = await safe(() => SpeseMovement.find({ date: { $gte: startOfMonth() } }).lean(), []);
-    const budgets = await safe(() => SpeseBudget.find({}).lean(), []);
+    const movements = await safe(() => SpeseMovement.find({ userId: req.user.sub, date: { $gte: startOfMonth() } }).lean(), []);
+    const budgets = await safe(() => SpeseBudget.find({ userId: req.user.sub }).lean(), []);
     const expenseTotal = movements.filter(m => m.type !== 'income').reduce((sum, m) => sum + Number(m.amount || 0), 0);
     const incomeTotal = movements.filter(m => m.type === 'income').reduce((sum, m) => sum + Number(m.amount || 0), 0);
     cards.push({ title: 'Spese mese', value: `${expenseTotal.toFixed(2)}€`, hint: `${movements.length} movimenti mensili`, route: '/spese/dashboard' });
@@ -41,7 +41,7 @@ router.post('/', async (req, res) => {
 
   if (allowed(req, 'frigo')) {
     const Product = FrigoProductModel();
-    const products = await safe(() => Product.find({}).lean(), []);
+    const products = await safe(() => Product.find({ $or: [{ owner: req.user.sub }, { createdBy: req.user.sub }, { userId: req.user.sub }, { 'sharedWith.userId': req.user.sub }] }).lean(), []);
     const expiring = products.filter(p => p.expiryDate && new Date(p.expiryDate) <= inDays(7));
     cards.push({ title: 'Prodotti frigo', value: products.length, hint: 'Inventario attuale', route: '/frigo/dashboard' });
     cards.push({ title: 'In scadenza', value: expiring.length, hint: 'Entro 7 giorni', route: '/frigo/smart' });
@@ -53,7 +53,7 @@ router.post('/', async (req, res) => {
   if (allowed(req, 'regali')) {
     const [events, lists] = await Promise.all([
       safe(() => RegaliEvent.find({ $or: [{ userId: req.user.sub }, { visibility: 'shared' }, { participants: req.user.sub }] }).lean(), []),
-      safe(() => RegaliWishlist.find({ $or: [{ userId: req.user.sub }, { sharedWith: req.user.sub }] }).lean(), [])
+      safe(() => RegaliWishlist.find({ $or: [{ visibility: 'public' }, { userId: req.user.sub }, { owner: req.user.sub }, { createdBy: req.user.sub }, { 'sharedWith.userId': req.user.sub }] }).lean(), [])
     ]);
     const upcoming = events.filter(e => e.date && new Date(e.date) <= inDays(30));
     cards.push({ title: 'Eventi regali', value: events.length, hint: `${upcoming.length} entro 30 giorni`, route: '/regali/events' });
@@ -64,7 +64,7 @@ router.post('/', async (req, res) => {
   }
 
   if (allowed(req, 'valigia')) {
-    const trips = await safe(() => ValigiaTrip.find({ userId: req.user.sub }).lean(), []);
+    const trips = await safe(() => ValigiaTrip.find({ $or: [{ userId: req.user.sub }, { owner: req.user.sub }, { createdBy: req.user.sub }, { 'sharedWith.userId': req.user.sub }] }).lean(), []);
     const upcoming = trips.filter(t => t.startDate && new Date(t.startDate) <= inDays(30));
     cards.push({ title: 'Viaggi', value: trips.length, hint: `${upcoming.length} vicini`, route: '/valigia' });
     if (question.includes('viagg') || question.includes('valigia') || question.includes('partenza')) {

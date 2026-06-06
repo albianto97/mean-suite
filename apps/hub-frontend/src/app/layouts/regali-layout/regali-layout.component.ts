@@ -26,7 +26,6 @@ export class RegaliLayoutComponent implements OnInit, OnDestroy {
       { label: 'Prodotti', route: '/regali/prodotti' },
       { label: 'Prenotazioni', route: '/regali/prenotazioni' },
       { label: 'Eventi', route: '/regali/events' },
-      { label: 'Import', route: '/regali/import' },
       { label: 'Impostazioni', route: '/regali/settings' },
     ];
 
