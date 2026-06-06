@@ -6,7 +6,7 @@ import { ActivityLog } from '../activity/activity-log.model.js';
 import { Notification } from '../notifications/notification.model.js';
 import { FrigoProductModel } from '../../projects/frigo/models/frigo-product.model.js';
 import { SpeseMovementModel } from '../../projects/spese/models/spese-movement.model.js';
-import { RegaliEvent, RegaliWishlist } from '../../projects/regali/models/regali-advanced.model.js';
+import { RegaliEvent, RegaliGiftProduct, RegaliGiftReservation } from '../../projects/regali/models/regali-advanced.model.js';
 import { PingpongMatch } from '../../projects/pingpong/models/pingpongMatch.model.js';
 import { ValigiaTrip } from '../../projects/valigia/models/valigiaTrip.model.js';
 
@@ -32,7 +32,8 @@ router.get('/overview', async (_req, res, next) => {
       safeCount('spese', () => SpeseMovementModel().countDocuments({})),
       safeCount('frigo', () => FrigoProductModel().countDocuments({})),
       safeCount('regali_eventi', () => RegaliEvent.countDocuments({})),
-      safeCount('regali_wishlist', () => RegaliWishlist.countDocuments({})),
+      safeCount('regali_prodotti', () => RegaliGiftProduct.countDocuments({})),
+      safeCount('regali_prenotazioni', () => RegaliGiftReservation.countDocuments({})),
       safeCount('pingpong_match', () => PingpongMatch.countDocuments({})),
       safeCount('valigia_viaggi', () => ValigiaTrip.countDocuments({})),
     ]);

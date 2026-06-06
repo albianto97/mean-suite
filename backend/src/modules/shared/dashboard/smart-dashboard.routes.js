@@ -2,7 +2,7 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import { requireAuth } from '../../../middleware/auth.js';
 import { FrigoProductModel } from '../../projects/frigo/models/frigo-product.model.js';
-import { RegaliEvent, RegaliWishlist } from '../../projects/regali/models/regali-advanced.model.js';
+import { RegaliEvent } from '../../projects/regali/models/regali-advanced.model.js';
 import { ValigiaTrip } from '../../projects/valigia/models/valigiaTrip.model.js';
 import { SpeseMovementModel } from '../../projects/spese/models/spese-movement.model.js';
 import { SpeseLegendModel } from '../../projects/spese/models/spese-legend.model.js';
@@ -32,9 +32,9 @@ router.get('/summary', async (req, res, next) => {
     }
 
     if (hasProject(req, 'regali')) {
-      const events = await RegaliEvent.find({ date: { $gte: now(), $lte: addDays(30) }, $or: [{ visibility: 'public' }, { owner: me }, { createdBy: me }, { participants: me }, { 'sharedWith.userId': me }] }).sort({ date: 1 }).limit(8).lean();
+      const events = await RegaliEvent.find({ date: { $gte: now(), $lte: addDays(30) } }).sort({ date: 1 }).limit(8).lean();
       stats.regali = { upcomingEvents: events.length };
-      for (const e of events) items.push({ projectKey: 'regali', type: 'gift_event', title: e.name, message: 'Evento regalo in arrivo', date: e.date, route: '/regali/events', severity: 'info' });
+      for (const e of events) items.push({ projectKey: 'regali', type: 'gift_event', title: e.name, message: 'Evento regalo in arrivo', date: e.date, route: '/regali/liste', severity: 'info' });
     }
 
     if (hasProject(req, 'valigia')) {

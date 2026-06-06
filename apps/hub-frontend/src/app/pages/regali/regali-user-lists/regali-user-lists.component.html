@@ -1,107 +1,126 @@
-  <section class="gift-lists-page">
-    <header class="hero-card">
-      <div>
-        <p class="eyebrow">Regali personali</p>
-        <h1>{{ selectedUser()?.isMe ? 'La tua lista' : 'La lista di ' + shortName(selectedUser()?.email) }}</h1>
-        <p>Ogni utente ha la propria schermata. Puoi vedere le liste condivise dagli altri e gestire le tue.</p>
+<section class="gift-page">
+  <header class="hero">
+    <div>
+      <span class="eyebrow">Regali</span>
+      <h1>Prodotti desiderati, eventi e prenotazioni</h1>
+      <p>Ogni utente inserisce i propri prodotti desiderati. Gli altri utenti li vedono e possono prenotare una quantità, senza rivelare nulla al proprietario.</p>
+    </div>
+    <button class="ghost" type="button" (click)="selectMe()" *ngIf="me()">La mia area</button>
+  </header>
+
+  <nav class="user-strip">
+    <button type="button" *ngFor="let user of users()" [class.active]="selectedUserId() === user._id" (click)="selectUser(user)">
+      <strong>{{ shortName(user.email) }}</strong>
+      <small>{{ user.isMe ? 'io' : user.role }}</small>
+    </button>
+  </nav>
+
+  <section class="forms-grid" *ngIf="isSelectedMe() && !isAdmin()">
+    <form class="panel form-panel" (ngSubmit)="createProduct()">
+      <h2>Aggiungi prodotto desiderato</h2>
+      <input name="name" [(ngModel)]="draftProduct.name" placeholder="Nome prodotto, es. gioco lego" required>
+      <input name="url" [(ngModel)]="draftProduct.url" placeholder="Link prodotto opzionale">
+      <div class="inline-fields">
+        <input name="quantity" type="number" min="1" [(ngModel)]="draftProduct.quantity" placeholder="Quantità">
+        <input name="price" type="number" min="0" step="0.01" [(ngModel)]="draftProduct.price" placeholder="Prezzo indicativo">
       </div>
-      <button class="primary" type="button" (click)="selectMe()">La tua lista</button>
-    </header>
+      <textarea name="description" [(ngModel)]="draftProduct.description" placeholder="Descrizione / note prodotto"></textarea>
+      <button class="primary" type="submit" [disabled]="!draftProduct.name">Aggiungi prodotto</button>
+    </form>
 
-    <nav class="user-tabs" aria-label="Liste utenti">
-      <button *ngFor="let u of users()" type="button" [class.active]="u._id === selectedUserId()" (click)="selectUser(u)">
-        {{ u.isMe ? 'La tua lista' : 'La lista di ' + shortName(u.email) }}
-      </button>
-    </nav>
+    <form class="panel form-panel" (ngSubmit)="createEvent()">
+      <h2>Crea evento</h2>
+      <input name="eventName" [(ngModel)]="draftEvent.name" placeholder="Nome evento, es. compleanno" required>
+      <input name="eventDate" type="date" [(ngModel)]="draftEvent.date" required>
+      <textarea name="eventNotes" [(ngModel)]="draftEvent.notes" placeholder="Note evento"></textarea>
+      <button class="primary" type="submit" [disabled]="!draftEvent.name || !draftEvent.date">Crea evento</button>
+      <small>Dopo 1 giorno dalla scadenza, l'evento resta visibile solo a chi lo ha creato.</small>
+    </form>
+  </section>
 
-    <div class="grid two">
-      <article class="panel" *ngIf="selectedUser()?.isMe">
-        <h2>Nuovo evento</h2>
-        <label>Nome<input [(ngModel)]="draftEvent.name" placeholder="Compleanno, Natale, Laurea"></label>
-        <label>Data<input type="date" [(ngModel)]="draftEvent.date"></label>
-        <label>Budget<input type="number" [(ngModel)]="draftEvent.budget"></label>
-        <label>Visibilità<select [(ngModel)]="draftEvent.visibility"><option value="public">Pubblica nel progetto</option><option value="private">Privata</option><option value="shared">Condivisa</option></select></label>
-        <label>Note<textarea [(ngModel)]="draftEvent.notes"></textarea></label>
-        <button class="primary" type="button" [disabled]="!draftEvent.name || !draftEvent.date" (click)="createEvent()">Salva evento</button>
-      </article>
+  <section class="content-grid">
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Eventi di {{ shortName(selectedUser()?.email) }}</h2>
+          <p>Gli eventi degli altri servono da promemoria per acquistare i regali.</p>
+        </div>
+      </div>
+      <div class="empty" *ngIf="!events().length">Nessun evento visibile.</div>
+      <div class="event-list">
+        <div class="event-card" *ngFor="let event of events()">
+          <div>
+            <strong>{{ event.name }}</strong>
+            <small>{{ event.date | date:'dd/MM/yyyy' }}</small>
+            <p *ngIf="event.notes">{{ event.notes }}</p>
+          </div>
+          <button class="danger small-btn" type="button" *ngIf="canEditEvent(event)" (click)="deleteEvent(event)">Elimina</button>
+        </div>
+      </div>
+    </article>
 
-      <article class="panel" *ngIf="selectedUser()?.isMe">
-        <h2>Nuova lista</h2>
-        <label>Titolo<input [(ngModel)]="draftWishlist.title" placeholder="Lista Natale"></label>
-        <label>Visibilità<select [(ngModel)]="draftWishlist.visibility"><option value="public">Pubblica nel progetto</option><option value="private">Privata</option><option value="shared">Condivisa</option></select></label>
-        <button class="primary" type="button" [disabled]="!draftWishlist.title" (click)="createWishlist()">Salva lista</button>
-      </article>
-    </div>
+    <article class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Prodotti di {{ shortName(selectedUser()?.email) }}</h2>
+          <p *ngIf="isSelectedMe()">Tu vedi sempre la quantità originale: nessuna informazione sulle prenotazioni degli altri.</p>
+          <p *ngIf="!isSelectedMe() && !isAdmin()">Puoi prenotare una quantità disponibile. Vedrai solo la tua prenotazione.</p>
+          <p *ngIf="isAdmin()">Admin: supervisione completa, senza prenotazioni.</p>
+        </div>
+      </div>
 
-    <div class="summary-grid">
-      <article><strong>{{ events().length }}</strong><span>eventi visibili</span></article>
-      <article><strong>{{ wishlists().length }}</strong><span>liste visibili</span></article>
-      <article><strong>{{ sharedCount() }}</strong><span>elementi condivisi</span></article>
-    </div>
+      <div class="empty" *ngIf="!products().length">Nessun prodotto inserito.</div>
+      <div class="product-grid">
+        <article class="product-card" *ngFor="let product of products()">
+          <div class="product-main">
+            <h3>{{ product.name }}</h3>
+            <p *ngIf="product.description">{{ product.description }}</p>
+            <a *ngIf="product.url" [href]="product.url" target="_blank" rel="noopener">Apri link</a>
+          </div>
 
-    <div class="grid two">
-      <article class="panel">
-        <h2>Eventi</h2>
-        <div class="empty" *ngIf="!events().length">Nessun evento visibile per questo utente.</div>
-        <ul class="list">
-          <li *ngFor="let event of events()">
-            <div><strong>{{ event.name }}</strong><small>{{ event.date | date:'dd/MM/yyyy' }} · {{ event.budget || 0 | currency:'EUR' }}</small><p>{{ event.notes }}</p></div>
-            <span class="visibility">{{ event.visibility || 'private' }}</span>
-          </li>
-        </ul>
-      </article>
+          <div class="badge-row">
+            <span class="badge stock">Quantità {{ product.quantity || 1 }}</span>
+            <span class="badge available" *ngIf="!canEditProduct(product)">Disponibili {{ product.availableQuantity ?? product.quantity ?? 1 }}</span>
+            <span class="badge mine" *ngIf="product.myReservedQuantity">Mie {{ product.myReservedQuantity }}</span>
+            <span class="badge reserved" *ngIf="isAdmin()">Prenotate {{ product.reservedQuantity || 0 }}</span>
+          </div>
 
-      <article class="panel">
-        <h2>Wishlist</h2>
-        <div class="empty" *ngIf="!wishlists().length">Nessuna lista visibile per questo utente.</div>
-        <ul class="list">
-          <li *ngFor="let wishlist of wishlists()" class="wishlist-row">
-            <div class="wishlist-main">
-              <div><strong>{{ wishlist.title }}</strong><small>{{ wishlist.items?.length || 0 }} idee</small></div>
-              <div class="gift-items" *ngIf="wishlist.items?.length">
-                <article class="gift-item" *ngFor="let item of wishlist.items">
-                  <div>
-                    <strong>{{ item.name }}</strong>
-                    <small *ngIf="item.price">{{ item.price | currency:'EUR' }}</small>
-                    <div class="qty-badges">
-                      <span>{{ stockLabel(item) }}</span>
-                      <span *ngIf="!canEdit(wishlist)">{{ reservedLabel(item) }}</span>
-                      <span>{{ availableLabel(item) }}</span>
-                    </div>
-                    <p *ngIf="item.description">{{ item.description }}</p>
-                    <a *ngIf="item.url" [href]="item.url" target="_blank" rel="noopener">Apri link</a>
-                  </div>
-                  <div class="gift-actions" *ngIf="canEdit(wishlist); else reservationActions">
-                    <button class="danger small-btn" type="button" (click)="deleteItem(wishlist, item)">Rimuovi</button>
-                  </div>
-                  <ng-template #reservationActions>
-                    <div class="gift-actions">
-                      <ng-container *ngIf="!isAdmin(); else adminGiftNotice">
-                        <label class="qty-picker" *ngIf="maxForReservation(item) > 0">Qtà
-                          <input type="number" min="1" [max]="maxForReservation(item)" [ngModel]="reservationQuantities[reserveKey(item)] || 1" (ngModelChange)="setReserveQty(item, $event)" [ngModelOptions]="{standalone:true}">
-                        </label>
-                        <button *ngIf="maxForReservation(item) > 0" class="primary small-btn" type="button" (click)="reserveItem(wishlist, item)">Segna prenotazione</button>
-                        <button *ngIf="maxForReservation(item) > 0" class="buy small-btn" type="button" (click)="buyItem(wishlist, item)">Segna acquisto</button>
-                        <button *ngIf="isReservedByMe(item)" class="ghost danger-text small-btn" type="button" (click)="unreserveItem(wishlist, item)">Rimuovi prenotazione</button>
-                        <span *ngIf="isReserved(item) && !isReservedByMe(item)" class="reserved-badge">Disponibilità esaurita</span>
-                      </ng-container>
-                      <ng-template #adminGiftNotice><span class="reserved-badge">Admin: sola gestione</span></ng-template>
-                    </div>
-                  </ng-template>
-                </article>
-              </div>
-              <form class="add-gift-form" *ngIf="canEdit(wishlist)" (ngSubmit)="addItem(wishlist)">
-                <input name="giftName{{wishlist._id}}" [(ngModel)]="draftFor(wishlist).name" placeholder="Nome regalo desiderato" required>
-                <input name="giftUrl{{wishlist._id}}" [(ngModel)]="draftFor(wishlist).url" placeholder="Link prodotto opzionale">
-                <input name="giftPrice{{wishlist._id}}" type="number" [(ngModel)]="draftFor(wishlist).price" placeholder="Prezzo">
-                <input name="giftQty{{wishlist._id}}" type="number" min="1" [(ngModel)]="draftFor(wishlist).quantity" placeholder="Quantità">
-                <textarea name="giftDescription{{wishlist._id}}" [(ngModel)]="draftFor(wishlist).description" placeholder="Descrizione / note"></textarea>
-                <button class="primary" type="submit" [disabled]="!draftFor(wishlist).name">Aggiungi regalo</button>
-              </form>
+          <small *ngIf="product.price">Prezzo indicativo: {{ product.price | currency:'EUR' }}</small>
+
+          <div class="actions" *ngIf="canEditProduct(product); else reserveTpl">
+            <button class="danger small-btn" type="button" (click)="deleteProduct(product)">Elimina prodotto</button>
+          </div>
+
+          <ng-template #reserveTpl>
+            <div class="actions" *ngIf="!isAdmin(); else adminNotice">
+              <label class="qty-picker" *ngIf="maxForReservation(product) > 0">Qtà
+                <input type="number" min="1" [max]="maxForReservation(product)" [ngModel]="reserveQty(product)" (ngModelChange)="setReserveQty(product, $event)" [ngModelOptions]="{standalone: true}">
+              </label>
+              <button class="primary small-btn" type="button" *ngIf="canReserve(product)" (click)="reserveProduct(product)">Prenota</button>
+              <button class="buy small-btn" type="button" *ngIf="canReserve(product)" (click)="buyProduct(product)">Segna acquisto</button>
+              <button class="ghost danger-text small-btn" type="button" *ngIf="product.isReservedByMe" (click)="unreserveProduct(product)">Rimuovi</button>
+              <span class="reserved-note" *ngIf="maxForReservation(product) <= 0 && !product.isReservedByMe">Disponibilità esaurita</span>
             </div>
-            <span class="visibility">{{ wishlist.visibility || 'private' }}</span>
-          </li>
-        </ul>
-      </article>
+            <ng-template #adminNotice><span class="reserved-note">Solo supervisione</span></ng-template>
+          </ng-template>
+        </article>
+      </div>
+    </article>
+  </section>
+
+  <section class="panel reservations-panel">
+    <h2>{{ isAdmin() ? 'Tutte le prenotazioni' : 'Le mie prenotazioni' }}</h2>
+    <div class="empty" *ngIf="!reservations().length">Nessuna prenotazione.</div>
+    <div class="reservation-list">
+      <div class="reservation-row" *ngFor="let reservation of reservations()">
+        <div>
+          <strong>{{ reservation.product?.name || 'Prodotto eliminato' }}</strong>
+          <small>Da lista di {{ ownerName(reservation.productOwner) }}</small>
+        </div>
+        <span class="badge mine">Qtà {{ reservation.quantity }}</span>
+        <span class="badge bought" *ngIf="reservation.status === 'bought'">Acquistato</span>
+        <span class="badge reserved" *ngIf="reservation.status !== 'bought'">Prenotato</span>
+      </div>
     </div>
   </section>
+</section>

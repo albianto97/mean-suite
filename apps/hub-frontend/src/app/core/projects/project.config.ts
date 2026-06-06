@@ -20,7 +20,7 @@ export const PROJECTS: ProjectConfig[] = [
     key: 'regali',
     label: 'Sito regali',
     route: '/regali',
-    dashboardRoute: '/regali/prodotti',
+    dashboardRoute: '/regali/liste',
     theme: 'pink',
   },
   {

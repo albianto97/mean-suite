@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import { requireAuth } from '../../../middleware/auth.js';
-import { RegaliProduct } from '../../projects/regali/models/regaliProduct.model.js';
-import { RegaliEvent, RegaliWishlist } from '../../projects/regali/models/regali-advanced.model.js';
+import { RegaliEvent, RegaliGiftProduct } from '../../projects/regali/models/regali-advanced.model.js';
 import { FrigoProductModel } from '../../projects/frigo/models/frigo-product.model.js';
 import { PingpongPlayer } from '../../projects/pingpong/models/pingpongPlayer.model.js';
 import { PingpongMatch } from '../../projects/pingpong/models/pingpongMatch.model.js';
@@ -24,14 +23,13 @@ router.get('/', async (req, res, next) => {
     const results = [];
 
     if (allowed(req, 'regali')) {
-      const [products, events, wishlists] = await Promise.all([
-        RegaliProduct.find({ $or: [{ name: r }, { description: r }] }).limit(8).lean(),
-        RegaliEvent.find({ $and: [{ $or: [{ name: r }, { notes: r }] }, { $or: [{ userId: req.user.sub }, { visibility: 'shared' }, { participants: req.user.sub }] }] }).limit(8).lean(),
-        RegaliWishlist.find({ $or: [{ userId: req.user.sub }, { sharedWith: req.user.sub }], title: r }).limit(8).lean(),
+      const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000);
+      const [products, events] = await Promise.all([
+        RegaliGiftProduct.find({ $or: [{ name: r }, { description: r }, { notes: r }] }).limit(8).lean(),
+        RegaliEvent.find({ $and: [{ $or: [{ name: r }, { notes: r }] }, { $or: [{ owner: req.user.sub }, { createdBy: req.user.sub }, { date: { $gte: cutoff } }] }] }).limit(8).lean(),
       ]);
-      products.forEach(x => results.push({ projectKey: 'regali', type: 'prodotto', title: x.name, subtitle: x.description, route: '/regali/prodotti' }));
-      events.forEach(x => results.push({ projectKey: 'regali', type: 'evento', title: x.name, subtitle: x.notes, route: '/regali/events' }));
-      wishlists.forEach(x => results.push({ projectKey: 'regali', type: 'wishlist', title: x.title, subtitle: 'Lista regali', route: '/regali/liste' }));
+      products.forEach(x => results.push({ projectKey: 'regali', type: 'prodotto desiderato', title: x.name, subtitle: x.description, route: '/regali/liste' }));
+      events.forEach(x => results.push({ projectKey: 'regali', type: 'evento', title: x.name, subtitle: x.notes, route: '/regali/liste' }));
     }
     if (allowed(req, 'frigo')) {
       const products = await FrigoProductModel().find({ $or: [{ name: r }, { category: r }, { notes: r }] }).limit(10).lean();

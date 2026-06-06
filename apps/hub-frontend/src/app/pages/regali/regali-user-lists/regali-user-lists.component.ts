@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule, DatePipe, CurrencyPipe } from '@angular/common';
+import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RegaliAdvancedService, RegaliUser, GiftEvent, Wishlist, WishlistItem } from '../../../core/regali/regali-advanced.service';
+import { RegaliAdvancedService, RegaliUser, GiftEvent, GiftProduct, GiftReservation } from '../../../core/regali/regali-advanced.service';
 import { ToastService } from '../../../ui/toast/toast.service';
 
 @Component({
@@ -9,73 +9,114 @@ import { ToastService } from '../../../ui/toast/toast.service';
   standalone: true,
   imports: [CommonModule, FormsModule, DatePipe, CurrencyPipe],
   templateUrl: './regali-user-lists.component.html',
-  styleUrls: ['./regali-user-lists.component.css']})
+  styleUrls: ['./regali-user-lists.component.css']
+})
 export class RegaliUserListsComponent implements OnInit {
   private api = inject(RegaliAdvancedService);
   private toast = inject(ToastService);
-  users = signal<RegaliUser[]>([]); selectedUserId = signal<string>(''); events = signal<GiftEvent[]>([]); wishlists = signal<Wishlist[]>([]);
-  selectedUser = computed(() => this.users().find(u => u._id === this.selectedUserId()) || this.users()[0]);
-  sharedCount = computed(() => [...this.events(), ...this.wishlists()].filter(x => x.visibility === 'shared').length);
-  draftEvent: GiftEvent = { name: '', date: new Date().toISOString().slice(0,10), budget: 0, visibility: 'public', notes: '' };
-  draftWishlist: Wishlist = { title: '', visibility: 'public', items: [] };
-  itemDrafts: Record<string, WishlistItem> = {};
-  reservationQuantities: Record<string, number> = {};
-  ngOnInit(){ this.api.users().subscribe(r => { this.users.set(r.users || []); const me = this.users().find(u=>u.isMe) || this.users()[0]; if(me) this.selectUser(me); }); }
-  selectMe(){ const me = this.users().find(u=>u.isMe); if(me) this.selectUser(me); }
-  selectUser(user: RegaliUser){ this.selectedUserId.set(user._id); this.load(user._id); }
-  load(userId: string){ this.api.events(userId).subscribe(r=>this.events.set(r.events || [])); this.api.wishlists(userId).subscribe(r=>this.wishlists.set(r.wishlists || [])); }
-  createEvent(){ this.api.createEvent(this.draftEvent).subscribe(r=>{ this.events.update(v=>[...v,r.event]); this.draftEvent={ name:'', date:new Date().toISOString().slice(0,10), budget:0, visibility:'public', notes:'' }; }); }
-  createWishlist(){ this.api.createWishlist(this.draftWishlist).subscribe(r=>{ this.wishlists.update(v=>[...v,r.wishlist]); this.draftWishlist={ title:'', visibility:'public', items:[] }; }); }
-  draftFor(wishlist: Wishlist): WishlistItem {
-    const id = wishlist._id || 'new';
-    if (!this.itemDrafts[id]) this.itemDrafts[id] = { name: '', description: '', url: '', imageUrl: '', price: 0, quantity: 1, notes: '' };
-    return this.itemDrafts[id];
-  }
-  addItem(wishlist: Wishlist){
-    if (!wishlist._id) return;
-    const draft = this.draftFor(wishlist);
-    if (!draft.name?.trim()) return;
-    this.api.addWishlistItem(wishlist._id, draft).subscribe(r => {
-      this.wishlists.update(list => list.map(w => w._id === wishlist._id ? r.wishlist : w));
-      this.itemDrafts[wishlist._id!] = { name: '', description: '', url: '', imageUrl: '', price: 0, quantity: 1, notes: '' };
-    });
-  }
-  deleteItem(wishlist: Wishlist, item: WishlistItem){
-    if (!wishlist._id || !item._id) return;
-    this.api.deleteWishlistItem(wishlist._id, item._id).subscribe(r => {
-      this.wishlists.update(list => list.map(w => w._id === wishlist._id ? r.wishlist : w));
-    });
-  }
-  reserveItem(wishlist: Wishlist, item: WishlistItem){
-    if (!wishlist._id || !item._id || this.canEdit(wishlist)) return;
-    this.api.reserveWishlistItem(wishlist._id, item._id, this.reserveQty(item)).subscribe(r => {
-      this.wishlists.update(list => list.map(w => w._id === wishlist._id ? r.wishlist : w));
-    });
-  }
-  buyItem(wishlist: Wishlist, item: WishlistItem){
-    if (!wishlist._id || !item._id || this.canEdit(wishlist)) return;
-    this.api.buyWishlistItem(wishlist._id, item._id, { amount: item.price || 0, quantity: this.reserveQty(item), description: 'Regalo' }).subscribe(r => {
-      this.wishlists.update(list => list.map(w => w._id === wishlist._id ? r.wishlist : w));
-      this.toast.success(r.expenseCreated ? 'Prenotato e spesa registrata' : 'Prenotato. Spesa non registrata perché non hai accesso a Spese');
-    });
-  }
-  unreserveItem(wishlist: Wishlist, item: WishlistItem){
-    if (!wishlist._id || !item._id) return;
-    this.api.unreserveWishlistItem(wishlist._id, item._id).subscribe(r => {
-      this.wishlists.update(list => list.map(w => w._id === wishlist._id ? r.wishlist : w));
-    });
-  }
-  canEdit(wishlist: Wishlist){ const me = this.users().find(u=>u.isMe); return !!me && (wishlist.owner === me._id || wishlist.createdBy === me._id || wishlist.userId === me._id); }
-  isAdmin(){ return !!this.users().find(u=>u.isMe && u.role === 'admin'); }
-  reserveKey(item: WishlistItem){ return item._id || item.name; }
-  setReserveQty(item: WishlistItem, value: number){ this.reservationQuantities[this.reserveKey(item)] = Number(value || 1); }
-  reserveQty(item: WishlistItem){ const key = this.reserveKey(item); return Math.max(1, Math.min(Number(item.availableQuantity ?? item.quantity ?? 1), Number(this.reservationQuantities[key] || 1))); }
-  maxForReservation(item: WishlistItem){ return Math.max(0, Number(item.availableQuantity ?? item.quantity ?? 1)); }
-  isReservedByMe(item: WishlistItem){ return !!item.isReservedByMe || Number(item.myReservedQuantity || 0) > 0; }
-  isReserved(item: WishlistItem){ return Number(item.availableQuantity ?? item.quantity ?? 1) <= 0 || item.status === 'reserved' || !!item.reservedBy; }
-  stockLabel(item: WishlistItem){ return `Stock ${item.quantity || 1}`; }
-  availableLabel(item: WishlistItem){ return `Disponibili ${item.availableQuantity ?? item.quantity ?? 1}`; }
-  reservedLabel(item: WishlistItem){ return `Prenotati ${item.reservedQuantity || 0}`; }
-  shortName(email?: string){ return (email || '').split('@')[0] || 'utente'; }
-}
 
+  users = signal<RegaliUser[]>([]);
+  selectedUserId = signal<string>('');
+  events = signal<GiftEvent[]>([]);
+  products = signal<GiftProduct[]>([]);
+  reservations = signal<GiftReservation[]>([]);
+  loading = signal(false);
+
+  selectedUser = computed(() => this.users().find((u) => u._id === this.selectedUserId()) || this.users()[0]);
+  me = computed(() => this.users().find((u) => u.isMe));
+  isAdmin = computed(() => this.me()?.role === 'admin');
+  isSelectedMe = computed(() => !!this.me() && this.selectedUserId() === this.me()?._id);
+
+  draftEvent: GiftEvent = { name: '', date: new Date().toISOString().slice(0, 10), notes: '' };
+  draftProduct: GiftProduct = { name: '', description: '', url: '', price: 0, quantity: 1, notes: '' };
+  reservationQuantities: Record<string, number> = {};
+
+  ngOnInit(): void {
+    this.api.users().subscribe({
+      next: (r) => {
+        this.users.set(r.users || []);
+        const me = this.users().find((u) => u.isMe) || this.users()[0];
+        if (me) this.selectUser(me);
+        this.loadReservations();
+      },
+      error: () => this.toast.error('Errore caricamento utenti Regali'),
+    });
+  }
+
+  selectMe(): void { const me = this.me(); if (me) this.selectUser(me); }
+  selectUser(user: RegaliUser): void { this.selectedUserId.set(user._id); this.loadUserData(user._id); }
+
+  loadUserData(userId = this.selectedUserId()): void {
+    if (!userId) return;
+    this.loading.set(true);
+    this.api.events(userId).subscribe({ next: (r) => this.events.set(r.events || []), error: () => this.toast.error('Errore caricamento eventi') });
+    this.api.products(userId).subscribe({
+      next: (r) => { this.products.set(r.products || []); this.loading.set(false); },
+      error: () => { this.toast.error('Errore caricamento prodotti'); this.loading.set(false); },
+    });
+  }
+
+  loadReservations(): void {
+    this.api.reservations().subscribe({ next: (r) => this.reservations.set(r.reservations || []), error: () => this.toast.error('Errore caricamento prenotazioni') });
+  }
+
+  createEvent(): void {
+    if (this.isAdmin()) return;
+    if (!this.draftEvent.name?.trim() || !this.draftEvent.date) return;
+    this.api.createEvent(this.draftEvent).subscribe({
+      next: () => { this.draftEvent = { name: '', date: new Date().toISOString().slice(0, 10), notes: '' }; this.loadUserData(); this.toast.success('Evento creato'); },
+      error: (err) => this.toast.error(err?.error?.error || 'Errore creazione evento'),
+    });
+  }
+
+  deleteEvent(event: GiftEvent): void {
+    if (!event._id || !this.canEditEvent(event)) return;
+    this.api.deleteEvent(event._id).subscribe({ next: () => { this.loadUserData(); this.toast.success('Evento eliminato'); }, error: () => this.toast.error('Errore eliminazione evento') });
+  }
+
+  createProduct(): void {
+    if (this.isAdmin()) return;
+    if (!this.draftProduct.name?.trim()) return;
+    const payload = { ...this.draftProduct, quantity: Math.max(1, Number(this.draftProduct.quantity || 1)) };
+    this.api.createProduct(payload).subscribe({
+      next: () => { this.draftProduct = { name: '', description: '', url: '', price: 0, quantity: 1, notes: '' }; this.loadUserData(); this.toast.success('Prodotto aggiunto'); },
+      error: (err) => this.toast.error(err?.error?.error || 'Errore creazione prodotto'),
+    });
+  }
+
+  deleteProduct(product: GiftProduct): void {
+    if (!product._id || !this.canEditProduct(product)) return;
+    this.api.deleteProduct(product._id).subscribe({ next: () => { this.loadUserData(); this.loadReservations(); this.toast.success('Prodotto eliminato'); }, error: () => this.toast.error('Errore eliminazione prodotto') });
+  }
+
+  reserveProduct(product: GiftProduct): void {
+    if (!product._id || !this.canReserve(product)) return;
+    this.api.reserveProduct(product._id, this.reserveQty(product)).subscribe({
+      next: () => { this.loadUserData(); this.loadReservations(); this.toast.success('Prenotazione aggiornata'); },
+      error: (err) => this.toast.error(err?.error?.error || 'Errore prenotazione'),
+    });
+  }
+
+  buyProduct(product: GiftProduct): void {
+    if (!product._id || !this.canReserve(product)) return;
+    this.api.buyProduct(product._id, { quantity: this.reserveQty(product), amount: product.price || 0, description: `Regalo: ${product.name}` }).subscribe({
+      next: (r) => { this.loadUserData(); this.loadReservations(); this.toast.success(r.expenseCreated ? 'Acquisto segnato e spesa creata' : 'Acquisto segnato. Spesa non creata perché non hai accesso a Spese'); },
+      error: (err) => this.toast.error(err?.error?.error || 'Errore acquisto'),
+    });
+  }
+
+  unreserveProduct(product: GiftProduct): void {
+    if (!product._id || !product.isReservedByMe) return;
+    this.api.unreserveProduct(product._id).subscribe({ next: () => { this.loadUserData(); this.loadReservations(); this.toast.success('Prenotazione rimossa'); }, error: () => this.toast.error('Errore rimozione prenotazione') });
+  }
+
+  canEditProduct(product: GiftProduct): boolean { const me = this.me()?._id; return !!me && [product.owner, product.createdBy, product.userId].includes(me); }
+  canEditEvent(event: GiftEvent): boolean { const me = this.me()?._id; return !!me && [event.owner, event.createdBy, event.userId].includes(me); }
+  canReserve(product: GiftProduct): boolean { return !this.isAdmin() && !this.canEditProduct(product) && this.maxForReservation(product) > 0; }
+  maxForReservation(product: GiftProduct): number { return Math.max(0, Number(product.availableQuantity ?? product.quantity ?? 1) + Number(product.myReservedQuantity || 0)); }
+  reserveKey(product: GiftProduct): string { return product._id || product.name; }
+  setReserveQty(product: GiftProduct, value: number): void { this.reservationQuantities[this.reserveKey(product)] = Number(value || 1); }
+  reserveQty(product: GiftProduct): number { return Math.max(1, Math.min(this.maxForReservation(product), Number(this.reservationQuantities[this.reserveKey(product)] || product.myReservedQuantity || 1))); }
+  shortName(email?: string): string { return (email || '').split('@')[0] || 'utente'; }
+  ownerName(id?: string): string { return this.users().find((u) => u._id === id)?.email || 'utente'; }
+}

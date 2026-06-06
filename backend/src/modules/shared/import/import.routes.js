@@ -7,7 +7,7 @@ import { requireAuth, requireProjectAccess, requireProjectRole } from '../../../
 import { FrigoProductModel } from '../../projects/frigo/models/frigo-product.model.js';
 import { SpeseMovementModel } from '../../projects/spese/models/spese-movement.model.js';
 import { normalizeDescription, getLegendMap, attachLegend } from '../../projects/spese/services/spese.services.js';
-import { RegaliEvent, RegaliWishlist } from '../../projects/regali/models/regali-advanced.model.js';
+import { RegaliEvent, RegaliGiftProduct } from '../../projects/regali/models/regali-advanced.model.js';
 import { logActivity } from '../activity/activity-log.service.js';
 import { notifyUser } from '../notifications/notifications.service.js';
 
@@ -73,34 +73,36 @@ async function importFrigo(rows, userId) {
 
 async function importRegali(rows, userId) {
   const eventDocs = [];
-  const wishlistDocs = [];
+  const productDocs = [];
   rows.forEach(row => {
     const type = str(row.type ?? row.tipo, 'wishlist').toLowerCase();
     if (type.includes('event')) {
       eventDocs.push({
         userId,
+        owner: userId,
+        createdBy: userId,
         name: str(row.name ?? row.nome ?? row.evento, 'Evento'),
         date: asDate(row.date ?? row.data),
-        budget: n(row.budget, 0),
-        visibility: str(row.visibility ?? row.visibilita, 'private'),
-        participants: [],
+        owner: userId,
+        createdBy: userId,
       });
     } else {
-      wishlistDocs.push({
+      productDocs.push({
         userId,
-        title: str(row.title ?? row.nome ?? row.regalo, 'Idea regalo'),
+        owner: userId,
+        createdBy: userId,
+        name: str(row.title ?? row.name ?? row.nome ?? row.regalo, 'Idea regalo'),
         description: str(row.description ?? row.descrizione),
         price: n(row.price ?? row.prezzo, 0),
-        status: str(row.status ?? row.stato, 'idea'),
-        visibility: str(row.visibility ?? row.visibilita, 'private'),
+        quantity: n(row.quantity ?? row.quantita, 1),
       });
     }
   });
-  const [events, wishlists] = await Promise.all([
+  const [events, products] = await Promise.all([
     eventDocs.length ? RegaliEvent.insertMany(eventDocs, { ordered: false }) : [],
-    wishlistDocs.length ? RegaliWishlist.insertMany(wishlistDocs, { ordered: false }) : [],
+    productDocs.length ? RegaliGiftProduct.insertMany(productDocs, { ordered: false }) : [],
   ]);
-  return { created: { events, wishlists }, errors: [] };
+  return { created: { events, products }, errors: [] };
 }
 
 async function runImport(projectKey, rows, userId) {

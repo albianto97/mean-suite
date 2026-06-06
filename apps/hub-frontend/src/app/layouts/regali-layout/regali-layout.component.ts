@@ -22,15 +22,12 @@ export class RegaliLayoutComponent implements OnInit, OnDestroy {
 
   links = computed<MobileMenuLink[]>(() => {
     const baseLinks: MobileMenuLink[] = [
-      { label: 'Dashboard', route: '/regali/dashboard' },
-      { label: 'Prodotti', route: '/regali/prodotti' },
-      { label: 'Prenotazioni', route: '/regali/prenotazioni' },
-      { label: 'Eventi', route: '/regali/events' },
+      { label: 'Regali', route: '/regali/liste' },
       { label: 'Impostazioni', route: '/regali/settings' },
     ];
 
     if (this.isAdmin()) {
-      baseLinks.push({ label: 'Admin', route: '/regali/admin' });
+      baseLinks.push({ label: 'Supervisione', route: '/regali/liste' });
     }
 
     return baseLinks;

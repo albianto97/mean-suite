@@ -119,62 +119,14 @@ export const routes: Routes = [
     canActivate: [authGuard, projectGuard],
     loadComponent: () => import('./layouts/regali-layout/regali-layout.component').then(m => m.RegaliLayoutComponent),
     children: [
-      {
-        path: '',
-        loadComponent: () =>
-            import('./pages/regali/regali-product-list/regali-product-list.component').then(
-                m => m.RegaliProductListComponent
-            ),
-      },
-      {
-        path: 'prodotti',
-        loadComponent: () =>
-            import('./pages/regali/regali-product-list/regali-product-list.component').then(
-                m => m.RegaliProductListComponent
-            ),
-      },
-      {
-        path: 'prenotazioni',
-        loadComponent: () =>
-            import('./pages/regali/regali-reservation-cart/regali-reservation-cart.component').then(
-                m => m.RegaliReservationCartComponent
-            ),
-      },
-      {
-        path: 'events',
-        loadComponent: () => import('./pages/regali/regali-events/regali-events.component').then(m => m.RegaliEventsComponent),
-      },
-      { path: 'dashboard', data: { projectKey: 'regali' }, loadComponent: () => import('./pages/shared/project-dashboard/project-dashboard.component').then(m => m.ProjectDashboardComponent) },
+      { path: '', redirectTo: 'liste', pathMatch: 'full' },
       { path: 'liste', loadComponent: () => import('./pages/regali/regali-user-lists/regali-user-lists.component').then(m => m.RegaliUserListsComponent) },
-      { path: 'import', data: { projectKey: 'regali' }, loadComponent: () => import('./pages/shared/import-data/import-data.component').then(m => m.ImportDataComponent) },
+      { path: 'prodotti', redirectTo: 'liste', pathMatch: 'full' },
+      { path: 'prenotazioni', redirectTo: 'liste', pathMatch: 'full' },
+      { path: 'events', redirectTo: 'liste', pathMatch: 'full' },
+      { path: 'dashboard', redirectTo: 'liste', pathMatch: 'full' },
+      { path: 'admin', redirectTo: 'liste', pathMatch: 'full' },
       { path: 'settings', data: { projectKey: 'regali' }, loadComponent: () => import('./pages/shared/project-settings/project-settings.component').then(m => m.ProjectSettingsComponent) },
-      {
-        path: 'admin',
-        canActivate: [adminGuard],
-        children: [
-          {
-            path: '',
-            loadComponent: () =>
-                import('./pages/regali/regali-admin-panel/regali-admin-panel.component').then(
-                    m => m.RegaliAdminPanelComponent
-                ),
-          },
-          {
-            path: 'product/new',
-            loadComponent: () =>
-                import('./pages/regali/regali-admin-product-form/regali-admin-product-form.component').then(
-                    m => m.RegaliAdminProductFormComponent
-                ),
-          },
-          {
-            path: 'product/:id/edit',
-            loadComponent: () =>
-                import('./pages/regali/regali-admin-product-form/regali-admin-product-form.component').then(
-                    m => m.RegaliAdminProductFormComponent
-                ),
-          },
-        ],
-      },
     ],
   },
 

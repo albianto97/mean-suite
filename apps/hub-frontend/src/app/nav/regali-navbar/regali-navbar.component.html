@@ -1,20 +1,13 @@
-<header class="topbar">
+<nav class="regali-navbar">
   <div class="brand">
-    <div class="logo"></div>
+    <span class="brand-icon">🎁</span>
     <div>
       <div class="brand-title">Sito regali</div>
-      <div class="brand-sub">Area dedicata</div>
+      <small>Prodotti desiderati, eventi e prenotazioni</small>
     </div>
   </div>
-
-  <div class="spacer"></div>
-
-  <a class="btn" routerLink="/regali">Home</a>
-  <a class="btn" routerLink="/regali/dashboard">Dashboard</a>
-  <a class="btn" routerLink="/regali/liste">Liste utenti</a>
-  <a class="btn" routerLink="/regali/events">Eventi</a>
-  <a class="btn" routerLink="/regali/admin" *ngIf="isAdmin">Admin prodotti</a>
-
-  <a class="btn" routerLink="/">Hub</a>
-  <button class="btn danger" (click)="logout()" *ngIf="loggedIn">Logout</button>
-</header>
+  <div class="links">
+    <a class="btn" routerLink="/regali/liste">Regali</a>
+    <a class="btn" routerLink="/regali/settings">Impostazioni</a>
+  </div>
+</nav>

@@ -3,7 +3,7 @@ import { requireAuth } from '../../../middleware/auth.js';
 import { SpeseMovement } from '../../projects/spese/models/spese-movement.model.js';
 import { SpeseBudget } from '../../projects/spese/models/spese-budget.model.js';
 import { FrigoProductModel } from '../../projects/frigo/models/frigo-product.model.js';
-import { RegaliEvent, RegaliWishlist } from '../../projects/regali/models/regali-advanced.model.js';
+import { RegaliEvent, RegaliGiftProduct, RegaliGiftReservation } from '../../projects/regali/models/regali-advanced.model.js';
 import { ValigiaTrip } from '../../projects/valigia/models/valigiaTrip.model.js';
 import { PingpongPlayer } from '../../projects/pingpong/models/pingpongPlayer.model.js';
 import { PingpongMatch } from '../../projects/pingpong/models/pingpongMatch.model.js';
@@ -51,15 +51,18 @@ router.post('/', async (req, res) => {
   }
 
   if (allowed(req, 'regali')) {
-    const [events, lists] = await Promise.all([
-      safe(() => RegaliEvent.find({ $or: [{ userId: req.user.sub }, { visibility: 'shared' }, { participants: req.user.sub }] }).lean(), []),
-      safe(() => RegaliWishlist.find({ $or: [{ visibility: 'public' }, { userId: req.user.sub }, { owner: req.user.sub }, { createdBy: req.user.sub }, { 'sharedWith.userId': req.user.sub }] }).lean(), [])
+    const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const [events, products, reservations] = await Promise.all([
+      safe(() => RegaliEvent.find({ $or: [{ owner: req.user.sub }, { createdBy: req.user.sub }, { date: { $gte: cutoff } }] }).lean(), []),
+      safe(() => RegaliGiftProduct.find({}).lean(), []),
+      safe(() => RegaliGiftReservation.find({ userId: req.user.sub }).lean(), [])
     ]);
     const upcoming = events.filter(e => e.date && new Date(e.date) <= inDays(30));
-    cards.push({ title: 'Eventi regali', value: events.length, hint: `${upcoming.length} entro 30 giorni`, route: '/regali/events' });
-    cards.push({ title: 'Liste accessibili', value: lists.length, hint: 'Tue o condivise', route: '/regali/liste' });
+    cards.push({ title: 'Eventi regali', value: events.length, hint: `${upcoming.length} entro 30 giorni`, route: '/regali/liste' });
+    cards.push({ title: 'Prodotti desiderati', value: products.length, hint: 'Visibili nel progetto', route: '/regali/liste' });
+    cards.push({ title: 'Mie prenotazioni', value: reservations.length, hint: 'Prenotazioni personali', route: '/regali/liste' });
     if (question.includes('regal') || question.includes('compleanno') || question.includes('wishlist')) {
-      return res.json({ answer: `Hai ${events.length} eventi regalo accessibili, di cui ${upcoming.length} entro 30 giorni. Le liste visibili sono ${lists.length}.`, cards, suggestions });
+      return res.json({ answer: `Hai ${events.length} eventi regalo accessibili, ${products.length} prodotti desiderati visibili e ${reservations.length} tue prenotazioni.`, cards, suggestions });
     }
   }
 
