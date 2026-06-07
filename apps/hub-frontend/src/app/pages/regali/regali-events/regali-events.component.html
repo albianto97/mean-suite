@@ -1,66 +1,36 @@
-  <section class="events-page">
-    <header class="hero">
-      <div><p class="eyebrow">Regali Eventi</p><h1>Eventi, wishlist e stato acquisti</h1><p>Organizza compleanni, Natale e occasioni speciali collegando budget, idee regalo e prodotti disponibili.</p></div>
-    </header>
 
-    <div class="grid main">
-      <article class="panel form-panel">
-        <h2>Nuovo evento</h2>
-        <label>Nome evento<input [(ngModel)]="draft.name" placeholder="Compleanno Marta"></label>
-        <label>Data<input type="date" [(ngModel)]="draft.date"></label>
-        <label>Budget indicativo<input type="number" [(ngModel)]="draft.budget" placeholder="80"></label>
-        <label>Note<textarea [(ngModel)]="draft.notes" placeholder="Idee, partecipanti, preferenze..."></textarea></label>
-        <button type="button" class="primary" (click)="createEvent()" [disabled]="!draft.name || !draft.date">Crea evento</button>
-      </article>
-
-      <article class="panel">
-        <h2>Prossimi eventi</h2>
-        <ul class="event-list" *ngIf="events().length; else noEvents">
-          <li *ngFor="let e of events()">
-            <div><strong>{{e.name}}</strong><small>{{e.date | date:'dd/MM/yyyy'}} · budget {{(e.budget || 0) | currency:'EUR'}}</small><p *ngIf="e.notes">{{e.notes}}</p></div>
-            <span class="pill">{{daysTo(e.date)}}</span>
-          </li>
-        </ul>
-        <ng-template #noEvents><div class="empty">Nessun evento salvato. Crea il primo per iniziare.</div></ng-template>
-      </article>
+<section class="gift-page">
+  <header class="hero">
+    <div>
+      <span class="eyebrow">Regali</span>
+      <h1>Eventi</h1>
+      <p>Gli eventi sono visibili agli altri fino a 1 giorno dopo la data. Dopo restano visibili solo a chi li ha creati.</p>
     </div>
+  </header>
 
-    <div class="stats-grid">
-      <article><span>{{events().length}}</span><small>eventi</small></article>
-      <article><span>{{products().length}}</span><small>idee/prodotti</small></article>
-      <article><span>{{availableIdeas()}}</span><small>disponibili</small></article>
-      <article><span>{{reservedIdeas()}}</span><small>prenotati</small></article>
-    </div>
+  <section class="grid-2">
+    <form class="panel form-panel" *ngIf="!isAdmin()" (ngSubmit)="createEvent()">
+      <h2>Nuovo evento</h2>
+      <input name="eventName" [(ngModel)]="draft.name" placeholder="Nome evento, es. compleanno" required>
+      <input name="eventDate" type="date" [(ngModel)]="draft.date" required>
+      <textarea name="eventNotes" [(ngModel)]="draft.notes" placeholder="Note evento"></textarea>
+      <button class="primary" type="submit" [disabled]="!draft.name || !draft.date">Crea evento</button>
+    </form>
 
-    <div class="grid two">
-      <article class="panel">
-        <h2>Wishlist rapide</h2>
-        <div class="wishlist-form">
-          <input [(ngModel)]="wishlistTitle" placeholder="Wishlist Natale famiglia">
-          <button type="button" (click)="createWishlist()" [disabled]="!wishlistTitle.trim()">Aggiungi</button>
+    <article class="panel" [class.full]="isAdmin()">
+      <h2>Tutti gli eventi visibili</h2>
+      <div class="empty" *ngIf="!events().length">Nessun evento visibile.</div>
+      <div class="event-list">
+        <div class="event-card" *ngFor="let event of events()">
+          <div>
+            <strong>{{ event.name }}</strong>
+            <small>{{ event.date | date:'dd/MM/yyyy' }} · {{ daysTo(event.date) }}</small>
+            <p>Creato da {{ ownerName(event.owner || event.createdBy || event.userId) }}</p>
+            <p *ngIf="event.notes">{{ event.notes }}</p>
+          </div>
+          <button class="danger small-btn" type="button" *ngIf="canEditEvent(event)" (click)="deleteEvent(event)">Elimina</button>
         </div>
-        <ul class="chips" *ngIf="wishlists().length; else noWishlists"><li *ngFor="let w of wishlists()">{{w.title}}</li></ul>
-        <ng-template #noWishlists><div class="empty">Nessuna wishlist ancora creata.</div></ng-template>
-      </article>
-
-      <article class="panel">
-        <h2>Pipeline acquisti</h2>
-        <div class="pipeline">
-          <div><strong>{{plannedCount()}}</strong><span>idee</span></div>
-          <div><strong>{{reservedIdeas()}}</strong><span>prenotati</span></div>
-          <div><strong>{{soldOutIdeas()}}</strong><span>esauriti</span></div>
-        </div>
-      </article>
-    </div>
-
-    <article class="panel">
-      <h2>Idee regalo dal catalogo</h2>
-      <div class="products">
-        <article *ngFor="let p of products()" class="product">
-          <h3>{{p.name}}</h3><p>{{p.description}}</p>
-          <small>Disponibili {{available(p)}} su {{p.stock || p.quantity || 0}}</small>
-          <a *ngIf="p.link" [href]="p.link" target="_blank" rel="noreferrer">Apri link</a>
-        </article>
       </div>
     </article>
   </section>
+</section>

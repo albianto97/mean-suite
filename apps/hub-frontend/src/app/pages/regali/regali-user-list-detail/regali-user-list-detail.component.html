@@ -1,0 +1,17 @@
+
+<section class="gift-page">
+  <a class="back-link" routerLink="/regali/liste">← Torna alle liste</a>
+  <header class="hero"><div><span class="eyebrow">Regali</span><h1>Lista di {{ shortName(selectedUser()?.email) }}</h1><p *ngIf="!isAdmin()">Prenota una quantità disponibile. Il proprietario della lista non vedrà né chi ha prenotato né quante unità sono state prenotate.</p><p *ngIf="isAdmin()">Admin: visualizzazione completa in sola supervisione, senza prenotazione.</p></div></header>
+  <section class="panel">
+    <div class="empty" *ngIf="!products().length">Questa persona non ha ancora inserito prodotti.</div>
+    <div class="product-grid grid-2">
+      <article class="product-card" *ngFor="let product of products()">
+        <div class="product-main"><h3>{{ product.name }}</h3><p *ngIf="product.description">{{ product.description }}</p><a *ngIf="product.url" [href]="product.url" target="_blank" rel="noopener">Apri link</a></div>
+        <div class="badge-row"><span class="badge stock">Quantità {{ product.quantity || 1 }}</span><span class="badge available">Disponibili {{ product.availableQuantity ?? product.quantity ?? 1 }}</span><span class="badge mine" *ngIf="product.myReservedQuantity">Mie {{ product.myReservedQuantity }}</span><span class="badge reserved" *ngIf="isAdmin()">Prenotate {{ product.reservedQuantity || 0 }}</span></div>
+        <small *ngIf="product.price">Prezzo indicativo: {{ product.price | currency:'EUR' }}</small>
+        <div class="actions" *ngIf="!isAdmin(); else adminNotice"><label class="qty-picker" *ngIf="maxForReservation(product) > 0">Qtà <input type="number" min="1" [max]="maxForReservation(product)" [ngModel]="reserveQty(product)" (ngModelChange)="setReserveQty(product, $event)" [ngModelOptions]="{standalone: true}"></label><button class="primary small-btn" type="button" *ngIf="canReserve(product)" (click)="reserveProduct(product)">Prenota</button><button class="buy small-btn" type="button" *ngIf="canReserve(product)" (click)="buyProduct(product)">Segna acquisto</button><button class="ghost danger-text small-btn" type="button" *ngIf="product.isReservedByMe" (click)="unreserveProduct(product)">Rimuovi</button><span class="reserved-note" *ngIf="maxForReservation(product) <= 0 && !product.isReservedByMe">Disponibilità esaurita</span></div>
+        <ng-template #adminNotice><span class="reserved-note">Solo supervisione</span></ng-template>
+      </article>
+    </div>
+  </section>
+</section>
