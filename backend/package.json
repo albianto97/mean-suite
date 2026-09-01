@@ -11,7 +11,9 @@
     "dev:start": "npm run seed && npm run start",
     "start": "node src/server.js",
     "check:syntax": "node scripts/check-syntax.mjs",
-    "test": "node --test",
+    "test:unit": "node --test test/app-smoke.test.js test/auth-permissions.test.js test/data-scope.test.js test/spese-services.test.js",
+    "test:e2e": "node --test test/e2e-api.test.js",
+    "test": "npm run test:unit && npm run test:e2e",
     "verify": "npm run check:syntax && npm test"
   },
   "dependencies": {
@@ -32,6 +34,7 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "mongodb-memory-server": "^11.2.0",
     "nodemon": "^3.1.9"
   }
 }

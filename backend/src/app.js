@@ -45,7 +45,9 @@ export function buildApp() {
   const app = express();
 
   app.use(helmet());
-  app.use(morgan("dev"));
+  if (env.nodeEnv !== "test") {
+    app.use(morgan("dev"));
+  }
   app.use(express.json({ limit: "1mb" }));
   app.use(sanitizeInput);
   app.use("/api", apiLimiter);

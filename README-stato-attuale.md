@@ -1,4 +1,6 @@
-# README — Stato completo del progetto
+# README — Stato storico del progetto
+
+> Documento conservato come riferimento del materiale originario. Può contenere nomi, requisiti e stati di implementazione superati. Per installazione, sicurezza e stato verificato usare `README.md` e `SPRINT-0-CHANGES.md`.
 
 ## Architettura
 
@@ -1115,4 +1117,3 @@ La direzione giusta è:
 
 * **Frigo**: riferimento per CRUD, dashboard, lista, filtri, realtime
 * **Regali**: riferimento per catalogo, prenotazioni, area admin prodotti, card grid utente
-

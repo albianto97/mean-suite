@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { SanremoArtist, SanremoNight, SanremoVote, SanremoBasicPrediction } from '../models/sanremo.model.js';
 
 export async function seedSanremoNights() {
@@ -60,8 +61,9 @@ export async function buildRanking({ night = null, personalUserId = null } = {})
 
   let personal = [];
   if (personalUserId) {
+    const personalObjectId = new mongoose.Types.ObjectId(String(personalUserId));
     personal = await SanremoVote.aggregate([
-      { $match: { ...match, userId: personalUserId } },
+      { $match: { ...match, userId: personalObjectId } },
       { $group: { _id: '$artistId', avgVote: { $avg: '$value' }, totalVote: { $sum: '$value' }, voteCount: { $sum: 1 } } },
       { $sort: { avgVote: -1, totalVote: -1 } },
       { $lookup: { from: 'sanremo_artists', localField: '_id', foreignField: '_id', as: 'artist' }},
