@@ -80,7 +80,7 @@
   <div class="small" style="color: var(--danger)" *ngIf="error">{{ error }}</div>
 
   <div class="list" *ngIf="!loading && users.length">
-    <div class="user-row" *ngFor="let u of users">
+    <div class="user-row" *ngFor="let u of users" [attr.data-user-email]="u.email">
       <div class="user-main">
         <div>
           <div class="email">{{ u.email }}</div>
@@ -103,6 +103,7 @@
           class="pill"
           *ngFor="let p of projects"
           [class.on]="hasProject(u, p.key)"
+          [disabled]="isSavingProjects(u)"
           (click)="toggleProject(u, p.key)"
         >
           {{ p.label }}

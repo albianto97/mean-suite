@@ -39,6 +39,7 @@ export class AdminUsersComponent {
   loading = false;
   requestsLoading = false;
   error = '';
+  projectSavingUsers = new Set<string>();
 
   projects = PROJECTS.map((p) => ({ key: p.key, label: p.label }));
 
@@ -132,7 +133,13 @@ export class AdminUsersComponent {
     return (u.allowedProjects || []).includes(key);
   }
 
+  isSavingProjects(u: UserRow) {
+    return this.projectSavingUsers.has(u._id);
+  }
+
   toggleProject(u: UserRow, key: string) {
+    if (this.isSavingProjects(u)) return;
+    this.projectSavingUsers.add(u._id);
     const curr = new Set(u.allowedProjects || []);
     curr.has(key) ? curr.delete(key) : curr.add(key);
     const allowedProjects = Array.from(curr);
@@ -146,9 +153,11 @@ export class AdminUsersComponent {
     ).subscribe({
       next: (res) => {
         u.allowedProjects = res.user.allowedProjects || [];
+        this.projectSavingUsers.delete(u._id);
       },
       error: () => {
         u.allowedProjects = prev;
+        this.projectSavingUsers.delete(u._id);
         this.error = 'Salvataggio fallito';
       }
     });

@@ -79,10 +79,13 @@ Frontend:
 ```bash
 cd apps/hub-frontend
 npm run build -- --configuration production
+npm run test:e2e
 ```
 
-Il riepilogo delle modifiche iniziali è in [SPRINT-0-CHANGES.md](SPRINT-0-CHANGES.md). Il collaudo con database reale e la correzione successiva sono documentati in [SPRINT-1-E2E-REPORT.md](SPRINT-1-E2E-REPORT.md). `README-stato-attuale.md` è conservato come documento storico e può contenere descrizioni superate.
+Il test frontend avvia automaticamente Chromium headless, Angular, API e un MongoDB temporaneo. Richiede che `npm ci` sia stato eseguito sia in `backend` sia in `apps/hub-frontend`; non richiede Chrome installato nel sistema né `npx playwright install`.
+
+Il riepilogo delle modifiche iniziali è in [SPRINT-0-CHANGES.md](SPRINT-0-CHANGES.md). Il collaudo con database reale è documentato in [SPRINT-1-E2E-REPORT.md](SPRINT-1-E2E-REPORT.md); quello dell'interfaccia desktop e mobile in [SPRINT-2-BROWSER-E2E-REPORT.md](SPRINT-2-BROWSER-E2E-REPORT.md). `README-stato-attuale.md` è conservato come documento storico e può contenere descrizioni superate.
 
 ## Stato del prodotto
 
-Questo ZIP è una base stabilizzata e collaudata a livello API, non una dichiarazione che ogni funzione descritta nel PDF sia già completa. In particolare OCR delle spese, PWA/offline e recupero password autonomo restano obiettivi successivi; non è ancora presente una suite end-to-end pilotata dal browser per il frontend Angular.
+Questo ZIP è una base stabilizzata e collaudata sia a livello API sia sui percorsi browser principali, non una dichiarazione che ogni funzione descritta nel PDF sia già completa. In particolare OCR delle spese, PWA/offline e recupero password autonomo restano obiettivi successivi. La suite browser copre il percorso trasversale principale e va estesa alle schermate avanzate man mano che vengono consolidate.

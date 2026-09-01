@@ -1,8 +1,15 @@
 const OPEN_METEO_GEOCODE = 'https://geocoding-api.open-meteo.com/v1/search';
 const OPEN_METEO_FORECAST = 'https://api.open-meteo.com/v1/forecast';
+const WEATHER_TIMEOUT_MS = process.env.NODE_ENV === 'test'
+  ? 250
+  : Number(process.env.WEATHER_TIMEOUT_MS || 5000);
 
 const RAIN_CODES = new Set([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99]);
 const SNOW_CODES = new Set([71, 73, 75, 77, 85, 86]);
+
+function fetchWeather(url) {
+  return fetch(url, { signal: AbortSignal.timeout(WEATHER_TIMEOUT_MS) });
+}
 
 function toISODate(value) {
   if (!value) return new Date().toISOString().slice(0, 10);
@@ -19,7 +26,7 @@ function addDaysISO(start, days) {
 
 async function getCoordinates(city) {
   const url = `${OPEN_METEO_GEOCODE}?name=${encodeURIComponent(city)}&count=1&language=it&format=json`;
-  const res = await fetch(url);
+  const res = await fetchWeather(url);
   if (!res.ok) throw new Error('Geocoding meteo non disponibile');
   const data = await res.json();
   const place = data?.results?.[0];
@@ -30,6 +37,7 @@ async function getCoordinates(city) {
 export async function getTripWeather(answers = {}) {
   const city = String(answers.destinationCity || '').trim();
   if (!city) return null;
+  if (process.env.NODE_ENV === 'test' && process.env.E2E_ALLOW_EXTERNAL_WEATHER !== 'true') return null;
 
   const place = await getCoordinates(city);
   if (!place) return null;
@@ -37,7 +45,7 @@ export async function getTripWeather(answers = {}) {
   const start = toISODate(answers.startDate);
   const end = addDaysISO(start, answers.days || 1);
   const url = `${OPEN_METEO_FORECAST}?latitude=${place.latitude}&longitude=${place.longitude}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&start_date=${start}&end_date=${end}`;
-  const res = await fetch(url);
+  const res = await fetchWeather(url);
   if (!res.ok) throw new Error('Forecast meteo non disponibile');
   const data = await res.json();
   const daily = data?.daily || {};

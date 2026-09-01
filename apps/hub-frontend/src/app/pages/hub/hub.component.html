@@ -74,7 +74,7 @@
 </section>
 
 <div class="grid projects-grid" *ngIf="widgetEnabled('projects')">
-    <div class="tile project-tile" *ngFor="let p of projectCards()" [attr.data-project]="p.key" [class.locked]="!p.available">
+    <div class="tile project-tile" *ngFor="let p of projectCards()" [attr.data-project]="p.key" [attr.data-testid]="'project-card-' + p.key" [class.locked]="!p.available">
         <a class="tile-main" [routerLink]="p.available ? p.route : null" [class.disabled-link]="!p.available">
             <div class="tile-top">
                 <div class="tile-title">{{ p.label }} <button class="favorite-toggle" type="button" (click)="toggleFavorite(p, $event)" [attr.aria-label]="'Preferito '+p.label">{{ (preferences().favorites || []).includes(p.key) ? '★' : '☆' }}</button></div>
