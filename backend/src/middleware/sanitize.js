@@ -24,8 +24,10 @@ function sanitizeValue(value) {
 }
 
 export function sanitizeInput(req, _res, next) {
-  if (req.body) req.body = sanitizeValue(req.body);
-  if (req.query) req.query = sanitizeValue(req.query);
-  if (req.params) req.params = sanitizeValue(req.params);
+  // Express 5 espone `req.query` tramite un getter non riassegnabile.
+  // Body, query e params sono oggetti: la sanitizzazione ricorsiva li aggiorna in place.
+  if (req.body) sanitizeValue(req.body);
+  if (req.query) sanitizeValue(req.query);
+  if (req.params) sanitizeValue(req.params);
   next();
 }

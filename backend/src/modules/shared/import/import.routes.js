@@ -66,6 +66,9 @@ async function importFrigo(rows, userId) {
     notes: str(row.notes ?? row.note),
     inShoppingList: ['true', '1', 'si', 'sì'].includes(str(row.inShoppingList ?? row.listaSpesa).toLowerCase()),
     createdBy: userId,
+    owner: userId,
+    sharedWith: [],
+    visibility: 'private',
   })).filter(d => d.name);
   const created = docs.length ? await Product.insertMany(docs, { ordered: false }) : [];
   return { created, errors: [] };

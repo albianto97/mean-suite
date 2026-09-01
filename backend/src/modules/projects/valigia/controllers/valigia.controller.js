@@ -14,10 +14,6 @@ function asObjectId(id) {
   return new mongoose.Types.ObjectId(String(id));
 }
 
-function isAdmin(req) {
-  return req.user?.role === 'admin';
-}
-
 function isOwner(trip, req) {
   return trip && String(trip.userId) === String(userId(req));
 }
@@ -27,17 +23,17 @@ function sharedEntry(trip, req) {
 }
 
 function canRead(trip, req) {
-  return Boolean(trip && (isAdmin(req) || isOwner(trip, req) || sharedEntry(trip, req)));
+  return Boolean(trip && (isOwner(trip, req) || sharedEntry(trip, req)));
 }
 
 function canEdit(trip, req) {
   if (!trip) return false;
-  if (isAdmin(req) || isOwner(trip, req)) return true;
+  if (isOwner(trip, req)) return true;
   return sharedEntry(trip, req)?.role === 'editor';
 }
 
 function canManage(trip, req) {
-  return Boolean(trip && (isAdmin(req) || isOwner(trip, req)));
+  return Boolean(trip && isOwner(trip, req));
 }
 
 function normalizeItem(item) {
@@ -151,7 +147,7 @@ export async function createTrip(req, res, next) {
 export async function listTrips(req, res, next) {
   try {
     const id = asObjectId(userId(req));
-    const filter = isAdmin(req) ? {} : { $or: [{ userId: id }, { 'sharedWith.userId': id }] };
+    const filter = { $or: [{ userId: id }, { 'sharedWith.userId': id }] };
     const trips = await ValigiaTrip.find(filter)
       .sort({ updatedAt: -1 })
       .lean();
@@ -375,7 +371,11 @@ export async function createPreset(req, res, next) {
 export async function deletePreset(req, res, next) {
   try {
     const preset = await ValigiaPreset.findById(req.params.id);
-    if (!preset || (!isAdmin(req) && String(preset.userId) !== String(userId(req)))) {
+    const canDelete = preset && (
+      String(preset.userId || '') === String(userId(req)) ||
+      (preset.global && req.user?.role === 'admin')
+    );
+    if (!canDelete) {
       return res.status(404).json({ message: 'Preset non trovato' });
     }
 

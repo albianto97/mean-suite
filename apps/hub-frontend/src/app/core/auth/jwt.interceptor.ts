@@ -3,11 +3,13 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { TokenStore } from './token-store.service';
 import { UserStore } from './user-store.service';
-import { catchError, throwError } from 'rxjs';
+import { SessionRefreshService } from './session-refresh.service';
+import { catchError, switchMap, throwError } from 'rxjs';
 
 export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   const tokenStore = inject(TokenStore);
   const userStore = inject(UserStore);
+  const sessionRefresh = inject(SessionRefreshService);
   const router = inject(Router);
 
   const token = tokenStore.get();
@@ -35,9 +37,17 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   return next(finalReq).pipe(
       catchError((err: HttpErrorResponse) => {
         if (err.status === 401 && !isAuthRoute) {
-          tokenStore.clear();
-          userStore.clear();
-          router.navigateByUrl('/login');
+          return sessionRefresh.refreshOnce().pipe(
+            switchMap((response) => next(req.clone({
+              setHeaders: { Authorization: `Bearer ${response.accessToken}` },
+            }))),
+            catchError((refreshError) => {
+              tokenStore.clear();
+              userStore.clear();
+              router.navigateByUrl('/login');
+              return throwError(() => refreshError);
+            }),
+          );
         }
 
         return throwError(() => err);

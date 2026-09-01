@@ -2,7 +2,7 @@
     <p class="badge">Import</p>
     <h1>Importa dati {{ projectKey() }}</h1>
     <p class="small">CSV gestito dal backend. Excel/XLSX viene letto nel browser e inviato come righe JSON.</p>
-    <input type="file" accept=".csv,.xlsx,.xls" (change)="fileSelected($event)">
+    <input type="file" accept=".csv,.xlsx" (change)="fileSelected($event)">
     <div class="help">
       <strong>Colonne riconosciute</strong>
       <p><b>Spese:</b> description/descrizione, amount/importo, date/data, notes/note.</p>

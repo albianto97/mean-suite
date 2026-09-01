@@ -28,6 +28,4 @@ const schemaDef = {
 // La legenda è globale: tutti gli utenti la leggono, solo admin la modifica.
 export const SpeseLegend = makeProjectModel("spese", "legends", schemaDef);
 
-SpeseLegend.schema.index({ description: 1 }, { unique: true });
-
 export const SpeseLegendModel = () => SpeseLegend;

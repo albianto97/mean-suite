@@ -8,6 +8,11 @@ import { notifyUser } from "../../../shared/notifications/notifications.service.
 import { User } from "../../../shared/models/User.js";
 import { SpeseMovementModel } from "../../spese/models/spese-movement.model.js";
 import { moveToTrash } from "../../../shared/trash/trash.service.js";
+import {
+    frigoOwnedScope,
+    frigoReadableScope,
+    frigoWritableScope,
+} from "../../../shared/data-scope.js";
 
 const router = express.Router();
 
@@ -55,38 +60,16 @@ function currentObjectId(req) {
     return new mongoose.Types.ObjectId(currentUserId(req));
 }
 
-function isAdmin(req) {
-    return req.user?.role === "admin";
-}
-
 function readableFilter(req) {
-    if (isAdmin(req)) return {};
-    const id = currentObjectId(req);
-    return {
-        $or: [
-            { owner: id },
-            { createdBy: id },
-            { "sharedWith.userId": id },
-        ],
-    };
+    return frigoReadableScope(currentObjectId(req));
 }
 
 function writableFilter(req) {
-    if (isAdmin(req)) return {};
-    const id = currentObjectId(req);
-    return {
-        $or: [
-            { owner: id },
-            { createdBy: id },
-            { sharedWith: { $elemMatch: { userId: id, role: "editor" } } },
-        ],
-    };
+    return frigoWritableScope(currentObjectId(req));
 }
 
 function manageableFilter(req) {
-    if (isAdmin(req)) return {};
-    const id = currentObjectId(req);
-    return { $or: [{ owner: id }, { createdBy: id }] };
+    return frigoOwnedScope(currentObjectId(req));
 }
 
 function emitProduct(req, eventName, productOrPayload) {

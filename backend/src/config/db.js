@@ -6,5 +6,5 @@ export async function connectDb() {
   if (env.mongoUri.includes("...")) throw new Error("MONGO_URI contiene '...' (placeholder)");
 
   await mongoose.connect(env.mongoUri, { autoIndex: true });
-  console.log("[db] connected main_project");
+  console.log(`[db] connected ${mongoose.connection.name}`);
 }

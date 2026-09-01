@@ -4,6 +4,7 @@ import { FrigoProductModel } from '../../projects/frigo/models/frigo-product.mod
 import { SpeseBudget } from '../../projects/spese/models/spese-budget.model.js';
 import { SpeseMovementModel } from '../../projects/spese/models/spese-movement.model.js';
 import { getLegendMap, attachLegend, buildDateFilter } from '../../projects/spese/services/spese.services.js';
+import { combineScopes, frigoReadableScope, hasProjectAccess } from '../data-scope.js';
 
 async function notifyOnce(userId, dedupeKey, payload) {
   const exists = await Notification.exists({ userId, 'meta.dedupeKey': dedupeKey });
@@ -16,11 +17,11 @@ export async function scanAutomaticNotifications(user) {
   const created = [];
   const allowed = user.allowedProjects || [];
 
-  if (user.role === 'admin' || allowed.includes('frigo')) {
+  if (hasProjectAccess({ ...user, allowedProjects: allowed }, 'frigo')) {
     const Product = FrigoProductModel();
     const now = new Date();
     const soon = new Date(now); soon.setDate(soon.getDate() + 3);
-    const products = await Product.find({ createdBy: String(userId), expiryDate: { $lte: soon }, quantity: { $gt: 0 } }).limit(50).lean();
+    const products = await Product.find(combineScopes(frigoReadableScope(userId), { expiryDate: { $lte: soon }, quantity: { $gt: 0 } })).limit(50).lean();
     for (const p of products) {
       const expired = new Date(p.expiryDate) < now;
       const n = await notifyOnce(userId, `frigo:${p._id}:${expired ? 'expired' : 'expiring'}`, {
@@ -33,7 +34,7 @@ export async function scanAutomaticNotifications(user) {
     }
   }
 
-  if (user.role === 'admin' || allowed.includes('spese')) {
+  if (hasProjectAccess({ ...user, allowedProjects: allowed }, 'spese')) {
     const now = new Date();
     const year = now.getFullYear();
     const month = now.getMonth() + 1;

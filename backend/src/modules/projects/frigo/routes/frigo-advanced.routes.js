@@ -3,20 +3,15 @@ import { requireAuth, requireProjectAccess } from '../../../../middleware/auth.j
 import { FrigoProductModel } from '../models/frigo-product.model.js';
 import { enrichProduct } from '../services/frigo.services.js';
 import { notifyUser } from '../../../shared/notifications/notifications.service.js';
+import { frigoReadableScope, frigoWritableScope } from '../../../shared/data-scope.js';
 
 const router = Router();
 router.use((req, _res, next) => { req.projectKey = 'frigo'; next(); });
 router.use(requireAuth, requireProjectAccess);
 
 function currentObjectId(req) { return req.user.sub; }
-function filter(req) {
-  if (req.user?.role === 'admin') return {};
-  return { $or: [{ owner: currentObjectId(req) }, { createdBy: currentObjectId(req) }, { 'sharedWith.userId': currentObjectId(req) }] };
-}
-function writableFilter(req) {
-  if (req.user?.role === 'admin') return {};
-  return { $or: [{ owner: currentObjectId(req) }, { createdBy: currentObjectId(req) }, { sharedWith: { $elemMatch: { userId: currentObjectId(req), role: 'editor' } } }] };
-}
+function filter(req) { return frigoReadableScope(currentObjectId(req)); }
+function writableFilter(req) { return frigoWritableScope(currentObjectId(req)); }
 
 router.get('/expiry-alerts', async (req, res, next) => {
   try {
