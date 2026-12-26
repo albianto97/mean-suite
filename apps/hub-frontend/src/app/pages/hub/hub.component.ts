@@ -1,6 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { catalog, GAME_URL } from '../../core/projects/catalog';
+import { ThemeService } from '../../core/preferences/theme.service';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { PROJECTS, ProjectConfig } from '../../core/projects/project.config';
 import { AccessRequest, AccessRequestsService } from '../../core/access-requests/access-requests.service';
@@ -16,7 +18,7 @@ type HubWidget = { key: string; label: string; enabled: boolean; order: number }
   standalone: true,
   imports: [CommonModule, RouterLink],
   templateUrl: './hub.component.html',
-  styleUrls: ['./hub.component.css'],
+  styleUrls: ['./hub.component.css', './portal.css'],
 })
 export class HubComponent {
   private auth = inject(AuthService);
@@ -25,7 +27,15 @@ export class HubComponent {
   private hubApi = inject(HubApiService);
   private smartDashboard = inject(SmartDashboardService);
 
+  readonly guest = !this.auth.isLoggedIn();
+  readonly theme = inject(ThemeService);
+  readonly gameUrl = GAME_URL;
+  readonly categories = ['Tutte','Casa','Viaggi','Giochi'];
+  readonly category = signal('Tutte');
+  readonly selected = inject(ActivatedRoute).snapshot.queryParamMap.get('app');
   projects = PROJECTS;
+  readonly visible = computed(()=>this.projectCards().filter(p=>this.category()==='Tutte'||p.group===this.category())
+    .sort((a,b)=>Number(b.key===this.selected)-Number(a.key===this.selected) || Number((this.preferences().favorites||[]).includes(b.key))-Number((this.preferences().favorites||[]).includes(a.key)) || a.name.localeCompare(b.name,'it')));
   user = this.auth.user;
   isAdmin = this.auth.isAdmin;
 
@@ -49,19 +59,20 @@ export class HubComponent {
     const allowed = new Set(user?.allowedProjects || []);
 
     return this.projects.map((project) => ({
-      ...project,
+      ...project, ...catalog[project.key],
       available: user?.role === 'admin' || allowed.has(project.key),
       requestStatus: this.latestRequestStatus(project.key),
     }));
   });
 
   ngOnInit() {
+    if(this.guest)return;
     this.loadRequests();
     this.hubApi.preferences().subscribe(r => this.preferences.set(r.preferences || {}));
     this.smartDashboard.summary().subscribe(r => { this.smartItems.set(r.items || []); this.smartStats.set(r.stats || {}); });
   }
 
-  favoriteProjects() { const fav = new Set(this.preferences().favorites || []); return this.projectCards().filter(p => fav.has(p.key)); }
+  favoriteProjects() { const fav = new Set(this.preferences().favorites || []); return this.projectCards().filter(p => p.available && fav.has(p.key)); }
 
   toggleFavorite(project: ProjectConfig, event?: Event) {
     event?.preventDefault(); event?.stopPropagation();

@@ -26,7 +26,7 @@ test('registrazione, permessi amministrativi e flussi principali dei moduli', as
 
   await page.goto('/register');
   await page.getByPlaceholder('email@...').fill(user.email);
-  await page.getByPlaceholder('min 6 char').fill(user.password);
+  await page.getByPlaceholder('min 8 caratteri').fill(user.password);
   await page.getByRole('button', { name: 'Crea account' }).click();
   await expect(page).toHaveURL(/\/login$/);
 
@@ -79,7 +79,7 @@ test('registrazione, permessi amministrativi e flussi principali dei moduli', as
   await page.getByPlaceholder('Es. 1').fill('1');
   await page.getByPlaceholder('Es. pz, kg, l, confezioni').fill('l');
   await page.getByPlaceholder('Es. Latticini, Verdure, Bevande').fill('Latticini');
-  await page.locator('input[type="date"]').fill('2026-09-15');
+  await page.locator('input[type="date"]').fill(new Date(Date.now()+7*86400000).toISOString().slice(0,10));
   await page.getByRole('button', { name: 'Salva prodotto' }).click();
   await expect(page.getByText('Latte browser E2E', { exact: true })).toBeVisible();
 
@@ -102,7 +102,7 @@ test('registrazione, permessi amministrativi e flussi principali dei moduli', as
   await page.goto('/valigia/new');
   await page.getByPlaceholder('Weekend in montagna').fill('Viaggio browser E2E');
   await page.getByPlaceholder('Es. Londra').fill('Roma');
-  await page.locator('input[type="date"]').fill('2026-10-10');
+  await page.locator('input[type="date"]').fill(new Date(Date.now()+30*86400000).toISOString().slice(0,10));
   await page.getByRole('button', { name: 'Avanti' }).click();
   await page.getByRole('button', { name: 'Avanti' }).click();
   await page.getByRole('button', { name: 'Avanti' }).click();

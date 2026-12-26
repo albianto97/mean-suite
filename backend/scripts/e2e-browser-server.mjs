@@ -15,7 +15,7 @@ process.env.MONGO_URI = mongo.getUri('albi_hub_browser_e2e');
 process.env.JWT_ACCESS_SECRET = 'browser-e2e-access-secret-long-enough';
 process.env.JWT_REFRESH_SECRET = 'browser-e2e-refresh-secret-long-enough';
 process.env.PROJECT_KEYS = PROJECTS.join(',');
-process.env.CORS_ORIGIN = 'http://127.0.0.1:4200,http://localhost:4200';
+process.env.CORS_ORIGIN = 'http://127.0.0.1:4200,http://localhost:4200,http://127.0.0.1:8080';
 
 const mongoose = (await import('mongoose')).default;
 const { buildApp } = await import('../src/app.js');

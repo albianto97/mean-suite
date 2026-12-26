@@ -6,7 +6,7 @@ import { chromiumExecutablePath } from './e2e/chromium-path';
 
 const here = __dirname;
 chromium.setGraphicsMode = false;
-const executablePath = chromiumExecutablePath();
+const executablePath = process.env.CHROMIUM_PATH || chromiumExecutablePath();
 
 export default defineConfig({
   testDir: './e2e',
@@ -23,7 +23,7 @@ export default defineConfig({
     video: 'off',
     launchOptions: {
       executablePath,
-      args: chromium.args,
+      args: process.env.CHROMIUM_PATH ? [] : chromium.args,
       env: {
         ...process.env,
         FONTCONFIG_PATH: resolve(tmpdir(), 'fonts'),

@@ -3,7 +3,12 @@ import { adminGuard } from './core/auth/admin.guard';
 import { projectGuard } from './core/auth/project.guard';
 import { authGuard } from './core/auth/auth.guard';
 
+import { inject } from '@angular/core';
+import { TokenStore } from './core/auth/token-store.service';
+
 export const routes: Routes = [
+  { path: '', pathMatch: 'full', canMatch: [() => !inject(TokenStore).isLoggedIn()],
+    loadComponent: () => import('./pages/hub/hub.component').then(m => m.HubComponent) },
   {
     path: 'login',
     loadComponent: () => import('./pages/login/login.component').then(m => m.LoginComponent),

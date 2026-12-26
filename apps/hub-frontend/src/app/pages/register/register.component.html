@@ -1,7 +1,7 @@
 <div class="container">
-  <div class="auth-theme-toggle"><button class="btn" type="button" (click)="toggleTheme()">Cambia tema</button></div>
+  <a class="btn" routerLink="/">← Tutte le app</a><div class="auth-theme-toggle"><button class="btn" type="button" (click)="toggleTheme()">Cambia tema</button></div>
   <div class="card panel">
-    <div class="h1">Registrazione</div>
+    <p *ngIf="destination">App selezionata · <b>{{destination.label}}</b></p><div class="h1">Registrazione</div>
     <div class="small">Crea un account unico (poi un admin abilita i progetti).</div>
 
     <div class="hr"></div>
@@ -11,7 +11,7 @@
       <input [(ngModel)]="email" type="email" placeholder="email@..." />
 
       <label class="small">Password</label>
-      <input [(ngModel)]="password" type="password" placeholder="min 6 char" />
+      <input [(ngModel)]="password" type="password" placeholder="min 8 caratteri" />
 
       <button class="btn primary" (click)="register()" [disabled]="loading">
         {{ loading ? 'Creazione…' : 'Crea account' }}
@@ -20,7 +20,7 @@
       <div class="small" style="color: var(--danger)" *ngIf="error">{{ error }}</div>
 
       <div class="small" style="margin-top:10px">
-        Hai già un account? <a routerLink="/login"><b>Login</b></a>
+        Hai già un account? <a routerLink="/login" [queryParams]="destination ? {app:destination.key}:{}"><b>Login</b></a>
       </div>
     </div>
   </div>

@@ -20,7 +20,7 @@ export class AppComponent {
   private projectAccessSync = inject(ProjectAccessSyncService);
   private themeService = inject(ThemeService);
   private router = inject(Router);
-  private tokenStore = inject(TokenStore);
+  readonly tokenStore = inject(TokenStore);
 
   constructor() {
     this.projectAccessSync.start();

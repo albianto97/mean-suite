@@ -1,3 +1,4 @@
+import path from "node:path";
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -115,6 +116,14 @@ export function buildApp() {
 
 
 
+  if (process.env.ALBI_WEB_DIR) {
+    const web = path.resolve(process.env.ALBI_WEB_DIR);
+    app.use(express.static(web, {index:false, redirect:false}));
+    app.get(/^(?!\/api(?:\/|$)|\/socket\.io(?:\/|$))[^.]*$/, (req,res) => {
+      res.set("Cache-Control", "no-cache");
+      res.sendFile(path.join(web,"index.html"));
+    });
+  }
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;

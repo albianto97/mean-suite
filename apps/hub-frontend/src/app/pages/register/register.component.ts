@@ -1,7 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { getProjectByKey } from '../../core/projects/project.config';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { ThemeService } from '../../core/preferences/theme.service';
 
@@ -13,6 +14,7 @@ import { ThemeService } from '../../core/preferences/theme.service';
   styleUrls: ['./register.component.css'],
 })
 export class RegisterComponent {
+  readonly destination = getProjectByKey(inject(ActivatedRoute).snapshot.queryParamMap.get('app'));
   private auth = inject(AuthService);
   private router = inject(Router);
   readonly themeService = inject(ThemeService);
@@ -40,7 +42,7 @@ export class RegisterComponent {
     this.auth.register(email, this.password).subscribe({
       next: () => {
         this.loading = false;
-        this.router.navigateByUrl('/login');
+        this.router.navigate(['/login'],{queryParams:this.destination ? {app:this.destination.key}:{}});
       },
       error: (e) => {
         this.loading = false;

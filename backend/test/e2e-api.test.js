@@ -150,7 +150,7 @@ test('collaudo end-to-end: tre profili, sei moduli e isolamento dati', async (t)
   }), 201, 'creazione legenda Spese');
   const movement = expectStatus(await request(baseUrl, '/api/spese/movements', {
     method: 'POST', token: accounts.a.token,
-    body: { description: 'Affitto E2E', amount: 650, date: '2026-09-01', notes: 'Movimento privato A' },
+    body: { description: 'Affitto E2E', amount: 650, date: new Date().toISOString().slice(0,10), notes: 'Movimento privato A' },
   }), 201, 'creazione movimento Spese').movement;
   assert.ok(movement._id);
   for (const [label, account] of [['utente B', accounts.b], ['amministratore', accounts.admin]]) {
@@ -203,7 +203,7 @@ test('collaudo end-to-end: tre profili, sei moduli e isolamento dati', async (t)
 
   const giftEvent = expectStatus(await request(baseUrl, '/api/regali/advanced/events', {
     method: 'POST', token: accounts.a.token,
-    body: { name: 'Compleanno E2E', date: '2026-10-15', notes: 'Evento futuro' },
+    body: { name: 'Compleanno E2E', date: new Date(Date.now()+30*86400000).toISOString().slice(0,10), notes: 'Evento futuro' },
   }), 201, 'creazione evento Regali').event;
   assert.ok(giftEvent._id);
   const wishedProduct = expectStatus(await request(baseUrl, '/api/regali/advanced/products', {

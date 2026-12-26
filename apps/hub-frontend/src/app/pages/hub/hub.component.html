@@ -1,7 +1,48 @@
-<section class="hero card panel">
+<main class="portal" [class.public]="guest">
+  <header *ngIf="guest">
+    <div class="brand"><i aria-hidden="true"></i>ALBI <em>Suite</em></div>
+    <button class="switch" type="button" (click)="theme.toggle()" aria-label="Cambia tema">{{ theme.theme()==='dark'?'☀':'☾' }}</button>
+    <a class="sign" routerLink="/login">Accedi</a>
+  </header>
+  <div class="heading">
+    <h1>{{guest?'App e giochi':'Hub progetti'}}</h1>
+    <div class="filters" aria-label="Filtra le applicazioni">
+      <button *ngFor="let c of categories" [attr.aria-pressed]="category()===c" (click)="category.set(c)">{{c}}</button>
+    </div>
+  </div>
+  <a class="feature" *ngIf="category()==='Tutte'||category()==='Giochi'" [href]="gameUrl" target="_blank" rel="noopener noreferrer">
+    <div class="pitch">
+      <b>GIOCO ONLINE &nbsp; / &nbsp; 2–20 PERSONE</b>
+      <h2>Nomi, Cose, Città!</h2>
+      <p>Crea una stanza o entra con il codice degli amici.</p>
+      <strong>Gioca subito &nbsp; →</strong>
+    </div>
+    <div class="fan" aria-hidden="true"><i>N</i><i>C</i><i>C</i></div>
+  </a>
+  <div class="intro" *ngIf="guest">Per le altre app, accedi con il tuo account ALBI. <a routerLink="/register">Registrati</a></div>
+  <div class="catalog" *ngIf="guest || widgetEnabled('projects') || selected">
+    <div class="entry" *ngFor="let p of visible()" [attr.data-testid]="'project-card-'+p.key" [style.--tint]="p.color" [class.chosen]="p.key===selected">
+      <a class="tile-main" [routerLink]="guest?'/login':p.available?p.route:null" [queryParams]="guest?{app:p.key}:null">
+        <div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="p.icon"/></svg></div>
+        <div class="copy"><h3>{{p.name}}</h3><p>{{p.description}}</p></div>
+        <span class="arr" *ngIf="guest || p.available" aria-hidden="true">→</span>
+      </a>
+      <div class="controls" *ngIf="!guest">
+        <span class="status-badge" [class.available]="p.available">{{p.available?'Disponibile':'Non disponibile'}}</span>
+        <a *ngIf="p.available" [routerLink]="p.dashboardRoute">Dashboard</a>
+        <button *ngIf="p.available" type="button" class="star" (click)="toggleFavorite(p,$event)" [attr.aria-label]="'Preferito '+p.name" [attr.aria-pressed]="(preferences().favorites||[]).includes(p.key)">{{(preferences().favorites||[]).includes(p.key)?'★':'☆'}}</button>
+        <button *ngIf="!p.available" [disabled]="latestRequestStatus(p.key)==='pending'||requesting()[p.key]" (click)="requestAccess(p)">{{requesting()[p.key]?'Invio…':statusLabel(latestRequestStatus(p.key))}}</button>
+      </div>
+    </div>
+  </div>
+  <button *ngIf="!guest && !widgetEnabled('projects') && !selected" (click)="toggleWidget('projects')">Mostra le app</button>
+  <footer *ngIf="guest">ALBI Suite &nbsp; · &nbsp; Il gioco è aperto a tutti. Per i moduli privati serve l’abilitazione dell’amministratore.</footer>
+</main>
+
+<div *ngIf="!guest"><section class="hero card panel">
     <div>
         <div class="eyebrow">ALBI Suite</div>
-        <div class="h1">Hub progetti</div>
+        <div class="h1">Strumenti</div>
         <div class="small">Una sola home per progetti, widget, ricerca, notifiche e assistente interno.</div>
     </div>
 
@@ -16,7 +57,7 @@
     </div>
 </section>
 
-<section class="widget-manager card panel">
+<details><summary>Personalizza la home</summary><section class="widget-manager card panel">
   <div>
     <p class="eyebrow">Home personalizzabile</p>
     <h2>Widget</h2>
@@ -33,7 +74,7 @@
   </div>
 </section>
 
-<section class="card panel quick-home" *ngIf="widgetEnabled('favorites') && favoriteProjects().length">
+</details><section class="card panel quick-home" *ngIf="widgetEnabled('favorites') && favoriteProjects().length">
   <div><p class="eyebrow">Preferiti</p><h2>Azioni rapide</h2><p class="small">I progetti contrassegnati con la stella restano sempre a portata.</p></div>
   <div class="quick-actions"><a class="btn" *ngFor="let p of favoriteProjects()" [routerLink]="p.route">Apri {{p.label}}</a></div>
 </section>
@@ -73,31 +114,4 @@
   </article>
 </section>
 
-<div class="grid projects-grid" *ngIf="widgetEnabled('projects')">
-    <div class="tile project-tile" *ngFor="let p of projectCards()" [attr.data-project]="p.key" [attr.data-testid]="'project-card-' + p.key" [class.locked]="!p.available">
-        <a class="tile-main" [routerLink]="p.available ? p.route : null" [class.disabled-link]="!p.available">
-            <div class="tile-top">
-                <div class="tile-title">{{ p.label }} <button class="favorite-toggle" type="button" (click)="toggleFavorite(p, $event)" [attr.aria-label]="'Preferito '+p.label">{{ (preferences().favorites || []).includes(p.key) ? '★' : '☆' }}</button></div>
-
-                <span class="status-badge available" *ngIf="p.available">● Disponibile</span>
-                <span class="status-badge unavailable" *ngIf="!p.available">● Non disponibile</span>
-            </div>
-
-            <div class="small tile-description" *ngIf="p.available">Apri dashboard, dati e impostazioni del progetto.</div>
-            <div class="small tile-description" *ngIf="!p.available">Non hai ancora i permessi per questo progetto.</div>
-        </a>
-
-        <div class="tile-actions">
-            <a class="btn" *ngIf="p.available" [routerLink]="p.dashboardRoute">Dashboard</a>
-            <button
-                class="btn request-btn"
-                type="button"
-                *ngIf="!p.available"
-                [disabled]="latestRequestStatus(p.key) === 'pending' || requesting()[p.key]"
-                (click)="requestAccess(p)"
-            >
-                {{ requesting()[p.key] ? 'Invio…' : statusLabel(latestRequestStatus(p.key)) }}
-            </button>
-        </div>
-    </div>
 </div>

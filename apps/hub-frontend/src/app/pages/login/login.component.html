@@ -1,7 +1,7 @@
 <div class="content-container">
-  <div class="auth-theme-toggle"><button class="btn" type="button" (click)="toggleTheme()">Cambia tema</button></div>
+  <a class="btn" routerLink="/">← Tutte le app</a><div class="auth-theme-toggle"><button class="btn" type="button" (click)="toggleTheme()">Cambia tema</button></div>
   <div class="card panel">
-    <div class="h1">Login</div>
+    <p *ngIf="destination">App selezionata · <b>{{destination.label}}</b></p><div class="h1">Login</div>
     <div class="small">Accesso unico per tutti i progetti.</div>
 
     <div class="hr"></div>
@@ -25,7 +25,7 @@
       <div class="small" style="color: var(--success)" *ngIf="resetMessage">{{ resetMessage }}</div>
 
       <div class="small" style="margin-top:10px">
-        Non hai un account? <a routerLink="/register"><b>Registrati</b></a>
+        Non hai un account? <a routerLink="/register" [queryParams]="destination ? {app:destination.key}:{}"><b>Registrati</b></a>
       </div>
     </div>
   </div>
