@@ -1,8 +1,9 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
-const url = new URL(process.env.ALBI_URL || 'https://invalid.local');
-if (!process.env.ALBI_URL || url.protocol !== 'https:' || url.href !== url.origin + '/') {
-  throw Error('Imposta ALBI_URL con il dominio HTTPS della suite completa su Render.');
+let suite='';
+if(process.env.ALBI_URL?.trim()){
+ const url=new URL(process.env.ALBI_URL.trim());
+ if(url.protocol!=='https:'||url.href!==url.origin+'/' || ['nomi-cose-citta-weld.vercel.app','nomi-cose-citta-dcj7.onrender.com'].includes(url.hostname)) throw Error('ALBI_URL deve essere la URL HTTPS della suite Angular completa. Lascia vuoto per il solo gioco.');
+ suite=url.origin;
 }
-const source = readFileSync('index.html','utf8');
 mkdirSync('dist',{recursive:true});
-writeFileSync('dist/index.html',source.replace('const suite="";','const suite='+JSON.stringify(url.origin)+';'));
+writeFileSync('dist/index.html',readFileSync('index.html','utf8').replace('const suite="";','const suite='+JSON.stringify(suite)+';'));
