@@ -1,3 +1,4 @@
+import {Note} from '../../projects/appunti.js';
 import { Router } from 'express';
 import { requireAuth } from '../../../middleware/auth.js';
 import { RegaliEvent } from '../../projects/regali/models/regali-advanced.model.js';
@@ -30,6 +31,10 @@ router.get('/events', async (req, res, next) => {
     if (!selectedRange) return res.status(400).json({ error: 'Intervallo date non valido' });
     const { from, to } = selectedRange;
     const events = [];
+    if(hasProject(req,'appunti')){
+      const notes=await Note.find({userId:req.user.sub,done:false,due:{$gte:from,$lte:to}}).lean();
+      for(const n of notes)events.push({projectKey:'appunti',title:n.title,date:n.due,route:'/appunti',sourceId:String(n._id),type:'deadline'});
+    }
 
     if (hasProject(req, 'frigo')) {
       const Product = FrigoProductModel();

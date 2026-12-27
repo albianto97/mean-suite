@@ -17,6 +17,35 @@ ALBI  •  Guida alla prova locale
 
 Percorso consigliato
 --------------------
+Appunti > Nuovo appunto
+Crea un titolo, aggiungi il testo e, se serve, una data e un'ora locali.
+Puoi fissare la nota in alto e cercarla per testo o etichetta. Trovi le
+scadenze anche nel calendario. Ogni account vede solo i propri appunti.
+Per ciascuna scadenza scegli un solo avviso, alla scadenza oppure 15 minuti,
+1 ora o 24 ore prima. Se l'ora è già passata, ALBI mostra subito l'avviso.
+Completa rimuove il promemoria. Tra 1 ora rimanda una scadenza già superata.
+Il server controlla ogni 30 secondi e recupera le scadenze arretrate al riavvio.
+Gli avvisi rimangono nel Centro notifiche. L'avviso di sistema è facoltativo,
+richiede un browser compatibile e la scheda aperta. Non è un servizio push
+a browser chiuso. L'avviso ALBI riporta l'ora italiana. La scheda appunto
+mostra l'ora del dispositivo. Per gli account non demo abilita Appunti
+con ruolo editor. In un ambiente esistente aggiungi appunti a PROJECT_KEYS.
+
+Spese > Aggiungi movimento
+Scegli Legenda originale per le 69 voci del CSV allegato. Voci aggiuntive
+contiene 77 altre descrizioni. In un database nuovo ci sono 146 descrizioni
+e 40 tipologie. La selezione compila tipologia e necessità. Gli importi
+di entrate, uscite e investimenti si inseriscono come numeri positivi.
+Cointestate ha necessità Contestate 🔵 e un totale distinto nel riepilogo.
+L'intero importo registrato viene sottratto una sola volta dal saldo.
+Se vuoi rendicontare solo la tua quota, inserisci l'importo della tua parte.
+Il conto condiviso usa un registro separato, con tipologia facoltativa.
+L'export Spese comprende i conti cui hai accesso, compreso lo storico
+condiviso. Conserva privatamente ogni esportazione.
+La legenda viene caricata al primo avvio. In un archivio esistente vengono
+aggiunte le voci mancanti e aggiornate alcune vecchie etichette standard.
+Effettua una copia di sicurezza prima di riutilizzare dati esistenti.
+
 Spese > Conti e investimenti
 Apri "Casa" con 500 euro. Condividi con leo@albi.test e accedi come Leo
 in una finestra privata. Il secondo titolare vede anche lo storico e le
@@ -28,7 +57,7 @@ euro ottieni 510 euro liquidi e un risultato realizzato di +10 euro.
 Aggiungere capitale allo stesso nome incrementa costo e valore del titolo.
 I valori sono manuali, senza quotazioni né operazioni bancarie.
 Il registro del conto è distinto dai movimenti personali e dai relativi
-report e backup. Non inserire due volte la stessa spesa. Non sono previste
+report. Non inserire due volte la stessa spesa. Non sono previste
 vendite parziali. Il saldo disponibile non può diventare negativo.
 
 Ping Pong > Doppio 2vs2
@@ -57,7 +86,7 @@ Non usare i profili demo online.
 
 Test eseguiti su Linux con Node 24, MongoDB 7.0.24 e Chromium headless
 - suite/backend, npm run verify: sintassi, 16 test unitari e 1 scenario API.
-- suite/apps/hub-frontend, npm run test:e2e: 4 scenari desktop e mobile.
+- suite/apps/hub-frontend, npm run test:e2e: 5 scenari desktop e mobile.
 - gioco, npm test: 6 test inclusa persistenza, con TEST_MONGODB_URI
   impostata su un database usa e getta. Senza questa variabile viene
   saltato il test di recupero. test_mobile.py provato a 360 e 390 px.

@@ -1,3 +1,5 @@
+import {Wallet} from '../../projects/spese/routes/wallet.js';
+import {Note} from '../../projects/appunti.js';
 import { Router } from 'express';
 import { requireAuth } from '../../../middleware/auth.js';
 import { RegaliEvent, RegaliGiftProduct, RegaliGiftReservation } from '../../projects/regali/models/regali-advanced.model.js';
@@ -14,7 +16,7 @@ import { frigoOwnedScope, hasProjectAccess, valigiaOwnedScope } from '../data-sc
 const router = Router();
 router.use(requireAuth);
 
-const SUPPORTED_PROJECTS = new Set(['regali', 'frigo', 'spese', 'pingpong', 'valigia', 'sanremo']);
+const SUPPORTED_PROJECTS = new Set(['regali', 'frigo', 'spese', 'pingpong', 'valigia', 'sanremo', 'appunti']);
 
 function can(req, key) { return hasProjectAccess(req.user, key); }
 
@@ -25,9 +27,10 @@ router.get('/:projectKey', async (req, res, next) => {
     if (!can(req, projectKey)) return res.status(403).json({ error: 'Not allowed for this project' });
     const userId = req.user.sub;
     let data = {};
+    if(projectKey==='appunti')data={notes:await Note.find({userId}).lean()};
     if (projectKey === 'regali') data = { events: await RegaliEvent.find({ userId }).lean(), products: await RegaliGiftProduct.find({ userId }).lean(), reservations: await RegaliGiftReservation.find({ userId }).lean() };
     if (projectKey === 'frigo') data = { products: await FrigoProductModel().find(frigoOwnedScope(userId)).lean() };
-    if (projectKey === 'spese') data = { movements: await SpeseMovement.find({ userId }).lean() };
+    if (projectKey === 'spese') data = { movements: await SpeseMovement.find({ userId }).lean(), wallets: await Wallet.find({members:userId}).lean() };
     if (projectKey === 'pingpong') data = { players: await PingpongPlayer.find({}).lean(), matches: await PingpongMatch.find({}).lean() };
     if (projectKey === 'valigia') data = { trips: await ValigiaTrip.find(valigiaOwnedScope(userId)).lean() };
     if (projectKey === 'sanremo') data = {

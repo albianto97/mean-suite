@@ -7,6 +7,7 @@ import {NotificationCenterComponent} from './shared/notifications/notification-c
 import { BottomNavComponent } from './ui/bottom-nav/bottom-nav.component';
 import {ProjectAccessSyncService} from "./core/auth/project-access-sync.service";
 import {ThemeService} from './core/preferences/theme.service';
+import {SocketService} from './core/socket/socket.service';
 import {TokenStore} from './core/auth/token-store.service';
 
 @Component({
@@ -23,6 +24,7 @@ export class AppComponent {
   readonly tokenStore = inject(TokenStore);
 
   constructor() {
+    inject(SocketService).connect();
     this.projectAccessSync.start();
     this.themeService.theme();
   }
@@ -31,7 +33,7 @@ export class AppComponent {
     if (!this.tokenStore.isLoggedIn()) return false;
     const url = this.router.url.split('?')[0].split('#')[0];
     if (url === '/login' || url === '/register') return false;
-    const projectRoots = ['/sanremo', '/regali', '/spese', '/pingpong', '/frigo', '/valigia'];
+    const projectRoots = ['/sanremo', '/regali', '/spese', '/pingpong', '/frigo', '/valigia','/appunti'];
     return !projectRoots.some(root => url === root || url.startsWith(`${root}/`));
   }
 

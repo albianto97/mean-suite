@@ -7,15 +7,15 @@ const schema = new mongoose.Schema({
   name:String, owner:String, members:[String], partner:String,
   cash:Number, realized:{type:Number,default:0},
   positions:[{name:String,cost:Number,value:Number}],
-  log:[{kind:String,label:String,amount:Number,by:String,at:Date}]
+  log:[{kind:String,label:String,category:String,amount:Number,by:String,at:Date}]
 },{optimisticConcurrency:true,timestamps:true});
 schema.index({members:1});
-const Wallet = mongoose.model('Wallet',schema);
+export const Wallet = mongoose.model('Wallet',schema);
 const money=z.number().int().min(0).max(1e11);
 const label=z.string().trim().min(1).max(65);
 const entry=z.object({
   kind:z.enum(['Entrata','Uscita','Investi','Valuta','Vendi']),
-  label, amount:money, version:z.number().int().nonnegative()
+  label, category:z.string().trim().max(100).default(''), amount:money, version:z.number().int().nonnegative()
 });
 const router=Router();
 export default router;
@@ -54,7 +54,7 @@ router.post('/:id',async(req,res)=>{
   }else{
     const parsed=entry.safeParse(req.body);
     if(!parsed.success)return fail('Controlla importo e descrizione.');
-    const {kind,label,amount}=parsed.data;
+    const {kind,label,amount,category}=parsed.data;
     if(!amount&&!['Valuta','Vendi'].includes(kind))return fail('Inserisci un importo positivo.');
     const pos=doc.positions.find(p=>p.name.toLowerCase()===label.toLowerCase());
     if(['Uscita','Investi'].includes(kind)&&amount>doc.cash)return fail('Liquidità insufficiente.');
@@ -68,7 +68,7 @@ router.post('/:id',async(req,res)=>{
     }
     if(kind==='Valuta')pos.value=amount;
     if(kind==='Vendi'){doc.cash+=amount;doc.realized+=amount-pos.cost;pos.deleteOne();}
-    doc.log.push({kind,label,amount,by:req.user.email,at:new Date()});
+    doc.log.push({kind,label,category,amount,by:req.user.email,at:new Date()});
   }
   try{await doc.save();}catch(e){if(e.name==='VersionError')return conflict();throw e;}
   res.json(view(doc,req.user));

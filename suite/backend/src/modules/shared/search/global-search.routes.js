@@ -1,3 +1,4 @@
+import {Note} from '../../projects/appunti.js';
 import { Router } from 'express';
 import { requireAuth } from '../../../middleware/auth.js';
 import { RegaliEvent, RegaliGiftProduct } from '../../projects/regali/models/regali-advanced.model.js';
@@ -29,6 +30,10 @@ router.get('/', async (req, res, next) => {
     if (q.length < 2) return res.json({ results: [] });
     const r = regex(q);
     const results = [];
+    if(allowed(req,'appunti')){
+      const notes=await Note.find({userId:req.user.sub,$or:[{title:r},{body:r},{tag:r}]}).limit(10).lean();
+      for(const n of notes)results.push({projectKey:'appunti',type:'appunto',sourceId:String(n._id),title:n.title,subtitle:n.tag,route:'/appunti'});
+    }
 
     if (allowed(req, 'regali')) {
       const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000);

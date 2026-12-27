@@ -5,7 +5,7 @@ import {FormsModule} from '@angular/forms';
 import {environment} from '../../../environments/environment';
 
 type Position={name:string,cost:number,value:number};
-type Wallet={_id:string,name:string,cash:number,positions:Position[],version:number,mine:boolean,partner:string,realized:number,log:{kind:string,label:string,amount:number,at:string,by:string}[]};
+type Wallet={_id:string,name:string,cash:number,positions:Position[],version:number,mine:boolean,partner:string,realized:number,log:{kind:string,category?:string,label:string,amount:number,at:string,by:string}[]};
 
 @Component({standalone:true,imports:[CommonModule,FormsModule],templateUrl:'./wallet.html'})
 export class WalletPage{
@@ -16,14 +16,18 @@ export class WalletPage{
  euro=(n:number)=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(n/100);
  get assets(){return this.w?.positions.reduce((n,p)=>n+p.value,0)??0}
  get existing(){return ['Valuta','Vendi'].includes(this.kind)}
- constructor(){this.load()}
+ category='';categories:string[]=[];
+ constructor(){
+  this.load();
+  this.http.get<{legends:{category:string}[]}>(environment.apiBaseUrl+'/api/spese/legends').subscribe(r=>this.categories=[...new Set(r.legends.map(x=>x.category))].sort((a,b)=>a.localeCompare(b,'it')))
+ }
  load(){
    this.busy=true;
    this.http.get<Wallet[]>(this.base).subscribe({next:list=>{
      this.list=list;this.select(list.find(x=>x._id===this.w?._id)||list[0]);this.busy=false;
    },error:this.fail});
  }
- select(w?:Wallet){this.w=w;this.email=w?.partner||'';this.label='';this.amount=null;this.kind='Uscita';this.note=this.error=''}
+ select(w?:Wallet){this.category='';this.w=w;this.email=w?.partner||'';this.label='';this.amount=null;this.kind='Uscita';this.note=this.error=''}
  fail=(e:any)=>{this.busy=false;this.error=e.error?.message||'Operazione non riuscita. Riprova.'};
  save(body:object,create=false){
    if(this.busy)return;
@@ -40,6 +44,6 @@ export class WalletPage{
  }
  record(){
   if(this.kind==='Vendi'&&!confirm('Chiudere tutta la posizione '+this.label+'?'))return;
-  this.save({kind:this.kind,label:this.label,amount:this.cents(this.amount)});
+  this.save({kind:this.kind,category:['Entrata','Uscita'].includes(this.kind)?this.category:'',label:this.label,amount:this.cents(this.amount)});
  }
 }

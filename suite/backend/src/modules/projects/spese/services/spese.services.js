@@ -1,6 +1,6 @@
 import { SpeseLegendModel } from "../models/spese-legend.model.js";
 
-export const PRIORITIES = ["Guadagno 🪙", "Primarie 🟢", "Secondarie 🟤", "Futuro 🔴"];
+export const PRIORITIES = ["Guadagno 🪙", "Primarie 🟢", "Secondarie 🟤", "Futuro🔴", "Contestate 🔵"];
 
 export function normalizeDescription(description = "") {
   return String(description).trim();
@@ -140,10 +140,11 @@ export function buildAnalysis(movements, year) {
   const guadagno = sumMonthly(movements, (m) => m.priority === "Guadagno 🪙");
   const primarie = sumMonthly(movements, (m) => m.priority === "Primarie 🟢");
   const secondarie = sumMonthly(movements, (m) => m.priority === "Secondarie 🟤");
-  const investimenti = sumMonthly(movements, (m) => m.priority === "Futuro 🔴");
-  const spese = addMonthly(primarie, secondarie);
+  const investimenti = sumMonthly(movements, (m) => m.priority === "Futuro🔴");
+  const contestate = sumMonthly(movements, m => m.priority === "Contestate 🔵");
+  const spese = addMonthly(addMonthly(primarie, secondarie), contestate);
   const risparmio = subtractMonthly(guadagno, spese);
-  const interessi = sumMonthly(movements, (m) => /interess/i.test(m.description));
+  const interessi = sumMonthly(movements, (m) => m.priority==="Guadagno 🪙" && /interess/i.test(m.description));
   const stipendio = sumMonthly(movements, (m) => /stipend/i.test(m.description));
   const grattinoVincita = sumMonthly(movements, (m) => /grattino.*vinc/i.test(m.description));
   const grattino = sumMonthly(movements, (m) => /grattino/i.test(m.description) && !/vinc/i.test(m.description));
@@ -152,6 +153,7 @@ export function buildAnalysis(movements, year) {
     ["Totale Guadagno", guadagno],
     ["Totale Primarie", primarie],
     ["Totale Secondarie", secondarie],
+    ["Totale Contestate", contestate],
     ["Totale Spese", spese],
     ["Totale Investimenti", investimenti],
     ["Risparmio", risparmio],

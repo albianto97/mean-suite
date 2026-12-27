@@ -10,8 +10,12 @@ export class SpeseLegendComponent implements OnInit {
   private api = inject(SpeseApiService);
   private userStore = inject(UserStore);
   isAdmin = this.userStore.isAdmin;
+  search='';
+  scope='all';
+  get scoped(){return this.legends.filter(l=>this.scope==='all'||(this.scope==='base'?l.base:!l.base))}
+  get filtered(){return this.scoped.filter(l=>(l.description+' '+l.category).toLowerCase().includes(this.search.trim().toLowerCase()))}
   legends: SpeseLegend[] = [];
-  priorities: SpesePriority[] = ['Guadagno 🪙','Primarie 🟢','Secondarie 🟤','Futuro 🔴'];
+  priorities: SpesePriority[] = ['Guadagno 🪙','Primarie 🟢','Secondarie 🟤','Futuro🔴','Contestate 🔵'];
   form: { description: string; category: string; priority: SpesePriority; color: string } = { description: '', category: '', priority: 'Secondarie 🟤', color: '#64748b' };
   editingId: string | null = null;
   error = '';

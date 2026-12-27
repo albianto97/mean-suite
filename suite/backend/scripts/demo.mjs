@@ -13,7 +13,7 @@ mkdirSync(dbPath,{recursive:true});
 const keyFile='.locale/password.txt';
 if(!existsSync(keyFile))writeFileSync(keyFile,randomBytes(12).toString('hex'),{mode:0o600,flag:'wx'});
 const password=readFileSync(keyFile,'utf8').trim();
-const projects=['spese','pingpong','valigia','regali','sanremo','frigo'];
+const projects=['spese','pingpong','valigia','regali','sanremo','frigo','appunti'];
 console.log('Avvio MongoDB locale. Al primo avvio viene scaricato il server.');
 const mongo=await MongoMemoryServer.create({binary:{version:'7.0.24'},instance:{dbPath,ip:'127.0.0.1',storageEngine:'wiredTiger',args:process.platform==='win32'?[]:['--nounixsocket']}});
 const children=[];
@@ -34,6 +34,7 @@ try{
  for(const username of ['Ada','Leo','Mia','Teo','Admin']){
    const email=username.toLowerCase()+'@albi.test';
    const user=await User.findOneAndUpdate({email},{$setOnInsert:{email,passwordHash,role:username==='Admin'?'admin':'user',allowedProjects:projects,projectRoles:Object.fromEntries(projects.map(p=>[p,username==='Admin'?'admin':'editor']))}},{upsert:true,new:true});
+   if(!user.allowedProjects.includes("appunti") && !user.projectRoles?.has("appunti")) await User.updateOne({_id:user._id},{$addToSet:{allowedProjects:"appunti"},$set:{"projectRoles.appunti":username==="Admin"?"admin":"editor"}});
    if(username!=='Admin')await PingpongPlayer.updateOne({userId:user._id},{$setOnInsert:{userId:user._id,username}},{upsert:true});
  }
  await mongoose.disconnect();

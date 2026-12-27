@@ -1,15 +1,23 @@
 <section class="spese-page">
   <div class="hero">
     <h1>Aggiungi movimento</h1>
-    <p class="muted">Scegli la descrizione dalla legenda globale. Categoria, priorità e colore vengono compilati automaticamente.</p>
+    <p class="muted">Scegli la descrizione dalla legenda globale. Tipologia, necessità e colore vengono compilati automaticamente.</p>
   </div>
 
   <form class="panel form-grid" (ngSubmit)="save()">
+    <label class="field">Elenco<select name="scope" [(ngModel)]="scope" (ngModelChange)="category='';query='';filterChanged()"><option value="all">Tutte le voci</option><option value="base">Legenda originale</option><option value="extra">Voci aggiuntive</option></select></label>
+    <label class="field">Tipologia
+      <select name="category" [(ngModel)]="category" (ngModelChange)="filterChanged()"><option value="">Tutte le categorie</option><option *ngFor="let c of categories" [value]="c">{{c}}</option></select>
+    </label>
+    <label class="field">Cerca voce
+      <input type="search" placeholder="Es. veterinario" name="query" [(ngModel)]="query" (ngModelChange)="filterChanged()">
+    </label>
+    <p *ngIf="legends.length && !filtered.length">Nessuna voce corrispondente. Cambia categoria o ricerca.</p>
     <label class="field">
       Descrizione
       <select required [(ngModel)]="form.description" name="description" (ngModelChange)="selectDescription($event)">
         <option value="" disabled>Seleziona una voce</option>
-        <option *ngFor="let legend of legends" [ngValue]="legend.description">
+        <option *ngFor="let legend of filtered" [ngValue]="legend.description">
           {{ legend.description }} — {{ legend.category }} — {{ legend.priority }}
         </option>
       </select>

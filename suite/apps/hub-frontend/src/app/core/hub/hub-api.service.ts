@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
-export type GlobalSearchResult = { projectKey: string; type: string; title: string; subtitle?: string; route: string };
+export type GlobalSearchResult = { sourceId?:string; projectKey: string; type: string; title: string; subtitle?: string; route: string };
 export type ActivityLog = { _id: string; projectKey: string; action: string; message: string; email?: string; createdAt: string };
 export type HubPreferences = { onboardingCompleted?: boolean; theme?: string; favorites?: string[]; widgets?: {key:string;enabled:boolean;order:number}[]; projectFilters?: Record<string, unknown>; quickActions?: Record<string, unknown> };
 

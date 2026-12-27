@@ -1,0 +1,16 @@
+nav,.tools{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.cover{position:relative;background:linear-gradient(115deg,#282250,#5248ad);padding:24px 18px;border-radius:24px;margin-bottom:16px}
+.cover svg{width:29%;max-width:144px;position:absolute;top:15%;right:5%}
+:host .notebook .cover :is(h1,small,p){color:white!important}
+.cover h1{margin-bottom:0}
+.sheet h2{margin:8px 0}
+.sheet .note-text{white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.sheet .tools{margin:12px 0 0}
+.sheet .tools button{width:auto;flex:auto}
+.sheet.late{border-left:5px solid #ea635a!important}
+.due{background:color-mix(in srgb,#8e80fb 16%,transparent);padding:10px;border-radius:10px;font-size:14px}
+.late .due{background:color-mix(in srgb,#ef735f 21%,transparent)}
+details{padding:16px 0}summary{cursor:pointer;font-weight:650}
+textarea{width:100%;display:block;border-radius:14px;background:var(--paper);color:var(--ink);padding:12px;border:1px solid var(--stroke);resize:vertical;font:inherit;margin-top:8px}
+.pin{display:flex;align-items:center;gap:12px}.pin input{width:22px;min-height:22px;margin:0}
+@media(min-width:710px){.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.cover{padding:28px}.sheet{max-width:720px}}

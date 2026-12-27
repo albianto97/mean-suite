@@ -18,6 +18,7 @@
 <form class="sheet" (ngSubmit)="record()" ngNativeValidate><h2>Nuova operazione</h2>
 <label>Operazione<select name="kind" [(ngModel)]="kind" (change)="label='';amount=null">
 <option>Uscita</option><option>Entrata</option><option value="Investi">Acquisto investimento</option><option value="Valuta" [disabled]="!x.positions.length">Aggiorna valore</option><option value="Vendi" [disabled]="!x.positions.length">Vendita totale</option></select></label>
+<label *ngIf="kind==='Entrata'||kind==='Uscita'">Categoria<select name="category" [(ngModel)]="category"><option value="">Senza categoria</option><option *ngFor="let c of categories">{{c}}</option></select></label>
 <label *ngIf="!existing">{{kind==='Investi'?'Nome investimento':'Descrizione'}}<input required maxlength="65" name="label" [(ngModel)]="label"></label>
 <label *ngIf="existing">Investimento<select required name="asset" [(ngModel)]="label"><option value="">Seleziona</option><option *ngFor="let p of x.positions">{{p.name}}</option></select></label>
 <label>{{kind==='Valuta'?'Nuovo valore totale':kind==='Vendi'?'Ricavo netto':'Importo'}} (€)<input required type="number" name="amount" step=".01" [min]="existing?0:0.01" inputmode="decimal" [(ngModel)]="amount"></label>
@@ -29,5 +30,5 @@
 <ng-container *ngIf="x.partner">{{x.partner}} <button (click)="share('')" [disabled]="busy">Revoca accesso</button></ng-container></section></div>
 <div><section class="sheet"><h2>Portafoglio</h2><p *ngIf="!x.positions.length">Scegli “Acquisto investimento” per iniziare. Aggiorna i valori manualmente.</p>
 <div class="line" *ngFor="let p of x.positions"><div><b>{{p.name}}</b><br>Investiti {{euro(p.cost)}}</div><div>{{euro(p.value)}}<br>{{euro(p.value-p.cost)}} · {{(100*(p.value/p.cost-1)).toFixed(1)}}%</div></div></section>
-<section class="sheet"><h2>Storico</h2><div class="line" *ngFor="let e of x.log.slice().reverse()"><div><b>{{e.kind}} {{e.label}}</b><br><span>{{e.at|date:'dd/MM/yy HH:mm'}} · {{e.by}}</span></div><b>{{euro(e.amount)}}</b></div></section></div></div>
+<section class="sheet"><h2>Storico</h2><div class="line" *ngFor="let e of x.log.slice().reverse()"><div><b>{{e.kind}} {{e.label}}</b><span *ngIf="e.category"> · {{e.category}}</span><br><span>{{e.at|date:'dd/MM/yy HH:mm'}} · {{e.by}}</span></div><b>{{euro(e.amount)}}</b></div></section></div></div>
 </ng-container><p class="issue" *ngIf="error" role="alert">{{error}}</p></main>

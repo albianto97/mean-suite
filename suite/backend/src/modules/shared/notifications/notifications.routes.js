@@ -1,3 +1,4 @@
+import {deliverDue} from '../../projects/appunti.js';
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { requireAuth } from '../../../middleware/auth.js';
@@ -14,6 +15,7 @@ router.use(requireAuth);
 
 router.get('/', async (req, res, next) => {
   try {
+    await deliverDue(new Date(),req.user.sub);
     const notifications = await Notification.find({ userId: req.user.sub }).sort({ createdAt: -1 }).limit(80);
     res.json({ notifications });
   } catch (err) { next(err); }

@@ -1,3 +1,5 @@
+import {deliverDue} from "./modules/projects/appunti.js";
+import {installCategories} from "./modules/projects/spese/defaults.js";
 import http from "http";
 import { env } from "./config/env.js";
 import { connectDb } from "./config/db.js";
@@ -12,6 +14,7 @@ import { cleanupResolvedNotifications } from "./modules/shared/notifications/not
 async function main() {
   await connectDb();
   await ensureAppIndexes();
+  await installCategories();
 
   const app = buildApp();
   const httpServer = http.createServer(app);
@@ -19,6 +22,9 @@ async function main() {
   const io = initSocket(httpServer, app);
   registerChatSocket(io);
   registerNotificationSocket(io);
+  const checkNotes=()=>deliverDue().catch(e=>console.warn("[appunti]",e.message));
+  await checkNotes();
+  cron.schedule("*/30 * * * * *",checkNotes,{noOverlap:true});
 
   cron.schedule("17 3 * * *", async () => {
     try {

@@ -7,6 +7,7 @@ import { inject } from '@angular/core';
 import { TokenStore } from './core/auth/token-store.service';
 
 export const routes: Routes = [
+  {path:'appunti',canActivate:[authGuard,projectGuard],loadComponent:()=>import('./pages/appunti/appunti').then(m=>m.AppuntiPage)},
   { path: '', pathMatch: 'full', canMatch: [() => !inject(TokenStore).isLoggedIn()],
     loadComponent: () => import('./pages/hub/hub.component').then(m => m.HubComponent) },
   {

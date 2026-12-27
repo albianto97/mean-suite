@@ -16,6 +16,13 @@ export class SpeseMovementFormComponent implements OnInit {
   private api = inject(SpeseApiService);
   private router = inject(Router);
 
+  category = '';
+  query = '';
+  get categories(){return [...new Set(this.scoped.map(x=>x.category))].sort((a,b)=>a.localeCompare(b,'it'))}
+  scope='all';
+  get scoped(){return this.legends.filter(l=>this.scope==='all'||(this.scope==='base'?l.base:!l.base))}
+  get filtered(){return this.scoped.filter(l=>(!this.category||this.category===l.category)&&l.description.toLowerCase().includes(this.query.trim().toLowerCase()))}
+  filterChanged(){this.selectDescription(this.filtered.length===1?this.filtered[0].description:'')}
   legends: SpeseLegend[] = [];
   selectedLegend: SpeseLegend | null = null;
   form = { description: '', amount: 0, date: new Date().toISOString().slice(0, 10), notes: '' };
@@ -25,7 +32,7 @@ export class SpeseMovementFormComponent implements OnInit {
     this.api.listLegends().subscribe({
       next: (r) => {
         this.legends = r.legends;
-        if (!this.form.description && this.legends.length) this.selectDescription(this.legends[0].description);
+        
       },
       error: (e) => (this.error = e.error?.error || 'Errore caricamento legenda'),
     });

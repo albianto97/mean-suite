@@ -13,7 +13,7 @@ export class SpeseMovementListComponent implements OnInit {
   month: number | '' = '';
   description = '';
   priority: SpesePriority | '' = '';
-  priorities: SpesePriority[] = ['Guadagno 🪙','Primarie 🟢','Secondarie 🟤','Futuro 🔴'];
+  priorities: SpesePriority[] = ['Guadagno 🪙','Primarie 🟢','Secondarie 🟤','Futuro🔴','Contestate 🔵'];
   months = Array.from({length: 12}, (_, i) => i + 1);
   error = '';
   ngOnInit(){ this.load(); }

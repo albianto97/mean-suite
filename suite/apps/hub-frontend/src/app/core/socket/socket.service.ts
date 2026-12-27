@@ -1,3 +1,4 @@
+import { ToastService } from '../../ui/toast/toast.service';
 import { Injectable, inject } from '@angular/core';
 import { io, Socket } from 'socket.io-client';
 import { environment } from '../../../environments/environment';
@@ -46,6 +47,7 @@ type AccessRequestPayload = {
 
 @Injectable({ providedIn: 'root' })
 export class SocketService {
+    private toast=inject(ToastService);
     private tokenStore = inject(TokenStore);
     private socket: Socket | null = null;
 
@@ -65,6 +67,17 @@ export class SocketService {
             timeout: 8000,
         });
 
+        this.socket.on('notification:new', n=>{
+            if(n.projectKey!=='appunti'||!this.tokenStore.get())return;
+            this.toast.show(n.message,{title:n.title,type:'warning',durationMs:11000});
+            window.dispatchEvent(new CustomEvent('albi-note'));
+            try{
+                if('Notification' in window && Notification.permission==='granted' && sessionStorage.getItem('notes-alerts')==='on'){
+                    const alert=new Notification('ALBI · '+n.title,{body:'Apri Appunti per i dettagli',tag:n._id});
+                    alert.onclick=()=>{window.focus();location.assign('/appunti');};
+                }
+            }catch{}
+        });
         this.socket.on('connect', () => {
             console.log('[socket] connected', this.socket?.id);
         });

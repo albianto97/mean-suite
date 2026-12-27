@@ -128,6 +128,7 @@ export class ProjectDashboardComponent implements OnInit {
 
   private makeActions(projectKey: ProjectKey): { label: string; route: string; hint: string }[] {
     const map: Record<ProjectKey, { label: string; route: string; hint: string }[]> = {
+      appunti: [{label:'Appunti',route:'/appunti',hint:'Note personali e promemoria'}],
       spese: [
         { label: 'Movimenti', route: '/spese/movimenti', hint: 'Gestisci entrate e uscite' },
         { label: 'Budget', route: '/spese/budget', hint: 'Controlla soglie e categorie' },

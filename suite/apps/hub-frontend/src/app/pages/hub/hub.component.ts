@@ -30,7 +30,7 @@ export class HubComponent {
   readonly guest = !this.auth.isLoggedIn();
   readonly theme = inject(ThemeService);
   readonly gameUrl = GAME_URL;
-  readonly categories = ['Tutte','Casa','Viaggi','Giochi'];
+  readonly categories = ['Tutte','Casa','Viaggi','Giochi','Personale'];
   readonly category = signal('Tutte');
   readonly selected = inject(ActivatedRoute).snapshot.queryParamMap.get('app');
   projects = PROJECTS;

@@ -42,6 +42,7 @@ export class SocketInitService {
     }
 
     afterLogout() {
+        sessionStorage.removeItem('notes-alerts');
         this.sockets.disconnect();
         this.listenersRegistered = false;
     }

@@ -1,11 +1,11 @@
 <section class="card panel">
   <p class="eyebrow">Calendario globale</p>
   <h1>Eventi da tutti i progetti</h1>
-  <p class="small">Regali, Valigia, Ping Pong e Sanremo in un'unica timeline.</p>
+  <p class="small">Scadenze personali, prodotti, viaggi, eventi e tornei.</p>
 </section>
 <section class="card panel" *ngIf="loading()">Caricamento…</section>
 <section class="card panel" *ngIf="!loading() && !events().length">Nessun evento nel periodo.</section>
 <section class="card panel event-row" *ngFor="let e of events()">
-  <div><strong>{{ e.title }}</strong><div class="small">{{ e.projectKey }} · {{ e.date | date:'mediumDate' }}</div></div>
-  <a class="btn" *ngIf="e.route" [routerLink]="e.route">Apri</a>
+  <div><strong>{{ e.title }}</strong><div class="small">{{ e.projectKey }} · {{ e.date | date:(e.projectKey==='appunti'?'dd/MM/yyyy HH:mm':'mediumDate') }}</div></div>
+  <a class="btn" *ngIf="e.route" [routerLink]="e.route" [queryParams]="e.projectKey==='appunti'?{id:e.sourceId}:null">Apri</a>
 </section>

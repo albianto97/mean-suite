@@ -2,7 +2,7 @@
     <div class="head">
       <p class="badge">Ricerca globale</p>
       <h1>Cerca in tutta ALBI</h1>
-      <p class="small">Un campo unico per spese, frigo, regali, viaggi, ping pong e Sanremo. I risultati rispettano i permessi del tuo utente.</p>
+      <p class="small">Un campo unico per spese, frigo, regali, viaggi, ping pong, Sanremo e appunti. I risultati rispettano i permessi del tuo utente.</p>
     </div>
 
     <div class="search-row">
@@ -16,7 +16,7 @@
     </div>
 
     <div class="results">
-      <a class="result" *ngFor="let r of filteredResults()" [routerLink]="r.route" [attr.data-project]="r.projectKey">
+      <a class="result" *ngFor="let r of filteredResults()" [routerLink]="r.route" [queryParams]="r.projectKey==='appunti'?{id:r.sourceId}:null" [attr.data-project]="r.projectKey">
         <span class="project">{{ projectLabel(r.projectKey) }}</span>
         <strong>{{ r.title }}</strong>
         <small>{{ r.type }} · {{ r.subtitle || 'Apri risultato' }}</small>

@@ -4,515 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="3d459885-1096-4cfd-9001-027b94e58fcd" name="Changes" comment="Aggiornamento gioco e altro bis">
-      <change beforePath="$PROJECT_DIR$/.dockerignore" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/inspectionProfiles/Project_Default.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/jsLibraryMappings.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/mean-suite.iml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dockerfile" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/INIZIA-QUI.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/README-stato-attuale.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/SPRINT-0-CHANGES.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/SPRINT-1-E2E-REPORT.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/SPRINT-2-BROWSER-E2E-REPORT.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/VERIFICA-SPRINT-0.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/angular.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/e2e/chromium-path.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/e2e/desktop.spec.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/e2e/mobile.spec.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/e2e/prepare-chromium.mjs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/package-lock.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/package.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/playwright.config.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/app.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/app.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/app.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/app.config.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/app.routes.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/access-requests/access-requests.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/admin/admin-dashboard.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/auth/admin.guard.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/auth/auth.guard.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/auth/auth.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/auth/jwt.interceptor.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/auth/project-access-sync.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/auth/project.guard.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/auth/session-refresh.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/auth/token-store.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/auth/user-store.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/calendar/calendar-api.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/chat/global-chat.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/dashboard/smart-dashboard.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/friends/friends-api.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/frigo/frigo-realtime.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/frigo/frigo.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/frigo/frigo.store.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/http/error-retry.interceptor.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/http/pagination.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/hub/hub-api.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/import/import-data.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/notification/notifications-api.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/pingpong/pingpong-advanced-api.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/pingpong/pingpong-api.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/pingpong/pingpong-realtime.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/pingpong/pingpong.models.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/preferences/theme.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/preferences/user-preferences.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/projects/catalog.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/projects/project.config.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/regali/regali-advanced.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/regali/regali-models.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/regali/regali-product.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/regali/regali-reservation.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/regali/regali-store.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/sanremo/sanremo-advanced-api.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/sanremo/sanremo-advanced.models.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/sanremo/sanremo-api.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/sanremo/sanremo-social-api.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/sanremo/sanremo.models.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/socket/socket-init.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/socket/socket.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/spese/spese-advanced-api.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/spese/spese-api.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/spese/spese-budget.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/spese/spese-export.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/spese/spese-recurring.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/spese/spese.models.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/valigia/valigia-api.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/core/valigia/valigia.models.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/frigo-layout/frigo-layout.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/frigo-layout/frigo-layout.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/frigo-layout/frigo-layout.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/hub-layout/hub-layout.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/hub-layout/hub-layout.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/hub-layout/hub-layout.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/pingpong-layout/pingpong-layout.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/pingpong-layout/pingpong-layout.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/pingpong-layout/pingpong-layout.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/regali-layout/regali-layout.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/regali-layout/regali-layout.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/regali-layout/regali-layout.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/sanremo-layout/sanremo-layout.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/sanremo-layout/sanremo-layout.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/sanremo-layout/sanremo-layout.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/spese-layout/spese-layout.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/spese-layout/spese-layout.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/spese-layout/spese-layout.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/valigia-layout/valigia-layout.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/valigia-layout/valigia-layout.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/layouts/valigia-layout/valigia-layout.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/nav/hub-navbar/hub-navbar.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/nav/hub-navbar/hub-navbar.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/nav/hub-navbar/hub-navbar.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/nav/pingpong-navbar/pingpong-navbar.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/nav/pingpong-navbar/pingpong-navbar.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/nav/pingpong-navbar/pingpong-navbar.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/nav/regali-navbar/regali-navbar.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/nav/regali-navbar/regali-navbar.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/nav/regali-navbar/regali-navbar.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/nav/sanremo-navbar/sanremo-navbar.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/nav/sanremo-navbar/sanremo-navbar.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/nav/sanremo-navbar/sanremo-navbar.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/nav/spese-navbar/spese-navbar.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/nav/spese-navbar/spese-navbar.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/nav/spese-navbar/spese-navbar.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/admin-dashboard/admin-dashboard.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/admin-dashboard/admin-dashboard.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/admin-dashboard/admin-dashboard.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/admin-users/admin-users.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/admin-users/admin-users.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/admin-users/admin-users.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/frigo/frigo-dashboard/frigo-dashboard.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/frigo/frigo-dashboard/frigo-dashboard.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/frigo/frigo-dashboard/frigo-dashboard.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/frigo/frigo-home/frigo-home.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/frigo/frigo-home/frigo-home.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/frigo/frigo-home/frigo-home.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/frigo/frigo-shopping-list/frigo-shopping-list.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/frigo/frigo-shopping-list/frigo-shopping-list.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/frigo/frigo-shopping-list/frigo-shopping-list.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/frigo/frigo-smart/frigo-smart.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/frigo/frigo-smart/frigo-smart.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/frigo/frigo-smart/frigo-smart.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/assistant/assistant.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/assistant/assistant.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/assistant/assistant.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/calendar-page/calendar-page.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/calendar-page/calendar-page.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/calendar-page/calendar-page.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/friends-page/friends-page.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/friends-page/friends-page.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/friends-page/friends-page.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/global-error/global-error.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/global-error/global-error.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/global-error/global-error.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/global-search/global-search.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/global-search/global-search.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/global-search/global-search.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/hub.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/hub.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/hub.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/notifications-page/notifications-page.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/notifications-page/notifications-page.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/notifications-page/notifications-page.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/onboarding/onboarding.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/onboarding/onboarding.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/onboarding/onboarding.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/hub/portal.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/login/login.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/login/login.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/login/login.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-admin-tournament-form/pingpong-admin-tournament-form.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-admin-tournament-form/pingpong-admin-tournament-form.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-admin-tournament-form/pingpong-admin-tournament-form.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-admin/pingpong-admin.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-admin/pingpong-admin.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-admin/pingpong-admin.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-dashboard/pingpong-dashboard.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-dashboard/pingpong-dashboard.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-dashboard/pingpong-dashboard.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-double-match-new/pingpong-double-match-new.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-double-match-new/pingpong-double-match-new.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-double-match-new/pingpong-double-match-new.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-home/pingpong-home.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-home/pingpong-home.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-home/pingpong-home.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-match-new/pingpong-match-new.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-match-new/pingpong-match-new.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-match-new/pingpong-match-new.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-matches/pingpong-matches.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-matches/pingpong-matches.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-matches/pingpong-matches.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-profile/pingpong-profile.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-profile/pingpong-profile.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-profile/pingpong-profile.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-ranking/pingpong-ranking.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-ranking/pingpong-ranking.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-ranking/pingpong-ranking.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-rankings-advanced/pingpong-rankings-advanced.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-rankings-advanced/pingpong-rankings-advanced.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-rankings-advanced/pingpong-rankings-advanced.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-stats/pingpong-stats.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-stats/pingpong-stats.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-stats/pingpong-stats.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-tournament-detail/pingpong-tournament-detail.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-tournament-detail/pingpong-tournament-detail.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-tournament-detail/pingpong-tournament-detail.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-tournaments/pingpong-tournaments.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-tournaments/pingpong-tournaments.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/pingpong/pingpong-tournaments/pingpong-tournaments.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-admin-panel/regali-admin-panel.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-admin-panel/regali-admin-panel.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-admin-panel/regali-admin-panel.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-admin-product-form/regali-admin-product-form.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-admin-product-form/regali-admin-product-form.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-admin-product-form/regali-admin-product-form.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-events/regali-events.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-events/regali-events.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-events/regali-events.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-my-list/regali-my-list.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-my-list/regali-my-list.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-my-list/regali-my-list.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-product-list/regali-product-list.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-product-list/regali-product-list.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-product-list/regali-product-list.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-reservation-cart/regali-reservation-cart.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-reservation-cart/regali-reservation-cart.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-reservation-cart/regali-reservation-cart.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-user-list-detail/regali-user-list-detail.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-user-list-detail/regali-user-list-detail.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-user-list-detail/regali-user-list-detail.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-user-lists/regali-user-lists.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-user-lists/regali-user-lists.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/regali/regali-user-lists/regali-user-lists.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/register/register.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/register/register.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/register/register.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/admin-editions/sanremo-admin-editions.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/admin-editions/sanremo-admin-editions.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/admin-editions/sanremo-admin-editions.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/admin-rankings/sanremo-admin-rankings.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/admin-rankings/sanremo-admin-rankings.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/admin-rankings/sanremo-admin-rankings.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/components/badge-list/sanremo-badge-list.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/components/badge-list/sanremo-badge-list.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/components/badge-list/sanremo-badge-list.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/components/ranking-table/sanremo-ranking-table.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/components/ranking-table/sanremo-ranking-table.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/components/ranking-table/sanremo-ranking-table.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/dashboard-advanced/sanremo-dashboard-advanced.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/dashboard-advanced/sanremo-dashboard-advanced.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/dashboard-advanced/sanremo-dashboard-advanced.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/predictions-advanced/sanremo-advanced-predictions.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/predictions-advanced/sanremo-advanced-predictions.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/predictions-advanced/sanremo-advanced-predictions.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/rankings-advanced/sanremo-rankings-advanced.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/rankings-advanced/sanremo-rankings-advanced.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/rankings-advanced/sanremo-rankings-advanced.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-admin/sanremo-admin.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-admin/sanremo-admin.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-admin/sanremo-admin.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-dashboard/sanremo-dashboard.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-dashboard/sanremo-dashboard.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-dashboard/sanremo-dashboard.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-home/sanremo-home.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-home/sanremo-home.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-home/sanremo-home.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-night/sanremo-night.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-night/sanremo-night.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-night/sanremo-night.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-predictions/sanremo-predictions.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-predictions/sanremo-predictions.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-predictions/sanremo-predictions.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-rankings/sanremo-rankings.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-rankings/sanremo-rankings.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-rankings/sanremo-rankings.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-social/sanremo-social.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-social/sanremo-social.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/sanremo/sanremo-social/sanremo-social.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/shared/activity-log/activity-log.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/shared/activity-log/activity-log.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/shared/activity-log/activity-log.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/shared/import-data/import-data.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/shared/import-data/import-data.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/shared/import-data/import-data.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/shared/project-dashboard/project-dashboard.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/shared/project-dashboard/project-dashboard.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/shared/project-dashboard/project-dashboard.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/shared/project-settings/project-settings.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/shared/project-settings/project-settings.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/shared/project-settings/project-settings.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/budget-manager/budget-manager.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/budget-manager/budget-manager.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/budget-manager/budget-manager.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-analysis/spese-analysis.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-analysis/spese-analysis.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-analysis/spese-analysis.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-budget-advanced/spese-budget-advanced.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-budget-advanced/spese-budget-advanced.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-budget-advanced/spese-budget-advanced.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-dashboard/spese-dashboard.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-dashboard/spese-dashboard.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-dashboard/spese-dashboard.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-home/spese-home.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-home/spese-home.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-home/spese-home.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-legend/spese-legend.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-legend/spese-legend.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-legend/spese-legend.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-movement-form/spese-movement-form.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-movement-form/spese-movement-form.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-movement-form/spese-movement-form.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-movement-list/spese-movement-list.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-movement-list/spese-movement-list.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-movement-list/spese-movement-list.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-recurring/spese-recurring.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-recurring/spese-recurring.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-recurring/spese-recurring.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-summary/spese-summary.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-summary/spese-summary.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/spese/spese-summary/spese-summary.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/valigia/checklist/valigia-checklist.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/valigia/checklist/valigia-checklist.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/valigia/checklist/valigia-checklist.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/valigia/detail/valigia-detail.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/valigia/detail/valigia-detail.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/valigia/detail/valigia-detail.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/valigia/home/valigia-home.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/valigia/home/valigia-home.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/valigia/home/valigia-home.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/valigia/presets/valigia-presets.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/valigia/presets/valigia-presets.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/valigia/presets/valigia-presets.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/valigia/settings/valigia-settings.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/valigia/settings/valigia-settings.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/valigia/settings/valigia-settings.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/valigia/wizard/valigia-wizard.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/valigia/wizard/valigia-wizard.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/pages/valigia/wizard/valigia-wizard.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/chat/global-chat.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/chat/global-chat.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/chat/global-chat.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/chat/global-chat.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/notifications/notification-center.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/notifications/notification-center.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/notifications/notification-center.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/notifications/notifications-api.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/realtime/realtime-events.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/realtime/realtime.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/stores/feature-store.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/stores/list-store.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/ui/confirm-dialog/confirm-dialog.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/ui/empty-state/empty-state.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/ui/empty-state/empty-state.component.scss" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/ui/empty-state/empty-state.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/ui/page-shell/page-shell.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/ui/page-shell/page-shell.component.scss" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/ui/page-shell/page-shell.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/ui/stat-card/stat-card.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/ui/stat-card/stat-card.component.scss" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/shared/ui/stat-card/stat-card.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/theme/components.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/theme/projects.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/theme/tokens.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/ui/bottom-nav/bottom-nav.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/ui/bottom-nav/bottom-nav.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/ui/bottom-nav/bottom-nav.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/ui/mobile-menu/mobile-menu/mobile-menu.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/ui/mobile-menu/mobile-menu/mobile-menu.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/ui/mobile-menu/mobile-menu/mobile-menu.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/ui/toast/toast-host/toast-host.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/ui/toast/toast-host/toast-host.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/ui/toast/toast-host/toast-host.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/ui/toast/toast.service.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/ui/topbar/topbar/topbar.component.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/ui/topbar/topbar/topbar.component.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/app/ui/topbar/topbar/topbar.component.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/assets/sw.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/environments/environment.prod.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/environments/environment.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/index.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/main.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/manifest.webmanifest" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/polyfills.ts" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/src/styles.css" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/tsconfig.app.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/tsconfig.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/hub-frontend/vercel.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/.env.example" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/package-lock.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/package.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/scripts/check-syntax.mjs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/scripts/e2e-browser-server.mjs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/app.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/config/db.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/config/env.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/config/indexes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/middleware/admin.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/middleware/auth.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/middleware/error.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/middleware/project-access.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/middleware/project-permissions.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/middleware/rate-limit.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/middleware/sanitize.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/middleware/upload-guard.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/middleware/validate.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/frigo/models/frigo-product.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/frigo/routes/frigo-advanced.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/frigo/routes/frigo.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/frigo/services/frigo.services.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/pingpong/controllers/match.controller.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/pingpong/controllers/player.controller.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/pingpong/controllers/ranking.controller.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/pingpong/controllers/tournament.controller.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/pingpong/models/pingpong-advanced.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/pingpong/models/pingpongMatch.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/pingpong/models/pingpongPair.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/pingpong/models/pingpongPlayer.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/pingpong/models/pingpongTournament.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/pingpong/routes/pingpong-advanced.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/pingpong/routes/pingpong.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/pingpong/services/pingpong.service.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/pingpong/services/tournament.service.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/projectModelFactory.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/regali/controllers/product.controller.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/regali/controllers/reservation.controller.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/regali/models/regali-advanced.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/regali/models/regaliProduct.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/regali/models/regaliReservation.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/regali/routes/regali-advanced.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/regali/routes/regali-product.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/regali/routes/regali-reservations.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/regali/routes/regali.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/sanremo/controllers/sanremo-advanced.controller.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/sanremo/controllers/sanremo.controller.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/sanremo/models/sanremo-edition.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/sanremo/models/sanremo-prediction.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/sanremo/models/sanremo-ranking-snapshot.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/sanremo/models/sanremo-social.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/sanremo/models/sanremo.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/sanremo/routes/sanremo-advanced.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/sanremo/routes/sanremo-social.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/sanremo/routes/sanremo.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/sanremo/services/sanremo-prediction-score.service.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/sanremo/services/sanremo-ranking-snapshot.service.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/sanremo/services/sanremo.service.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/spese/controllers/spese-analysis.controller.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/spese/controllers/spese-budget.controller.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/spese/models/spese-advanced.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/spese/models/spese-budget.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/spese/models/spese-legend.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/spese/models/spese-movement.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/spese/models/spese-recurring.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/spese/routes/spese-advanced.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/spese/routes/spese-analysis.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/spese/routes/spese-budget.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/spese/routes/spese-recurring.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/spese/routes/spese.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/spese/services/spese-analysis.service.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/spese/services/spese.services.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/valigia/controllers/valigia.controller.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/valigia/models/valigiaPreset.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/valigia/models/valigiaSettings.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/valigia/models/valigiaTrip.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/valigia/routes/valigia.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/valigia/services/packingRules.service.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/projects/valigia/services/weather.service.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/activity/activity-log.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/activity/activity-log.service.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/activity/activity.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/assistant/assistant.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/backup/backup.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/calendar/calendar.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/chat/chat-message.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/chat/chat.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/chat/chat.socket.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/dashboard/smart-dashboard.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/data-scope.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/friends/friend.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/friends/friends.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/import/import.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/models/AccessRequest.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/models/User.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/notifications/automatic-notifications.service.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/notifications/notification-cleanup.service.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/notifications/notification.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/notifications/notifications.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/notifications/notifications.service.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/notifications/notifications.socket.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/preferences/preferences.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/preferences/user-preferences.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/routes/access-requests.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/routes/admin-dashboard.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/routes/admin.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/routes/admin.routes.js.tmp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/routes/auth.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/search/global-search.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/services/auth.service.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/trash/trash.model.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/trash/trash.routes.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/modules/shared/trash/trash.service.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/seed.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/server.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/socket.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/spese-legends.seed.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/utils/pagination.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/test/app-smoke.test.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/test/auth-permissions.test.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/test/data-scope.test.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/test/e2e-api.test.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/test/spese-services.test.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/home-vercel/README.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/home-vercel/build.mjs" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/home-vercel/index.html" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/home-vercel/vercel.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/render.yaml" beforeDir="false" />
-    </list>
+    <list default="true" id="3d459885-1096-4cfd-9001-027b94e58fcd" name="Changes" comment="27/2/26 1 - AlbiMobile" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -563,36 +55,36 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "DefaultHtmlFileTemplate": "HTML File",
-    "Node.js.seeddb.js.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "git-widget-placeholder": "271226",
-    "ignore.virus.scanning.warn.message": "true",
-    "javascript.nodejs.core.library.configured.version": "20.16.0",
-    "javascript.nodejs.core.library.typings.version": "20.16.15",
-    "last_opened_file_path": "C:/Users/Acer/WebstormProjects/mean-suite/backend/src/modules/projects/sito-regali",
-    "list.type.of.created.stylesheet": "CSS",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "npm.db-legends.executor": "Run",
-    "npm.db.executor": "Run",
-    "npm.dev.executor": "Run",
-    "npm.dev:seed.executor": "Run",
-    "npm.dev:seed:db-legends.executor": "Run",
-    "npm.dev:start.executor": "Run",
-    "npm.seed.executor": "Run",
-    "npm.start (1).executor": "Run",
-    "npm.start.executor": "Run",
-    "settings.editor.selected.configurable": "advanced.settings",
-    "ts.external.directory.path": "C:\\Users\\Acer\\WebstormProjects\\mean-suite\\apps\\hub-frontend\\node_modules\\typescript\\lib",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
+    &quot;Node.js.seeddb.js.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;271226&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;javascript.nodejs.core.library.configured.version&quot;: &quot;20.16.0&quot;,
+    &quot;javascript.nodejs.core.library.typings.version&quot;: &quot;20.16.15&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/Acer/WebstormProjects/mean-suite/backend/src/modules/projects/sito-regali&quot;,
+    &quot;list.type.of.created.stylesheet&quot;: &quot;CSS&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;npm.db-legends.executor&quot;: &quot;Run&quot;,
+    &quot;npm.db.executor&quot;: &quot;Run&quot;,
+    &quot;npm.dev.executor&quot;: &quot;Run&quot;,
+    &quot;npm.dev:seed.executor&quot;: &quot;Run&quot;,
+    &quot;npm.dev:seed:db-legends.executor&quot;: &quot;Run&quot;,
+    &quot;npm.dev:start.executor&quot;: &quot;Run&quot;,
+    &quot;npm.seed.executor&quot;: &quot;Run&quot;,
+    &quot;npm.start (1).executor&quot;: &quot;Run&quot;,
+    &quot;npm.start.executor&quot;: &quot;Run&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;advanced.settings&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;C:\\Program Files\\JetBrains\\WebStorm 2024.2.3\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\Acer\WebstormProjects\mean-suite\backend\src\modules\projects\sito-regali" />
@@ -606,29 +98,29 @@
       <recent name="C:\Users\Acer\WebstormProjects\mean-suite\backend\src\modules\projects\spese\routes" />
     </key>
   </component>
-  <component name="RunManager" selected="npm.dev:start">
-    <configuration name="dev:seed" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
-      <package-json value="$PROJECT_DIR$/backend/package.json" />
+  <component name="RunManager" selected="npm.db-legends">
+    <configuration name="db-legends" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
+      <package-json value="$PROJECT_DIR$/suite/backend/package.json" />
       <command value="run" />
       <scripts>
-        <script value="dev:seed" />
+        <script value="db-legends" />
       </scripts>
       <node-interpreter value="project" />
       <envs />
       <method v="2" />
     </configuration>
-    <configuration name="dev:start" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
-      <package-json value="$PROJECT_DIR$/backend/package.json" />
+    <configuration name="dev" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
+      <package-json value="$PROJECT_DIR$/suite/backend/package.json" />
       <command value="run" />
       <scripts>
-        <script value="dev:start" />
+        <script value="dev" />
       </scripts>
       <node-interpreter value="project" />
       <envs />
       <method v="2" />
     </configuration>
-    <configuration name="seed" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
-      <package-json value="$PROJECT_DIR$/backend/package.json" />
+    <configuration name="seed (1)" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
+      <package-json value="$PROJECT_DIR$/suite/backend/package.json" />
       <command value="run" />
       <scripts>
         <script value="seed" />
@@ -647,8 +139,8 @@
       <envs />
       <method v="2" />
     </configuration>
-    <configuration name="start" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
-      <package-json value="$PROJECT_DIR$/backend/package.json" />
+    <configuration name="start (2)" type="js.build_tools.npm" temporary="true" nameIsGenerated="true">
+      <package-json value="$PROJECT_DIR$/suite/apps/hub-frontend/package.json" />
       <command value="run" />
       <scripts>
         <script value="start" />
@@ -659,11 +151,11 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="npm.db-legends" />
+        <item itemvalue="npm.dev" />
+        <item itemvalue="npm.seed (1)" />
+        <item itemvalue="npm.start (2)" />
         <item itemvalue="npm.start (1)" />
-        <item itemvalue="npm.start" />
-        <item itemvalue="npm.seed" />
-        <item itemvalue="npm.dev:start" />
-        <item itemvalue="npm.dev:seed" />
       </list>
     </recent_temporary>
   </component>
@@ -724,15 +216,7 @@
       <workItem from="1793900449410" duration="49000" />
       <workItem from="1793900510832" duration="364000" />
       <workItem from="1798306261805" duration="1670000" />
-      <workItem from="1798372781369" duration="721000" />
-    </task>
-    <task id="LOCAL-00086" summary="versione 11 stile">
-      <option name="closed" value="true" />
-      <created>1780498191620</created>
-      <option name="number" value="00086" />
-      <option name="presentableId" value="LOCAL-00086" />
-      <option name="project" value="LOCAL" />
-      <updated>1780498191621</updated>
+      <workItem from="1798372781369" duration="1262000" />
     </task>
     <task id="LOCAL-00087" summary="versione 11 stile">
       <option name="closed" value="true" />
@@ -1118,7 +602,15 @@
       <option name="project" value="LOCAL" />
       <updated>1798307063173</updated>
     </task>
-    <option name="localTasksCounter" value="135" />
+    <task id="LOCAL-00135" summary="27/2/26 1 - AlbiMobile">
+      <option name="closed" value="true" />
+      <created>1798373605515</created>
+      <option name="number" value="00135" />
+      <option name="presentableId" value="LOCAL-00135" />
+      <option name="project" value="LOCAL" />
+      <updated>1798373605515</updated>
+    </task>
+    <option name="localTasksCounter" value="136" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -1136,7 +628,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="v2 04/06 bis" />
     <MESSAGE value="v3 04/06" />
     <MESSAGE value="v3 04/06 bis" />
     <MESSAGE value="v4 04/06" />
@@ -1161,6 +652,7 @@
     <MESSAGE value="Chatty 3" />
     <MESSAGE value="Aggiornamento gioco e altro" />
     <MESSAGE value="Aggiornamento gioco e altro bis" />
-    <option name="LAST_COMMIT_MESSAGE" value="Aggiornamento gioco e altro bis" />
+    <MESSAGE value="27/2/26 1 - AlbiMobile" />
+    <option name="LAST_COMMIT_MESSAGE" value="27/2/26 1 - AlbiMobile" />
   </component>
 </project>

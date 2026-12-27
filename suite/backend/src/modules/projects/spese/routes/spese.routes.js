@@ -1,3 +1,4 @@
+import {baseNames} from '../defaults.js';
 import wallet from "./wallet.js";
 import express from "express";
 import { z } from "zod";
@@ -98,7 +99,7 @@ router.post("/movements", async (req, res, next) => {
     const payload = attachLegend(movement.toObject(), legendMap);
 
     req.app.get("io")?.to(`user:${req.user.sub}`).emit("spese:movement-created", { movement: payload });
-    if ((payload.priority || '').includes('Primarie') || (payload.priority || '').includes('Secondarie')) {
+    if ((payload.priority || '').includes('Primarie') || (payload.priority || '').includes('Secondarie') || payload.priority==='Contestate 🔵') {
       await notifyUser(req.user.sub, {
         projectKey: 'spese',
         title: 'Nuova spesa registrata',
@@ -162,7 +163,7 @@ router.get("/legends", async (req, res, next) => {
   try {
     const Legend = SpeseLegendModel();
     const legends = await Legend.find({}).sort({ priority: 1, category: 1, description: 1 }).lean();
-    res.json({ legends });
+    res.json({ legends:legends.map(l=>({...l,base:baseNames.has(l.description)})) });
   } catch (e) {
     next(e);
   }
@@ -216,8 +217,8 @@ router.get("/dashboard", async (req, res, next) => {
     const docs = await Movement.find({ userId: req.user.sub, ...buildDateFilter({ year }) }).sort({ date: -1 }).lean();
     const movements = docs.map((movement) => attachLegend(movement, legendMap));
     const income = movements.filter((m) => m.priority === "Guadagno 🪙").reduce((s, m) => s + m.amount, 0);
-    const expenses = movements.filter((m) => m.priority === "Primarie 🟢" || m.priority === "Secondarie 🟤").reduce((s, m) => s + m.amount, 0);
-    const investments = movements.filter((m) => m.priority === "Futuro 🔴").reduce((s, m) => s + m.amount, 0);
+    const expenses = movements.filter((m) => m.priority === "Primarie 🟢" || m.priority === "Secondarie 🟤" || m.priority === "Contestate 🔵").reduce((s, m) => s + m.amount, 0);
+    const investments = movements.filter((m) => m.priority === "Futuro🔴").reduce((s, m) => s + m.amount, 0);
     res.json({
       stats: {
         income,
@@ -244,7 +245,8 @@ router.get("/summary", async (req, res, next) => {
       buildSection("💸 Guadagno", "Guadagno 🪙", movements, year),
       buildSection("💚 Primarie", "Primarie 🟢", movements, year),
       buildSection("🟤 Secondarie", "Secondarie 🟤", movements, year),
-      buildSection("🔴 Investimenti", "Futuro 🔴", movements, year),
+      buildSection("🔵 Contestate", "Contestate 🔵", movements, year),
+      buildSection("🔴 Investimenti", "Futuro🔴", movements, year),
     ];
     const analysis = buildAnalysis(movements, year);
     res.json({ year, sections, analysis, movements });

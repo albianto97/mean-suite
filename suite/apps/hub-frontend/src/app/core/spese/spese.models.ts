@@ -1,6 +1,7 @@
-export type SpesePriority = 'Guadagno 🪙' | 'Primarie 🟢' | 'Secondarie 🟤' | 'Futuro 🔴';
+export type SpesePriority = 'Guadagno 🪙' | 'Primarie 🟢' | 'Secondarie 🟤' | 'Futuro🔴' | 'Contestate 🔵';
 
 export type SpeseLegend = {
+  base?: boolean;
   _id: string;
   description: string;
   category: string;

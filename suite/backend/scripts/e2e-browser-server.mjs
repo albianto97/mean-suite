@@ -1,7 +1,7 @@
 import http from 'node:http';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 
-const PROJECTS = ['frigo', 'regali', 'spese', 'pingpong', 'valigia', 'sanremo'];
+const PROJECTS = ['frigo', 'regali', 'spese', 'pingpong', 'valigia', 'sanremo', 'appunti'];
 const PORT = 8080;
 
 const mongo = await MongoMemoryServer.create({
@@ -28,6 +28,7 @@ const { hashPassword } = await import('../src/modules/shared/services/auth.servi
 
 await mongoose.connect(process.env.MONGO_URI, { autoIndex: true });
 await ensureAppIndexes();
+const {installCategories}=await import("../src/modules/projects/spese/defaults.js"); await installCategories();
 await User.create({
   email: 'admin.browser@albi.test',
   passwordHash: await hashPassword('AdminBrowser!123'),

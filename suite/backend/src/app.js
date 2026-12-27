@@ -1,3 +1,4 @@
+import notesRouter from "./modules/projects/appunti.js";
 import path from "node:path";
 import express from "express";
 import cors from "cors";
@@ -106,6 +107,7 @@ export function buildApp() {
     res.json({ ok: true, project: req.projectKey, user: req.user.email });
   });
 
+  app.use("/api/appunti", ...requireProjectAutoRole("appunti"), notesRouter);
   app.use("/api/frigo", ...requireProjectAutoRole('frigo'), frigoRoutes);
   app.use("/api/regali", ...requireProjectAutoRole('regali'), regaliRoutes);
   app.use("/api/pingpong", ...requireProjectAutoRole('pingpong'), pingpongRouter);

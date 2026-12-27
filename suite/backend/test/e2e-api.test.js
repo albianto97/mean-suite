@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 
-const ALL_PROJECTS = ['frigo', 'regali', 'spese', 'pingpong', 'valigia', 'sanremo'];
+const ALL_PROJECTS = ['frigo', 'regali', 'spese', 'pingpong', 'valigia', 'sanremo', 'appunti'];
 const mongo = await MongoMemoryServer.create({
   binary: { version: '7.0.24' },
   instance: { storageEngine: 'wiredTiger', args: ['--nounixsocket'] },
@@ -44,7 +44,7 @@ function expectStatus(result, expected, context) {
   return result.body;
 }
 
-test('collaudo end-to-end: tre profili, sei moduli e isolamento dati', async (t) => {
+test('collaudo end-to-end: tre profili, sette moduli e isolamento dati', async (t) => {
   await mongoose.connect(process.env.MONGO_URI, { autoIndex: true });
   const server = buildApp().listen(0, '127.0.0.1');
   await new Promise((resolve, reject) => {
@@ -97,6 +97,39 @@ test('collaudo end-to-end: tre profili, sei moduli e isolamento dati', async (t)
     expectStatus(assigned, 200, `assegnazione moduli ${account.email}`);
   }
 
+  const {installCategories}=await import('../src/modules/projects/spese/defaults.js');
+  const {deliverDue}=await import('../src/modules/projects/appunti.js');
+  await installCategories();await installCategories();
+  const legendCatalog=(await request(baseUrl,'/api/spese/legends',{token:accounts.a.token})).body.legends;
+  assert.equal(legendCatalog.filter(x=>x.description==='Veterinario').length,1);
+  assert.ok(legendCatalog.length>=140);
+  const api=(path,user='a',method='GET',body)=>request(baseUrl,'/api/'+path,{token:accounts[user].token,method,body});
+  const due=new Date(Date.now()+3600000);
+  const payload={title:'PrivatoXYZ',body:'Testo riservato',tag:'Casa',due:due.toISOString(),advance:15};
+  const n=expectStatus(await api('appunti','a','POST',payload),201,'creazione appunto');
+  const path='appunti/'+n._id;
+  for(const other of ['b','admin']){
+    assert.deepEqual((await api('appunti',other)).body,[]);
+    assert.equal((await api(path,other,'PUT',n)).status,404);
+    assert.equal((await api(path,other,'DELETE')).status,404);
+    assert.equal((await api('search?q=PrivatoXYZ',other)).body.results.length,0);
+    assert.equal((await api('calendar/events',other)).body.events.some(x=>x.title==='PrivatoXYZ'),false);
+    assert.deepEqual((await api('backup/appunti',other)).body.data.notes,[]);
+  }
+  assert.equal((await api('calendar/events')).body.events.some(x=>x.title==='PrivatoXYZ'),true);
+  assert.equal((await api('search?q=PrivatoXYZ')).body.results.length,1);
+  const alerts=async(user='a')=>(await api('notifications',user)).body.notifications.filter(a=>a.projectKey==='appunti');
+  await deliverDue(new Date(+due-16*60000));assert.equal((await alerts()).length,0);
+  await Promise.all([deliverDue(new Date(+due-15*60000)),deliverDue(due)]);
+  assert.equal((await alerts()).length,1);assert.equal((await alerts('b')).length,0);
+  const done=expectStatus(await api(path,'a','PUT',{...n,done:true}),200,'completamento');
+  await deliverDue(due);assert.equal((await alerts()).length,0);
+  assert.equal((await api(path,'a','PUT',n)).status,409);
+  expectStatus(await api(path,'a','PUT',{...done,done:false,due:new Date(Date.now()-10000).toISOString(),advance:0}),200,'riapertura');
+  assert.equal((await alerts()).length,1);
+  assert.equal((await api(path,'a','DELETE')).status,204);
+  assert.equal((await alerts()).length,0);
+  assert.equal((await api('appunti','a','POST',{title:'  '})).status,400);
   const refreshed = await request(baseUrl, '/api/auth/refresh', {
     method: 'POST',
     headers: { Cookie: accounts.admin.cookie },
@@ -225,6 +258,21 @@ test('collaudo end-to-end: tre profili, sei moduli e isolamento dati', async (t)
   }), 201, 'partita Ping Pong').match;
   assert.equal(match.winnerSide, 'side1');
   assert.equal(expectStatus(await request(baseUrl, '/api/pingpong/matches', { token: accounts.b.token }), 200, 'lista partite Ping Pong').matches.length, 1);
+  assert.equal(legendCatalog.filter(x=>x.base).length,69);
+  assert.equal(legendCatalog.length,146);
+  assert.equal(new Set(legendCatalog.map(x=>x.category)).size,40);
+  for(const [description,category,priority] of [['Cointestate','🙎‍♀️Cointestate','Contestate 🔵'],['PD','🌟 Extra','Secondarie 🟤'],['Ferramenta','🫙 Shopping casa','Secondarie 🟤'],['Mutuo','🏠 Casa','Primarie 🟢'],['Investimento','💶 Investimenti','Futuro🔴']]){
+    assert.ok(legendCatalog.some(x=>x.description===description&&x.category===category&&x.priority===priority&&x.base));
+  }
+  for(const [description,amount] of [['Stipendio',1800],['Investimento',200],['Cointestate',120],['Mutuo',500],['PD',20]]){
+   expectStatus(await api('spese/movements','b','POST',{description,amount,date:'2031-02-14'}),201,'classificazione '+description);
+  }
+  const totals=(await api('spese/dashboard?year=2031','b')).body.stats;
+  assert.equal(totals.balance,960);
+  const report=(await api('spese/summary?year=2031','b')).body;
+  assert.equal(report.sections.find(x=>x.priority==='Contestate 🔵').total,120);
+  assert.equal(report.analysis.find(x=>x.label==='In Cassa').total,960);
+  assert.equal((await api('spese/analysis/yearly?year=2031','b')).body.monthly[1].net,960);
   const wallets='/api/spese/wallets';
   const create=expectStatus(await request(baseUrl,wallets,{method:'POST',token:accounts.a.token,body:{name:'Casa',cash:50000}}),201,'apertura');
   let v=0;
@@ -238,6 +286,10 @@ test('collaudo end-to-end: tre profili, sei moduli e isolamento dati', async (t)
   await change('b',{kind:'Condividi',email:''},403);
   const buy=await change('b',{kind:'Investi',label:'Fondo',amount:20000});
   assert.equal(buy.cash,30000);
+  assert.equal((await api('backup/spese','b')).body.data.wallets[0].cash,30000);
+  await change('b',{kind:'Uscita',label:'Cane',amount:2000,category:'🐾 Animali'});
+  const deposit=await change('a',{kind:'Entrata',label:'Rimborso',amount:2000});
+  assert.equal(deposit.log.at(-2).category,'🐾 Animali');
   await change('a',{kind:'Uscita',label:'Spesa',amount:31000},400);
   await change('a',{kind:'Entrata',label:'Test',amount:1,version:0},409);
   const mark=await change('a',{kind:'Valuta',label:'Fondo',amount:24000});
@@ -245,6 +297,7 @@ test('collaudo end-to-end: tre profili, sei moduli e isolamento dati', async (t)
   const sell=await change('b',{kind:'Vendi',label:'Fondo',amount:23000});
   assert.equal(sell.realized,3000);assert.equal(sell.cash,53000);assert.equal(sell.positions.length,0);
   await change('a',{kind:'Condividi',email:''});
+  assert.deepEqual((await api('backup/spese','b')).body.data.wallets,[]);
   assert.deepEqual((await request(baseUrl,wallets,{token:accounts.b.token})).body,[]);
   const {PingpongPlayer}=await import('../src/modules/projects/pingpong/models/pingpongPlayer.model.js');
   const [c,d]=await PingpongPlayer.create(['Carlo','Dario'].map(username=>({username,userId:new mongoose.Types.ObjectId()})));

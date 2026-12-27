@@ -1,0 +1,41 @@
+<main class="studio notebook">
+<nav><a routerLink="/">← Hub</a><a routerLink="/notifiche">Avvisi</a></nav>
+<ng-container *ngIf="!editing;else form">
+<div class="cover">
+<small>PERSONALE · SOLO TU</small><h1>Appunti</h1>
+<p>{{open.length}} aperti · {{overdue}} scaduti</p>
+<button class="chosen" [disabled]="busy" (click)="edit()">+ Nuovo appunto</button>
+<svg viewBox="0 0 120 130" aria-hidden="true"><g transform="rotate(10 60 65)"><rect x="21" y="16" width="87" height="111" rx="11" fill="#9482fd"/><rect x="13" y="9" width="87" height="110" rx="10" fill="#ffe195"/><path d="M30 4v14M47 4v14M64 4v14M81 4v14M30 41h52M30 56h40M30 71h24" stroke="#382762" stroke-width="5" stroke-linecap="round"/></g><circle cx="87" cy="94" r="26" fill="#9cf2d5"/><path d="m75 94 8 8 16-18" fill="none" stroke="#173050" stroke-width="5" stroke-linecap="round"/></svg>
+</div>
+<label><input type="search" placeholder="Cerca nel titolo, testo o etichetta" aria-label="Cerca appunti" [(ngModel)]="q"></label>
+<div class="rail"><button *ngFor="let f of ['Aperti','In agenda','Scaduti','Conclusi','Tutti']" (click)="filter=f" [class.chosen]="filter===f">{{f}}</button></div>
+<p role="status" *ngIf="!busy&&!visible.length">{{notes.length?'Nessun appunto con questi filtri.':'Qui puoi annotare idee e impegni. Aggiungi una scadenza per ricevere un avviso.'}}</p>
+<div class="cards">
+<article class="sheet" *ngFor="let n of visible" [class.late]="late(n)">
+<small>{{n.pinned?'★ IN ALTO · ':''}}{{n.tag||'Personale'}}</small>
+<h2>{{n.title}}</h2><p class="note-text">{{n.body}}</p>
+<div class="due" *ngIf="n.due">{{n.done?'Concluso':late(n)?'Scaduto':'Scade'}} · {{n.due|date:'dd/MM/yyyy HH:mm'}}</div>
+<div class="tools"><button (click)="edit(n)" [disabled]="busy">Modifica</button><button [disabled]="busy" (click)="toggle(n)">{{n.done?'Riapri':'Completa'}}</button>
+<button *ngIf="late(n)" [disabled]="busy" (click)="later(n)">Tra 1 ora</button></div>
+</article></div>
+<details><summary>Come ricevo gli avvisi?</summary>
+<p>ALBI registra un avviso nel Centro notifiche anche quando esci. Il server verifica le scadenze ogni 30 secondi e recupera quelle arretrate al riavvio.</p>
+<p>Gli avvisi di sistema richiedono un browser compatibile e questa scheda aperta. Per tutelare la tua privacy mostrano solo un messaggio generico.</p>
+<button *ngIf="available" (click)="alerts()">{{native?'Disattiva avvisi di sistema':'Attiva avvisi di sistema'}}</button></details>
+</ng-container>
+<ng-template #form>
+<h1>{{draft._id?'Modifica appunto':'Nuovo appunto'}}</h1>
+<form class="sheet" (ngSubmit)="save()" ngNativeValidate>
+<label>Titolo<input name="title" maxlength="120" required [(ngModel)]="draft.title" placeholder="Es. Rinnovo abbonamento"></label>
+<label>Testo<textarea name="body" rows="5" maxlength="12000" [(ngModel)]="draft.body" placeholder="Aggiungi i dettagli…"></textarea></label>
+<label>Etichetta<input name="tag" maxlength="36" [(ngModel)]="draft.tag" placeholder="Es. Casa o lavoro"></label>
+<label>Scadenza facoltativa · ora locale<input name="due" type="datetime-local" [(ngModel)]="local"></label>
+<label *ngIf="local">Ricordami<select name="advance" [(ngModel)]="draft.advance"><option [ngValue]="0">Alla scadenza</option><option [ngValue]="15">15 minuti prima</option><option [ngValue]="60">1 ora prima</option><option [ngValue]="1440">24 ore prima</option></select></label>
+<label class="pin"><input type="checkbox" name="pin" [(ngModel)]="draft.pinned"> Mantieni in alto</label>
+<p *ngIf="draft.done">Riapri l’appunto per riattivare il promemoria.</p>
+<button class="chosen" [disabled]="busy">Salva appunto</button>
+<button type="button" [disabled]="busy" (click)="editing=false;error=''">Annulla</button>
+<button *ngIf="draft._id" type="button" [disabled]="busy" (click)="remove(draft)">Elimina appunto</button>
+</form>
+</ng-template>
+<p class="issue" *ngIf="error" role="alert">{{error}}</p></main>

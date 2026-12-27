@@ -3,7 +3,8 @@ export function groupByMonth(movements = []) {
 
   for (const movement of movements) {
     const month = new Date(movement.date).getMonth();
-    const amount = Number(movement.amount || 0);
+    const value=Number(movement.amount || 0);
+    const amount=movement.priority && !movement.priority.includes('Guadagno') ? -value : value;
     if (amount >= 0) months[month].income += amount;
     else months[month].expense += Math.abs(amount);
     months[month].net += amount;

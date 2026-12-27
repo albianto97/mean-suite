@@ -20,7 +20,7 @@ test('navigazione mobile e apertura di un modulo', async ({ page }) => {
 
 test('home pubblica, filtri e apertura diretta dopo il login', async ({page})=>{
   await page.goto('/');
-  await expect(page.locator('.entry')).toHaveCount(6);
+  await expect(page.locator('.entry')).toHaveCount(7);
   await expect(page.locator('.feature')).toHaveAttribute('href','http://127.0.0.1:3000/');
   await page.getByRole('button',{name:'Giochi'}).click();
   await expect(page.locator('.entry')).toHaveCount(2);
@@ -66,4 +66,35 @@ test('conto, acquisto e doppio a 360 px',async({page})=>{
   await page.locator('.studio a').click();
   await expect(page.locator('.studio .line')).toHaveCount(2);
   await fits();
+});
+
+test('Appunti, avviso privato, completamento e filtro per categoria',async({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  page.setDefaultTimeout(10000);
+  await page.goto('/login?app=appunti');
+  await page.getByPlaceholder('email@...').fill('admin.browser@albi.test');
+  await page.locator('input[type=password]').fill('AdminBrowser!123');
+  await page.getByRole('button',{name:'Entra'}).click();
+  await page.getByText('+ Nuovo appunto',{exact:true}).click();
+  await page.locator('[name=title]').fill('Promemoria prova');
+  await page.locator('[name=body]').fill('Testo privato di prova');
+  await page.locator('[name=due]').fill('2025-01-03T11:00');
+  await page.getByText('Salva appunto',{exact:true}).click();
+  await expect(page.locator('.sheet.late h2')).toHaveText('Promemoria prova');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.goto('/notifiche');
+  await expect(page.locator('article').filter({hasText:'Promemoria prova'})).toHaveCount(1);
+  await page.getByText('Apri Appunti',{exact:true}).first().click();
+  await expect(page.locator('[name=title]')).toHaveValue('Promemoria prova');
+  await page.getByText('Annulla',{exact:true}).click();
+  await page.getByText('Completa',{exact:true}).click();
+  await page.getByText('Conclusi',{exact:true}).click();
+  await expect(page.locator('.sheet h2')).toHaveText('Promemoria prova');
+  await page.goto('/spese/movimenti/new');
+  await page.locator("select[name=scope]").selectOption("base");
+  await expect(page.locator("select[name=description] option")).toHaveCount(70);
+  await page.locator("select[name=scope]").selectOption("extra");
+  await page.locator('select[name=category]').selectOption({label:'🐾 Animali'});
+  await page.locator('[name=query]').fill('veter');
+  await expect(page.locator('select[name=description] option:checked')).toContainText('Veterinario');
 });

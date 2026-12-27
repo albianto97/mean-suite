@@ -24,7 +24,7 @@ export const env = {
 
   mongoUri: process.env.MONGO_URI,
 
-  projectKeys: parseCsv(process.env.PROJECT_KEYS || "frigo,regali,spese,pingpong,valigia,sanremo"),
+  projectKeys: parseCsv(process.env.PROJECT_KEYS || "frigo,regali,spese,pingpong,valigia,sanremo,appunti"),
 
   jwt: {
     accessSecret: process.env.JWT_ACCESS_SECRET,
