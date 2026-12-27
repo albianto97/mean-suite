@@ -5,7 +5,7 @@ import { env } from "./config/env.js";
 import { verifyAccessToken } from "./modules/shared/services/auth.service.js";
 
 function parseAllowedOrigins() {
-  if (!env.corsOrigin || env.corsOrigin === "*") return true;
+  if (!env.isProduction && env.corsOrigin === "*") return true;
   return env.corsOrigin
     .split(",")
     .map((origin) => origin.trim())
@@ -13,9 +13,14 @@ function parseAllowedOrigins() {
 }
 
 export function initSocket(httpServer, app) {
+  const origins = parseAllowedOrigins();
   const io = new Server(httpServer, {
+    allowRequest(req, done) {
+      const origin = req.headers.origin;
+      done(null, !origin || origins === true || origins.includes(origin));
+    },
     cors: {
-      origin: parseAllowedOrigins(),
+      origin: origins,
       credentials: true,
     },
     pingInterval: 25000,

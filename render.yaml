@@ -5,7 +5,7 @@ services:
     branch: master
     rootDir: suite
     runtime: docker
-    dockerfilePath: ./Dockerfile
+    dockerfilePath: ./Dockerfile.api
     dockerContext: .
     plan: free
     region: frankfurt

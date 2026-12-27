@@ -53,6 +53,10 @@ export function buildApp() {
   if (env.isProduction && process.env.RENDER_EXTERNAL_URL) app.set("trust proxy", 1);
 
   app.use(helmet());
+  app.use(["/api", "/health"], (_req, res, next) => {
+    res.set("Cache-Control", "private, no-store");
+    next();
+  });
   if (env.nodeEnv !== "test") {
     app.use(morgan("dev",{skip:req=>req.path==="/login"}));
   }

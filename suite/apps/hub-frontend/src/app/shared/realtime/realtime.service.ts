@@ -13,10 +13,10 @@ export class RealtimeService {
     if (this.socket?.active || this.socket?.connected) return;
     const token = this.tokenStore.get();
     if (!token) return;
-    this.socket = io(environment.apiBaseUrl, {
+    this.socket = io(environment.socketBaseUrl, {
       transports: ['websocket', 'polling'],
       auth: { token },
-      withCredentials: true,
+      withCredentials: false,
       reconnection: true,
       reconnectionAttempts: 10,
       reconnectionDelay: 500,

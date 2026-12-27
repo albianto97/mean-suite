@@ -1,4 +1,4 @@
-Per il repository mean-suite aggiornato leggi RENDER.md. Usa il render.yaml alla radice e ignora le vecchie istruzioni per master fc2d741.
+Per pubblicare ALBI leggi RENDER.md. Il frontend va su Vercel e il backend su Render. In locale usa node avvia.mjs.
 
 ALBI HOME SEMPLICE · Per aggiornare ALBI Carte, ferma il server. Conserva una copia delle modifiche locali e sostituisci src, e2e e dist in suite/apps/hub-frontend con le tre cartelle incluse qui. Non modificare .locale. Riavvia con node avvia.mjs. Nessuna nuova dipendenza.
 Le mie app apre il catalogo. I tre puntini o la stella aprono le opzioni. Riepilogo contiene la settimana e le preferenze. Il menu in alto contiene gli strumenti e i collegamenti al profilo.

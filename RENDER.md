@@ -1,60 +1,34 @@
-# ALBI · Prima pubblicazione di prova
+# ALBI Suite · Vercel, Render e Atlas
 
-Il repository mean-suite ha avvia.mjs, suite, gioco e home alla radice. Il Blueprint da selezionare è render.yaml alla radice. Il servizio usa suite come cartella di lavoro. La home dopo il login, le otto app e le API saranno sullo stesso dominio. Il gioco mantiene il suo servizio separato. Per questa fase Vercel è facoltativo.
+Il progetto usa un unico repository GitHub. La home Angular e le otto app vengono pubblicate su Vercel. Render gestisce API, accesso, chat e promemoria. Il gioco rimane separato. Per WebStorm resta valido `node avvia.mjs` dalla radice.
 
-## 1. WebStorm
+## 1. GitHub e Atlas
 
-Salva le modifiche locali in un commit. Parti da master aggiornato su un nuovo ramo, ad esempio albi-render. Se parti dal commit 8958c07 senza altre modifiche puoi usare la patch incrementale ALBI-8958c07.patch tenendola fuori dal repository. Dal terminale nella radice, con la patch nella cartella superiore, esegui
+1. Unisci la modifica in master e verifica che siano presenti `suite/Dockerfile.api` e `suite/apps/hub-frontend/vercel.mjs`. Se usi lo ZIP su una copia precedente, elimina il vecchio `suite/apps/hub-frontend/vercel.json`. Mantieni .git e .locale.
+2. In MongoDB Atlas apri il progetto ALBI e il cluster albi. In Database Access verifica se esiste albi_render. Se manca crealo con password generata e ruolo readWrite sul solo database albi, limitato al cluster albi. Conserva la password nel gestore di password.
+3. In Connect → Drivers copia la stringa per Node.js. Usa albi_render e la relativa password codificata per URL. Inserisci /albi prima del punto interrogativo, mantenendo i parametri del driver. Questa stringa va solo in MONGO_URI su Render.
 
-```bash
-git apply --check ../ALBI-8958c07.patch
-git apply ../ALBI-8958c07.patch
-git status --short
-```
+## 2. Render
 
-Procedi al secondo comando solo se il primo riesce. Se hai già aggiornamenti locali, confronta lo ZIP in una cartella separata. In alternativa alla patch, copia dal pacchetto completo render.yaml, RENDER.md, suite/Dockerfile, suite/backend/src, suite/backend/test, suite/apps/hub-frontend/src, suite/apps/hub-frontend/e2e e home/index.html. Non aggiungere una seconda cartella ALBI nel repository. Non sovrascrivere .git, .locale, file .env o configurazioni personali.
-
-Per rigenerare il frontend dopo una patch, dalla radice esegui
-
-```bash
-npm --prefix suite/apps/hub-frontend ci
-npm --prefix suite/apps/hub-frontend run build -- --configuration production
-node avvia.mjs
-```
-
-Verifica la demo su localhost:8080. Controlla i file prima del commit ed escludi dati locali, password, chiavi, node_modules e dist. Porta le modifiche testate su master prima della sincronizzazione con Render.
-
-## 2. MongoDB Atlas
-
-Apri https://cloud.mongodb.com/ e crea un progetto ALBI. Per un primo collaudo usa un cluster gratuito se disponibile, possibilmente in Europa. Crea un utente database dedicato con readWrite sul solo database albi. Conserva la password in un gestore privato. Da Connect, Drivers, Node.js ricava l’URI con il database /albi prima del punto interrogativo. Sostituisci i segnaposto e codifica i caratteri speciali delle credenziali. Il database si popola al primo avvio. Non importare utenti o password della demo.
-
-## 3. Render
-
-Su https://dashboard.render.com/ scegli New e Blueprint, collega albianto97/mean-suite, ramo master. Usa render.yaml alla radice. Verifica prima di confermare che sia previsto solo albi-suite a Francoforte, piano free per collaudo, senza servizi a pagamento. Se esiste già un servizio per la suite, controlla il suo collegamento prima di crearne un altro. Non toccare quello di Nomi Cose Città.
-
-Inserisci esclusivamente nel pannello privato di Render
-
-- MONGO_URI con l’URI Atlas completo
-- MFA_KEY con 64 caratteri esadecimali casuali. Generala localmente con il comando sotto e conservala al sicuro anche per i futuri deploy
-- SEED_ADMIN_EMAIL con il tuo indirizzo
-- SEED_ADMIN_PASSWORD con una password temporanea univoca di almeno 16 caratteri
+1. Apri il Blueprint ALBI Suite e aggiorna il piano sull'ultimo master. Usa il file render.yaml alla radice. Scarta il piano precedente se indica ancora ./Dockerfile. Verifica Root Directory suite, Dockerfile ./Dockerfile.api, contesto ., Francoforte, piano Free, aggiornamenti automatici disattivati e controllo /health. Procedi solo se il piano riguarda il servizio della suite. Se esiste già, aggiorna quello.
+2. Inserisci MONGO_URI, SEED_ADMIN_EMAIL e SEED_ADMIN_PASSWORD (temporanea e univoca di almeno 16 caratteri). Il Blueprint genera le chiavi JWT alla creazione. Per MFA_KEY genera 64 caratteri esadecimali nel terminale di WebStorm e conservali al sicuro. Se hai già una chiave mantienila.
 
 ```bash
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Non incollare queste informazioni in chat, nei file del progetto o negli screenshot. Il Blueprint genera le due chiavi JWT. Il server ricava PUBLIC_URL e CORS_ORIGIN dal dominio assegnato da Render. Se usi un dominio personalizzato imposta entrambe alla nuova origine HTTPS senza slash finale.
+3. Avvia il servizio. In Connect → Outbound copia gli intervalli di uscita nella IP Access List del progetto Atlas. Evita l'accesso da qualunque IP. Se la prima connessione è fallita ripeti il deploy.
+4. Copia l'indirizzo HTTPS effettivo del servizio e apri /health. Attendi la risposta {"ok":true}. Alla radice non c'è una pagina web. Finché manca PUBLIC_URL il server usa il proprio indirizzo per il primo avvio. Dopo la conferma nei log della creazione admin rimuovi entrambe le variabili SEED_ADMIN.
 
-Appena esiste il servizio, da Connect, Outbound copia gli intervalli in uscita indicati per il servizio. In Atlas aggiungili alla IP Access List del progetto. Non aprire la rete a tutti. Se il primo avvio era in attesa di Atlas, rilancia il deploy dopo l’aggiornamento della lista.
+## 3. Vercel
 
-## 4. Controlli
+1. Crea un progetto da GitHub → albianto97/mean-suite, ramo di produzione master, Root Directory `suite/apps/hub-frontend`. Seleziona Other e Node.js 24. Lascia installazione, build e output alla configurazione vercel.mjs.
+2. Per Production imposta ALBI_API_URL all'indirizzo HTTPS di Render senza /api. È un valore pubblico. Non inserire password, chiavi o stringhe Atlas. Se usi solo Production, disattiva le build di anteprima o configura un ambiente di prova separato.
+3. Pubblica e copia il dominio stabile di produzione di Vercel. Su Render aggiungi PUBLIC_URL con quel dominio completo di https:// senza percorso né slash finale. Salva e ridistribuisci il backend. Dockerfile.api ricava automaticamente CORS_ORIGIN da PUBLIC_URL. Usa sempre quel dominio per login, passkey e inviti. Se abiliti Google configura il reindirizzamento sul dominio Vercel seguito da /login.
 
-Visita /health e controlla che ok sia true. Accedi con il primo amministratore e verifica le otto app. Rimuovi entrambe le variabili SEED_ADMIN dal pannello e ridistribuisci. Verifica di nuovo l’accesso. L’avvio non sovrascrive né promuove account esistenti. Non rigenerare MFA_KEY. Il deploy automatico dei commit è disattivato. Per i futuri aggiornamenti controlla prima il ramo e avvia il deploy manualmente.
+## 4. Collaudo
 
-Prima dell’uso continuativo collauda i permessi con un secondo utente, i backup con ripristino, SMTP o Brevo, le notifiche e il collegamento al gioco. Il piano gratuito può sospendere il server e ritardare i promemoria. Valuta il piano sempre attivo solo dopo il collaudo. La demo locale usa un database diverso da Atlas.
-
-Documentazione ufficiale
-- https://render.com/docs/blueprint-spec
-- https://render.com/docs/outbound-ip-addresses
-- https://render.com/docs/free
-- https://www.mongodb.com/docs/atlas/security/ip-access-list/
+- Apri /health e /api/projects sul dominio Vercel. Devono restituire JSON. Apri /login e ricarica la pagina direttamente.
+- Accedi, cambia la password iniziale e verifica che la sessione sopravviva al ricaricamento. Verifica il logout. Le API usano il dominio della pagina e il cookie HttpOnly. Socket.IO usa direttamente Render con il token di accesso.
+- Prova chat e notifiche su due dispositivi, un invito e un appunto con scadenza. La sospensione del piano gratuito può ritardare i promemoria. Verifica invio email e backup con ripristino prima di usare dati reali.
+- Se cambia il dominio Render aggiorna ALBI_API_URL e ricostruisci Vercel. Se cambia il dominio Vercel aggiorna PUBLIC_URL e verifica nuovamente le passkey.

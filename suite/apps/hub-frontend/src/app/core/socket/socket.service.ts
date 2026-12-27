@@ -57,10 +57,10 @@ export class SocketService {
         const token = this.tokenStore.get();
         if (!token) return;
 
-        this.socket = io(environment.apiBaseUrl, {
+        this.socket = io(environment.socketBaseUrl, {
             transports: ['websocket'],
             auth: { token },
-            withCredentials: true,
+            withCredentials: false,
             reconnection: true,
             reconnectionAttempts: 5,
             reconnectionDelay: 1000,
