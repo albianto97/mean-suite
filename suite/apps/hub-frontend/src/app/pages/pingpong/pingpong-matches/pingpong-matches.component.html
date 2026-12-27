@@ -1,0 +1,14 @@
+<div class="card panel">
+  <div class="h1">Storico partite</div>
+  <div class="hr"></div>
+  <div *ngIf="matches().length; else empty">
+    <div class="match-row" *ngFor="let m of matches()">
+      <div>
+        <strong>{{ side(m,1) }} vs {{ side(m,2) }}</strong>
+        <div class="small">{{ m.createdAt | date:'dd/MM/yyyy HH:mm' }} · {{ score(m) }}</div>
+      </div>
+      <div class="result">vince {{ side(m,m.winnerSide==="side1"?1:2) }}</div>
+    </div>
+  </div>
+  <ng-template #empty><div class="small">Nessuna partita presente.</div></ng-template>
+</div>

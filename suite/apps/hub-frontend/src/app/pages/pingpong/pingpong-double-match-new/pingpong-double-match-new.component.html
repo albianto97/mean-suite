@@ -1,0 +1,13 @@
+<main class="studio"><header><small>PING PONG / 2 VS 2</small><h1>Nuovo doppio</h1></header>
+<p *ngIf="players().length<4">Servono quattro profili. Ogni giocatore abilitato deve aprire la dashboard Ping Pong.</p>
+<div class="columns"><section class="sheet"><h2>Le coppie</h2>
+<div class="duo" *ngFor="let start of [0,2]"><label *ngFor="let i of [start,start+1]">{{start?'B':'A'}}{{i-start+1}}
+<select [(ngModel)]="ids[i]"><option value="">Giocatore</option><option *ngFor="let p of players()" [value]="p._id" [disabled]="ids.includes(p._id)&&ids[i]!==p._id">{{p.username}} · {{p.singleRating}}</option></select></label></div>
+<button (click)="balance()" [disabled]="ids.includes('')">Bilancia con Elo singolo</button></section>
+<section class="sheet"><h2>Il risultato</h2><div class="duo"><label>Al meglio di<select [(ngModel)]="bestOf" (ngModelChange)="reset()"><option *ngFor="let n of [1,3,5]" [ngValue]="n">{{n}} set</option></select></label>
+<label>Punti per set<select [(ngModel)]="pointsToWin" (ngModelChange)="reset()"><option [ngValue]="11">11</option><option [ngValue]="21">21</option></select></label></div>
+<p>Lascia a zero i set non giocati.</p>
+<div class="duo" *ngFor="let s of sets;index as i"><label>Set {{i+1}} · A<input type="number" inputmode="numeric" min="0" [(ngModel)]="s.p1"></label><label>Set {{i+1}} · B<input type="number" inputmode="numeric" min="0" [(ngModel)]="s.p2"></label></div>
+<button class="chosen" [disabled]="busy" (click)="submit()">Salva partita</button>
+<p *ngIf="error" role="alert">{{error}}</p><p *ngIf="message" role="status">{{message}}</p>
+<a href="/pingpong/rankings/advanced">Vai alle classifiche →</a></section></div></main>

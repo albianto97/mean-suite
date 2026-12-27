@@ -1,0 +1,45 @@
+import {Component,inject} from '@angular/core';
+import {HttpClient} from '@angular/common/http';
+import {CommonModule} from '@angular/common';
+import {FormsModule} from '@angular/forms';
+import {environment} from '../../../environments/environment';
+
+type Position={name:string,cost:number,value:number};
+type Wallet={_id:string,name:string,cash:number,positions:Position[],version:number,mine:boolean,partner:string,realized:number,log:{kind:string,label:string,amount:number,at:string,by:string}[]};
+
+@Component({standalone:true,imports:[CommonModule,FormsModule],templateUrl:'./wallet.html'})
+export class WalletPage{
+ private http=inject(HttpClient);
+ private base=environment.apiBaseUrl+'/api/spese/wallets';
+ list:Wallet[]=[]; w?:Wallet; busy=false; error=''; note='';
+ name=''; initial:number|null=0; amount:number|null=null; label=''; email=''; kind='Uscita';
+ euro=(n:number)=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(n/100);
+ get assets(){return this.w?.positions.reduce((n,p)=>n+p.value,0)??0}
+ get existing(){return ['Valuta','Vendi'].includes(this.kind)}
+ constructor(){this.load()}
+ load(){
+   this.busy=true;
+   this.http.get<Wallet[]>(this.base).subscribe({next:list=>{
+     this.list=list;this.select(list.find(x=>x._id===this.w?._id)||list[0]);this.busy=false;
+   },error:this.fail});
+ }
+ select(w?:Wallet){this.w=w;this.email=w?.partner||'';this.label='';this.amount=null;this.kind='Uscita';this.note=this.error=''}
+ fail=(e:any)=>{this.busy=false;this.error=e.error?.message||'Operazione non riuscita. Riprova.'};
+ save(body:object,create=false){
+   if(this.busy)return;
+   this.busy=true;this.error=this.note='';
+   this.http.post<Wallet>(this.base+(create?'':'/'+this.w?._id),{...body,version:this.w?.version}).subscribe({next:w=>{
+     if(create){this.list.push(w);this.name='';this.initial=0}
+     else this.list=this.list.map(x=>x._id===w._id?w:x);
+     this.select(w);this.busy=false;this.note='Modifiche salvate';
+   },error:this.fail});
+ }
+ cents(num:number|null){return num==null?null:Math.round(num*100)}
+ share(email:string){
+  if(confirm(email?'Condividere saldo, investimenti e tutto lo storico con '+email+'? Potrà registrare operazioni.':'Revocare l’accesso al conto?'))this.save({kind:'Condividi',email});
+ }
+ record(){
+  if(this.kind==='Vendi'&&!confirm('Chiudere tutta la posizione '+this.label+'?'))return;
+  this.save({kind:this.kind,label:this.label,amount:this.cents(this.amount)});
+ }
+}

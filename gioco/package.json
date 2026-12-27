@@ -1,0 +1,22 @@
+{
+  "name": "nomi-cose-citta",
+  "version": "4.1.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "mongodb": "^6.22.0",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "socket.io-client": "^4.8.4"
+  }
+}

@@ -1,0 +1,152 @@
+.mobile-menu { position: relative; }
+
+.menu-btn,
+.close-btn {
+    border: 1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.08);
+    color: #fff;
+    border-radius: 14px;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+    font-size: 21px;
+}
+
+.drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(0,0,0,.42);
+    backdrop-filter: blur(2px);
+}
+
+.drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(380px, 88vw);
+    min-height: 100dvh;
+    border-left: 1px solid rgba(255,255,255,.12);
+    background:
+      radial-gradient(circle at 20% 0%, var(--project-accent-soft, rgba(124,92,255,.22)), transparent 18rem),
+      linear-gradient(180deg, rgba(12,18,36,.98), rgba(7,10,20,.98));
+    backdrop-filter: blur(18px);
+    box-shadow: -24px 0 60px rgba(0,0,0,.42);
+    padding: calc(env(safe-area-inset-top) + 16px) 14px calc(env(safe-area-inset-bottom) + 16px);
+    z-index: 1201;
+    display: flex;
+    flex-direction: column;
+}
+
+.drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.drawer-title { font-weight: 900; font-size: 18px; color:#fff; }
+.drawer-links { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding-bottom: 8px; }
+
+.drawer-link {
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.06);
+    color: #fff;
+    border-radius: 16px;
+    padding: 14px 15px;
+    text-align: left;
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 780;
+    min-height: 48px;
+}
+.drawer-link:hover{ border-color: var(--project-accent-mid, rgba(124,92,255,.45)); background: rgba(255,255,255,.09); }
+.drawer-link:active { transform: scale(.99); }
+.drawer-section-title { color: rgba(232,236,255,.72); font-size: 12px; font-weight: 850; text-transform: uppercase; letter-spacing: .08em; padding: 8px 2px 0; }
+.logout { background: rgba(255,77,109,.12); border-color: rgba(255,77,109,.35); margin-top: 4px; }
+
+@media (max-width: 420px){ .drawer{ width: 100vw; } }
+
+:host input, :host select, :host textarea, :host table, :host .panel, :host .hero, :host .card, :host .modal-card { color: #0f172a; }
+:host input::placeholder, :host textarea::placeholder { color: #64748b; }
+:host-context(html[data-theme='light']) .menu-btn,
+:host-context(html[data-theme='light']) .close-btn{ color:#111827; background:rgba(255,255,255,.76); border-color:rgba(15,23,42,.14); }
+:host-context(html[data-theme='light']) .drawer{ background:linear-gradient(180deg, rgba(255,255,255,.98), rgba(248,250,252,.98)); border-left-color:rgba(15,23,42,.12); }
+:host-context(html[data-theme='light']) .drawer-title,
+:host-context(html[data-theme='light']) .drawer-link{ color:#111827; }
+:host-context(html[data-theme='light']) .drawer-link{ background:rgba(15,23,42,.04); border-color:rgba(15,23,42,.10); }
+:host-context(html[data-theme='light']) .drawer-section-title{ color:#64748b; }
+
+
+/* ALBI v10 scoped theme override */
+:host{--surface-white:var(--surface-card);--text-on-white:var(--text);--muted-on-white:var(--muted);}
+:host-context([data-theme='dark']) .card,
+:host-context([data-theme='dark']) .panel,
+:host-context([data-theme='dark']) .tile,
+:host-context([data-theme='dark']) .hero,
+:host-context([data-theme='dark']) .modal-card,
+:host-context([data-theme='dark']) .form-card,
+:host-context([data-theme='dark']) .body,
+:host-context([data-theme='dark']) article,
+:host-context([data-theme='dark']) .albi-stat{
+  background:linear-gradient(180deg,var(--albi-blue-surface,#102447),var(--albi-blue-surface-2,#142b52)) !important;
+  color:#f8fbff !important;
+  border-color:rgba(255,255,255,.14) !important;
+}
+:host-context([data-theme='light']) .card,
+:host-context([data-theme='light']) .panel,
+:host-context([data-theme='light']) .tile,
+:host-context([data-theme='light']) .hero,
+:host-context([data-theme='light']) .modal-card,
+:host-context([data-theme='light']) .form-card,
+:host-context([data-theme='light']) .body,
+:host-context([data-theme='light']) article,
+:host-context([data-theme='light']) .albi-stat{
+  background:#ffffff !important;
+  color:#101827 !important;
+  border-color:rgba(15,23,42,.12) !important;
+}
+:host-context([data-theme='dark']) .h1,
+:host-context([data-theme='dark']) h1,
+:host-context([data-theme='dark']) h2,
+:host-context([data-theme='dark']) h3,
+:host-context([data-theme='dark']) .eyebrow,
+:host-context([data-theme='dark']) .tile-title,
+:host-context([data-theme='dark']) strong{
+  color:var(--project-accent,var(--accent)) !important;
+}
+:host-context([data-theme='dark']) p,
+:host-context([data-theme='dark']) span,
+:host-context([data-theme='dark']) label,
+:host-context([data-theme='dark']) li,
+:host-context([data-theme='dark']) td,
+:host-context([data-theme='dark']) th,
+:host-context([data-theme='dark']) .small,
+:host-context([data-theme='dark']) small,
+:host-context([data-theme='dark']) .muted{
+  color:#f8fbff !important;
+}
+:host-context([data-theme='light']) p,
+:host-context([data-theme='light']) span,
+:host-context([data-theme='light']) label,
+:host-context([data-theme='light']) li,
+:host-context([data-theme='light']) td,
+:host-context([data-theme='light']) th,
+:host-context([data-theme='light']) .small,
+:host-context([data-theme='light']) small,
+:host-context([data-theme='light']) .muted{
+  color:#101827 !important;
+}
+:host-context([data-theme='light']) .h1,
+:host-context([data-theme='light']) h1,
+:host-context([data-theme='light']) h2,
+:host-context([data-theme='light']) h3,
+:host-context([data-theme='light']) .eyebrow,
+:host-context([data-theme='light']) .tile-title,
+:host-context([data-theme='light']) strong{
+  color:var(--project-accent,var(--accent)) !important;
+}
+:host-context([data-theme='dark']) input,
+:host-context([data-theme='dark']) select,
+:host-context([data-theme='dark']) textarea{
+  background:rgba(8,19,41,.76) !important;color:#ffffff !important;border-color:rgba(255,255,255,.26) !important;
+}
+:host-context([data-theme='light']) input,
+:host-context([data-theme='light']) select,
+:host-context([data-theme='light']) textarea{
+  background:#ffffff !important;color:#101827 !important;border-color:rgba(15,23,42,.18) !important;
+}
+.mobile-menu .menu-btn{display:grid;place-items:center;color:var(--text)!important}

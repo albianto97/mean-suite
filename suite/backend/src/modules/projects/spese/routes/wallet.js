@@ -1,0 +1,75 @@
+import {Router} from 'express';
+import mongoose from 'mongoose';
+import {z} from 'zod';
+import {User} from '../../../shared/models/User.js';
+
+const schema = new mongoose.Schema({
+  name:String, owner:String, members:[String], partner:String,
+  cash:Number, realized:{type:Number,default:0},
+  positions:[{name:String,cost:Number,value:Number}],
+  log:[{kind:String,label:String,amount:Number,by:String,at:Date}]
+},{optimisticConcurrency:true,timestamps:true});
+schema.index({members:1});
+const Wallet = mongoose.model('Wallet',schema);
+const money=z.number().int().min(0).max(1e11);
+const label=z.string().trim().min(1).max(65);
+const entry=z.object({
+  kind:z.enum(['Entrata','Uscita','Investi','Valuta','Vendi']),
+  label, amount:money, version:z.number().int().nonnegative()
+});
+const router=Router();
+export default router;
+function view(doc,user){
+  const {members,owner,__v,...data}=doc.toObject();
+  return {...data,version:__v,mine:owner===user.sub};
+}
+router.get('/',async(req,res)=>{
+  const docs=await Wallet.find({members:req.user.sub}).sort({createdAt:1});
+  res.json(docs.map(d=>view(d,req.user)));
+});
+router.post('/',async(req,res)=>{
+  const parsed=z.object({name:label,cash:money}).safeParse(req.body);
+  if(!parsed.success)return res.status(400).json({message:'Verifica nome e saldo iniziale.'});
+  const doc=await Wallet.create({...parsed.data,owner:req.user.sub,members:[req.user.sub],
+    log:[{kind:'Apertura',amount:parsed.data.cash,by:req.user.email,at:new Date()}]});
+  res.status(201).json(view(doc,req.user));
+});
+router.post('/:id',async(req,res)=>{
+  const fail=(message,status=400)=>res.status(status).json({message});
+  if(!mongoose.isObjectIdOrHexString(req.params.id))return fail('Conto non valido.');
+  const doc=await Wallet.findOne({_id:req.params.id,members:req.user.sub});
+  if(!doc)return fail('Conto non disponibile.',404);
+  const conflict=()=>fail('Conto aggiornato da un altro utente. Ricarica prima di riprovare.',409);
+  if(req.body?.version!==doc.__v)return conflict();
+  if(req.body.kind==='Condividi'){
+    if(doc.owner!==req.user.sub)return fail('Solo il titolare può gestire gli accessi.',403);
+    const email=z.string().trim().toLowerCase().email().or(z.literal('')).safeParse(req.body.email);
+    if(!email.success)return fail('Email non valida.');
+    doc.members=[doc.owner];doc.partner='';
+    if(email.data){
+      const other=await User.findOne({email:email.data,allowedProjects:'spese'});
+      if(!other||String(other._id)===doc.owner)return fail('Scegli un altro utente abilitato a Spese.');
+      doc.members.push(String(other._id));doc.partner=email.data;
+    }
+  }else{
+    const parsed=entry.safeParse(req.body);
+    if(!parsed.success)return fail('Controlla importo e descrizione.');
+    const {kind,label,amount}=parsed.data;
+    if(!amount&&!['Valuta','Vendi'].includes(kind))return fail('Inserisci un importo positivo.');
+    const pos=doc.positions.find(p=>p.name.toLowerCase()===label.toLowerCase());
+    if(['Uscita','Investi'].includes(kind)&&amount>doc.cash)return fail('Liquidità insufficiente.');
+    if(['Vendi','Valuta'].includes(kind)&&!pos)return fail('Seleziona un investimento attivo.');
+    if(kind==='Entrata')doc.cash+=amount;
+    if(kind==='Uscita')doc.cash-=amount;
+    if(kind==='Investi'){
+      doc.cash-=amount;
+      if(pos){pos.cost+=amount;pos.value+=amount;}
+      else doc.positions.push({name:label,cost:amount,value:amount});
+    }
+    if(kind==='Valuta')pos.value=amount;
+    if(kind==='Vendi'){doc.cash+=amount;doc.realized+=amount-pos.cost;pos.deleteOne();}
+    doc.log.push({kind,label,amount,by:req.user.email,at:new Date()});
+  }
+  try{await doc.save();}catch(e){if(e.name==='VersionError')return conflict();throw e;}
+  res.json(view(doc,req.user));
+});

@@ -1,0 +1,7 @@
+<main class="studio"><header><small>PING PONG / RANKING</small><h1>Classifiche</h1></header>
+<div class="rail"><button *ngFor="let t of tabs;index as i" [class.chosen]="tab===i" (click)="tab=i">{{t}}</button></div>
+<section class="sheet"><label>Cerca giocatore<input type="search" [(ngModel)]="q" placeholder="Nome"></label>
+<p>{{descriptions[tab]}}</p>
+<div class="line" *ngFor="let r of rows"><strong>#{{r.position}}</strong><div style="flex:1"><b>{{r.name}}</b><br><span>{{r.detail}}</span></div><b>{{r.score}}</b></div>
+<p *ngIf="!rows.length">{{error || (q?'Nessun risultato.':'Nessun giocatore in classifica.')}}</p>
+<a href="/pingpong/matches/double/new">Nuovo doppio →</a></section></main>

@@ -1,0 +1,12 @@
+{
+  "framework": null,
+  "installCommand": "npm ci --omit=dev",
+  "buildCommand": "node build-vercel.js",
+  "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+    }
+  ]
+}

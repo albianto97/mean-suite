@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: nomi-cose-citta
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    numInstances: 1
+    envVars:
+      - key: MONGODB_URI
+        sync: false

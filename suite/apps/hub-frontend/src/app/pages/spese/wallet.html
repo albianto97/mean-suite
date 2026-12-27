@@ -1,0 +1,33 @@
+<main class="studio">
+<header><small>SPESE / PATRIMONIO</small><h1>Conti e investimenti</h1>
+<p>Ogni conto ha un registro separato dal bilancio personale.</p></header>
+<div class="rail"><button *ngFor="let item of list" [class.chosen]="w===item" (click)="select(item)" [disabled]="busy">{{item.name}}</button>
+<button (click)="select()" [disabled]="busy">+ Nuovo conto</button><button (click)="load()" [disabled]="busy">Aggiorna</button></div>
+<p role="status" *ngIf="note">{{note}}</p>
+<form class="sheet" *ngIf="!w && !busy" (ngSubmit)="save({name,cash:cents(initial)},true)" ngNativeValidate>
+<h2>Apri un conto</h2><label>Nome<input name="name" required maxlength="65" placeholder="Es. Casa" [(ngModel)]="name"></label>
+<label>Saldo iniziale (€)<input name="cash" required type="number" step=".01" min="0" inputmode="decimal" [(ngModel)]="initial"></label>
+<button class="chosen">Crea conto</button></form>
+<ng-container *ngIf="w as x">
+<section id="albi-balance" class="sheet spotlight"><small>{{x.partner?'CONTO COINTESTATO':'CONTO PERSONALE'}} · {{x.name}}</small>
+<h1>{{euro(x.cash+assets)}}</h1>
+<div class="duo"><div>Liquidità<br><b>{{euro(x.cash)}}</b></div><div>Investimenti<br><b>{{euro(assets)}}</b></div></div>
+<div class="meter"><i [style.width.%]="assets*100/(x.cash+assets||1)"></i></div>
+<span>Risultato realizzato · {{euro(x.realized)}}</span></section>
+<div class="columns"><div>
+<form class="sheet" (ngSubmit)="record()" ngNativeValidate><h2>Nuova operazione</h2>
+<label>Operazione<select name="kind" [(ngModel)]="kind" (change)="label='';amount=null">
+<option>Uscita</option><option>Entrata</option><option value="Investi">Acquisto investimento</option><option value="Valuta" [disabled]="!x.positions.length">Aggiorna valore</option><option value="Vendi" [disabled]="!x.positions.length">Vendita totale</option></select></label>
+<label *ngIf="!existing">{{kind==='Investi'?'Nome investimento':'Descrizione'}}<input required maxlength="65" name="label" [(ngModel)]="label"></label>
+<label *ngIf="existing">Investimento<select required name="asset" [(ngModel)]="label"><option value="">Seleziona</option><option *ngFor="let p of x.positions">{{p.name}}</option></select></label>
+<label>{{kind==='Valuta'?'Nuovo valore totale':kind==='Vendi'?'Ricavo netto':'Importo'}} (€)<input required type="number" name="amount" step=".01" [min]="existing?0:0.01" inputmode="decimal" [(ngModel)]="amount"></label>
+<button class="chosen" [disabled]="busy">Registra</button></form>
+<section class="sheet" *ngIf="x.mine"><h2>Cointestazione</h2>
+<p>Il secondo titolare può vedere lo storico e registrare operazioni. Solo tu puoi revocare l’accesso.</p>
+<ng-container *ngIf="!x.partner"><label>Email utente ALBI<input type="email" placeholder="nome@esempio.it" [(ngModel)]="email"></label>
+<button [disabled]="!email.trim()||busy" (click)="share(email)">Condividi conto</button></ng-container>
+<ng-container *ngIf="x.partner">{{x.partner}} <button (click)="share('')" [disabled]="busy">Revoca accesso</button></ng-container></section></div>
+<div><section class="sheet"><h2>Portafoglio</h2><p *ngIf="!x.positions.length">Scegli “Acquisto investimento” per iniziare. Aggiorna i valori manualmente.</p>
+<div class="line" *ngFor="let p of x.positions"><div><b>{{p.name}}</b><br>Investiti {{euro(p.cost)}}</div><div>{{euro(p.value)}}<br>{{euro(p.value-p.cost)}} · {{(100*(p.value/p.cost-1)).toFixed(1)}}%</div></div></section>
+<section class="sheet"><h2>Storico</h2><div class="line" *ngFor="let e of x.log.slice().reverse()"><div><b>{{e.kind}} {{e.label}}</b><br><span>{{e.at|date:'dd/MM/yy HH:mm'}} · {{e.by}}</span></div><b>{{euro(e.amount)}}</b></div></section></div></div>
+</ng-container><p class="issue" *ngIf="error" role="alert">{{error}}</p></main>

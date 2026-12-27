@@ -1,27 +1,5 @@
-# Node
-node_modules
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Env
-.env
-backend/.env
-
-# Angular
-dist
-.angular
-.cache
-coverage
-
-# OS
-.DS_Store
-
-# Logs
-*.log
-
-#FILE
-
-.idea/
+.locale/
+**/node_modules/
+**/.env
+**/.angular/
 **/test-results/
-**/playwright-report/

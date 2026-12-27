@@ -1,0 +1,79 @@
+<section class="panel" *ngIf="loading">Caricamento viaggio...</section>
+<section class="panel error" *ngIf="errorMessage">{{ errorMessage }}</section>
+
+<section class="panel" *ngIf="!loading && trip as currentTrip">
+  <div class="head">
+    <div>
+      <p class="eyebrow">Dettaglio viaggio</p>
+      <h1>{{ currentTrip.answers.title }}</h1>
+      <p>{{ currentTrip.answers.days }} giorni · {{ currentTrip.answers.destinationType }} · {{ currentTrip.answers.season }} · {{ currentTrip.answers.style }}</p>
+      <p class="small" *ngIf="estimate">Stima: {{ estimate.weightKg }} kg · {{ estimate.volumeLiters }} L</p>
+      <p class="small" *ngIf="currentTrip.weatherHint">Meteo: {{ currentTrip.weatherHint }}</p>
+    </div>
+    <a [routerLink]="['/valigia', currentTrip._id, 'checklist']" class="primary">Apri checklist</a>
+  </div>
+
+  <div class="actions">
+    <button type="button" (click)="regenerate()" [disabled]="saving">Rigenera</button>
+    <button type="button" (click)="duplicate()" [disabled]="saving">Duplica</button>
+    <button type="button" (click)="exportJson()">Export JSON</button>
+    <button type="button" class="danger" (click)="remove()" [disabled]="saving || !canManage()">Elimina</button>
+  </div>
+</section>
+
+<section class="panel" *ngIf="!loading && trip?.weatherInfo as weather">
+  <h2>Meteo viaggio</h2>
+  <p class="small" *ngIf="weather.provider">Fonte: {{ weather.provider }}</p>
+  <p class="small" *ngIf="weather.summary">{{ weather.summary }}</p>
+  <p class="small" *ngIf="weather.error">Meteo non disponibile: {{ weather.error }}</p>
+  <div class="group" *ngIf="weather.daily?.length">
+    <div class="item" *ngFor="let day of weather.daily">
+      <span>{{ day.date }}</span>
+      <span>{{ day.minTemp }}° / {{ day.maxTemp }}° · pioggia {{ day.precipitationProbability || 0 }}%</span>
+    </div>
+  </div>
+</section>
+
+<section class="panel" *ngIf="!loading && trip && canManage()">
+  <h2>Condivisione</h2>
+  <p class="small">La valigia è personale. Puoi condividerla con un utente tramite email o username univoco.</p>
+  <div class="share-row">
+    <input [(ngModel)]="shareIdentifier" placeholder="email o username" />
+    <select [(ngModel)]="shareRole">
+      <option value="editor">Può modificare</option>
+      <option value="viewer">Solo lettura</option>
+    </select>
+    <button type="button" (click)="share()" [disabled]="saving">Condividi</button>
+  </div>
+  <div class="shared-list" *ngIf="trip.sharedWith?.length">
+    <div class="shared-item" *ngFor="let entry of trip.sharedWith">
+      <span>{{ entry.email }} · {{ entry.role }}</span>
+      <button type="button" (click)="unshare(entry)" [disabled]="saving">Rimuovi</button>
+    </div>
+  </div>
+</section>
+
+<section class="panel" *ngIf="!loading && trip">
+  <h2>Lista valigia</h2>
+  <div *ngIf="allItems.length"><progress style="width:100%;accent-color:#21bd97" [value]="ready" [max]="allItems.length" aria-label="Oggetti preparati"></progress><p>{{ready}} di {{allItems.length}} pronti · {{ready===allItems.length?"Valigia pronta!":"Mancano "+(allItems.length-ready)}}</p><button class="btn" (click)="onlyMissing=!onlyMissing">{{onlyMissing?"Mostra tutto":"Solo mancanti"}}</button></div>
+
+  <div class="add-row">
+    <input [(ngModel)]="newLabel" placeholder="Nuovo oggetto" />
+    <input [(ngModel)]="newQty" type="number" min="1" />
+    <button type="button" (click)="addItem()" [disabled]="saving">Aggiungi</button>
+  </div>
+
+  <div class="group" *ngFor="let group of groupedItems">
+    <h3>{{ group.category }}</h3>
+    <div class="item" [style.display]="onlyMissing&&item.checked?'none':null" *ngFor="let item of group.items">
+      <input type="checkbox" [(ngModel)]="item.checked" [disabled]="saving" />
+      <input [(ngModel)]="item.label" [disabled]="saving" />
+      <input type="number" min="0" [(ngModel)]="item.qty" [disabled]="saving" />
+      <button type="button" (click)="deleteItem(item)" [disabled]="saving">×</button>
+    </div>
+  </div>
+
+  <div class="actions save-row">
+    <button type="button" (click)="saveItems()" [disabled]="saving">{{ saving ? 'Salvataggio...' : 'Salva modifiche' }}</button>
+  </div>
+</section>

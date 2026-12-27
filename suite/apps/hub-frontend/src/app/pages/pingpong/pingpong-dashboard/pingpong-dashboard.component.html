@@ -1,0 +1,54 @@
+<div class="studio shortcut"><a routerLink="/pingpong/matches/double/new">+ Doppio 2vs2</a><a routerLink="/pingpong/rankings/advanced">Classifiche →</a></div>
+<div class="grid">
+  <div class="card panel hero">
+    <div class="small">Profilo atleta</div>
+    <div class="h1">{{ me()?.username || 'Giocatore' }}</div>
+    <div class="profile-edit">
+      <input [(ngModel)]="username" placeholder="Username pubblico" />
+      <button class="btn primary" (click)="saveUsername()">Salva</button>
+    </div>
+  </div>
+
+  <div class="card panel stat">
+    <div class="small">ELO singolo</div>
+    <div class="value">{{ me()?.singleRating || 1200 }}</div>
+  </div>
+  <div class="card panel stat">
+    <div class="small">Ultima variazione</div>
+    <div class="value">{{ me()?.lastSingleRatingDelta || 0 }}</div>
+  </div>
+  <div class="card panel stat">
+    <div class="small">Vittorie</div>
+    <div class="value">{{ me()?.stats?.wins || 0 }}</div>
+  </div>
+  <div class="card panel stat">
+    <div class="small">Partite</div>
+    <div class="value">{{ me()?.stats?.matchesPlayed || 0 }}</div>
+  </div>
+</div>
+
+<div style="height:14px"></div>
+
+<div class="grid">
+  <div class="card panel block">
+    <div class="h1">Azioni rapide</div>
+    <div class="hr"></div>
+    <div class="actions">
+      <a class="btn primary" routerLink="/pingpong/matches/new">Inserisci partita</a>
+      <a class="btn" routerLink="/pingpong/ranking">Classifica ATP</a>
+      <a class="btn" routerLink="/pingpong/tournaments">Tornei</a>
+    </div>
+  </div>
+
+  <div class="card panel block span-8">
+    <div class="h1">Ultime partite</div>
+    <div class="hr"></div>
+    <div *ngIf="matches().length; else empty">
+      <div class="match-row" *ngFor="let m of matches()">
+        <strong>{{ side(m,1) }} vs {{ side(m,2) }}</strong>
+        <span class="badge">vince {{ side(m,m.winnerSide==="side1"?1:2) }}</span>
+      </div>
+    </div>
+    <ng-template #empty><div class="small">Nessuna partita registrata.</div></ng-template>
+  </div>
+</div>

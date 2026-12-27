@@ -1,0 +1,69 @@
+ALBI  •  Guida alla prova locale
+================================
+
+1. Estrai l'intera cartella ALBI in una cartella scrivibile, per esempio Documenti.
+2. Usa Node.js 24 LTS con npm. Al primo avvio serve Internet per le dipendenze
+   e per scaricare MongoDB 7.0.24. Non serve un account Atlas né Docker.
+3. Su Windows apri Avvia.bat. Su macOS o Linux, nella cartella ALBI esegui
+   node avvia.mjs
+4. Lascia aperto il terminale. Quando compare "ALBI pronta" visita
+   http://127.0.0.1:8080 e accedi come ada@albi.test con la password
+   generata al primo avvio e mostrata nel terminale. Per il gioco puoi
+   anche aprire http://127.0.0.1:3000 in due finestre con profili diversi.
+5. Ferma con Ctrl+C. I dati rimangono in .locale/db. La password condivisa
+   dei profili di prova rimane in .locale/password.txt. Non pubblicare né
+   inviare .locale. Usa solo dati inventati. La demo è limitata al PC.
+   Per provarla su uno schermo stretto usa la modalità dispositivo del browser.
+
+Percorso consigliato
+--------------------
+Spese > Conti e investimenti
+Apri "Casa" con 500 euro. Condividi con leo@albi.test e accedi come Leo
+in una finestra privata. Il secondo titolare vede anche lo storico e le
+email degli autori. Può registrare operazioni. Solo il primo titolare
+può revocare l'accesso. Premi Aggiorna per leggere le modifiche altrui.
+Investi 120 euro in "Fondo". Restano 380 euro liquidi. Aggiorna il valore
+a 135 euro e verifica il patrimonio di 515 euro. Vendendo tutto a 130
+euro ottieni 510 euro liquidi e un risultato realizzato di +10 euro.
+Aggiungere capitale allo stesso nome incrementa costo e valore del titolo.
+I valori sono manuali, senza quotazioni né operazioni bancarie.
+Il registro del conto è distinto dai movimenti personali e dai relativi
+report e backup. Non inserire due volte la stessa spesa. Non sono previste
+vendite parziali. Il saldo disponibile non può diventare negativo.
+
+Ping Pong > Doppio 2vs2
+Usa Ada, Leo, Mia e Teo. Scegli le coppie o bilanciale in base all'Elo.
+Prova un 2-0 con 11-8 e 12-10, lasciando il terzo set a zero.
+Consulta Classifiche e cerca un nome. Le coppie partono da 1000 punti.
+Per i doppisti si usa la media di metà dell'Elo delle coppie con partite.
+La generale somma questo punteggio all'Elo del singolo. Per i nuovi utenti
+si crea il profilo aprendo Ping Pong. L'admin gestisce e non gioca.
+
+Frigo > Lista della spesa copia le righe filtrate e le quantità mancanti.
+Valigia mostra avanzamento e filtro Solo mancanti. Ricorda di salvare.
+Nomi, Cose, Città offre la condivisione nativa nei browser compatibili.
+La demo su loopback non riceve richieste da altri telefoni.
+
+Struttura e collaudo
+--------------------
+suite contiene sorgenti Angular, build pronta, backend Express e test.
+gioco contiene client e server multiplayer. home è il portale separato
+per la futura pubblicazione. In locale entra dalla suite, non dal file
+HTML del portale. Non è stato effettuato alcun deploy. I vecchi riferimenti
+a deploy e indirizzi nei manuali dei singoli progetti sono storici.
+Per il cloud serviranno Atlas, due database distinti, credenziali nuove,
+origini verificate e configurazione delle URL prima della pubblicazione.
+Non usare i profili demo online.
+
+Test eseguiti su Linux con Node 24, MongoDB 7.0.24 e Chromium headless
+- suite/backend, npm run verify: sintassi, 16 test unitari e 1 scenario API.
+- suite/apps/hub-frontend, npm run test:e2e: 4 scenari desktop e mobile.
+- gioco, npm test: 6 test inclusa persistenza, con TEST_MONGODB_URI
+  impostata su un database usa e getta. Senza questa variabile viene
+  saltato il test di recupero. test_mobile.py provato a 360 e 390 px.
+- La build è stata avviata, con login, apertura conto e verifica al riavvio.
+Per ripetere i test esegui npm ci nelle tre cartelle prima dei comandi.
+Per la build nella cartella frontend usa npm run build -- --configuration production.
+Per MongoDB nei test e nella demo puoi indicare un binario già disponibile
+impostando MONGOMS_SYSTEM_BINARY sul percorso assoluto di mongod.
+Il collaudo non comprende Windows, telefoni fisici o servizi cloud.

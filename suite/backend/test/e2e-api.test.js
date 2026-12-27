@@ -1,0 +1,349 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { MongoMemoryServer } from 'mongodb-memory-server';
+
+const ALL_PROJECTS = ['frigo', 'regali', 'spese', 'pingpong', 'valigia', 'sanremo'];
+const mongo = await MongoMemoryServer.create({
+  binary: { version: '7.0.24' },
+  instance: { storageEngine: 'wiredTiger', args: ['--nounixsocket'] },
+});
+
+process.env.NODE_ENV = 'test';
+process.env.MONGO_URI = mongo.getUri('albi_hub_e2e');
+process.env.JWT_ACCESS_SECRET = 'e2e-access-secret-long-enough-for-tests';
+process.env.JWT_REFRESH_SECRET = 'e2e-refresh-secret-long-enough-for-tests';
+process.env.PROJECT_KEYS = ALL_PROJECTS.join(',');
+process.env.CORS_ORIGIN = 'http://localhost:4200';
+
+const mongoose = (await import('mongoose')).default;
+const { buildApp } = await import('../src/app.js');
+const { User } = await import('../src/modules/shared/models/User.js');
+
+function bearer(token) {
+  return { Authorization: `Bearer ${token}` };
+}
+
+async function request(baseUrl, path, { method = 'GET', token, headers = {}, body } = {}) {
+  const response = await fetch(`${baseUrl}${path}`, {
+    method,
+    headers: {
+      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...(token ? bearer(token) : {}),
+      ...headers,
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await response.text();
+  let payload = null;
+  try { payload = text ? JSON.parse(text) : null; } catch { payload = text; }
+  return { status: response.status, body: payload, headers: response.headers };
+}
+
+function expectStatus(result, expected, context) {
+  assert.equal(result.status, expected, `${context}: ${JSON.stringify(result.body)}`);
+  return result.body;
+}
+
+test('collaudo end-to-end: tre profili, sei moduli e isolamento dati', async (t) => {
+  await mongoose.connect(process.env.MONGO_URI, { autoIndex: true });
+  const server = buildApp().listen(0, '127.0.0.1');
+  await new Promise((resolve, reject) => {
+    server.once('listening', resolve);
+    server.once('error', reject);
+  });
+  t.after(async () => {
+    await new Promise((resolve) => server.close(resolve));
+    await mongoose.disconnect();
+    await mongo.stop();
+  });
+
+  const address = server.address();
+  assert.ok(address && typeof address === 'object');
+  const baseUrl = `http://127.0.0.1:${address.port}`;
+
+  const accounts = {
+    admin: { email: 'admin.e2e@albi.test', password: 'AdminE2E!123' },
+    a: { email: 'utente.a@albi.test', password: 'UtenteAE2E!123' },
+    b: { email: 'utente.b@albi.test', password: 'UtenteBE2E!123' },
+  };
+
+  for (const account of Object.values(accounts)) {
+    const registered = await request(baseUrl, '/api/auth/register', { method: 'POST', body: account });
+    const payload = expectStatus(registered, 200, `registrazione ${account.email}`);
+    account.id = String(payload.id);
+  }
+
+  await User.findByIdAndUpdate(accounts.admin.id, { role: 'admin', allowedProjects: ALL_PROJECTS });
+
+  for (const account of Object.values(accounts)) {
+    const loggedIn = await request(baseUrl, '/api/auth/login', { method: 'POST', body: account });
+    const payload = expectStatus(loggedIn, 200, `login ${account.email}`);
+    account.token = payload.accessToken;
+    account.cookie = loggedIn.headers.get('set-cookie');
+  }
+
+  expectStatus(
+    await request(baseUrl, '/api/frigo/products', { token: accounts.a.token }),
+    403,
+    'utente senza modulo Frigo',
+  );
+
+  for (const account of [accounts.a, accounts.b]) {
+    const assigned = await request(baseUrl, `/api/admin/users/${account.id}/project-roles`, {
+      method: 'PATCH',
+      token: accounts.admin.token,
+      body: { projectRoles: Object.fromEntries(ALL_PROJECTS.map((key) => [key, 'editor'])) },
+    });
+    expectStatus(assigned, 200, `assegnazione moduli ${account.email}`);
+  }
+
+  const refreshed = await request(baseUrl, '/api/auth/refresh', {
+    method: 'POST',
+    headers: { Cookie: accounts.admin.cookie },
+  });
+  assert.ok(expectStatus(refreshed, 200, 'refresh token').accessToken);
+
+  // Frigo: privato, condivisione viewer/editor e amministratore senza bypass dati.
+  const frigoCreated = expectStatus(await request(baseUrl, '/api/frigo/products', {
+    method: 'POST',
+    token: accounts.a.token,
+    body: {
+      name: 'Latte E2E', quantity: 2, minQuantity: 1, unit: 'l', category: 'Latticini',
+      location: 'frigo', expiryDate: '2026-09-10', notes: 'Privato utente A',
+    },
+  }), 201, 'creazione prodotto Frigo').product;
+
+  for (const [label, account] of [['utente B', accounts.b], ['amministratore', accounts.admin]]) {
+    const list = expectStatus(await request(baseUrl, '/api/frigo/products', { token: account.token }), 200, `lista Frigo ${label}`);
+    assert.equal(list.products.length, 0, `${label} non deve leggere il Frigo privato di A`);
+  }
+
+  expectStatus(await request(baseUrl, `/api/frigo/products/${frigoCreated._id}/share`, {
+    method: 'POST', token: accounts.a.token, body: { email: accounts.b.email, role: 'viewer' },
+  }), 200, 'condivisione Frigo viewer');
+  assert.equal(expectStatus(await request(baseUrl, '/api/frigo/products', { token: accounts.b.token }), 200, 'Frigo condiviso').products.length, 1);
+  expectStatus(await request(baseUrl, `/api/frigo/products/${frigoCreated._id}`, {
+    method: 'PATCH', token: accounts.b.token, body: { quantity: 3 },
+  }), 404, 'viewer non modifica Frigo');
+  expectStatus(await request(baseUrl, `/api/frigo/products/${frigoCreated._id}/share`, {
+    method: 'POST', token: accounts.a.token, body: { email: accounts.b.email, role: 'editor' },
+  }), 200, 'condivisione Frigo editor');
+  expectStatus(await request(baseUrl, `/api/frigo/products/${frigoCreated._id}`, {
+    method: 'PATCH', token: accounts.b.token, body: { quantity: 3 },
+  }), 200, 'editor modifica Frigo');
+  expectStatus(await request(baseUrl, `/api/frigo/products/${frigoCreated._id}`, {
+    method: 'DELETE', token: accounts.b.token,
+  }), 404, 'editor non elimina Frigo altrui');
+  assert.equal(expectStatus(await request(baseUrl, '/api/backup/frigo', { token: accounts.b.token }), 200, 'backup Frigo B').data.products.length, 0);
+  const importedFrigo = expectStatus(await request(baseUrl, '/api/import/frigo/json', {
+    method: 'POST', token: accounts.a.token,
+    body: { rows: [{ name: 'Yogurt importato E2E', quantity: 4, expiryDate: '2026-09-12', category: 'Latticini' }] },
+  }), 200, 'import JSON Frigo');
+  assert.equal(importedFrigo.created.length, 1);
+  assert.equal(expectStatus(await request(baseUrl, '/api/frigo/products', { token: accounts.b.token }), 200, 'import Frigo non condiviso').products.length, 1, 'il prodotto importato deve restare privato');
+  assert.equal(expectStatus(await request(baseUrl, '/api/backup/frigo', { token: accounts.a.token }), 200, 'backup Frigo A').data.products.length, 2);
+
+  // Spese: legenda globale, movimenti strettamente personali e ricerca privata.
+  expectStatus(await request(baseUrl, '/api/spese/legends', {
+    method: 'POST', token: accounts.admin.token,
+    body: { description: 'Affitto E2E', category: 'Casa', priority: 'Primarie 🟢', color: '#22c55e' },
+  }), 201, 'creazione legenda Spese');
+  const movement = expectStatus(await request(baseUrl, '/api/spese/movements', {
+    method: 'POST', token: accounts.a.token,
+    body: { description: 'Affitto E2E', amount: 650, date: new Date().toISOString().slice(0,10), notes: 'Movimento privato A' },
+  }), 201, 'creazione movimento Spese').movement;
+  assert.ok(movement._id);
+  for (const [label, account] of [['utente B', accounts.b], ['amministratore', accounts.admin]]) {
+    const list = expectStatus(await request(baseUrl, '/api/spese/movements', { token: account.token }), 200, `movimenti ${label}`);
+    assert.equal(list.movements.length, 0, `${label} non deve leggere le Spese di A`);
+    const search = expectStatus(await request(baseUrl, '/api/search?q=Affitto%20E2E', { token: account.token }), 200, `ricerca ${label}`);
+    assert.equal(search.results.filter((item) => item.projectKey === 'spese').length, 0);
+  }
+  assert.equal(expectStatus(await request(baseUrl, '/api/search?q=Affitto%20E2E', { token: accounts.a.token }), 200, 'ricerca Spese A').results.filter((item) => item.projectKey === 'spese').length, 1);
+  assert.equal(expectStatus(await request(baseUrl, '/api/backup/spese', { token: accounts.a.token }), 200, 'backup Spese A').data.movements.length, 1);
+
+  // Valigia: privata, condivisione viewer/editor e gestione riservata al proprietario.
+  const trip = expectStatus(await request(baseUrl, '/api/valigia/trips', {
+    method: 'POST', token: accounts.a.token,
+    body: {
+      title: 'Viaggio E2E', destinationCity: '', startDate: '2026-09-20', days: 3,
+      destinationType: 'citta', season: 'estate', tripType: 'vacanza', transport: 'treno',
+      luggageType: 'zaino', accommodation: 'hotel', laundry: false, style: 'standard',
+      activities: [], weather: { cold: false, rain: false, hot: true }, notes: 'Privato A',
+    },
+  }), 201, 'creazione viaggio Valigia').trip;
+  for (const [label, account] of [['utente B', accounts.b], ['amministratore', accounts.admin]]) {
+    const list = expectStatus(await request(baseUrl, '/api/valigia/trips', { token: account.token }), 200, `lista Valigia ${label}`);
+    assert.equal(list.trips.length, 0, `${label} non deve leggere la Valigia privata di A`);
+  }
+  expectStatus(await request(baseUrl, `/api/valigia/trips/${trip._id}/share`, {
+    method: 'POST', token: accounts.a.token, body: { email: accounts.b.email, role: 'viewer' },
+  }), 200, 'condivisione Valigia viewer');
+  expectStatus(await request(baseUrl, `/api/valigia/trips/${trip._id}`, { token: accounts.b.token }), 200, 'lettura Valigia condivisa');
+  expectStatus(await request(baseUrl, `/api/valigia/trips/${trip._id}`, {
+    method: 'PUT', token: accounts.b.token, body: { notes: 'Tentativo viewer' },
+  }), 404, 'viewer non modifica Valigia');
+  expectStatus(await request(baseUrl, `/api/valigia/trips/${trip._id}/share`, {
+    method: 'POST', token: accounts.a.token, body: { email: accounts.b.email, role: 'editor' },
+  }), 200, 'condivisione Valigia editor');
+  expectStatus(await request(baseUrl, `/api/valigia/trips/${trip._id}`, {
+    method: 'PUT', token: accounts.b.token, body: { notes: 'Modifica editor B' },
+  }), 200, 'editor modifica Valigia');
+  expectStatus(await request(baseUrl, `/api/valigia/trips/${trip._id}`, {
+    method: 'DELETE', token: accounts.b.token,
+  }), 404, 'editor non elimina Valigia altrui');
+
+  // Regali: catalogo legacy e flusso eventi/liste avanzato.
+  const legacyGift = expectStatus(await request(baseUrl, '/api/regali/products', {
+    method: 'POST', token: accounts.admin.token,
+    body: { name: 'Regalo catalogo E2E', description: 'Catalogo condiviso', stock: 2, link: '' },
+  }), 201, 'creazione prodotto Regali legacy');
+  assert.ok(legacyGift._id);
+  assert.equal(expectStatus(await request(baseUrl, '/api/regali/products', { token: accounts.a.token }), 200, 'lettura catalogo Regali').products.length, 1);
+
+  const giftEvent = expectStatus(await request(baseUrl, '/api/regali/advanced/events', {
+    method: 'POST', token: accounts.a.token,
+    body: { name: 'Compleanno E2E', date: new Date(Date.now()+30*86400000).toISOString().slice(0,10), notes: 'Evento futuro' },
+  }), 201, 'creazione evento Regali').event;
+  assert.ok(giftEvent._id);
+  const wishedProduct = expectStatus(await request(baseUrl, '/api/regali/advanced/products', {
+    method: 'POST', token: accounts.a.token,
+    body: { name: 'Libro E2E', description: 'Desiderio A', price: 20, quantity: 1 },
+  }), 201, 'creazione desiderio Regali').product;
+  assert.equal(expectStatus(await request(baseUrl, '/api/regali/advanced/events', { token: accounts.b.token }), 200, 'eventi Regali B').events.length, 1);
+  expectStatus(await request(baseUrl, `/api/regali/advanced/products/${wishedProduct._id}/reserve`, {
+    method: 'POST', token: accounts.b.token, body: { quantity: 1 },
+  }), 200, 'prenotazione regalo B');
+  assert.equal(expectStatus(await request(baseUrl, '/api/regali/advanced/reservations', { token: accounts.b.token }), 200, 'prenotazioni B').reservations.length, 1);
+
+  // Ping Pong: profili comunitari, ranking e registrazione partita.
+  const playerA = expectStatus(await request(baseUrl, '/api/pingpong/players/me', { token: accounts.a.token }), 200, 'profilo Ping Pong A').player;
+  const playerB = expectStatus(await request(baseUrl, '/api/pingpong/players/me', { token: accounts.b.token }), 200, 'profilo Ping Pong B').player;
+  const match = expectStatus(await request(baseUrl, '/api/pingpong/matches/single', {
+    method: 'POST', token: accounts.a.token,
+    body: { player1Id: String(playerA._id), player2Id: String(playerB._id), sets: [{ p1: 11, p2: 5 }, { p1: 11, p2: 7 }], bestOf: 3, pointsToWin: 11 },
+  }), 201, 'partita Ping Pong').match;
+  assert.equal(match.winnerSide, 'side1');
+  assert.equal(expectStatus(await request(baseUrl, '/api/pingpong/matches', { token: accounts.b.token }), 200, 'lista partite Ping Pong').matches.length, 1);
+  const wallets='/api/spese/wallets';
+  const create=expectStatus(await request(baseUrl,wallets,{method:'POST',token:accounts.a.token,body:{name:'Casa',cash:50000}}),201,'apertura');
+  let v=0;
+  const change=async(user,body,status=200)=>{
+    const data=expectStatus(await request(baseUrl,wallets+'/'+create._id,{method:'POST',token:accounts[user].token,body:{version:v,...body}}),status,body.kind);
+    if(status===200)v=data.version;
+    return data;
+  };
+  await change('b',{kind:'Uscita',label:'Test',amount:100},404);
+  await change('a',{kind:'Condividi',email:accounts.b.email});
+  await change('b',{kind:'Condividi',email:''},403);
+  const buy=await change('b',{kind:'Investi',label:'Fondo',amount:20000});
+  assert.equal(buy.cash,30000);
+  await change('a',{kind:'Uscita',label:'Spesa',amount:31000},400);
+  await change('a',{kind:'Entrata',label:'Test',amount:1,version:0},409);
+  const mark=await change('a',{kind:'Valuta',label:'Fondo',amount:24000});
+  assert.equal(mark.positions[0].value,24000);
+  const sell=await change('b',{kind:'Vendi',label:'Fondo',amount:23000});
+  assert.equal(sell.realized,3000);assert.equal(sell.cash,53000);assert.equal(sell.positions.length,0);
+  await change('a',{kind:'Condividi',email:''});
+  assert.deepEqual((await request(baseUrl,wallets,{token:accounts.b.token})).body,[]);
+  const {PingpongPlayer}=await import('../src/modules/projects/pingpong/models/pingpongPlayer.model.js');
+  const [c,d]=await PingpongPlayer.create(['Carlo','Dario'].map(username=>({username,userId:new mongoose.Types.ObjectId()})));
+  const double={team1PlayerIds:[playerA._id,c.id],team2PlayerIds:[playerB._id,d.id],bestOf:1,pointsToWin:11,sets:[{p1:13,p2:11}]};
+  const play=async(body,status)=>expectStatus(await request(baseUrl,'/api/pingpong/matches/double',{method:'POST',token:accounts.a.token,body}),status,'2vs2');
+  await play({...double,team2PlayerIds:[c.id,d.id]},400);
+  await play({...double,sets:[{p1:14,p2:10}]},400);
+  await play({...double,sets:[...double.sets,{p1:5,p2:11}]},400);
+  await play(double,201);
+  const ranks=async key=>(await request(baseUrl,'/api/pingpong/rankings/'+key,{token:accounts.b.token})).body.ranking;
+  const pairs=await ranks('double-pairs');
+  assert.equal(pairs.length,2);assert.equal(pairs[0].pair.stats.wins,1);
+  assert.equal(pairs[0].pair.doubleRating,1016);assert.equal(pairs[1].pair.doubleRating,984);
+  assert.equal((await ranks('best-double-players')).length,4);
+
+  // Sanremo: configurazione admin, voto personale, ranking e previsione.
+  expectStatus(await request(baseUrl, '/api/sanremo/admin/init-nights', { method: 'POST', token: accounts.admin.token, body: {} }), 200, 'inizializzazione Sanremo');
+  const artist = expectStatus(await request(baseUrl, '/api/sanremo/admin/artists', {
+    method: 'POST', token: accounts.admin.token,
+    body: { name: 'Artista E2E', song: 'Canzone E2E', nights: [1], active: true, order: 1 },
+  }), 201, 'creazione artista Sanremo').artist;
+  expectStatus(await request(baseUrl, '/api/sanremo/admin/nights/1', {
+    method: 'PATCH', token: accounts.admin.token,
+    body: { status: 'open', rankingsVisible: true },
+  }), 200, 'apertura serata Sanremo');
+  for (const [account, value] of [[accounts.a, 8], [accounts.b, 9]]) {
+    expectStatus(await request(baseUrl, '/api/sanremo/nights/1/votes', {
+      method: 'POST', token: account.token,
+      body: { artistId: String(artist._id), category: 'song', value },
+    }), 200, `voto Sanremo ${account.email}`);
+  }
+  const ranking = expectStatus(await request(baseUrl, '/api/sanremo/rankings?night=1', { token: accounts.a.token }), 200, 'ranking Sanremo');
+  assert.equal(ranking.ranking[0].voteCount, 2);
+  assert.equal(ranking.personalRanking.length, 1, 'il ranking personale deve riconoscere l’ObjectId utente');
+  expectStatus(await request(baseUrl, '/api/sanremo/predictions', {
+    method: 'POST', token: accounts.a.token,
+    body: { winnerArtistId: String(artist._id), top5: [String(artist._id)], notes: 'Previsione E2E' },
+  }), 200, 'previsione Sanremo');
+  const sanremoBackup = expectStatus(await request(baseUrl, '/api/backup/sanremo', { token: accounts.a.token }), 200, 'backup Sanremo');
+  assert.equal(sanremoBackup.data.votes.length, 1);
+  assert.ok(sanremoBackup.data.basicPrediction);
+
+  // Funzioni condivise e revoca permessi con token già emesso.
+  const calendarA = expectStatus(await request(baseUrl, '/api/calendar/events?from=2026-09-01&to=2026-12-31', { token: accounts.a.token }), 200, 'calendario A');
+  assert.ok(calendarA.events.some((event) => event.projectKey === 'frigo'));
+  assert.ok(calendarA.events.some((event) => event.projectKey === 'valigia'));
+  const dashboardA = expectStatus(await request(baseUrl, '/api/dashboard/summary', { token: accounts.a.token }), 200, 'dashboard A');
+  assert.ok(dashboardA.stats.frigo);
+  assert.ok(dashboardA.stats.spese);
+
+  expectStatus(await request(baseUrl, `/api/frigo/products/${frigoCreated._id}/share/${accounts.b.id}`, {
+    method: 'DELETE', token: accounts.a.token,
+  }), 200, 'rimozione condivisione Frigo');
+  assert.equal(expectStatus(await request(baseUrl, '/api/frigo/products', { token: accounts.b.token }), 200, 'Frigo B dopo rimozione condivisione').products.length, 0);
+  expectStatus(await request(baseUrl, `/api/valigia/trips/${trip._id}/share/${accounts.b.id}`, {
+    method: 'DELETE', token: accounts.a.token,
+  }), 200, 'rimozione condivisione Valigia');
+  expectStatus(await request(baseUrl, `/api/valigia/trips/${trip._id}`, { token: accounts.b.token }), 404, 'Valigia B dopo rimozione condivisione');
+
+  expectStatus(await request(baseUrl, `/api/spese/movements/${movement._id}`, {
+    method: 'DELETE', token: accounts.a.token,
+  }), 200, 'eliminazione movimento Spese del proprietario');
+  const trashA = expectStatus(await request(baseUrl, '/api/trash?projectKey=spese', { token: accounts.a.token }), 200, 'cestino Spese A');
+  assert.equal(trashA.items.length, 1);
+  expectStatus(await request(baseUrl, `/api/valigia/trips/${trip._id}`, {
+    method: 'DELETE', token: accounts.a.token,
+  }), 200, 'eliminazione Valigia del proprietario');
+  expectStatus(await request(baseUrl, `/api/frigo/products/${frigoCreated._id}`, {
+    method: 'DELETE', token: accounts.a.token,
+  }), 200, 'eliminazione prodotto Frigo del proprietario');
+
+  expectStatus(await request(baseUrl, `/api/admin/users/${accounts.b.id}/projects`, {
+    method: 'PATCH', token: accounts.admin.token,
+    body: { allowedProjects: ALL_PROJECTS.filter((key) => key !== 'frigo') },
+  }), 200, 'revoca Frigo a B');
+  expectStatus(await request(baseUrl, '/api/frigo/products', { token: accounts.b.token }), 403, 'revoca immediata con token esistente');
+
+  // Recupero password amministrato e cambio obbligatorio.
+  expectStatus(await request(baseUrl, '/api/auth/request-password-reset', {
+    method: 'POST', body: { email: accounts.a.email },
+  }), 200, 'richiesta reset password');
+  const pending = expectStatus(await request(baseUrl, '/api/admin/password-reset-requests', { token: accounts.admin.token }), 200, 'lista reset password');
+  assert.ok(pending.requests.some((entry) => String(entry._id) === accounts.a.id));
+  const temporaryPassword = 'TemporaneaE2E!123';
+  expectStatus(await request(baseUrl, `/api/admin/users/${accounts.a.id}/reset-password`, {
+    method: 'POST', token: accounts.admin.token, body: { newPassword: temporaryPassword },
+  }), 200, 'reset password amministratore');
+  expectStatus(await request(baseUrl, '/api/auth/login', { method: 'POST', body: accounts.a }), 401, 'vecchia password rifiutata');
+  const temporaryLogin = expectStatus(await request(baseUrl, '/api/auth/login', {
+    method: 'POST', body: { email: accounts.a.email, password: temporaryPassword },
+  }), 200, 'login password temporanea');
+  assert.equal(temporaryLogin.user.mustChangePassword, true);
+  const finalPassword = 'FinaleE2E!123';
+  expectStatus(await request(baseUrl, '/api/auth/change-password', {
+    method: 'POST', token: temporaryLogin.accessToken,
+    body: { currentPassword: temporaryPassword, newPassword: finalPassword },
+  }), 200, 'cambio password obbligatorio');
+  const finalLogin = expectStatus(await request(baseUrl, '/api/auth/login', {
+    method: 'POST', body: { email: accounts.a.email, password: finalPassword },
+  }), 200, 'login password definitiva');
+  assert.equal(finalLogin.user.mustChangePassword, false);
+});
