@@ -11,30 +11,13 @@
         <div class="left">
             <a class="hub-btn" routerLink="/" aria-label="Hub"><img alt="ALBI" width="88" height="36" src="/assets/deck.svg"></a>
 
-            <img class="mini-logo" *ngIf="project" [src]="'/assets/'+project.key+'.svg'" alt="" width="42" height="46"><div class="brand-copy">
+            <img class="mini-logo" *ngIf="project" [src]="'/assets/'+project.key+'.svg'" alt="" width="42" height="46"><div class="brand-copy" *ngIf="project">
                 <div class="brand-title">{{ project?.label || title }}</div>
                 <div class="brand-sub" *ngIf="subtitle">{{ subtitle }}</div>
             </div>
         </div>
 
-        <nav class="desktop-links">
-            <a class="btn" *ngFor="let link of primaryLinks" [routerLink]="link.route">{{ link.label }}</a>
-
-            <details class="overflow-menu" *ngIf="hasOverflow">
-                <summary class="btn">Altro</summary>
-                <div class="overflow-panel">
-                    <a *ngFor="let link of overflowLinks" [routerLink]="link.route">{{ link.label }}</a>
-                </div>
-            </details>
-
-            <a class="btn" routerLink="/notifiche" *ngIf="!project">Notifiche</a>
-            <button class="btn" type="button" *ngIf="!project" (click)="toggleTheme()">{{ theme() === 'dark' ? 'Chiaro' : 'Scuro' }}</button>
-
-            <a class="btn" routerLink="/admin/users" *ngIf="showAdminLink && isAdmin()">Admin utenti</a>
-            <button class="btn danger" (click)="logout()" *ngIf="loggedIn()">Logout</button>
-        </nav>
-
-        <div class="mobile-wrap">
+        <div class="mobile-wrap"><ng-content></ng-content>
             <app-mobile-menu
                     [title]="project?.label || title"
                     [links]="visibleLinks"

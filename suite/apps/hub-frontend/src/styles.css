@@ -1240,11 +1240,6 @@ html[data-theme] body app-root :is(.topbar-shell,.bottom-nav,.drawer,.drawer-pan
 html[data-theme] body app-root .topbar-inner .hub-btn{border:0!important;padding:0!important;background:none!important;box-shadow:none!important}
 html[data-theme] body app-root :is(.brand-title,.bottom-nav a,.bottom-nav a small){color:var(--fg)!important}
 html[data-theme] body app-root .bottom-nav a.active{background:var(--sheet)!important;color:var(--gold)!important}
-html[data-theme] body app-root :is(app-login,app-register)>div{max-width:492px;margin:auto;padding:20px 16px}
-.auth-logo{text-align:center;margin:24px auto 16px}
-html[data-theme] body app-root :is(app-login,app-register) .panel{padding:24px;margin:auto}
-html[data-theme] body :is(app-login,app-register) .form{margin:auto;gap:12px}
-html[data-theme] body :is(app-login,app-register) .auth-theme-toggle{float:right;position:static}
 html[data-theme] body main.studio{--ink:var(--fg);--paper:var(--sheet);--dim:var(--dim-text);--stroke:var(--edge-line);--pop:#83efd3}
 html[data-theme] body main.studio :is(.cover,.spotlight,#albi-balance){background:radial-gradient(ellipse at right,#6745bd,transparent 76%),#271f51!important;color:white!important}
 html[data-theme] body main.studio :is(.cover,.spotlight,#albi-balance) :is(h1,p,b,small){color:white!important}
@@ -1271,3 +1266,26 @@ html[data-theme] body app-root :is(.tombola-page .hero button.secondary,app-sanr
 html[data-theme] body app-root .hero:has(.module-art) p:not(.eyebrow){color:var(--dim-text)!important}
 html[data-theme] body app-root app-spese-summary .hero h1{font-size:clamp(25px,4vw,36px);line-height:1.13}
 html[data-theme] body app-root .ledger header .btn.primary{display:flex;justify-content:center;align-items:center}
+html[data-theme] body app-hub-layout .shell{overflow:visible}
+app-topbar{display:block;position:sticky;top:0;z-index:1010}
+.topbar-inner .mobile-wrap,.inbox{display:flex;align-items:center;gap:8px}
+html[data-theme] body .inbox :is(.notify-fab,.chat-fab){
+ display:grid!important;position:relative!important;inset:auto!important;width:44px;height:44px;border-radius:14px;background:var(--sheet);color:var(--fg);border:1px solid var(--edge-line);box-shadow:none
+}
+html[data-theme] body .inbox :is(.notify-panel,.chat-panel){
+ display:flex!important;position:fixed;top:72px;right:max(10px,calc((100vw - 1180px)/2));bottom:auto;left:auto;width:min(420px,100% - 20px);max-height:calc(100dvh - 92px);overflow:auto;background:var(--well);color:var(--fg)
+}
+html[data-theme] body .notify-panel .actions a{color:var(--gold);font-size:14px;font-weight:700;padding:10px}
+html[data-theme] body:has(dialog[open]){overflow:hidden}
+html[data-theme] body app-root :is(.access-box h1,.app-options h2){color:var(--fg)!important}
+html[data-theme] body app-root .portal .home-tabs button[aria-pressed=true]{background:#ffda69!important;color:#241944!important;box-shadow:0 2px #ce8b45}
+html[data-theme] body app-root .portal .personal,html[data-theme] body app-root .portal .pulse{background:transparent!important}
+html[data-theme] body .portal .pulse .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));overflow:visible}
+html[data-theme] body .portal .pulse .tiles a{color:var(--fg)!important;overflow-wrap:anywhere}
+html[data-theme] body .portal .pulse .top{flex-wrap:wrap}
+html[data-theme] body .portal .personal .top button{font-size:13px;padding:8px 10px}
+html[data-theme] body .portal .personal details{background:var(--well);border-radius:16px;padding:0 12px}
+html[data-theme=dark] body app-root .access .access-box h1,
+html[data-theme=dark] body app-root .portal dialog.app-options h2{color:#faf7ff!important;-webkit-text-fill-color:#faf7ff!important}
+html[data-theme=light] body app-root .access .access-box h1,
+html[data-theme=light] body app-root .portal dialog.app-options h2{color:#221948!important;-webkit-text-fill-color:#221948!important}

@@ -9,7 +9,7 @@ async function login(page: Page, account: { email: string; password: string }) {
   await page.locator('input[type="password"]').fill(account.password);
   await page.getByRole('button', { name: 'Entra' }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByText('Hub progetti')).toBeVisible();
+  await expect(page.getByRole('button', {name:'Le mie app'})).toBeVisible();
 }
 
 async function clearSession(page: Page) {
@@ -67,7 +67,7 @@ test('registrazione, permessi amministrativi e flussi principali dei moduli', as
   await clearSession(page);
   await login(page, user);
   for (const key of ['sanremo', 'regali', 'spese', 'pingpong', 'frigo', 'valigia']) {
-    await expect(page.getByTestId(`project-card-${key}`).locator('.status-badge.available')).toContainText('Disponibile');
+    await expect(page.getByTestId(`project-card-${key}`).locator('a.tile-main')).toHaveAttribute('href', '/' + key);
   }
 
   await page.goto('/frigo');

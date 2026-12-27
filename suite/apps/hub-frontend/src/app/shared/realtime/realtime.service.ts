@@ -10,7 +10,7 @@ export class RealtimeService {
   private socket: Socket | null = null;
 
   connect() {
-    if (this.socket?.connected) return;
+    if (this.socket?.active || this.socket?.connected) return;
     const token = this.tokenStore.get();
     if (!token) return;
     this.socket = io(environment.apiBaseUrl, {
@@ -30,7 +30,9 @@ export class RealtimeService {
 
   on<K extends RealtimeEventName>(eventName: K, cb: (payload: RealtimeEventMap[K]) => void) {
     this.connect();
-    this.socket?.on(eventName, cb as any);
+    const socket = this.socket;
+    socket?.on(eventName, cb as any);
+    return () => {socket?.off(eventName, cb as any);};
   }
 
   off<K extends RealtimeEventName>(eventName: K, cb?: (payload: RealtimeEventMap[K]) => void) {

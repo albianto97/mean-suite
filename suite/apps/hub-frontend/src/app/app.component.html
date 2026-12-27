@@ -4,4 +4,4 @@
 
 <app-notification-center *ngIf="showGlobalFloatingActions()"></app-notification-center>
 
-<app-bottom-nav *ngIf="tokenStore.isLoggedIn()"></app-bottom-nav>
+<app-bottom-nav *ngIf="tokenStore.isLoggedIn() && !isHome()"></app-bottom-nav>

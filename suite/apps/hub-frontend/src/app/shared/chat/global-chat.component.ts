@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ChatApiService, ChatMessage, ChatUser } from './global-chat.service';
@@ -13,6 +13,7 @@ import { UserStore } from '../../core/auth/user-store.service';
   styleUrls: ['./global-chat.component.css']})
 export class GlobalChatComponent implements OnInit {
   private api = inject(ChatApiService);
+  private destroy = inject(DestroyRef);
   private realtime = inject(RealtimeService);
   private userStore = inject(UserStore);
 
@@ -32,19 +33,19 @@ export class GlobalChatComponent implements OnInit {
     this.api.list('all').subscribe(r => this.allMessages.set(r.messages));
     this.loadGlobal();
 
-    this.realtime.on('chat:message', (m: any) => {
+    this.destroy.onDestroy(this.realtime.on('chat:message', (m: any) => {
       const msg = m as ChatMessage;
       this.allMessages.update(list => this.upsert(list, msg));
       if (this.matchesActiveConversation(msg)) {
         this.messages.update(list => this.upsert(list, msg));
         if (this.open()) this.markReadSoon();
       }
-    });
+    }));
 
-    this.realtime.on('chat:deleted', ({ messageId }) => {
+    this.destroy.onDestroy(this.realtime.on('chat:deleted', ({ messageId }) => {
       this.allMessages.update(list => list.filter(m => m._id !== messageId));
       this.messages.update(list => list.filter(m => m._id !== messageId));
-    });
+    }));
   }
 
   toggle() {

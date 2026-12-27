@@ -1,0 +1,29 @@
+.access{width:min(100% - 32px,422px);margin:auto;padding:16px 0 40px;color:var(--fg);text-align:center}
+nav{display:flex;align-items:center;justify-content:space-between}
+.access a,.access .forgot{color:var(--gold);font:700 14px system-ui;text-decoration:none}
+.access nav a{padding:12px 0;color:var(--fg)}
+.access a:hover,.forgot:hover{text-decoration:underline}
+.deck{display:block;margin:clamp(14px,4vh,44px) auto 22px}
+.access-box{padding:clamp(20px,5vw,32px);border:1px solid var(--edge-line);border-radius:26px;background:var(--sheet);box-shadow:0 6px var(--depth),0 25px 55px #120e311a}
+h1{font-size:30px;margin:0;color:var(--fg);letter-spacing:-.05em}
+.access p{font-size:14px;line-height:1.55;color:var(--dim-text);margin:18px 0 0}
+.access h1+p{margin-top:5px}
+.access form,.alternatives{background:transparent!important;box-shadow:none!important;border:none!important;display:grid;grid-template-columns:minmax(0,1fr);text-align:left;gap:8px;margin:12px 0 0;padding:0}
+.access label{font-size:14px;font-weight:650;margin-top:8px;color:var(--fg)}
+.access input{font:16px system-ui;width:100%;height:50px;padding:0 15px}
+.secret{position:relative}
+.secret input{padding-right:52px}
+.access button{font:700 15px system-ui;cursor:pointer;min-height:46px;color:var(--fg);border:1px solid var(--edge-line);background:var(--well);border-radius:14px}
+.access .theme-switch{font-size:22px;width:46px}
+.access .reveal,.access .forgot{border:none;background:none;min-height:44px}
+.access .reveal{position:absolute;top:3px;right:3px;width:44px;display:grid;place-items:center}
+.access .forgot{justify-self:end;margin:-6px 0;padding:0}
+.access .enter{margin:8px 0 4px;color:#241944;background:#ffda69;box-shadow:0 4px #ce8b45;font-size:16px}
+.access button:disabled{opacity:.65;cursor:wait}
+.alternatives span{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim-text);margin:4px 0}
+.alternatives span:before,.alternatives span:after{content:'';flex:1;background:var(--edge-line);height:1px}
+.access p[role=alert]{color:#ffbad1}
+:host-context([data-theme=light]) .access p[role=alert]{color:#aa164a}
+.access nav a,.access .theme-switch{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.access-box section.alternatives{background:transparent!important}
+.access-box p[role="alert"]{overflow-wrap:anywhere}

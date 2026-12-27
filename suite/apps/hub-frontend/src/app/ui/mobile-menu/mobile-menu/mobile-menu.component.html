@@ -1,52 +1,17 @@
-<div class="mobile-menu">
-    <button
-            class="menu-btn"
-            type="button"
-            (click)="toggle()"
-            aria-label="Apri menu"
-    >
-        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    </button>
-
-    <div class="drawer-backdrop" *ngIf="open" (click)="close()"></div>
-
-    <aside class="drawer" *ngIf="open" role="search" aria-modal="true">
-        <div class="drawer-head">
-            <div class="drawer-title">{{ title }}</div>
-            <button class="close-btn" type="button" (click)="close()" aria-label="Chiudi menu">×</button>
-        </div>
-
-        <div class="drawer-links">
-            <a class="drawer-link" routerLink="/" (click)="close()">Hub</a>
-            <a class="drawer-link" routerLink="/notifiche" *ngIf="showGlobalLinks" (click)="close()">Notifiche</a>
-            <button class="drawer-link" type="button" *ngIf="showGlobalLinks" (click)="toggleTheme()">Tema {{ theme() === 'dark' ? 'chiaro' : 'scuro' }}</button>
-
-            <div class="drawer-section-title" *ngIf="links.length">Sezioni</div>
-
-            <a
-                    class="drawer-link"
-                    *ngFor="let link of links"
-                    [routerLink]="link.route"
-                    (click)="close()"
-            >
-                {{ link.label }}
-            </a>
-
-            <div class="drawer-section-title">Account</div>
-
-
-            <a
-                    class="drawer-link"
-                    routerLink="/admin/users"
-                    *ngIf="showAdminLink"
-                    (click)="close()"
-            >
-                Admin utenti
-            </a>
-
-            <button class="drawer-link logout" type="button" (click)="logout()">
-                Logout
-            </button>
-        </div>
-    </aside>
-</div>
+<button class="launcher" type="button" aria-label="Apri menu" aria-haspopup="dialog" (click)="sheet.showModal()">
+  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span>
+</button>
+<dialog #sheet aria-label="Menu" (click)="$event.target===sheet && sheet.close()">
+  <div class="inner">
+    <header><strong>{{title}}</strong><button type="button" autofocus (click)="sheet.close()" aria-label="Chiudi menu">×</button></header>
+    <nav>
+      <a *ngIf="!showGlobalLinks || !home()" class="drawer-link" routerLink="/" (click)="sheet.close()">Hub</a>
+      <a class="drawer-link" *ngFor="let link of links" [routerLink]="link.route" (click)="sheet.close()">{{link.label}}</a>
+      <a class="drawer-link" routerLink="/admin/users" *ngIf="showAdminLink" (click)="sheet.close()">Admin utenti</a>
+    </nav>
+    <footer>
+      <button type="button" (click)="toggleTheme()">Tema {{theme()==='dark'?'chiaro':'scuro'}}</button>
+      <button type="button" (click)="sheet.close();logoutClick.emit()">Esci</button>
+    </footer>
+  </div>
+</dialog>

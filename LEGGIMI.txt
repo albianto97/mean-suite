@@ -1,3 +1,6 @@
+ALBI HOME SEMPLICE · Per aggiornare ALBI Carte, ferma il server. Conserva una copia delle modifiche locali e sostituisci src, e2e e dist in suite/apps/hub-frontend con le tre cartelle incluse qui. Non modificare .locale. Riavvia con node avvia.mjs. Nessuna nuova dipendenza.
+Le mie app apre il catalogo. I tre puntini o la stella aprono le opzioni. Riepilogo contiene la settimana e le preferenze. Il menu in alto contiene gli strumenti e i collegamenti al profilo.
+
 ALBI CARTE · Nuovi loghi e tema della suite, riepilogo annuale ridotto a sette voci.
 Per aggiornare la versione Audit conserva una copia del progetto. Arresta il server, confronta e aggiorna le cartelle suite e home mantenendo la tua .locale e il tuo .git. Usa la nuova cartella suite/apps/hub-frontend/dist al posto della vecchia. Avvia con node avvia.mjs.
 La patch cumulativa parte dal vecchio master fc2d741 e non va applicata sopra Audit.

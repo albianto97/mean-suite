@@ -29,10 +29,12 @@ export class AppComponent {
     this.themeService.theme();
   }
 
+  isHome() {return this.router.url.split(/[?#]/)[0]==='/';}
+
   showGlobalFloatingActions(): boolean {
     if (!this.tokenStore.isLoggedIn()) return false;
     const url = this.router.url.split('?')[0].split('#')[0];
-    if (url === '/login' || url === '/register') return false;
+    if (url === '/' || url === '/login' || url === '/register') return false;
     const projectRoots = ['/sanremo', '/regali', '/spese', '/pingpong', '/frigo', '/valigia','/appunti','/tombola'];
     return !projectRoots.some(root => url === root || url.startsWith(`${root}/`));
   }

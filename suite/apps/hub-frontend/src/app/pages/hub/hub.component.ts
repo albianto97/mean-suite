@@ -40,6 +40,7 @@ export class HubComponent {
   readonly gameUrl = GAME_URL;
   readonly categories = ['Tutte','Casa','Viaggi','Giochi','Personale'];
   readonly category = signal('Tutte');
+  readonly overview = signal(false);
   readonly selected = inject(ActivatedRoute).snapshot.queryParamMap.get('app');
   projects = PROJECTS;
   readonly visible = computed(()=>this.projectCards().filter(p=>this.category()==='Tutte'||p.group===this.category())
@@ -54,7 +55,7 @@ export class HubComponent {
   preferences = signal<HubPreferences>({});
   private defaultWidgets: HubWidget[] = [
     { key: 'favorites', label: 'Preferiti', enabled: true, order: 1 },
-    { key: 'overview', label: 'Panoramica smart', enabled: true, order: 2 },
+    { key: 'overview', label: 'Avvisi dalle app', enabled: true, order: 2 },
     { key: 'projects', label: 'Progetti', enabled: true, order: 0 },
   ];
   widgets = computed<HubWidget[]>(() => {
