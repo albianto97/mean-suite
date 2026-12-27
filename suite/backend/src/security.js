@@ -1,3 +1,4 @@
+import {brevoReady} from './brevo.js';
 import {Router} from 'express';
 import {randomBytes,createHash,createCipheriv,createDecipheriv} from 'node:crypto';
 import mongoose from 'mongoose';
@@ -114,7 +115,10 @@ security.use(requireAuth);
 security.get('/',wrap(async(req,res)=>{
  const uid=req.user.sub,f=await Factor.findById(uid);
  const sessions=await Session.find({uid,sv:req.user.sv,expires:{$gt:new Date()}}).sort({created:-1}).select('device created method');
- res.json({googleReady:googleReady(),google:!!f?.google,enabled:!!f?.otp,remaining:f?.codes.length||0,mfaReady:validKey(),keys:await Key.find({uid}).select('created'),current:req.user.sid,sessions});
+ const admin = req.user.role === 'admin' ? {
+  brevoReady:brevoReady(), redirect:env.PUBLIC_URL ? origin()+'/login' : null
+ } : undefined;
+ res.json({admin,googleReady:googleReady(),google:!!f?.google,enabled:!!f?.otp,remaining:f?.codes.length||0,mfaReady:validKey(),keys:await Key.find({uid}).select('created'),current:req.user.sid,sessions});
 }));
 security.post('/revoke',wrap(async(req,res,b)=>{
  if(typeof b.id!=='string'||b.id===req.user.sid)return fail(res);

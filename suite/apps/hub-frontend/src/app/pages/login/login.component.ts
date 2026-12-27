@@ -1,3 +1,4 @@
+import {Install} from '../../install';
 import {HttpClient} from '@angular/common/http';
 import {firstValueFrom} from 'rxjs';
 import {ChangeDetectorRef} from '@angular/core';
@@ -13,7 +14,7 @@ import { ThemeService } from '../../core/preferences/theme.service';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [Install, CommonModule, FormsModule, RouterLink],
   templateUrl: './login.component.html',
   styleUrls: ['../access.css'],
 })
@@ -84,7 +85,7 @@ export class LoginComponent {
       else this.router.navigate(['/'],{queryParams:app?{app:app.key}:{}});
     }catch(e:any){
       this.challenge=this.code='';
-      this.error=e.userMessage || (method==='login'?'Accesso non riuscito. Controlla email e password.':method==='otp'?'Verifica non riuscita. Accedi di nuovo.':'Accesso annullato o non disponibile.');
+      this.error=(method==='google-end' && e.error?.error) || e.userMessage || (method==='login'?'Accesso non riuscito. Controlla email e password.':method==='otp'?'Verifica non riuscita. Accedi di nuovo.':'Accesso annullato o non disponibile.');
     }finally{this.loading=false;this.cd.markForCheck()}
   }
 }

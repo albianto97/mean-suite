@@ -70,6 +70,25 @@ test('Sessioni, secondo fattore e riepiloghi privati', async (t) => {
   const login=()=>call('auth/login',account);
   const a=await login(),b=await login(),token=a.body.accessToken;
   const secure=(path,body)=>call('auth/secure/'+path,body,token);
+  const mailTest=body=>call('admin/brevo-test',body,token);
+  assert.equal((await mailTest({})).status,403);
+  await User.updateOne({_id:reg.body.id},{$set:{role:'admin'}});
+  assert.equal((await mailTest({})).status,503);
+  process.env.BREVO_API_KEY='local-mock';
+  process.env.MAIL_FROM='sender@example.org';
+  const realFetch=globalThis.fetch;
+  let mail;
+  const mock=t.mock.method(globalThis,'fetch',(url,opts)=>{
+    if(url!=='https://api.brevo.com/v3/smtp/email')return realFetch(url,opts);
+    mail=JSON.parse(opts.body);
+    return Promise.resolve(Response.json({messageId:'test'}));
+  });
+  assert.equal((await mailTest({to:'other@example.org'})).status,200);
+  assert.deepEqual(mail.to,[{email:account.email}]);
+  assert.equal((await mailTest({})).status,429);
+  mock.mock.restore();
+  delete process.env.BREVO_API_KEY;
+  await User.updateOne({_id:reg.body.id},{$set:{role:'user'}});
   const cookie=b.headers.get('set-cookie').split(';')[0];
   const refresh=()=>request(baseUrl,'/api/auth/refresh',{method:'POST',headers:{cookie}});
   assert.equal((await refresh()).status,200);

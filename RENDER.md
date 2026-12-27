@@ -32,3 +32,25 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 - Accedi, cambia la password iniziale e verifica che la sessione sopravviva al ricaricamento. Verifica il logout. Le API usano il dominio della pagina e il cookie HttpOnly. Socket.IO usa direttamente Render con il token di accesso.
 - Prova chat e notifiche su due dispositivi, un invito e un appunto con scadenza. La sospensione del piano gratuito può ritardare i promemoria. Verifica invio email e backup con ripristino prima di usare dati reali.
 - Se cambia il dominio Render aggiorna ALBI_API_URL e ricostruisci Vercel. Se cambia il dominio Vercel aggiorna PUBLIC_URL e verifica nuovamente le passkey.
+
+## 5. Brevo, Google e installazione sul telefono
+
+Prima di collegare i servizi scegli il dominio di produzione stabile di Vercel. Su Render controlla che PUBLIC_URL coincida con quel dominio HTTPS. Mantieni i segreti solo nelle variabili di ambiente del backend.
+
+### Brevo
+
+1. In Brevo apri Impostazioni → Mittenti, domini e IP dedicati → Mittenti. Aggiungi ALBI Suite con un indirizzo che controlli e completa la verifica richiesta da Brevo.
+2. In SMTP e API → Chiavi API genera una chiave dedicata ad ALBI. Conservala in un gestore password. Usa la chiave API, distinta dalla password SMTP.
+3. Su Render aggiungi BREVO_API_KEY e MAIL_FROM. Come MAIL_FROM inserisci il solo indirizzo verificato. Salva e riavvia il servizio.
+4. Entra come amministratore in ALBI → Sicurezza e dispositivi → Servizi della suite. Premi Invia email di prova e controlla la posta. La risposta di Brevo indica la presa in carico. Verifica anche la consegna nella casella e prova Password dimenticata con un account di test.
+
+### Google
+
+1. In Google Cloud Console scegli un progetto dedicato. In Google Auth Platform configura nome ALBI Suite, indirizzo di assistenza e contatto. Per account personali scegli pubblico esterno e aggiungi gli indirizzi di prova durante i test.
+2. In Client crea un client OAuth di tipo Applicazione web. Come URI di reindirizzamento autorizzato copia il valore mostrato in Servizi della suite. Deve essere il dominio pubblico di Vercel seguito da /login senza slash finale. Il flusso richiede openid ed email.
+3. Su Render imposta GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET. Salva e riavvia. Accedi con la password ALBI. In Sicurezza e dispositivi inserisci la password attuale e l’eventuale secondo fattore, poi scegli Collega Google e lo stesso indirizzo verificato del tuo utente ALBI.
+4. Esci e prova Accedi con Google. Ogni utente collega il proprio account prima di usare questa opzione.
+
+### Telefono
+
+Apri il dominio HTTPS di produzione nel browser di sistema. Trovi Installa ALBI nella pagina di accesso e in Notifiche. Su Android conferma la richiesta di Chrome o usa il menu di installazione. Su iPhone usa Safari → Condividi → Aggiungi alla schermata Home → Apri come app web → Aggiungi. Apri l’icona e accedi. La suite richiede la connessione per i dati online. Le notifiche push richiedono anche la configurazione VAPID e il consenso sul dispositivo.

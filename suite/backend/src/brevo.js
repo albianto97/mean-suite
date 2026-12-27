@@ -1,3 +1,4 @@
+export const brevoReady = () => !!(process.env.BREVO_API_KEY && process.env.MAIL_FROM && process.env.PUBLIC_URL);
 export async function sendBrevo(msg,key,request=fetch){
  const response=await request('https://api.brevo.com/v3/smtp/email',{
   method:'POST',redirect:'error',signal:AbortSignal.timeout(12000),

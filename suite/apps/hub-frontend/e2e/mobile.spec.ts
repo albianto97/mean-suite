@@ -195,3 +195,20 @@ test('Accesso con opzioni esterne e verifica in due passaggi',async({page})=>{
   await page.getByText('Indietro').click();
   await expect(page.locator('#pwd')).toHaveValue('');
 });
+
+test('installazione guidata e richiesta nativa sul telefono', async ({page})=>{
+  await page.goto('/login');
+  const install=page.getByRole('button',{name:'Installa ALBI'});
+  await install.click();
+  await expect(page.getByText(/Apri ALBI in Chrome/)).toBeVisible();
+  await page.evaluate(()=>{
+    const e=Object.assign(new Event('beforeinstallprompt',{cancelable:true}),{
+      prompt:async()=>{document.body.dataset['prompt']='shown'},
+      userChoice:Promise.resolve({outcome:'accepted'})
+    });
+    window.dispatchEvent(e);
+  });
+  await install.click();
+  await expect(page.locator('body')).toHaveAttribute('data-prompt','shown');
+  await expect(install).toHaveCount(0);
+});

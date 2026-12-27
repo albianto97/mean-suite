@@ -40,4 +40,5 @@
     <p role="alert" *ngIf="error">{{error}}</p>
   </section>
   <p *ngIf="!resetToken && !challenge">Non hai un account? <a routerLink="/register" [queryParams]="destination ? {app:destination.key}:{}">Registrati</a></p>
+  <albi-install *ngIf="!resetToken && !challenge"></albi-install>
 </main>
