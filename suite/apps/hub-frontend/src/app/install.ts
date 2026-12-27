@@ -36,7 +36,7 @@ window.addEventListener('appinstalled', () => {
  }`,
  styles:[`
  :host{display:block;text-align:center}
- button{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin:10px auto 0;padding:7px 16px;border:1px solid var(--edge-line,currentColor);border-radius:24px;color:var(--fg,inherit);background:transparent;font:650 14px system-ui;cursor:pointer}
+ button{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin:10px auto 0;padding:7px 16px;border:1px solid var(--edge-line,currentColor);border-radius:24px;color:var(--ink,var(--fg,inherit));background:transparent;font:650 14px system-ui;cursor:pointer}
  button:hover{border-color:var(--gold,currentColor)}
  img{border-radius:6px}
  div{max-width:38ch;margin:10px auto;font:14px/1.5 system-ui;text-align:left}
@@ -53,7 +53,7 @@ export class Install {
    this.help.set(false);
    try {
      await event.prompt();
-     if((await event.userChoice).outcome==='accepted') installed.set(true);
+     if((await event.userChoice).outcome==='dismissed') this.help.set(true);
    } catch {this.help.set(true)}
  }
 }

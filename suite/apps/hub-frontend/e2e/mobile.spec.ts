@@ -210,5 +210,16 @@ test('installazione guidata e richiesta nativa sul telefono', async ({page})=>{
   });
   await install.click();
   await expect(page.locator('body')).toHaveAttribute('data-prompt','shown');
+  await page.evaluate(()=>window.dispatchEvent(new Event('appinstalled')));
   await expect(install).toHaveCount(0);
+});
+
+test('email in pausa, recupero amministrativo e Google rimandato', async ({page})=>{
+  await page.goto('/');
+  await expect(page.getByRole('button',{name:'Installa ALBI'})).toBeVisible();
+  await page.goto('/login');
+  await page.getByPlaceholder('email@...').fill('nessuno@albi.test');
+  await page.getByRole('button',{name:'Password dimenticata?'}).click();
+  await expect(page.getByText(/Recupero via email · a breve disponibile/)).toBeVisible();
+  await expect(page.getByText('Accedi con Google')).toHaveCount(0);
 });

@@ -1,4 +1,4 @@
-import {sendBrevo} from './brevo.js';
+import {emailEnabled,sendBrevo} from './brevo.js';
 import {Router} from 'express';
 import {createHash,randomBytes} from 'node:crypto';
 import nodemailer from 'nodemailer';
@@ -9,7 +9,7 @@ import {User} from './modules/shared/models/User.js';
 import {hashPassword} from './modules/shared/services/auth.service.js';
 const env=process.env;
 const digest=t=>createHash('sha256').update(t).digest('hex');
-export const mailReady=()=>!!((env.BREVO_API_KEY||env.SMTP_URL)&&env.MAIL_FROM&&env.PUBLIC_URL);
+export const mailReady=()=>emailEnabled() && !!((env.BREVO_API_KEY||env.SMTP_URL)&&env.MAIL_FROM&&env.PUBLIC_URL);
 export async function issue(user,send){
  const token=randomBytes(32).toString('hex');
  const link=new URL('/login',env.PUBLIC_URL);
@@ -20,7 +20,10 @@ export async function issue(user,send){
  try{await send({from:env.MAIL_FROM,to:user.email,subject:'ALBI · Reimposta la password',text:'Apri il link entro 30 minuti per impostare la nuova password. Se non hai chiesto il cambio, ignora il messaggio.\n'+link.href})}
  catch(e){await User.updateOne({_id:user._id,resetHash},{$unset:{resetHash:1,resetUntil:1}});throw e}
 }
-export const sendMail=msg=>env.BREVO_API_KEY?sendBrevo(msg,env.BREVO_API_KEY):nodemailer.createTransport(env.SMTP_URL).sendMail(msg);
+export const sendMail=async msg=>{
+ if(!mailReady()) throw Error('Email · a breve disponibile');
+ return env.BREVO_API_KEY?sendBrevo(msg,env.BREVO_API_KEY):nodemailer.createTransport(env.SMTP_URL).sendMail(msg);
+};
 export const sendReset=user=>issue(user,sendMail);
 export async function complete(req,res){
  const {token,password}=req.body||{};

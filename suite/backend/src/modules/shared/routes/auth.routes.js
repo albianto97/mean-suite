@@ -102,7 +102,7 @@ router.post("/request-password-reset", validateBody(requestResetSchema), async (
       });
     }
 
-    res.json({ ok: true, message: "Se l'utente esiste, la richiesta è stata inviata all'admin." });
+    res.json({ ok: true, message: "Recupero via email · a breve disponibile. Se l’account esiste, la richiesta è stata inoltrata all’amministratore." });
   } catch (e) {
     next(e);
   }

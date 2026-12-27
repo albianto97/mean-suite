@@ -62,7 +62,7 @@ export async function authorize(req,res,u,method){
 }
 const origin=()=>new URL(env.PUBLIC_URL).origin;
 const rp=()=>new URL(origin()).hostname;
-const googleReady=()=>!!(env.PUBLIC_URL&&env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET);
+const googleReady=()=>env.ALBI_GOOGLE_ENABLED==="true" && !!(env.PUBLIC_URL&&env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET);
 const client=()=>new OAuth2Client(env.GOOGLE_CLIENT_ID,env.GOOGLE_CLIENT_SECRET,origin()+'/login');
 const fail=res=>res.status(400).json({error:'Verifica non riuscita. Controlla i dati o ricomincia.'});
 const wrap=fn=>async(req,res)=>{try{await fn(req,res,req.body||{})}catch{fail(res)}};
@@ -96,6 +96,7 @@ async function googleStart(req,res){
 }
 security.post('/google-start',wrap(googleStart));
 security.post('/google-end',wrap(async(req,res,b)=>{
+ if(!googleReady())return fail(res);
  const p=take('google',b.state);
  if(p.proof!==hash(b.verifier)||typeof b.code!=='string')return fail(res);
  const oauth=client(),{tokens}=await oauth.getToken({code:b.code,codeVerifier:p.codeVerifier});

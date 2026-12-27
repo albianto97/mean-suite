@@ -1,0 +1,69 @@
+# ALBI Suite
+
+Otto app personali e condivise, accessibili dal telefono e dal computer. Il gioco Nomi Cose Città ha un servizio separato.
+
+## Versione attuale
+
+- **Installazione** · Apri il dominio HTTPS della suite nel browser del telefono. Trovi **Installa ALBI** sulla home pubblica, al login e, dopo l’accesso, in **Riepilogo** e **Notifiche**.
+- **Android** · Apri ALBI in Chrome e conferma l’installazione. Se manca la richiesta automatica, apri il menu ⋮ e scegli **Aggiungi a schermata Home** o **Installa app**.
+- **iPhone** · In Safari scegli **Condividi → Aggiungi alla schermata Home**. Attiva **Apri come app web** se presente e premi **Aggiungi**.
+- **Senza rete** · Puoi consultare la lista Valigia salvata sul dispositivo. I dati delle altre app richiedono una connessione.
+- **Email** · Gli invii sono sospesi e compare «a breve disponibile». L’indirizzo continua a identificare l’account. **Password dimenticata?** inoltra una richiesta all’amministratore. Le notifiche interne e la condivisione WhatsApp restano indipendenti.
+- **Google** · Accesso rinviato. Restano disponibili le credenziali ALBI e, dove configurate, le passkey.
+
+## Avvio e pubblicazione
+
+In WebStorm apri la radice del progetto con Node.js 24 ed esegui `node avvia.mjs`. Il primo avvio prepara le dipendenze e compila il frontend se necessario. Apri [ALBI in locale](http://localhost:8080/). Il gioco usa la porta 3000.
+
+Per pubblicare segui [RENDER.md](RENDER.md). Usa il dominio stabile di Vercel sul telefono. Le credenziali del backend rimangono su Render. Conserva la cartella locale privata e le chiavi fuori da Git.
+
+## Idee e priorità future
+
+Le priorità sono proposte da rivedere insieme. Spuntare una voce dopo averla verificata in un ambiente reale e annotare data ed esito nella cronologia.
+
+### Prima di usare dati reali
+
+- [ ] Limitare l’utente Atlas al database albi e controllare gli indirizzi in uscita autorizzati.
+- [ ] Collaudare accesso, cambio password, logout e isolamento dei dati tra due famiglie.
+- [ ] Configurare backup automatici cifrati, conservazione e prova di ripristino in un database separato.
+- [ ] Verificare installazione, aggiornamento e riapertura su Android e iPhone reali.
+- [ ] Controllare dipendenze, aggiornamenti di sicurezza e monitoraggio degli errori prima di ogni rilascio.
+
+### Prossimi servizi
+
+- [ ] **Accesso Google** · Configurare OAuth sul dominio definitivo, collegare un account ALBI esistente e provare accesso, secondo fattore e scollegamento.
+- [ ] **Invio email** · Verificare il mittente Brevo, provare la consegna e gestire gli errori. Valutare SMTP come alternativa.
+- [ ] **Recupero password via email** · Provare link monouso, scadenza e gestione delle richieste amministrative.
+- [ ] **Riepilogo settimanale** · Rendere facoltativo l’invio e scegliere giorno, ora e contenuti. Ricontrollare le preferenze salvate prima di riattivare il servizio.
+- [ ] **Promemoria e notifiche push** · Configurare VAPID, provare la ricezione ad app chiusa e valutare un backend sempre attivo.
+- [ ] **Dominio personalizzato** · Aggiornare indirizzi pubblici, inviti, passkey e reindirizzamenti Google.
+
+### Miglioramenti comuni
+
+- [ ] Ricerca per data, persona e app. Tenere i filtri avanzati nel menu per lasciare libera la home.
+- [ ] Calendario condiviso con esportazione delle scadenze e promemoria personalizzati.
+- [ ] Collegamenti di invito revocabili con durata e permessi selezionabili.
+- [ ] Centro privacy per esportare o eliminare i dati personali.
+- [ ] Avviso di aggiornamento dell’app, sincronizzazione offline con gestione dei conflitti e blocco locale sui dispositivi condivisi.
+- [ ] Test automatici sulle modifiche GitHub e ambiente di prova separato dalla produzione.
+
+### Idee per le otto app
+
+| App | Prossimi miglioramenti da valutare |
+| --- | --- |
+| Spese | Budget per categoria, regole per le spese ricorrenti, importazione CSV con controllo duplicati, conguagli dei conti cointestati e storico degli investimenti |
+| Ping pong | Tornei a gironi, classifica delle coppie 2 contro 2, stagioni e statistiche degli scontri diretti |
+| Appunti | Scadenze ricorrenti, rinvio rapido, etichette e allegati privati |
+| Frigo | Suggerimenti dagli alimenti in scadenza, lista della spesa condivisa e storico degli sprechi |
+| Valigia | Modelli per destinazione, assegnazione degli oggetti e sincronizzazione delle modifiche offline |
+| Regali | Budget per occasione, quote da saldare e modalità sorpresa per nascondere le idee al destinatario |
+| Sanremo | Leghe tra amici, pronostici per serata e confronto fra edizioni |
+| Tombola | Ripresa della partita interrotta, premi personalizzati e modalità schermo condiviso |
+
+### Gioco separato
+
+- [ ] Verificare i collegamenti di andata e ritorno con Nomi Cose Città e valutare un profilo condiviso facoltativo.
+
+## Cronologia
+
+- **28 dicembre 2026** · Preparata l’installazione dal browser. Invii email e accesso Google sospesi. Da completare il collaudo sui dispositivi reali.

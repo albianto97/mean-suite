@@ -29,17 +29,18 @@ import {environment} from '../../environments/environment';
 <h3>Passkey</h3><p>Usa il PIN, il volto o l’impronta del dispositivo. Se hai attivato la 2FA ti servirà anche il codice.</p>
 <button [disabled]="busy()" (click)="run('add')">Aggiungi passkey</button>
 <div *ngFor="let k of d.keys" class="line"><span>{{k.created|date:'dd/MM/yy HH:mm'}} · {{k._id.slice(-6)}}</span><button [disabled]="busy()" (click)="run('remove',k._id)">Rimuovi</button></div>
-<h3>Google</h3><p>{{d.google?'Account collegato':d.googleReady?'Inserisci la password ALBI qui sopra, poi collega Google con lo stesso indirizzo email. Dai prossimi accessi potrai usare Accedi con Google.':'Configurazione Google mancante sul server.'}}</p>
-<button [disabled]="busy()||(!d.googleReady&&!d.google)" (click)="run(d.google?'unlink':'link')">{{d.google?'Scollega Google':'Collega Google'}}</button>
+<ng-container *ngIf="d.googleReady || d.google"><h3>Google</h3><p>{{d.google?'Account collegato':d.googleReady?'Inserisci la password ALBI qui sopra, poi collega Google con lo stesso indirizzo email. Dai prossimi accessi potrai usare Accedi con Google.':'Configurazione Google mancante sul server.'}}</p>
+<button [disabled]="busy()||(!d.googleReady&&!d.google)" (click)="run(d.google?'unlink':'link')">{{d.google?'Scollega Google':'Collega Google'}}</button></ng-container>
 </section></ng-template>
 <section class="sheet" *ngIf="d.admin as admin">
 <h2>Servizi della suite</h2>
-<p>{{admin.brevoReady?'Brevo configurato. La prova sarà inviata al tuo indirizzo di amministratore.':'Per attivare Brevo imposta BREVO_API_KEY, MAIL_FROM e PUBLIC_URL su Render.'}}</p>
-<button [disabled]="busy()||!admin.brevoReady" (click)="testMail()">Invia email di prova</button>
+<h3>Invio email</h3>
+<ng-container *ngIf="admin.brevoReady; else soon">
+<p>La prova sarà inviata al tuo indirizzo di amministratore.</p>
+<button [disabled]="busy()" (click)="testMail()">Invia email di prova</button>
 <p role="status">{{mailResult()}}</p>
-<h3>Google OAuth</h3>
-<p>{{d.googleReady?'Credenziali configurate.':'Imposta GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET su Render.'}}</p>
-<ng-container *ngIf="admin.redirect"><p>URI di reindirizzamento da registrare su Google dopo aver impostato PUBLIC_URL sul dominio Vercel</p><code>{{admin.redirect}}</code></ng-container>
+</ng-container>
+<ng-template #soon><p>Brevo · a breve disponibile</p></ng-template>
 </section>
 <section class="sheet"><h2>Sessioni attive</h2>
 <button class="chosen" [disabled]="busy()||d.sessions.length<2" (click)="run('revoke','others')">Disconnetti le altre sessioni</button>

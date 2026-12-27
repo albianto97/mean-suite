@@ -32,15 +32,16 @@ export async function overview(user,now=new Date()){
  const cards=await Promise.all(available.map(async key=>{
   const [name,label,count]=sources[key];return {key,name,label,value:await count()};
  }));
- return {cards,order,weekly:!!pref?.weekly,ready:mailReady()};
+ return {cards,order,weekly:mailReady() && !!pref?.weekly,ready:mailReady()};
 }
 export const pulse=Router();
 pulse.use(requireAuth);
 pulse.get('/',async(req,res)=>res.json(await overview(req.user)));
 pulse.put('/',async(req,res)=>{
  const parsed=schema.safeParse(req.body);
+ if(parsed.success && parsed.data.weekly && !mailReady())return res.status(503).json({error:'Riepilogo via email · a breve disponibile'});
  if(!parsed.success||parsed.data.order.some(k=>!hasProjectAccess(req.user,k))||(parsed.data.weekly&&!parsed.data.order.length))return res.status(400).json({error:'Per il riepilogo seleziona almeno una scheda.'});
- await Pref.updateOne({_id:req.user.sub},{$set:parsed.data},{upsert:true});
+ await Pref.updateOne({_id:req.user.sub},{$set:mailReady()?parsed.data:{order:parsed.data.order}},{upsert:true});
  res.json(await overview(req.user));
 });
 export async function weekly(now=new Date(),send=sendMail){

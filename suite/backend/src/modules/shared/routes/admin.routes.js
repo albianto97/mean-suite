@@ -11,7 +11,7 @@ import { hashPassword } from "../services/auth.service.js";
 const router = express.Router();
 
 router.post('/brevo-test', requireAuth, requireAdmin, (req, res, next) => {
- if (!brevoReady()) return res.status(503).json({error:'Completa la configurazione Brevo su Render.'});
+ if (!brevoReady()) return res.status(503).json({error:'Invio email · a breve disponibile'});
  next();
 }, rateLimit({
  windowMs: 60000, limit: 1, keyGenerator: req => req.user.sub,

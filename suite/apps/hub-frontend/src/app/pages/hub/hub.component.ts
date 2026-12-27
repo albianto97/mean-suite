@@ -1,3 +1,4 @@
+import {Install} from '../../install';
 import {Pulse} from './pulse';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -17,7 +18,7 @@ type HubWidget = { key: string; label: string; enabled: boolean; order: number }
 @Component({
   selector: 'app-hub',
   standalone: true,
-  imports: [Pulse,CommonModule, RouterLink],
+  imports: [Install,Pulse,CommonModule, RouterLink],
   templateUrl: './hub.component.html',
   styleUrls: ['./hub.component.css', './portal.css'],
 })

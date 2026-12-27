@@ -76,6 +76,10 @@ test('Sessioni, secondo fattore e riepiloghi privati', async (t) => {
   assert.equal((await mailTest({})).status,503);
   process.env.BREVO_API_KEY='local-mock';
   process.env.MAIL_FROM='sender@example.org';
+  const paused=await mailTest({});
+  assert.equal(paused.status,503);
+  assert.match(paused.body.error,/a breve disponibile/);
+  process.env.ALBI_EMAIL_ENABLED='true';
   const realFetch=globalThis.fetch;
   let mail;
   const mock=t.mock.method(globalThis,'fetch',(url,opts)=>{
@@ -98,16 +102,26 @@ test('Sessioni, secondo fattore e riepiloghi privati', async (t) => {
   const pulse=await call('pulse',undefined,token,'GET');
   assert.equal(pulse.body.cards.length,7);
   const order=['sanremo','appunti'];
+  process.env.MAIL_FROM='sender@example.org';process.env.SMTP_URL='smtp://localhost';
+  delete process.env.ALBI_EMAIL_ENABLED;
+  assert.equal((await call('pulse',{weekly:true,order},token,'PUT')).status,503);
+  assert.equal((await call('pulse',{weekly:false,order},token,'PUT')).status,200);
+  process.env.ALBI_EMAIL_ENABLED='true';
   assert.deepEqual((await call('pulse',{weekly:true,order},token,'PUT')).body.order,order);
   process.env.MAIL_FROM='sender@example.org';process.env.SMTP_URL='smtp://localhost';
   const {weekly}=await import('../src/pulse.js');
   const sent=[];const deliver=()=>weekly(new Date(),async msg=>sent.push(msg));
+  delete process.env.ALBI_EMAIL_ENABLED;
+  await deliver();assert.equal(sent.length,0);
+  process.env.ALBI_EMAIL_ENABLED='true';
   await deliver();await deliver();
   assert.equal(sent.length,1);assert.equal(sent[0].to,account.email);assert.match(sent[0].text,/Sanremo/);assert.doesNotMatch(sent[0].text,/Frigo/);
   const {password}=account;
   assert.equal((await secure('google-start',{})).status,400);
   process.env.GOOGLE_CLIENT_ID='local-test';
   process.env.GOOGLE_CLIENT_SECRET='demo';
+  assert.equal((await call('auth/secure/options',undefined,null,'GET')).body.google,false);
+  process.env.ALBI_GOOGLE_ENABLED='true';
   const {OAuth2Client}=await import('google-auth-library');
   t.mock.method(OAuth2Client.prototype,'getToken',async()=>({tokens:{id_token:'mock'}}));
   t.mock.method(OAuth2Client.prototype,'verifyIdToken',async()=>({getPayload:()=>({sub:'local-google',email_verified:true,email:account.email})}));
