@@ -4,7 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="3d459885-1096-4cfd-9001-027b94e58fcd" name="Changes" comment="27/2/26 1 - AlbiMobile" />
+    <list default="true" id="3d459885-1096-4cfd-9001-027b94e58fcd" name="Changes" comment="27/2/26 1 - Albi PLus" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -77,11 +77,13 @@
     &quot;npm.dev:seed.executor&quot;: &quot;Run&quot;,
     &quot;npm.dev:seed:db-legends.executor&quot;: &quot;Run&quot;,
     &quot;npm.dev:start.executor&quot;: &quot;Run&quot;,
+    &quot;npm.seed (1).executor&quot;: &quot;Run&quot;,
     &quot;npm.seed.executor&quot;: &quot;Run&quot;,
     &quot;npm.start (1).executor&quot;: &quot;Run&quot;,
+    &quot;npm.start (2).executor&quot;: &quot;Run&quot;,
     &quot;npm.start.executor&quot;: &quot;Run&quot;,
     &quot;settings.editor.selected.configurable&quot;: &quot;advanced.settings&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;C:\\Program Files\\JetBrains\\WebStorm 2024.2.3\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;C:\\Users\\Acer\\WebstormProjects\\mean-suite\\suite\\apps\\hub-frontend\\node_modules\\typescript\\lib&quot;,
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
 }</component>
@@ -216,15 +218,7 @@
       <workItem from="1793900449410" duration="49000" />
       <workItem from="1793900510832" duration="364000" />
       <workItem from="1798306261805" duration="1670000" />
-      <workItem from="1798372781369" duration="1262000" />
-    </task>
-    <task id="LOCAL-00087" summary="versione 11 stile">
-      <option name="closed" value="true" />
-      <created>1780498366800</created>
-      <option name="number" value="00087" />
-      <option name="presentableId" value="LOCAL-00087" />
-      <option name="project" value="LOCAL" />
-      <updated>1780498366800</updated>
+      <workItem from="1798372781369" duration="1563000" />
     </task>
     <task id="LOCAL-00088" summary="envi">
       <option name="closed" value="true" />
@@ -610,7 +604,15 @@
       <option name="project" value="LOCAL" />
       <updated>1798373605515</updated>
     </task>
-    <option name="localTasksCounter" value="136" />
+    <task id="LOCAL-00136" summary="27/2/26 1 - Albi PLus">
+      <option name="closed" value="true" />
+      <created>1798374288782</created>
+      <option name="number" value="00136" />
+      <option name="presentableId" value="LOCAL-00136" />
+      <option name="project" value="LOCAL" />
+      <updated>1798374288782</updated>
+    </task>
+    <option name="localTasksCounter" value="137" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -628,7 +630,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="v3 04/06" />
     <MESSAGE value="v3 04/06 bis" />
     <MESSAGE value="v4 04/06" />
     <MESSAGE value="v4 04/06 bis" />
@@ -653,6 +654,7 @@
     <MESSAGE value="Aggiornamento gioco e altro" />
     <MESSAGE value="Aggiornamento gioco e altro bis" />
     <MESSAGE value="27/2/26 1 - AlbiMobile" />
-    <option name="LAST_COMMIT_MESSAGE" value="27/2/26 1 - AlbiMobile" />
+    <MESSAGE value="27/2/26 1 - Albi PLus" />
+    <option name="LAST_COMMIT_MESSAGE" value="27/2/26 1 - Albi PLus" />
   </component>
 </project>

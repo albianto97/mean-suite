@@ -356,6 +356,57 @@ test('collaudo end-to-end: tre profili, sette moduli e isolamento dati', async (
     method: 'DELETE', token: accounts.a.token,
   }), 200, 'rimozione condivisione Valigia');
   expectStatus(await request(baseUrl, `/api/valigia/trips/${trip._id}`, { token: accounts.b.token }), 404, 'Valigia B dopo rimozione condivisione');
+  // Collaudo dei flussi collaborativi e delle copie offline
+  const post=async(path,body,code=200,who='a')=>expectStatus(await api(path,who,'POST',body),code,path);
+  const group=await post('regali/extra',{emails:[accounts.b.email],title:'Foto',total:1001},201);
+  assert.deepEqual(group.parts.map(p=>p.share),[501,500]);
+  assert.equal((await api('regali/extra','admin')).body.groups.length,0);
+  assert.equal((await api('regali/extra/'+group._id,'b','PATCH',{userId:accounts.b.id,paid:true})).status,404);
+  assert.equal((await api('regali/extra/'+group._id,'a','PATCH',{userId:accounts.b.id,paid:true})).body.parts[1].paid,true);
+  await post('regali/extra/birthdays',{name:'Mia',date:'01-02',days:7},201);
+  const {birthdays}=await import('../src/modules/projects/extras.js');
+  const when=new Date('2030-12-30T12:00:00Z');
+  await birthdays(when);await birthdays(when);
+  assert.equal((await api('notifications')).body.notifications.filter(x=>x.title==='Compleanno · Mia').length,1);
+  const l=await post('sanremo/extra',{name:'Prova',emails:[accounts.b.email],artists:['A','B','C','D']},201);
+  const leaguePath='sanremo/extra/'+l._id;
+  await post(leaguePath,{action:'pick',order:['A','B','C']});
+  assert.deepEqual((await api('sanremo/extra','b')).body.leagues[0].picks[0].order,[]);
+  await post(leaguePath,{action:'pick',order:['C','B','A']},200,'b');
+  await post(leaguePath,{action:'simulate'},403,'b');
+  await post(leaguePath,{action:'simulate'});
+  assert.equal((await api('sanremo/extra','b')).body.leagues[0].result.length,3);
+  assert.equal((await api('sanremo/extra','admin')).body.leagues.length,0);
+  await post('frigo/extra/barcode',{name:'Latte',code:'8000000000002'});
+  await post('frigo/extra/consume',{product:frigoCreated._id,qty:1});
+  await post('frigo/extra/consume',{product:frigoCreated._id,qty:999},400);
+  assert.equal((await api('frigo/extra')).body.history[0].qty,1);
+  const fresh=(await api('valigia/trips/'+trip._id)).body.trip;
+  const sync={id:fresh._id,updatedAt:fresh.updatedAt,checked:fresh.items.map(()=>true)};
+  await post('valigia/extra/sync',sync,409,'b');
+  assert.ok((await post('valigia/extra/sync',sync)).trip.items.every(x=>x.checked));
+  await post('valigia/extra/sync',sync,409);
+  const recurring=await post('appunti',{title:'Prova ricorrente',repeat:'daily',due:'2026-03-03T08:30:00.000Z',tasks:[{text:'Fatto',checked:true}],files:[{name:'a.txt',data:'data:text/plain;base64,YQ=='}]},201);
+  await deliverDue(new Date('2026-03-03T08:31:00Z'));
+  const {Note,nextDue}=await import('../src/modules/projects/appunti.js');
+  const beforeDST=new Date('2026-03-28T08:30:00Z');
+  assert.equal(nextDue({due:beforeDST,advance:0,repeat:'daily'},beforeDST).toISOString(),'2026-03-29T07:30:00.000Z');
+  assert.equal((await Note.findById(recurring._id)).due.toISOString(),'2026-03-04T08:30:00.000Z');
+  assert.equal((await api('appunti','b')).body.length,0);
+  const target=await change('a',{kind:'Obiettivo',name:'Viaggio',target:100000});
+  assert.equal(target.goals[0].target,100000);
+  assert.equal(target.log.at(-1).net,53000);
+  assert.equal(target.log.find(e=>e.kind==='Uscita').split,1000);
+  await post('pingpong/matches/single',{player1Id:playerA._id,player2Id:playerB._id,bestOf:1,sets:[{p1:6,p2:11}]},201);
+  assert.equal((await api('pingpong/matches/'+match._id,'b','DELETE')).status,403);
+  expectStatus(await api('pingpong/matches/'+match._id,'a','DELETE'),200,'annullamento');
+  const seasonBoard=(await api('pingpong/seasons?type=single')).body;
+  assert.equal(seasonBoard.rows[0].rating,1216);
+  assert.equal(seasonBoard.rows[0].record,1);
+  assert.equal((await api('pingpong/players/me','b')).body.player.singleRating,1216);
+  const duoBoard=(await api('pingpong/seasons?type=double')).body;
+  expectStatus(await api('pingpong/matches/'+duoBoard.matches[0].id,'admin','DELETE'),200,'annulla doppio');
+  assert.equal((await ranks('double-pairs')).length,0);
 
   expectStatus(await request(baseUrl, `/api/spese/movements/${movement._id}`, {
     method: 'DELETE', token: accounts.a.token,
@@ -399,4 +450,25 @@ test('collaudo end-to-end: tre profili, sette moduli e isolamento dati', async (
     method: 'POST', body: { email: accounts.a.email, password: finalPassword },
   }), 200, 'login password definitiva');
   assert.equal(finalLogin.user.mustChangePassword, false);
+  process.env.PUBLIC_URL='https://albi.test';
+  const {issue}=await import('../src/delivery.js');
+  let mail;
+  await issue(await User.findById(accounts.a.id),async msg=>{mail=msg});
+  const token=mail.text.split('#reset=')[1];
+  const reset={token,password:'NuovaProva!123'};
+  await post('auth/complete-reset',reset);
+  await post('auth/complete-reset',reset,400);
+  assert.equal((await request(baseUrl,'/api/auth/me',{token:finalLogin.accessToken})).status,401);
+  const {snapshot,restore}=await import('../src/backup.js');
+  const fs=await import('node:fs/promises');
+  const tmp=await fs.mkdtemp((await import('node:os')).tmpdir()+'/albi-check-');
+  const secret=(await import('node:crypto')).randomBytes(32).toString('hex');
+  const file=await snapshot(mongoose.connection.db,tmp,secret);
+  const copy=mongoose.connection.client.db('check_restore');
+  await assert.rejects(restore(copy,file,'a'.repeat(64)));
+  assert.ok(await restore(copy,file,secret)>0);
+  assert.equal(await copy.collection('users').countDocuments(),3);
+  assert.equal((await copy.collection('appunti_notes').findOne({title:'Prova ricorrente'})).tasks[0].checked,true);
+  await assert.rejects(restore(copy,file,secret),/non vuota/);
+  await fs.rm(tmp,{recursive:true});
 });

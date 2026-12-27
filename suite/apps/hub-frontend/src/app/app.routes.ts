@@ -65,6 +65,7 @@ export const routes: Routes = [
     canActivate: [authGuard, projectGuard],
     loadComponent: () => import('./layouts/sanremo-layout/sanremo-layout.component').then(m => m.SanremoLayoutComponent),
     children: [
+      {path:'extra', data:{key:'sanremo'},loadComponent:()=>import('./pages/extra/extra').then(m=>m.ExtraPage)},
       {
         path: '',
         loadComponent: () => import('./pages/sanremo/sanremo-home/sanremo-home.component').then(m => m.SanremoHomeComponent),
@@ -125,6 +126,7 @@ export const routes: Routes = [
     canActivate: [authGuard, projectGuard],
     loadComponent: () => import('./layouts/regali-layout/regali-layout.component').then(m => m.RegaliLayoutComponent),
     children: [
+      {path:'extra', data:{key:'regali'},loadComponent:()=>import('./pages/extra/extra').then(m=>m.ExtraPage)},
       { path: '', redirectTo: 'eventi', pathMatch: 'full' },
       { path: 'eventi', loadComponent: () => import('./pages/regali/regali-events/regali-events.component').then(m => m.RegaliEventsComponent) },
       { path: 'mia-lista', loadComponent: () => import('./pages/regali/regali-my-list/regali-my-list.component').then(m => m.RegaliMyListComponent) },
@@ -165,6 +167,7 @@ export const routes: Routes = [
     canActivate: [authGuard, projectGuard],
     loadComponent: () => import('./layouts/pingpong-layout/pingpong-layout.component').then(m => m.PingpongLayoutComponent),
     children: [
+      {path:'extra', data:{key:'pingpong'},loadComponent:()=>import('./pages/extra/extra').then(m=>m.ExtraPage)},
       {
         path: '',
         loadComponent: () => import('./pages/pingpong/pingpong-dashboard/pingpong-dashboard.component').then(m => m.PingpongDashboardComponent),
@@ -233,6 +236,7 @@ export const routes: Routes = [
     canActivate: [authGuard, projectGuard],
     loadComponent: () => import('./layouts/frigo-layout/frigo-layout.component').then(m => m.FrigoLayoutComponent),
     children: [
+      {path:'extra', data:{key:'frigo'},loadComponent:()=>import('./pages/extra/extra').then(m=>m.ExtraPage)},
       {
         path: '',
         loadComponent: () => import('./pages/frigo/frigo-home/frigo-home.component').then(m => m.FrigoHomeComponent),

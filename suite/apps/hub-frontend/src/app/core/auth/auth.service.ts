@@ -78,6 +78,7 @@ export class AuthService {
         });
     }
 
+    completeReset(token:string,password:string){return this.http.post(environment.apiBaseUrl+"/api/auth/complete-reset",{token,password})}
     requestPasswordReset(email: string) {
         return this.http.post<{ ok: true; message: string }>(`${environment.apiBaseUrl}/api/auth/request-password-reset`, { email });
     }

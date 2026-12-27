@@ -24,6 +24,9 @@ export class LoginComponent {
   loading = false;
   error = '';
   resetMessage = '';
+  resetToken=new URLSearchParams(location.hash.slice(1)).get("reset")||"";
+  constructor(){if(this.resetToken)history.replaceState(null,"",location.pathname)}
+  change(){this.loading=true;this.auth.completeReset(this.resetToken,this.password).subscribe({next:()=>{this.resetToken=this.password=this.error="";this.loading=false;this.resetMessage="Password aggiornata. Accedi con la nuova password."},error:e=>{this.loading=false;this.error=e.error?.error||"Link non valido"}})}
 
   toggleTheme(): void { this.themeService.toggle(); }
 

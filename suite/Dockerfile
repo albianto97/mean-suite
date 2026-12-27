@@ -11,6 +11,7 @@ WORKDIR /app
 COPY backend/package*.json ./
 RUN npm ci --omit=dev --no-audit --no-fund
 COPY backend/src ./src
+COPY backend/scripts/restore.mjs ./scripts/restore.mjs
 COPY --from=build /ui/dist/hub-frontend/browser /app/web
 ENV NODE_ENV=production ALBI_WEB_DIR=/app/web PORT=8080
 USER node

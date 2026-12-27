@@ -1,3 +1,4 @@
+import {User} from "./modules/shared/models/User.js";
 import { Server } from "socket.io";
 import { env } from "./config/env.js";
 import { verifyAccessToken } from "./modules/shared/services/auth.service.js";
@@ -23,12 +24,13 @@ export function initSocket(httpServer, app) {
 
   app.set("io", io);
 
-  io.use((socket, next) => {
+  io.use(async (socket, next) => {
     try {
       const token = socket.handshake?.auth?.token;
       if (!token) return next(new Error("Missing token"));
 
       socket.data.user = verifyAccessToken(token);
+      const u=await User.findById(socket.data.user.sub);if(!u||(u.sessionVersion||0)!==(socket.data.user.sv||0))throw Error("Sessione terminata");
       next();
     } catch {
       next(new Error("Invalid token"));

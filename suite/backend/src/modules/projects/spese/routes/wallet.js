@@ -4,10 +4,10 @@ import {z} from 'zod';
 import {User} from '../../../shared/models/User.js';
 
 const schema = new mongoose.Schema({
-  name:String, owner:String, members:[String], partner:String,
+  goals:[{name:String,target:Number}],name:String, owner:String, members:[String], partner:String,
   cash:Number, realized:{type:Number,default:0},
   positions:[{name:String,cost:Number,value:Number}],
-  log:[{kind:String,label:String,category:String,amount:Number,by:String,at:Date}]
+  log:[{net:Number,split:Number,other:String,kind:String,label:String,category:String,amount:Number,by:String,at:Date}]
 },{optimisticConcurrency:true,timestamps:true});
 schema.index({members:1});
 export const Wallet = mongoose.model('Wallet',schema);
@@ -15,7 +15,7 @@ const money=z.number().int().min(0).max(1e11);
 const label=z.string().trim().min(1).max(65);
 const entry=z.object({
   kind:z.enum(['Entrata','Uscita','Investi','Valuta','Vendi']),
-  label, category:z.string().trim().max(100).default(''), amount:money, version:z.number().int().nonnegative()
+  share:z.number().int().min(0).max(100).default(50), label, category:z.string().trim().max(100).default(''), amount:money, version:z.number().int().nonnegative()
 });
 const router=Router();
 export default router;
@@ -31,7 +31,7 @@ router.post('/',async(req,res)=>{
   const parsed=z.object({name:label,cash:money}).safeParse(req.body);
   if(!parsed.success)return res.status(400).json({message:'Verifica nome e saldo iniziale.'});
   const doc=await Wallet.create({...parsed.data,owner:req.user.sub,members:[req.user.sub],
-    log:[{kind:'Apertura',amount:parsed.data.cash,by:req.user.email,at:new Date()}]});
+    log:[{kind:'Apertura',net:parsed.data.cash,amount:parsed.data.cash,by:req.user.email,at:new Date()}]});
   res.status(201).json(view(doc,req.user));
 });
 router.post('/:id',async(req,res)=>{
@@ -41,7 +41,13 @@ router.post('/:id',async(req,res)=>{
   if(!doc)return fail('Conto non disponibile.',404);
   const conflict=()=>fail('Conto aggiornato da un altro utente. Ricarica prima di riprovare.',409);
   if(req.body?.version!==doc.__v)return conflict();
-  if(req.body.kind==='Condividi'){
+  if(req.body.kind==='Obiettivo'){
+    const goal=z.object({name:label,target:money.refine(n=>n>0)}).safeParse(req.body);
+    if(!goal.success)return fail('Inserisci un nome e una cifra positiva.');
+    doc.goals.push(goal.data);
+  }else if(req.body.kind==='Rimuovi obiettivo'){
+    doc.goals.id(String(req.body.id))?.deleteOne();
+  }else if(req.body.kind==='Condividi'){
     if(doc.owner!==req.user.sub)return fail('Solo il titolare può gestire gli accessi.',403);
     const email=z.string().trim().toLowerCase().email().or(z.literal('')).safeParse(req.body.email);
     if(!email.success)return fail('Email non valida.');
@@ -68,7 +74,10 @@ router.post('/:id',async(req,res)=>{
     }
     if(kind==='Valuta')pos.value=amount;
     if(kind==='Vendi'){doc.cash+=amount;doc.realized+=amount-pos.cost;pos.deleteOne();}
-    doc.log.push({kind,label,category,amount,by:req.user.email,at:new Date()});
+    const net=doc.cash+doc.positions.reduce((s,p)=>s+p.value,0);
+    const split=kind==='Uscita'&&doc.partner?Math.round(amount*parsed.data.share/100):undefined;
+    const other=split===undefined?undefined:(await User.findById(doc.members.find(id=>id!==req.user.sub)))?.email;
+    doc.log.push({kind,label,category,amount,by:req.user.email,at:new Date(),net,split,other});
   }
   try{await doc.save();}catch(e){if(e.name==='VersionError')return conflict();throw e;}
   res.json(view(doc,req.user));

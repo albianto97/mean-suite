@@ -170,8 +170,8 @@ export function advanceEliminationWinner(tournament, completedMatch, winnerParti
   if (!next) return;
   if (next.source1 === completedMatch.bracketId) next.side1 = winnerParticipant;
   if (next.source2 === completedMatch.bracketId) next.side2 = winnerParticipant;
-  if (next.side1 && !next.side2) { next.completed = true; next.winner = next.side1; advanceEliminationWinner(tournament, next, next.side1); }
-  if (!next.side1 && next.side2) { next.completed = true; next.winner = next.side2; advanceEliminationWinner(tournament, next, next.side2); }
+  if (next.side1 && !next.side2 && !next.source2) { next.completed = true; next.winner = next.side1; advanceEliminationWinner(tournament, next, next.side1); }
+  if (!next.side1 && next.side2 && !next.source1) { next.completed = true; next.winner = next.side2; advanceEliminationWinner(tournament, next, next.side2); }
 }
 
 export function updateStanding(tournament, participant, { won, setsWon, setsLost, pointsFor, pointsAgainst, eloDelta = 0 }) {

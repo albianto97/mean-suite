@@ -55,6 +55,9 @@
 
 <section class="panel" *ngIf="!loading && trip">
   <h2>Lista valigia</h2>
+  <div class="actions"><button type="button" (click)="offline()">Salva offline</button><button type="button" [disabled]="saving" (click)="importChecks()">Importa spunte offline</button><a href="/assets/viaggio.html">Apri copia</a></div>
+  <div class="actions"><label>Bagaglio vuoto (kg)<input [(ngModel)]="emptyWeight" type="number" step=".1" min="0"></label><label>Limite (kg)<input [(ngModel)]="limit" type="number" step=".1" min="0"></label></div>
+  <strong>{{kg|number:"1.0-2"}} kg · {{kg>limit?"Oltre il limite":"Disponibili"}} {{(kg>limit?kg-limit:limit-kg)|number:"1.0-2"}} kg</strong><p *ngIf="missing">{{missing}} voci senza peso. Inserisci i grammi per pezzo.</p>
   <div *ngIf="allItems.length"><progress style="width:100%;accent-color:#21bd97" [value]="ready" [max]="allItems.length" aria-label="Oggetti preparati"></progress><p>{{ready}} di {{allItems.length}} pronti · {{ready===allItems.length?"Valigia pronta!":"Mancano "+(allItems.length-ready)}}</p><button class="btn" (click)="onlyMissing=!onlyMissing">{{onlyMissing?"Mostra tutto":"Solo mancanti"}}</button></div>
 
   <div class="add-row">
@@ -68,7 +71,8 @@
     <div class="item" [style.display]="onlyMissing&&item.checked?'none':null" *ngFor="let item of group.items">
       <input type="checkbox" [(ngModel)]="item.checked" [disabled]="saving" />
       <input [(ngModel)]="item.label" [disabled]="saving" />
-      <input type="number" min="0" [(ngModel)]="item.qty" [disabled]="saving" />
+      <label>Quantità<input type="number" min="0" [(ngModel)]="item.qty" [disabled]="saving"></label>
+      <label>g / pezzo<input type="number" min="0" [(ngModel)]="item.weightGrams" [disabled]="saving"></label>
       <button type="button" (click)="deleteItem(item)" [disabled]="saving">×</button>
     </div>
   </div>

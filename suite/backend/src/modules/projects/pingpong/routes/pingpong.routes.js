@@ -1,3 +1,4 @@
+import {season,undo,serialize} from '../seasons.js';
 import { Router } from "express";
 import { requireAuth, requireProjectAccess } from "../../../../middleware/auth.js";
 import { requireProjectRole } from "../../../../middleware/auth.js";
@@ -22,9 +23,11 @@ router.get("/rankings/double-pairs", doublePairsRanking);
 router.get("/rankings/best-double-players", bestDoublePlayersRanking);
 router.get("/rankings/total", totalRanking);
 
+router.get("/seasons",season);
+router.delete("/matches/:id",serialize(undo));
 router.get("/matches", listMatches);
-router.post("/matches/single", createSingleMatch);
-router.post("/matches/double", createDoubleMatch);
+router.post("/matches/single", serialize(createSingleMatch));
+router.post("/matches/double", serialize(createDoubleMatch));
 
 router.get("/tournaments", listTournaments);
 router.get("/tournaments/admin/overview", requireProjectAdmin, tournamentAdminOverview);

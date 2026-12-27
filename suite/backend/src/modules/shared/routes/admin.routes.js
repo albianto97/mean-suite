@@ -152,6 +152,7 @@ router.post("/users/:id/reset-password", requireAuth, requireAdmin, async (req, 
     }
 
     user.passwordHash = await hashPassword(newPassword);
+    user.resetHash=undefined;user.resetUntil=undefined;user.sessionVersion=(user.sessionVersion||0)+1;
     user.mustChangePassword = true;
     user.passwordResetStatus = "resolved";
     user.passwordResetResolvedAt = new Date();

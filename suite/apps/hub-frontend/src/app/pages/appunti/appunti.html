@@ -14,7 +14,10 @@
 <article class="sheet" *ngFor="let n of visible" [class.late]="late(n)">
 <small>{{n.pinned?'★ IN ALTO · ':''}}{{n.tag||'Personale'}}</small>
 <h2>{{n.title}}</h2><p class="note-text">{{n.body}}</p>
-<div class="due" *ngIf="n.due">{{n.done?'Concluso':late(n)?'Scaduto':'Scade'}} · {{n.due|date:'dd/MM/yyyy HH:mm'}}</div>
+<p *ngIf="n.tasks?.length">Attività · {{checked(n)}} / {{n.tasks.length}}</p>
+<p *ngIf="n.files?.length">Allegati · {{n.files.length}}</p>
+<small *ngIf="n.repeat && n.repeat!=='none'">RICORRENTE</small>
+<div class="due"  *ngIf="n.due">{{n.done?'Concluso':late(n)?'Scaduto':'Scade'}} · {{n.due|date:'dd/MM/yyyy HH:mm'}}</div>
 <div class="tools"><button (click)="edit(n)" [disabled]="busy">Modifica</button><button [disabled]="busy" (click)="toggle(n)">{{n.done?'Riapri':'Completa'}}</button>
 <button *ngIf="late(n)" [disabled]="busy" (click)="later(n)">Tra 1 ora</button></div>
 </article></div>
@@ -28,10 +31,16 @@
 <form class="sheet" (ngSubmit)="save()" ngNativeValidate>
 <label>Titolo<input name="title" maxlength="120" required [(ngModel)]="draft.title" placeholder="Es. Rinnovo abbonamento"></label>
 <label>Testo<textarea name="body" rows="5" maxlength="12000" [(ngModel)]="draft.body" placeholder="Aggiungi i dettagli…"></textarea></label>
+<h2>Checklist</h2>
+<div class="tools" *ngFor="let t of draft.tasks;index as i"><label class="pin"><input type="checkbox" [(ngModel)]="t.checked" name="check{{i}}">{{t.text}}</label><button type="button" (click)="draft.tasks.splice(i,1)">Rimuovi</button></div>
+<label>Attività<input name="task" maxlength="200" [(ngModel)]="task" (keydown.enter)="$event.preventDefault();addTask()"></label><button type="button" (click)="addTask()">+ Aggiungi attività</button>
+<label>Allegati · massimo 600 kB totali<input type="file" accept=".pdf,.png,.jpeg,.jpg,.txt" #file (change)="attach(file)"></label>
+<div class="tools" *ngFor="let f of draft.files;index as i"><button type="button" (click)="download(f)">Scarica {{f.name}}</button><button type="button" (click)="draft.files.splice(i,1)">Rimuovi</button></div>
 <label>Etichetta<input name="tag" maxlength="36" [(ngModel)]="draft.tag" placeholder="Es. Casa o lavoro"></label>
 <label>Scadenza facoltativa · ora locale<input name="due" type="datetime-local" [(ngModel)]="local"></label>
 <label *ngIf="local">Ricordami<select name="advance" [(ngModel)]="draft.advance"><option [ngValue]="0">Alla scadenza</option><option [ngValue]="15">15 minuti prima</option><option [ngValue]="60">1 ora prima</option><option [ngValue]="1440">24 ore prima</option></select></label>
-<label class="pin"><input type="checkbox" name="pin" [(ngModel)]="draft.pinned"> Mantieni in alto</label>
+<label *ngIf="local">Ripeti avviso<select [(ngModel)]="draft.repeat" name="repeat"><option value="none">Una sola volta</option><option value="daily">Ogni giorno</option><option value="weekly">Ogni settimana</option><option value="monthly">Ogni mese</option></select></label>
+<label class="pin"><input type="checkbox" name="pin"  [(ngModel)]="draft.pinned"> Mantieni in alto</label>
 <p *ngIf="draft.done">Riapri l’appunto per riattivare il promemoria.</p>
 <button class="chosen" [disabled]="busy">Salva appunto</button>
 <button type="button" [disabled]="busy" (click)="editing=false;error=''">Annulla</button>

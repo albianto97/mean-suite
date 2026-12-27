@@ -15,6 +15,7 @@ export function FrigoProductModel() {
     return makeProjectModel("frigo", "products", {
         name: { type: String, required: true, trim: true },
         description: { type: String, default: "", trim: true },
+        consumed: [{qty:Number,at:Date}],
         quantity: { type: Number, default: 1, min: 0 },
         minQuantity: { type: Number, default: 0, min: 0 },
         unit: { type: String, default: "pz", trim: true },

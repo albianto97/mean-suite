@@ -98,3 +98,6 @@ button:disabled, input:disabled, select:disabled { opacity: .65; cursor: not-all
 :host-context([data-theme='light']) textarea{
   background:#ffffff !important;color:#101827 !important;border-color:rgba(15,23,42,.18) !important;
 }
+.group .item:has(input[type=checkbox]){grid-template-columns:26px minmax(0,1fr) 84px 94px 44px}
+.group label input,.actions label input{width:100%;display:block}
+@media(max-width:680px){.group .item:has(input[type=checkbox]){grid-template-columns:28px 1fr 1fr 44px;border-bottom:1px solid #8885;padding:12px 0}.group .item input:nth-child(2){grid-column:2/4}.group .item label:first-of-type{grid-column:2}.group .item button{grid-area:1/4}.actions label{max-width:45%}}

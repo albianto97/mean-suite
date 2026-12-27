@@ -1,3 +1,5 @@
+ALBI PLUS · Leggi anche NOVITA.md per le sette app, i backup e il collaudo.
+
 ALBI  •  Guida alla prova locale
 ================================
 
@@ -26,8 +28,8 @@ Per ciascuna scadenza scegli un solo avviso, alla scadenza oppure 15 minuti,
 Completa rimuove il promemoria. Tra 1 ora rimanda una scadenza già superata.
 Il server controlla ogni 30 secondi e recupera le scadenze arretrate al riavvio.
 Gli avvisi rimangono nel Centro notifiche. L'avviso di sistema è facoltativo,
-richiede un browser compatibile e la scheda aperta. Non è un servizio push
-a browser chiuso. L'avviso ALBI riporta l'ora italiana. La scheda appunto
+richiede un browser compatibile e la scheda aperta. Per gli avvisi push
+a scheda chiusa vedi NOVITA.md. L’avviso ALBI riporta l'ora italiana. La scheda appunto
 mostra l'ora del dispositivo. Per gli account non demo abilita Appunti
 con ruolo editor. In un ambiente esistente aggiungi appunti a PROJECT_KEYS.
 

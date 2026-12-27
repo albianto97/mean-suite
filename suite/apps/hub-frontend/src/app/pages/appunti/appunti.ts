@@ -5,8 +5,9 @@ import {HttpClient} from '@angular/common/http';
 import {ActivatedRoute,RouterLink} from '@angular/router';
 import {environment} from '../../../environments/environment';
 
-type Note={_id?:string,__v?:number,title:string,body:string,tag:string,done:boolean,pinned:boolean,due:string|null,advance:number};
-const blank=():Note=>({title:'',body:'',tag:'',done:false,pinned:false,due:null,advance:0});
+type Attachment={name:string,data:string};
+type Note={files:Attachment[],tasks:{text:string,checked:boolean}[],repeat:string,_id?:string,__v?:number,title:string,body:string,tag:string,done:boolean,pinned:boolean,due:string|null,advance:number};
+const blank=():Note=>({files:[],tasks:[],repeat:'none',title:'',body:'',tag:'',done:false,pinned:false,due:null,advance:0});
 @Component({standalone:true,imports:[CommonModule,FormsModule,RouterLink],templateUrl:'./appunti.html',styleUrls:['./appunti.css']})
 export class AppuntiPage implements OnDestroy{
  private http=inject(HttpClient);
@@ -36,12 +37,25 @@ export class AppuntiPage implements OnDestroy{
    },error:this.fail});
  }
  edit(n=blank()){
-   this.error='';this.draft={...n};this.editing=true;
+   this.task='';this.error='';this.draft={...blank(),...structuredClone(n)};this.editing=true;
    const d=n.due?new Date(n.due):null;
    this.local=d?new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16):'';
    window.scrollTo(0,0);
  }
+ task='';
+ addTask(){if(this.task.trim()&&this.draft.tasks.length<80){this.draft.tasks.push({text:this.task.trim(),checked:false});this.task=''}}
+ async attach(input:HTMLInputElement){
+  const f=input.files?.[0];if(!f)return;input.value='';
+  if(!['image/png','image/jpeg','application/pdf','text/plain'].includes(f.type)||this.draft.files.length>=3||this.draft.files.reduce((s,x)=>s+x.data.length,0)+f.size*1.34>810000){this.error='Allega fino a 3 PDF, PNG, JPEG o TXT, 600 kB complessivi.';return}
+  this.busy=true;const r=new FileReader();
+  r.onload=()=>{this.draft.files.push({name:f.name.slice(-120),data:String(r.result)});this.busy=false;this.error=''};
+  r.onerror=()=>{this.error='Lettura fallita';this.busy=false};r.readAsDataURL(f)
+ }
+ download(f:Attachment){const link=document.createElement('a');link.download=f.name;link.href=f.data;link.click()}
+ checked(n:Note){return n.tasks?.filter(t=>t.checked).length||0}
  save(){
+   this.addTask();
+   if(!this.local)this.draft.repeat='none';
    if(!this.draft.title.trim()){this.error='Scrivi un titolo.';return}
    const d=this.local?new Date(this.local):null;
    if(d&&(!Number.isFinite(+d)||new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)!==this.local)){this.error='Controlla data e ora locali.';return}

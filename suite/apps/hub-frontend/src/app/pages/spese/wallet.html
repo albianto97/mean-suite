@@ -22,13 +22,19 @@
 <label *ngIf="!existing">{{kind==='Investi'?'Nome investimento':'Descrizione'}}<input required maxlength="65" name="label" [(ngModel)]="label"></label>
 <label *ngIf="existing">Investimento<select required name="asset" [(ngModel)]="label"><option value="">Seleziona</option><option *ngFor="let p of x.positions">{{p.name}}</option></select></label>
 <label>{{kind==='Valuta'?'Nuovo valore totale':kind==='Vendi'?'Ricavo netto':'Importo'}} (€)<input required type="number" name="amount" step=".01" [min]="existing?0:0.01" inputmode="decimal" [(ngModel)]="amount"></label>
+<label *ngIf="x.partner&&kind==='Uscita'">La mia quota (%)<input type="number" min="0" max="100" step="1" required name="pct" [(ngModel)]="sharePct">Restante {{100-sharePct}}% all’altro titolare. L’addebito sul conto resta unico.</label>
 <button class="chosen" [disabled]="busy">Registra</button></form>
 <section class="sheet" *ngIf="x.mine"><h2>Cointestazione</h2>
 <p>Il secondo titolare può vedere lo storico e registrare operazioni. Solo tu puoi revocare l’accesso.</p>
 <ng-container *ngIf="!x.partner"><label>Email utente ALBI<input type="email" placeholder="nome@esempio.it" [(ngModel)]="email"></label>
 <button [disabled]="!email.trim()||busy" (click)="share(email)">Condividi conto</button></ng-container>
 <ng-container *ngIf="x.partner">{{x.partner}} <button (click)="share('')" [disabled]="busy">Revoca accesso</button></ng-container></section></div>
-<div><section class="sheet"><h2>Portafoglio</h2><p *ngIf="!x.positions.length">Scegli “Acquisto investimento” per iniziare. Aggiorna i valori manualmente.</p>
+<div><section class="sheet"><h2>Obiettivi di risparmio</h2><p>Ogni traguardo misura la liquidità del conto, senza bloccare denaro.</p>
+<div *ngFor="let g of x.goals"><b>{{g.name}} · {{euro(g.target)}}</b><progress style="width:100%" [value]="x.cash" [max]="g.target"></progress>{{x.cash>=g.target?'Raggiunto':'Mancano '+euro(g.target-x.cash)}}<button [disabled]="busy" (click)="save({kind:'Rimuovi obiettivo',id:g._id})">Rimuovi</button></div>
+<label>Nome obiettivo<input [(ngModel)]="goal" placeholder="Es. Viaggio"></label><label>Traguardo (€)<input type="number" step=".01" [(ngModel)]="target"></label><button [disabled]="busy||!goal.trim()||!target" (click)="save({kind:'Obiettivo',name:goal,target:cents(target)})">Aggiungi obiettivo</button></section>
+<section class="sheet"><h2>Patrimonio nel tempo</h2><p>Ultime 12 rilevazioni dopo le operazioni</p>
+<div *ngFor="let e of trend"><small>{{e.at|date:'dd/MM HH:mm'}} · {{e.kind}}</small> {{euro(e.net||0)}}<div class="meter" style="margin:5px 0 12px"><i [style.width.%]="100*(e.net||0)/peak" style="margin:0;background:#348675"></i></div></div></section>
+<section class="sheet"><h2>Portafoglio</h2><p *ngIf="!x.positions.length">Scegli “Acquisto investimento” per iniziare. Aggiorna i valori manualmente.</p>
 <div class="line" *ngFor="let p of x.positions"><div><b>{{p.name}}</b><br>Investiti {{euro(p.cost)}}</div><div>{{euro(p.value)}}<br>{{euro(p.value-p.cost)}} · {{(100*(p.value/p.cost-1)).toFixed(1)}}%</div></div></section>
-<section class="sheet"><h2>Storico</h2><div class="line" *ngFor="let e of x.log.slice().reverse()"><div><b>{{e.kind}} {{e.label}}</b><span *ngIf="e.category"> · {{e.category}}</span><br><span>{{e.at|date:'dd/MM/yy HH:mm'}} · {{e.by}}</span></div><b>{{euro(e.amount)}}</b></div></section></div></div>
+<section class="sheet"><h2>Storico</h2><div class="line" *ngFor="let e of x.log.slice().reverse()"><div><b>{{e.kind}} {{e.label}}</b><span *ngIf="e.category"> · {{e.category}}</span><br><span>{{e.at|date:'dd/MM/yy HH:mm'}} · {{e.by}}</span><p *ngIf="e.split!=null">Quota autore {{euro(e.split||0)}} · {{e.other}} {{euro(e.amount-(e.split||0))}}</p></div><b>{{euro(e.amount)}}</b></div></section></div></div>
 </ng-container><p class="issue" *ngIf="error" role="alert">{{error}}</p></main>

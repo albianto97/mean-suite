@@ -1,0 +1,77 @@
+<main class="studio">
+<div class="rail"><a [href]="'/'+key">← {{key|titlecase}}</a><button [disabled]="busy" (click)="load()">Aggiorna</button></div>
+<p role="status" *ngIf="msg">{{msg}}</p>
+<ng-container *ngIf="key==='pingpong'">
+<header><small>PING PONG / ALBO D’ORO</small><h1>Stagioni e record</h1></header>
+<div class="duo"><label>Formato<select [disabled]="busy" [(ngModel)]="type" (change)="load()"><option value="single">Singolo</option><option value="double">Coppie</option></select></label>
+<label>Stagione<select [disabled]="busy" [(ngModel)]="year" (change)="load()"><option value="">Sempre</option><option *ngFor="let y of data.years">{{y}}</option></select></label></div>
+<section class="sheet"><h2>Classifica Elo</h2><p>Ogni stagione solare riparte da {{type==='single'?1200:1000}} punti. Il record indica le vittorie consecutive.</p>
+<div class="line" *ngFor="let r of data.rows;index as i"><strong [class.medal]="i<3">{{i<3?['Oro','Argento','Bronzo'][i]:'#'+(i+1)}}</strong>
+<div class="record"><b>{{r.name}}</b><br>{{r.wins}} vinte su {{r.played}}<br>Record {{r.record}} · Picco {{r.peak}}</div><b>{{r.rating}}</b></div>
+<p *ngIf="!data.rows?.length">Nessun risultato in questa stagione.</p></section>
+<section class="sheet"><h2>Risultati</h2><p>Autore e amministratore possono annullare una partita. Il calcolo riparte dalla prima partita del formato scelto.</p>
+<div *ngFor="let m of data.matches" class="line"><div class="record"><small>{{m.at|date:'dd/MM/yy HH:mm'}}</small><br>{{m.teams.join(' contro ')}}<br><b>{{m.score}}</b></div>
+<button *ngIf="m.canUndo" [disabled]="busy" (click)="undo(m)">Annulla risultato</button></div></section>
+</ng-container>
+<ng-container *ngIf="key==='regali'">
+<header><small>REGALI / INSIEME</small><h1>Regali di gruppo</h1></header>
+<div class="columns"><div>
+<section class="sheet"><h2>Dividi la spesa</h2><label>Regalo<input [(ngModel)]="title" placeholder="Es. Weekend per Anna"></label>
+<label>Totale (€)<input type="number" min=".01" step=".01" inputmode="decimal" [(ngModel)]="total"></label>
+<label>Altri partecipanti<input [(ngModel)]="emails" placeholder="Email ALBI separate da virgole"></label>
+<p>Sei incluso nella divisione. Il gruppo vedrà nomi, email e quote. Solo chi lo crea registra i pagamenti.</p>
+<button class="chosen" [disabled]="busy||!title||!total||!emails" (click)="gift()">Crea gruppo</button></section>
+<section class="sheet"><h2>Compleanni privati</h2>
+<label>Nome<input [(ngModel)]="artistText"></label><label>Data di nascita<input type="date" [(ngModel)]="date"></label>
+<label>Avvisami<select [(ngModel)]="days"><option [ngValue]="0">Il giorno stesso</option><option *ngFor="let n of [1,3,7,14,30]" [ngValue]="n">{{n}} giorni prima</option></select></label>
+<button class="chosen" [disabled]="busy||!date||!artistText" (click)="change('extra/birthdays',{name:artistText,date:date.slice(5),days});artistText=''">Ricorda ogni anno</button>
+<div class="line" *ngFor="let b of data.birthdays"><div>{{b.name}} · {{b.date.split('-').reverse().join('/')}}<br>Anticipo {{b.days}} giorni</div><button (click)="remove('birthdays/'+b._id)">Elimina</button></div></section></div>
+<div><section class="sheet" *ngFor="let g of data.groups"><small>{{g.owner===data.me?'ORGANIZZI TU':'PARTECIPI'}}</small><h2>{{g.title}}</h2>
+<progress [value]="paid(g)" [max]="g.total"></progress><p>{{euro(paid(g))}} raccolti su {{euro(g.total)}} · Mancano {{euro(g.total-paid(g))}}</p>
+<div class="line" *ngFor="let p of g.parts"><div class="record">{{p.email}}<br><b>{{euro(p.share)}}</b> · {{p.paid?'Pagato':'In attesa'}}</div>
+<button *ngIf="g.owner===data.me" [disabled]="busy" (click)="change('extra/'+g._id,{userId:p.userId,paid:!p.paid},'PATCH')">{{p.paid?'Correggi':'Segna pagato'}}</button></div>
+<button *ngIf="g.owner===data.me" (click)="remove(g._id)">Elimina gruppo</button></section>
+<p *ngIf="!data.groups?.length">I regali condivisi compariranno qui.</p></div></div>
+</ng-container>
+<ng-container *ngIf="key==='sanremo'">
+<header><small>SANREMO / PRONOSTICI</small><h1>Leghe private</h1></header>
+<section class="sheet"><h2>Nuova lega</h2><label>Nome<input [(ngModel)]="title" placeholder="Es. Gruppo del venerdì"></label>
+<label>Partecipanti<input [(ngModel)]="emails" placeholder="Email ALBI separate da virgole"></label>
+<label>Artisti<input [(ngModel)]="artistText" placeholder="Almeno tre nomi separati da virgole"></label>
+<p>Lascia vuoti i partecipanti per provare da solo. Ogni lega ha pronostici propri e non modifica il Festival principale.</p>
+<button class="chosen" [disabled]="busy||!title" (click)="league()">Crea lega</button></section>
+<section *ngFor="let l of data.leagues" class="sheet"><small>{{l.picks.length}} / {{l.members.length}} PRONOSTICI</small><h2>{{l.name}}</h2>
+<ng-container *ngIf="!l.result.length"><p>Seleziona il tuo podio. Resterà segreto fino alla chiusura.</p>
+<label *ngFor="let i of [0,1,2]">{{i+1}}° posto<select [(ngModel)]="artistChoices[l._id][i]"><option value="">Scegli artista</option><option *ngFor="let v of l.artists" [value]="v">{{v}}</option></select></label>
+<button class="chosen" [disabled]="busy" (click)="vote(l,'pick')">Salva pronostico</button>
+<details *ngIf="data.me===l.owner"><summary>Chiudi la lega</summary>
+<p>Usa i tre nomi selezionati sopra come risultato finale oppure simula cinque serate con voti casuali da 1 a 10. Questa scelta chiude la lega.</p>
+<button [disabled]="busy" (click)="vote(l,'finish')">Conferma podio finale</button>
+<button [disabled]="busy" (click)="vote(l,'simulate')">Simula cinque serate</button></details></ng-container>
+<ng-container *ngIf="l.result.length"><small>{{l.simulation?'SIMULAZIONE':'RISULTATO FINALE'}}</small><h3>{{l.result.join(' · ')}}</h3>
+<p>3 punti per ogni posizione esatta, 1 per un artista sul podio in posizione diversa.</p>
+<div class="line" *ngFor="let p of l.picks;index as i"><strong>{{i+1}}</strong><div class="record"><b>{{p.name}}</b><br>{{p.order.join(' · ')}}</div><b>{{p.score}} pt</b></div></ng-container>
+<button *ngIf="data.me===l.owner" (click)="remove(l._id)">Elimina lega</button></section>
+</ng-container>
+<ng-container *ngIf="key==='frigo'">
+<header><small>FRIGO / DISPENSA</small><h1>Scorte e consumi</h1></header>
+<div class="columns"><div>
+<section class="sheet"><h2>Codice a barre</h2>
+<video #video playsinline muted [hidden]="!camera"></video>
+<button class="chosen" (click)="camera?stop():scan(video)">{{camera?'Ferma fotocamera':'Scansiona codice'}}</button>
+<label>Codice<input [(ngModel)]="code" (ngModelChange)="lookup()" inputmode="numeric" placeholder="EAN o UPC"></label>
+<label>Nome o ricerca<input [(ngModel)]="food" (ngModelChange)="product=''" placeholder="Es. Latte"></label>
+<p>Al primo utilizzo associa il codice a un nome. Le successive scansioni cercheranno il prodotto nelle tue scorte.</p>
+<button [disabled]="busy||!code||!food" (click)="change('extra/barcode',{code,name:food})">Memorizza associazione</button>
+<label>Quantità<input type="number" step=".01" [(ngModel)]="qty" min=".01"></label>
+<label>Scorta da utilizzare<select [(ngModel)]="product"><option value="">Scegli una scorta</option><option *ngFor="let p of foods" [value]="p._id">{{p.name}} · {{p.quantity}} {{p.unit}} · {{p.expiryDate|date:'dd/MM'}}</option></select></label>
+<button class="chosen" [disabled]="busy||!product||!qty" (click)="change('extra/consume',{product,qty},'POST','Consumo registrato')">Registra consumo</button>
+<details><summary>Aggiungi una nuova scorta</summary><label>Scadenza<input type="date" [(ngModel)]="expiry"></label>
+<button [disabled]="busy||!expiry||!food||!qty" (click)="addFood()">Aggiungi {{qty}} pezzi</button></details></section></div>
+<div><section class="sheet"><h2>Idee antispreco</h2><p>Prima i prodotti con la scadenza più vicina. Verifica gli altri ingredienti necessari.</p>
+<details *ngFor="let r of recipes"><summary>{{r.name}}</summary><p *ngFor="let x of r.foods">{{x.name}} · {{x.expiryDate|date:'dd/MM'}}</p>{{r.how}}</details>
+<p *ngIf="!recipes.length">Nessun abbinamento per queste scorte.</p></section>
+<section class="sheet"><h2>Storico consumi</h2><div class="line" *ngFor="let c of data.history"><div>{{c.name}}<br>{{c.at|date:'dd/MM/yyyy HH:mm'}}</div><b>{{c.qty}} {{c.unit}}</b></div><p *ngIf="!data.history?.length">Nessun consumo registrato.</p></section></div></div>
+</ng-container>
+<p class="issue" *ngIf="error" role="alert">{{error}}</p>
+</main>

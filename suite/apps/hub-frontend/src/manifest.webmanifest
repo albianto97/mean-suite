@@ -6,5 +6,5 @@
   "background_color": "#0f172a",
   "theme_color": "#2563eb",
   "description": "Hub personale per progetti ALBI",
-  "icons": []
+  "icons": [{"src":"/assets/albi192.png","sizes":"192x192","type":"image/png"},{"src":"/assets/albi512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]
 }

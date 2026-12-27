@@ -21,6 +21,7 @@ export async function createSingleMatch(req, res, next) {
     if (!player1 || !player2) return res.status(404).json({ message: "Giocatore non trovato." });
 
     const tournament = tournamentId ? await PingpongTournament.findById(tournamentId) : null;
+    if(tournamentId && (!tournament || !scheduledMatchId || !tournament.matches.id(scheduledMatchId) || tournament.matches.id(scheduledMatchId).completed))return res.status(409).json({message:"Incontro non disponibile"});
     const k = tournament?.rules?.tournamentKFactor || 32;
     const result = validateSets(sets, Number(pointsToWin), Number(bestOf));
     const p1Wins = result.winnerSide === "side1";
@@ -60,6 +61,7 @@ export async function createDoubleMatch(req, res, next) {
     const result = validateSets(sets, Number(pointsToWin), Number(bestOf));
     const [pair1, pair2] = await Promise.all([ensurePair(team1PlayerIds), ensurePair(team2PlayerIds)]);
     const tournament = tournamentId ? await PingpongTournament.findById(tournamentId) : null;
+    if(tournamentId && (!tournament || !scheduledMatchId || !tournament.matches.id(scheduledMatchId) || tournament.matches.id(scheduledMatchId).completed))return res.status(409).json({message:"Incontro non disponibile"});
     const k = tournament?.rules?.tournamentKFactor || 32;
     const p1Wins = result.winnerSide === "side1";
     const elo = calculateElo(pair1.doubleRating, pair2.doubleRating, p1Wins ? 1 : 0, k);

@@ -1,3 +1,6 @@
+import {birthdays} from "./modules/projects/extras.js";
+import {snapshot} from "./backup.js";
+import mongoose from "mongoose";
 import {deliverDue} from "./modules/projects/appunti.js";
 import {installCategories} from "./modules/projects/spese/defaults.js";
 import http from "http";
@@ -15,6 +18,11 @@ async function main() {
   await connectDb();
   await ensureAppIndexes();
   await installCategories();
+  if(process.env.BACKUP_DIR){
+    const save=()=>snapshot(mongoose.connection.db,process.env.BACKUP_DIR,process.env.BACKUP_KEY).then(()=>console.log("Backup completato")).catch(e=>console.error("Backup fallito",e.message));
+    cron.schedule("0 3 * * *",save,{timezone:"Europe/Rome",noOverlap:true});
+    await save();
+  }
 
   const app = buildApp();
   const httpServer = http.createServer(app);
@@ -22,6 +30,8 @@ async function main() {
   const io = initSocket(httpServer, app);
   registerChatSocket(io);
   registerNotificationSocket(io);
+  const checkGifts=()=>birthdays().catch(e=>console.warn("[regali]",e.message));
+  await checkGifts();cron.schedule("*/5 * * * *",checkGifts,{noOverlap:true});
   const checkNotes=()=>deliverDue().catch(e=>console.warn("[appunti]",e.message));
   await checkNotes();
   cron.schedule("*/30 * * * * *",checkNotes,{noOverlap:true});

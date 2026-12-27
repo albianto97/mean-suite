@@ -1,3 +1,5 @@
+import {HttpClient} from '@angular/common/http';
+import {environment} from '../../../../environments/environment';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -17,6 +19,29 @@ import { UserStore } from '../../../core/auth/user-store.service';
 })
 export class ValigiaDetailComponent implements OnInit, OnDestroy {
   onlyMissing=false;
+  limit=10;emptyWeight=0;
+  get kg(){return this.allItems.reduce((sum,i)=>sum+(i.weightGrams||0)*i.qty/1000,Number(this.emptyWeight||0))}
+  get missing(){return this.allItems.filter(x=>x.qty&&!x.weightGrams).length}
+  private http=inject(HttpClient);
+  offline(){
+    if(!this.trip||!confirm('Salvare su questo dispositivo una lista leggibile anche senza login? Sostituirà la precedente. Salva prima le modifiche online.'))return;
+    if(!navigator.serviceWorker?.controller){this.errorMessage='Apri tramite HTTPS o localhost e ricarica una volta per abilitare la modalità offline.';return}
+    const t=this.trip;
+    try{
+      localStorage.setItem('albi-travel',JSON.stringify({title:t.answers.title,id:t._id,user:this.userStore.user()?.sub,updatedAt:t.updatedAt,items:t.items.map(({label,checked,weightGrams,qty})=>({label,checked,weightGrams,qty}))}));
+      location.assign('/assets/viaggio.html');
+    }catch{this.errorMessage='Impossibile creare la copia locale.'}
+  }
+  importChecks(){
+    const t=JSON.parse(localStorage.getItem('albi-travel')||'null');
+    if(!this.trip||t?.id!==this.trip._id||t.user!==this.userStore.user()?.sub){this.errorMessage='Nessuna copia per questo viaggio e account.';return}
+    if(!confirm('Applicare le spunte offline al viaggio salvato? Le modifiche non salvate andranno perse.'))return;
+    this.saving=true;
+    this.http.post<{trip:ValigiaTrip}>(environment.apiBaseUrl+'/api/valigia/extra/sync',{id:t.id,updatedAt:t.updatedAt,checked:t.items.map((i:any)=>!!i.checked)}).subscribe({
+      next:r=>{this.saving=false;this.applyTrip(r.trip);this.errorMessage='';localStorage.removeItem('albi-travel');alert('Lista aggiornata. Copia offline rimossa.')},
+      error:e=>{this.saving=false;this.errorMessage=e.error?.message||'Verifica connessione e permessi.'}
+    });
+  }
   get allItems(){return this.groupedItems.flatMap(g=>g.items)}
   get ready(){return this.allItems.filter(x=>x.checked).length}
   private readonly api = inject(ValigiaApiService);
@@ -173,7 +198,7 @@ export class ValigiaDetailComponent implements OnInit, OnDestroy {
     if (!this.trip || this.saving) return;
     this.saving = true;
     this.api.duplicateTrip(this.trip._id).subscribe({
-      next: ({ trip }) => this.router.navigate(['/valigia', trip._id]),
+      next: ({ trip }) => {this.saving=false;this.router.navigate(["/valigia",trip._id])},
       error: (err) => {
         this.errorMessage = err?.error?.message || 'Errore durante la duplicazione.';
         this.saving = false;

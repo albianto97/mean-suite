@@ -17,7 +17,7 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   const isAuthRoute =
       req.url.includes('/api/auth/login') ||
       req.url.includes('/api/auth/register') ||
-      req.url.includes('/api/auth/refresh');
+      req.url.includes('/api/auth/refresh') || req.url.includes('/api/auth/complete-reset') || req.url.includes('/api/auth/request-password-reset');
 
   if (!token && !isAuthRoute) {
     tokenStore.clear();

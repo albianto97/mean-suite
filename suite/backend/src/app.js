@@ -1,3 +1,5 @@
+import {gifts,music,kitchen,travel} from "./modules/projects/extras.js";
+import {devices} from "./delivery.js";
 import notesRouter from "./modules/projects/appunti.js";
 import path from "node:path";
 import express from "express";
@@ -78,6 +80,7 @@ export function buildApp() {
 
   app.get("/api/projects", (req, res) => res.json({ projects: env.projectKeys }));
 
+  app.use("/api/devices",devices);
   app.use("/api/auth", authLimiter, authRoutes);
   app.use("/api/admin", adminRoutes);
   app.use("/api/admin/dashboard", adminDashboardRouter);
@@ -107,6 +110,7 @@ export function buildApp() {
     res.json({ ok: true, project: req.projectKey, user: req.user.email });
   });
 
+  for(const [key,router] of Object.entries({regali:gifts,sanremo:music,frigo:kitchen,valigia:travel}))app.use("/api/"+key+"/extra",...requireProjectAutoRole(key),router);
   app.use("/api/appunti", ...requireProjectAutoRole("appunti"), notesRouter);
   app.use("/api/frigo", ...requireProjectAutoRole('frigo'), frigoRoutes);
   app.use("/api/regali", ...requireProjectAutoRole('regali'), regaliRoutes);

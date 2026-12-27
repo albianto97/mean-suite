@@ -1,3 +1,4 @@
+import {sendReset,mailReady,complete} from "../../../delivery.js";
 import express from "express";
 import { z } from "zod";
 import { User } from "../models/User.js";
@@ -11,6 +12,7 @@ import { requireAuth } from "../../../middleware/auth.js";
 import { validateBody } from "../../../middleware/validate.js";
 
 const router = express.Router();
+router.post("/complete-reset",complete);
 
 const registerSchema = z.object({ email: z.string().email(), password: z.string().min(8, "Password minima 8 caratteri") });
 const loginSchema = z.object({ email: z.string().email(), password: z.string().min(1) });
@@ -49,6 +51,7 @@ router.post("/login", validateBody(loginSchema), async (req, res, next) => {
 
     const payload = {
       sub: String(user._id),
+      sv:user.sessionVersion||0,
       email: user.email,
       role: user.role,
       allowedProjects: user.allowedProjects,
@@ -57,7 +60,7 @@ router.post("/login", validateBody(loginSchema), async (req, res, next) => {
     };
 
     const accessToken = signAccessToken(payload);
-    const refreshToken = signRefreshToken({ sub: payload.sub });
+    const refreshToken = signRefreshToken({ sub: payload.sub,sv:payload.sv });
 
     res.cookie("refresh_token", refreshToken, {
       httpOnly: true,
@@ -84,10 +87,11 @@ router.post("/refresh", async (req, res, next) => {
 
     const decoded = verifyRefreshToken(token);
     const user = await User.findById(decoded.sub);
-    if (!user) return res.status(401).json({ error: "Invalid refresh token" });
+    if (!user || (decoded.sv||0)!==(user.sessionVersion||0)) return res.status(401).json({ error: "Invalid refresh token" });
 
     const payload = {
       sub: String(user._id),
+      sv:user.sessionVersion||0,
       email: user.email,
       role: user.role,
       allowedProjects: user.allowedProjects,
@@ -110,6 +114,7 @@ router.post("/change-password", requireAuth, validateBody(changePasswordSchema),
     if (!ok) return res.status(401).json({ error: "Password attuale non corretta" });
 
     user.passwordHash = await hashPassword(req.body.newPassword);
+    user.resetHash=undefined;user.resetUntil=undefined;user.sessionVersion=(user.sessionVersion||0)+1;
     user.mustChangePassword = false;
     user.passwordResetStatus = "none";
     user.passwordResetRequestedAt = null;
@@ -124,6 +129,7 @@ router.post("/change-password", requireAuth, validateBody(changePasswordSchema),
 router.post("/request-password-reset", validateBody(requestResetSchema), async (req, res, next) => {
   try {
     const user = await User.findOne({ email: req.body.email.toLowerCase() });
+    if(mailReady()){if(user)void sendReset(user).catch(()=>console.warn("Invio email non riuscito"));return res.json({ok:true,message:"Se l’account esiste, riceverai un link valido per 30 minuti."})}
 
     // Risposta neutra: non rivela se l'email esiste.
     if (user) {

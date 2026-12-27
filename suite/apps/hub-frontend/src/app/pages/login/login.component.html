@@ -6,7 +6,7 @@
 
     <div class="hr"></div>
 
-    <div class="form">
+    <div class="form" *ngIf="resetToken"><label>Nuova password<input type="password" [(ngModel)]="password" autocomplete="new-password" placeholder="Almeno 10 caratteri"></label><button class="btn primary" (click)="change()" [disabled]="loading">Imposta password</button><p role="alert">{{error}}</p></div><div class="form" *ngIf="!resetToken">
       <label class="small">Email</label>
       <input [(ngModel)]="email" type="email" placeholder="email@..." />
 
