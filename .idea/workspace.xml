@@ -4,7 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="3d459885-1096-4cfd-9001-027b94e58fcd" name="Changes" comment="27/2/26 1 - Albi PLus" />
+    <list default="true" id="3d459885-1096-4cfd-9001-027b94e58fcd" name="Changes" comment="27/2/26 npm audit final post analyzing">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -218,23 +220,8 @@
       <workItem from="1793900449410" duration="49000" />
       <workItem from="1793900510832" duration="364000" />
       <workItem from="1798306261805" duration="1670000" />
-      <workItem from="1798372781369" duration="1563000" />
-    </task>
-    <task id="LOCAL-00088" summary="envi">
-      <option name="closed" value="true" />
-      <created>1780498399709</created>
-      <option name="number" value="00088" />
-      <option name="presentableId" value="LOCAL-00088" />
-      <option name="project" value="LOCAL" />
-      <updated>1780498399709</updated>
-    </task>
-    <task id="LOCAL-00089" summary="theme">
-      <option name="closed" value="true" />
-      <created>1780499099297</created>
-      <option name="number" value="00089" />
-      <option name="presentableId" value="LOCAL-00089" />
-      <option name="project" value="LOCAL" />
-      <updated>1780499099297</updated>
+      <workItem from="1798372781369" duration="2196000" />
+      <workItem from="1798375055280" duration="358000" />
     </task>
     <task id="LOCAL-00090" summary="v10 4">
       <option name="closed" value="true" />
@@ -612,7 +599,23 @@
       <option name="project" value="LOCAL" />
       <updated>1798374288782</updated>
     </task>
-    <option name="localTasksCounter" value="137" />
+    <task id="LOCAL-00137" summary="27/2/26 1 - Albi PLus bis">
+      <option name="closed" value="true" />
+      <created>1798374502648</created>
+      <option name="number" value="00137" />
+      <option name="presentableId" value="LOCAL-00137" />
+      <option name="project" value="LOCAL" />
+      <updated>1798374502648</updated>
+    </task>
+    <task id="LOCAL-00138" summary="27/2/26 npm audit final">
+      <option name="closed" value="true" />
+      <created>1798374720462</created>
+      <option name="number" value="00138" />
+      <option name="presentableId" value="LOCAL-00138" />
+      <option name="project" value="LOCAL" />
+      <updated>1798374720462</updated>
+    </task>
+    <option name="localTasksCounter" value="139" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -630,8 +633,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="v3 04/06 bis" />
-    <MESSAGE value="v4 04/06" />
     <MESSAGE value="v4 04/06 bis" />
     <MESSAGE value="login erroe" />
     <MESSAGE value="v1 05*06" />
@@ -655,6 +656,8 @@
     <MESSAGE value="Aggiornamento gioco e altro bis" />
     <MESSAGE value="27/2/26 1 - AlbiMobile" />
     <MESSAGE value="27/2/26 1 - Albi PLus" />
-    <option name="LAST_COMMIT_MESSAGE" value="27/2/26 1 - Albi PLus" />
+    <MESSAGE value="27/2/26 1 - Albi PLus bis" />
+    <MESSAGE value="27/2/26 npm audit final" />
+    <option name="LAST_COMMIT_MESSAGE" value="27/2/26 npm audit final" />
   </component>
 </project>
