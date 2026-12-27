@@ -14,7 +14,7 @@ export function errorHandler(err, req, res, _next) {
       error: "Dati non validi",
       message: "Controlla i campi evidenziati e riprova.",
       code: "VALIDATION_ERROR",
-      details: err.errors.map((issue) => ({
+      details: err.issues.map((issue) => ({
         path: issue.path.join("."),
         message: issue.message,
       })),

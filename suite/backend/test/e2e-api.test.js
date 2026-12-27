@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 
-const ALL_PROJECTS = ['frigo', 'regali', 'spese', 'pingpong', 'valigia', 'sanremo', 'appunti'];
+const ALL_PROJECTS = ['frigo', 'regali', 'spese', 'pingpong', 'valigia', 'sanremo', 'appunti','tombola'];
 const mongo = await MongoMemoryServer.create({
   binary: { version: '7.0.24' },
   instance: { storageEngine: 'wiredTiger', args: ['--nounixsocket'] },
@@ -44,7 +44,7 @@ function expectStatus(result, expected, context) {
   return result.body;
 }
 
-test('collaudo end-to-end: tre profili, sette moduli e isolamento dati', async (t) => {
+test('collaudo end-to-end: tre profili, otto moduli e isolamento dati', async (t) => {
   await mongoose.connect(process.env.MONGO_URI, { autoIndex: true });
   const server = buildApp().listen(0, '127.0.0.1');
   await new Promise((resolve, reject) => {
@@ -104,6 +104,70 @@ test('collaudo end-to-end: tre profili, sette moduli e isolamento dati', async (
   assert.equal(legendCatalog.filter(x=>x.description==='Veterinario').length,1);
   assert.ok(legendCatalog.length>=140);
   const api=(path,user='a',method='GET',body)=>request(baseUrl,'/api/'+path,{token:accounts[user].token,method,body});
+  {
+    const play=(path,who='a',method='PATCH',body={})=>api('tombola/'+path,who,method,body);
+    assert.equal((await play('cards/generate','a','POST')).status,201);
+    const all=(await api('tombola/cards')).body.cards;
+    assert.equal(all.length,500);
+    for(const {rows} of all){
+      assert.deepEqual(rows.map(r=>r.filter(Boolean).length),[5,5,5]);
+      assert.equal(new Set(rows.flat().filter(Boolean)).size,15);
+      for(let j=0;j<9;j++){
+        const col=rows.map(r=>r[j]).filter(Boolean);
+        assert.ok(col.length&&col.every((n,i)=>n>=1&&n<=90&&Math.min(8,Math.floor(n/10))===j&&(!i||n>col[i-1])));
+      }
+    }
+    assert.equal((await play('cards/generate','b','POST',{replace:true})).status,403);
+    const created=await play('games','a','POST',{name:'Natale'});
+    const g='games/'+created.body.game._id+'/';
+    assert.equal((await play('cards/generate','admin','POST',{replace:true})).status,409);
+    for(const path of ['draw','undo','close'])assert.equal((await play(g+path,'b')).status,403);
+    const nums=all[0].rows.flat().filter(Boolean);
+    const draw=number=>play(g+'draw','a','PATCH',{number});
+    assert.equal((await draw(91)).status,400);
+    assert.deepEqual((await Promise.all([draw(nums[0]),draw(nums[0])])).map(r=>r.status).sort(),[200,409]);
+    for(const n of nums.slice(1))assert.equal((await draw(n)).status,200);
+    assert.equal((await api('tombola/cards/1','b')).body.analysis.lastWin,'tombola');
+    assert.equal((await play(g+'undo')).body.game.drawnNumbers.length,14);
+    assert.equal((await play(g+'close')).status,200);
+  }
+  {
+   const act=(path,b={},who='a')=>api('family/'+path,who,'POST',b);
+   const get=async who=>(await api('family',who)).body;
+   assert.equal((await act('create',{name:'Casa'})).status,200);
+   const invite=async apps=>{
+    const i=await act('invite',{email:accounts.b.email,apps});
+    assert.ok(i.body.qr.startsWith('data:image/png'));
+    return {token:i.body.link.split('invito=')[1],confirm:true};
+   };
+   const bad=await invite(['agenda']);
+   await act('cancel',{id:(await get('a')).invites[0].id});
+   assert.equal((await act('join',bad,'b')).status,400);
+   const link=await invite(['agenda','regali','valigia','sanremo']);
+   assert.equal((await act('join',link,'admin')).status,400);
+   assert.equal((await act('join',link,'b')).status,200);
+   assert.equal((await act('join',link,'b')).status,400);
+   const date=new Date().toISOString();
+   for(const app of ['agenda','valigia','regali','appunti','frigo','spese','sanremo']){
+    assert.equal((await act('add',{app,title:'Casa '+app,date,hidden:accounts.b.id,value:300,detail:'A,B,C'})).status,200);
+   }
+   const other=await get('b');
+   assert.deepEqual(other.rows.map(r=>r.app),['agenda','valigia','sanremo']);
+   assert.equal((await act('add',{app:'spese',title:'Prova',value:1},'b')).status,403);
+   assert.equal((await act('check',{id:other.rows[1]._id,done:true},'b')).status,200);
+   const lid=other.rows[2]._id;
+   await act('vote',{id:lid,pick:'B'});
+   assert.equal((await get('b')).rows[2].votes.length,0);
+   await act('finish',{id:lid,pick:'B'});
+   assert.equal((await get('b')).rows[2].votes.length,1);
+   const cal=async()=> (await api('calendar/events','b')).body.events.filter(x=>x.projectKey==='famiglia');
+   assert.deepEqual((await cal()).map(x=>x.title),['Casa agenda']);
+   assert.equal((await get('admin')).rows,undefined);
+   await act('remove',{uid:accounts.b.id});
+   assert.equal((await get('b')).rows,undefined);
+   assert.equal((await cal()).length,0);
+   await act('close');
+  }
   const due=new Date(Date.now()+3600000);
   const payload={title:'PrivatoXYZ',body:'Testo riservato',tag:'Casa',due:due.toISOString(),advance:15};
   const n=expectStatus(await api('appunti','a','POST',payload),201,'creazione appunto');

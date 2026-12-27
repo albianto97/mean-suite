@@ -1,3 +1,7 @@
+import {HttpClient} from '@angular/common/http';
+import {firstValueFrom} from 'rxjs';
+import {ChangeDetectorRef} from '@angular/core';
+import {environment} from '../../../environments/environment';
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -25,7 +29,19 @@ export class LoginComponent {
   error = '';
   resetMessage = '';
   resetToken=new URLSearchParams(location.hash.slice(1)).get("reset")||"";
-  constructor(){if(this.resetToken)history.replaceState(null,"",location.pathname)}
+  api=environment.apiBaseUrl+'/api/auth/';
+  http=inject(HttpClient);cd=inject(ChangeDetectorRef);
+  options:any={};challenge='';code='';
+  constructor(){
+    const q=new URLSearchParams(location.search),state=q.get('state'),code=q.get('code');
+    if(this.resetToken||state)history.replaceState(null,'',location.pathname);
+    this.http.get(this.api+'secure/options').subscribe(r=>{this.options=r;this.cd.markForCheck()});
+    if(state){
+      const verifier=sessionStorage.getItem('oauth:'+state);sessionStorage.removeItem('oauth:'+state);
+      if(verifier&&code)this.login('google-end',{code,state,verifier});
+      else this.error='Accesso Google annullato o scaduto.';
+    }
+  }
   change(){this.loading=true;this.auth.completeReset(this.resetToken,this.password).subscribe({next:()=>{this.resetToken=this.password=this.error="";this.loading=false;this.resetMessage="Password aggiornata. Accedi con la nuova password."},error:e=>{this.loading=false;this.error=e.error?.error||"Link non valido"}})}
 
   toggleTheme(): void { this.themeService.toggle(); }
@@ -44,30 +60,30 @@ export class LoginComponent {
     });
   }
 
-  login() {
-    this.error = '';
-    const email = this.email.trim();
-    if (!email || !email.includes('@')) {
-      this.error = 'Inserisci un indirizzo email valido';
-      return;
-    }
-    if (!this.password) {
-      this.error = 'Inserisci la password';
-      return;
-    }
-    this.loading = true;
-    this.auth.login(email, this.password).subscribe({
-      next: () => {
-        this.loading = false;
-        const app=this.destination;
-        const user=this.auth.getUser();
-        if(app && (user?.role==='admin'||user?.allowedProjects.includes(app.key))) this.router.navigateByUrl(app.route);
-        else this.router.navigate(['/'],{queryParams: app?{app:app.key}: {}});
-      },
-      error: (e) => {
-        this.loading = false;
-        this.error = e?.userMessage || e?.error?.message || e?.error?.error || 'Login fallito';
-      },
-    });
+  async login(method='login',body:any={}){
+    this.error='';this.loading=true;
+    const post=(path:string,data:any)=>firstValueFrom(this.http.post<any>(this.api+path,data,{withCredentials:true}));
+    try{
+      if(method==='login'){
+        if(!this.email.includes('@')||!this.password){this.error='Inserisci email e password';return}
+        body={email:this.email.trim().toLowerCase(),password:this.password};
+      }else if(method==='key-end'){
+        const {startAuthentication}=await import('@simplewebauthn/browser');
+        const r=await post('secure/key-start',{});
+        body={id:r.id,response:await startAuthentication({optionsJSON:r.options})};
+      }else if(method==='otp')body={challenge:this.challenge,code:this.code};
+      const r=await post(method==='login'?method:'secure/'+method,body);
+      this.password=this.code='';
+      if(r.url){sessionStorage.setItem('oauth:'+r.state,r.verifier);location.assign(r.url);return}
+      if(r.linked){this.router.navigateByUrl('/sicurezza');return}
+      if(r.challenge){this.challenge=r.challenge;return}
+      this.auth.accept(r);if(sessionStorage.getItem("familyInvite")){this.router.navigateByUrl("/famiglia");return}
+      const app=this.destination,user=this.auth.getUser();
+      if(app&&(user?.role==='admin'||user?.allowedProjects.includes(app.key)))this.router.navigateByUrl(app.route);
+      else this.router.navigate(['/'],{queryParams:app?{app:app.key}:{}});
+    }catch(e:any){
+      this.challenge=this.code='';
+      this.error=e.userMessage||'Accesso annullato o passkey non disponibile.';
+    }finally{this.loading=false;this.cd.markForCheck()}
   }
 }

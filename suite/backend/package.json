@@ -5,39 +5,46 @@
   "main": "src/server.js",
   "scripts": {
     "seed": "node src/seed.js",
-    "dev": "nodemon src/server.js",
+    "dev": "node --watch src/server.js",
     "db-legends": "node src/spese-legends.seed.js",
     "dev:seed": "npm run seed && npm run dev",
     "dev:start": "npm run seed && npm run start",
     "start": "node src/server.js",
     "start:e2e-browser": "node scripts/e2e-browser-server.mjs",
     "check:syntax": "node scripts/check-syntax.mjs",
-    "test:unit": "node --test test/app-smoke.test.js test/auth-permissions.test.js test/data-scope.test.js test/spese-services.test.js",
-    "test:e2e": "node --test test/e2e-api.test.js",
+    "test:unit": "node --test test/app-smoke.test.js test/auth-permissions.test.js test/data-scope.test.js test/spese-services.test.js test/brevo.test.js",
+    "test:e2e": "node --test test/e2e-api.test.js test/security.test.js",
     "test": "npm run test:unit && npm run test:e2e",
     "verify": "npm run check:syntax && npm test"
   },
   "dependencies": {
+    "@simplewebauthn/server": "^14.2.1",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
-    "csv-parse": "^5.6.0",
+    "csv-parse": "^7.0.3",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
     "express-rate-limit": "^7.5.0",
+    "google-auth-library": "^11.4.1",
     "helmet": "^7.2.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.24.1",
+    "mongoose": "^9.13.6",
     "morgan": "^1.12.0",
     "multer": "^2.3.0",
     "node-cron": "^4.6.0",
     "nodemailer": "^11.4.0",
+    "otpauth": "^9.6.0",
+    "qrcode": "^1.5.4",
     "socket.io": "^4.8.3",
     "web-push": "^4.0.0",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "mongodb-memory-server": "^11.2.0",
-    "nodemon": "^3.1.9"
+    "mongodb-memory-server": "^12.1.0"
+  },
+  "allowScripts": {
+    "bcrypt@6.0.0": true,
+    "mongodb-memory-server": false
   }
 }

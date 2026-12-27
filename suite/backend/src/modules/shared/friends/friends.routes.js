@@ -57,7 +57,7 @@ router.post('/request', async (req, res, next) => {
 
 router.post('/:id/accept', async (req, res, next) => {
   try {
-    const friend = await Friend.findOneAndUpdate({ _id: req.params.id, recipient: me(req), status: 'pending' }, { status: 'accepted', respondedAt: new Date() }, { new: true });
+    const friend = await Friend.findOneAndUpdate({ _id: req.params.id, recipient: me(req), status: 'pending' }, { status: 'accepted', respondedAt: new Date() }, { returnDocument:'after' });
     if (!friend) return res.status(404).json({ error: 'Richiesta non trovata' });
     res.json({ friend });
   } catch (e) { next(e); }
@@ -65,7 +65,7 @@ router.post('/:id/accept', async (req, res, next) => {
 
 router.post('/:id/reject', async (req, res, next) => {
   try {
-    const friend = await Friend.findOneAndUpdate({ _id: req.params.id, recipient: me(req), status: 'pending' }, { status: 'rejected', respondedAt: new Date() }, { new: true });
+    const friend = await Friend.findOneAndUpdate({ _id: req.params.id, recipient: me(req), status: 'pending' }, { status: 'rejected', respondedAt: new Date() }, { returnDocument:'after' });
     if (!friend) return res.status(404).json({ error: 'Richiesta non trovata' });
     res.json({ friend });
   } catch (e) { next(e); }

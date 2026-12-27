@@ -18,7 +18,7 @@ export class UserStore {
   allowedProjects = computed(() => this._user()?.allowedProjects ?? []);
 
   private readFromStorage(): AppUser | null {
-    const raw = localStorage.getItem(KEY);
+    const raw = sessionStorage.getItem(KEY);
     return raw ? (JSON.parse(raw) as AppUser) : null;
   }
 
@@ -27,7 +27,7 @@ export class UserStore {
   }
 
   set(user: AppUser) {
-    localStorage.setItem(KEY, JSON.stringify(user));
+    sessionStorage.setItem(KEY, JSON.stringify(user));
     this._user.set(user);
   }
 
@@ -36,7 +36,7 @@ export class UserStore {
   }
 
   clear() {
-    localStorage.removeItem(KEY);
+    sessionStorage.removeItem(KEY);
     this._user.set(null);
   }
 }

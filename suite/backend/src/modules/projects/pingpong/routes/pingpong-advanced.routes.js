@@ -28,7 +28,7 @@ router.post('/admin/stats/rebuild', requireProjectAdmin, async (req, res, next) 
         byPlayer.set(playerId, current);
       }
     }
-    const updates = await Promise.all([...byPlayer.values()].map(stats => PingpongAdvancedStats.findOneAndUpdate({ playerId: stats.playerId }, stats, { upsert: true, new: true })));
+    const updates = await Promise.all([...byPlayer.values()].map(stats => PingpongAdvancedStats.findOneAndUpdate({ playerId: stats.playerId }, stats, { upsert: true, returnDocument:'after' })));
     res.json({ ok: true, rebuilt: updates.length });
   } catch (e) { next(e); }
 });

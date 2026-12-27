@@ -1,0 +1,45 @@
+<main class="studio"><nav><a routerLink="/">← Hub</a><a routerLink="/calendario">Calendario ↗</a></nav>
+<p class="notice" role="status" *ngIf="error">{{error}}</p>
+<section class="sheet" *ngIf="token"><h2>Invito in famiglia</h2>
+<div *ngIf="preview"><b>{{preview.name}}</b><p>{{preview.apps.join(' · ')}}</p><p>I componenti vedranno il tuo nome utente e ciò che aggiungi qui. Le app richiedono anche l’abilitazione ALBI.</p>
+<button class="chosen" (click)="run('join',{token,confirm:true})">Accetta invito</button></div><button (click)="cancel()">Ignora</button></section>
+<ng-container *ngIf="d() as f">
+<header><small>ALBI / FAMIGLIA</small><h1>{{f.name||'Crea la tua famiglia'}}</h1></header>
+<section class="sheet" *ngIf="!f.name"><p>Condividi solo quello che inserisci qui. Le partite di Ping Pong tra membri alimentano la classifica di famiglia.</p><label>Nome del nucleo<input [(ngModel)]="name" placeholder="Es. Casa Rossi"></label><button class="chosen" [disabled]="busy||!name.trim()" (click)="run('create',{name})">Crea famiglia</button></section>
+<ng-container *ngIf="f.name">
+<div class="actions"><span>{{f.people.length}} componenti</span><button (click)="load()">Aggiorna</button></div>
+<details class="sheet"><summary>Componenti e inviti</summary>
+<article *ngFor="let m of f.people"><b>{{m.name}} {{m.uid===f.owner?'· Gestore':''}}</b><small>{{m.apps.join(' · ')}}</small>
+<button *ngIf="m.uid!==f.owner&&(f.own||m.uid===f.me)" (click)="run('remove',{uid:m.uid},true)">{{f.own?'Rimuovi':'Lascia famiglia'}}</button></article>
+<ng-container *ngIf="f.own">
+<label>Email dell’account ALBI<input type="email" [(ngModel)]="email"></label>
+<p>Seleziona una o più app. Un nuovo invito annulla il precedente per la stessa email e aggiunge gli accessi scelti a quelli già concessi.</p>
+<div class="grid"><label *ngFor="let k of f.allowed"><input type="checkbox" [(ngModel)]="selection[k]">{{labels[k]}}</label></div>
+<button class="chosen" [disabled]="busy||!email" (click)="invite()">Genera invito</button>
+<section *ngIf="share"><img [src]="share.qr" alt="QR dell’invito"><div class="actions"><button (click)="copy()">Copia link</button><a class="wa" target="_blank" rel="noreferrer" [href]="share.wa">WhatsApp ↗</a></div>
+<p *ngIf="share.link.startsWith('http:')">Prova locale. Apri il link in un altro profilo sullo stesso PC.</p></section>
+<article *ngFor="let i of f.invites">{{i.email}} · {{i.until|date:'dd/MM HH:mm'}} <button (click)="run('cancel',{id:i.id})">Revoca invito</button></article>
+<p>La chiusura cancella tutti i dati del nucleo.</p><button (click)="run('close',{},true)">Elimina famiglia</button>
+</ng-container></details>
+<div class="tabs"><button *ngFor="let k of f.allowed" [class.chosen]="tab===k" (click)="select(k)">{{labels[k]}}</button></div>
+<p *ngIf="!f.allowed.length">Chiedi all’amministratore l’abilitazione alle app dell’invito.</p>
+<ng-container *ngIf="f.allowed.includes(tab)">
+<section class="sheet"><h2>{{labels[tab]}} <span *ngIf="tab==='spese'">· {{money(balance)}}</span></h2><p>{{hints[tab]}}</p>
+<ng-container *ngIf="tab==='pingpong';else form">
+<article *ngFor="let p of f.ranks">{{p.type==='single'?'Singolo':'Doppio'}} · {{p.name}} <b>{{p.rating}}</b> · {{p.wins}} vinte su {{p.played}}</article><p *ngIf="!f.ranks.length">Nessuna partita tra i componenti.</p></ng-container>
+<ng-template #form>
+<label>Titolo<input [(ngModel)]="title" maxlength="85"></label>
+<label>{{tab==='sanremo'?'Artisti separati da virgole':'Dettagli'}}<textarea [(ngModel)]="detail" maxlength="1500"></textarea></label>
+<label *ngIf="tab!=='sanremo'">Data e ora {{tab==='agenda'?'':'(facoltative)'}}<input type="datetime-local" [(ngModel)]="date"></label>
+<ng-container *ngIf="tab==='spese'"><label>Importo in euro<input type="number" step=".01" [(ngModel)]="amount"></label><label class="tick"><input type="checkbox" [(ngModel)]="goal">Obiettivo di risparmio</label></ng-container>
+<label *ngIf="tab==='regali'">Nascondi a<select [(ngModel)]="hidden"><option value="">Nessuno</option><ng-container *ngFor="let m of f.people"><option *ngIf="m.uid!==f.me" [value]="m.uid">{{m.name}}</option></ng-container></select></label>
+<button class="chosen" [disabled]="busy||!title.trim()||(tab==='agenda'&&!date)" (click)="add()">Aggiungi</button>
+</ng-template></section>
+<section class="sheet" *ngIf="rows.length">
+<article *ngFor="let r of rows"><b>{{r.title}}</b><small>{{who(r.by)}} · {{r.date|date:'dd/MM/yy HH:mm'}} {{r.hidden?' · Nascosto a '+who(r.hidden):''}}</small><p>{{r.detail}}</p>
+<div *ngIf="tab==='spese'">{{r.done?'Obiettivo':''}} {{money(r.value)}}<progress *ngIf="r.done" [value]="balance" [max]="r.value"></progress></div>
+<div *ngIf="tab==='sanremo'"><p *ngFor="let v of r.votes">{{who(v.uid)}} · {{v.pick}} {{v.pick===r.result?'✓':''}}</p>
+<b *ngIf="r.result">Vincitore · {{r.result}}</b><div *ngIf="!r.result"><select [(ngModel)]="pick[r._id]"><option *ngFor="let a of r.artists">{{a}}</option></select>
+<button (click)="run('vote',{id:r._id,pick:pick[r._id]})">Vota</button><button *ngIf="f.me===r.by" (click)="run('finish',{id:r._id,pick:pick[r._id]},true)">Conferma vincitore</button></div></div>
+<div class="actions"><button *ngIf="['agenda','frigo','valigia','regali'].includes(tab)" (click)="run('check',{id:r._id,done:!r.done})">{{r.done?'✓ Riapri':'Completa'}}</button><button *ngIf="f.own||r.by===f.me" (click)="run('delete',{id:r._id},true)">Elimina</button></div></article></section>
+</ng-container></ng-container></ng-container></main>

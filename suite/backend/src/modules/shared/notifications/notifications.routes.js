@@ -30,7 +30,7 @@ router.patch('/read-all', async (req, res, next) => {
 
 router.patch('/:id/read', async (req, res, next) => {
   try {
-    const notification = await Notification.findOneAndUpdate({ _id: req.params.id, userId: req.user.sub }, { read: true, readAt: new Date(), resolvedAt: new Date() }, { new: true });
+    const notification = await Notification.findOneAndUpdate({ _id: req.params.id, userId: req.user.sub }, { read: true, readAt: new Date(), resolvedAt: new Date() }, { returnDocument:'after' });
     res.json({ notification });
   } catch (err) { next(err); }
 });

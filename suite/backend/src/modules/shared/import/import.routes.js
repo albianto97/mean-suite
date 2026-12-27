@@ -129,7 +129,7 @@ router.post('/:projectKey/csv', upload.single('file'), async (req, res, next) =>
 
 router.post('/:projectKey/json', async (req, res, next) => {
   try {
-    const { rows } = z.object({ rows: z.array(z.record(z.any())).min(1).max(MAX_IMPORT_ROWS) }).parse(req.body);
+    const { rows } = z.object({ rows: z.array(z.record(z.string(),z.any())).min(1).max(MAX_IMPORT_ROWS) }).parse(req.body);
     const result = await runImport(req.params.projectKey, rows, req.user.sub);
     await logActivity(req, { projectKey: req.params.projectKey, action: 'import:excel-json', entityType: 'import', message: `Import Excel/JSON: ${rows.length} righe` });
     await notifyUser(req.user.sub, { projectKey: req.params.projectKey, title: 'Import completato', message: `Importate ${rows.length} righe`, meta: { type: 'import_json', rows: rows.length } });

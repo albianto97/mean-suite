@@ -9,15 +9,16 @@ function parseCsv(v) {
 async function seed() {
   await connectDb();
 
-  const email = process.env.SEED_ADMIN_EMAIL || "admin@admin.it";
-  const password = process.env.SEED_ADMIN_PASSWORD || "ChangeMe123!";
+  const email = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.SEED_ADMIN_PASSWORD;
+  if(!email?.includes("@")||!password||password.length<16)throw Error("Imposta un indirizzo e una password di almeno 16 caratteri");
   const projects = parseCsv(process.env.SEED_ADMIN_PROJECTS);
 
   const existing = await User.findOne({ email });
 
   if (existing) {
-    await User.updateOne({ _id: existing._id }, { role: "admin", allowedProjects: projects });
-    console.log(`[seed] admin exists -> updated role/projects: ${email}`);
+    if(existing.role!=="admin")throw Error("Account esistente. Promozione automatica disattivata.");
+    console.log(`[seed] admin esistente, nessuna modifica: ${email}`);
   } else {
     await User.create({
       email,

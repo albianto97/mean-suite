@@ -7,6 +7,17 @@ import { inject } from '@angular/core';
 import { TokenStore } from './core/auth/token-store.service';
 
 export const routes: Routes = [
+  {
+    path: 'tombola',
+    canActivate: [authGuard, projectGuard],
+    loadComponent: () => import('./layouts/tombola-layout/tombola-layout.component').then(m => m.TombolaLayoutComponent),
+    children: [
+      { path: '', loadComponent: () => import('./pages/tombola/tombola-dashboard/tombola-dashboard.component').then(m => m.TombolaDashboardComponent) },
+      { path: 'settings', data: { projectKey: 'tombola' }, loadComponent: () => import('./pages/shared/project-settings/project-settings.component').then(m => m.ProjectSettingsComponent) },
+    ],
+  },
+  {path:'famiglia',loadComponent:()=>import('./pages/family').then(m=>m.Family)},
+  {path:'sicurezza',canActivate:[authGuard],loadComponent:()=>import('./pages/security').then(m=>m.Security)},
   {path:'appunti',canActivate:[authGuard,projectGuard],loadComponent:()=>import('./pages/appunti/appunti').then(m=>m.AppuntiPage)},
   { path: '', pathMatch: 'full', canMatch: [() => !inject(TokenStore).isLoggedIn()],
     loadComponent: () => import('./pages/hub/hub.component').then(m => m.HubComponent) },

@@ -1,0 +1,118 @@
+import mongoose from 'mongoose';
+import {Router} from 'express';
+import {z} from 'zod';
+import {createHash,randomBytes} from 'node:crypto';
+import QRCode from 'qrcode';
+import {User} from './modules/shared/models/User.js';
+import {requireAuth} from './middleware/auth.js';
+import {PingpongPlayer} from './modules/projects/pingpong/models/pingpongPlayer.model.js';
+import {PingpongMatch} from './modules/projects/pingpong/models/pingpongMatch.model.js';
+import {PingpongPair} from './modules/projects/pingpong/models/pingpongPair.model.js';
+import {replay} from './modules/projects/pingpong/seasons.js';
+const keys=['agenda','spese','frigo','valigia','regali','pingpong','sanremo','appunti'];
+const access=u=>keys.filter(k=>k==='agenda'||u.role==='admin'||u.allowedProjects.includes(k));
+const schema=new mongoose.Schema({name:String,owner:String,members:[{uid:String,apps:[String]}],
+ invites:[{digest:String,email:String,apps:[String],until:Date}],
+ rows:[{by:String,app:String,title:String,detail:String,date:Date,value:Number,done:Boolean,hidden:String,artists:[String],votes:[{uid:String,pick:String}],result:String}]},{optimisticConcurrency:true});
+schema.index({'members.uid':1},{unique:true});
+const Family=mongoose.model('Family',schema);
+const digest=t=>createHash('sha256').update(t).digest('hex');
+const name=z.string().trim().min(1).max(85);
+const apps=z.array(z.enum(keys)).min(1).max(8);
+const id=z.string().regex(/^[a-f0-9]{24}$/);
+const fail=(res,error='Operazione non consentita o dati incompleti')=>res.status(400).json({error});
+const scopes=(f,u)=>access(u).filter(k=>f.members.some(m=>m.uid===u.sub&&m.apps.includes(k)));
+const visible=(r,uid,allowed)=>allowed.includes(r.app)&&r.hidden!==uid;
+export async function eventsFor(user,from,to){
+ const f=await Family.findOne({'members.uid':user.sub});
+ if(!f)return [];
+ return f.rows.filter(r=>visible(r,user.sub,scopes(f,user))&&r.date>=from&&r.date<=to&&!r.done&&!r.result).map(r=>({projectKey:'famiglia',title:r.title,date:r.date,route:'/famiglia',sourceId:r.id,type:'family'}));
+}
+const router=Router();
+export default router;
+router.use(requireAuth,(req,res,next)=>{res.set('Cache-Control','no-store');next()});
+router.get('/',async(req,res)=>{
+ const uid=req.user.sub,f=await Family.findOne({'members.uid':uid});
+ if(!f)return res.json({available:access(req.user)});
+ const own=uid===f.owner,allowed=scopes(f,req.user);
+ const users=await User.find({_id:{$in:f.members.map(m=>m.uid)}}).select('email allowedProjects role');
+ const people=f.members.map(m=>({uid:m.uid,name:users.find(u=>u.id===m.uid)?.email.split('@')[0]||'Ex utente',apps:m.apps}));
+ const rows=f.rows.filter(r=>visible(r,uid,allowed)).map(r=>({...r.toObject(),votes:r.result?r.votes:r.votes.filter(v=>v.uid===uid)}));
+ const ranks=[];
+ if(allowed.includes('pingpong')){
+  const players=await PingpongPlayer.find({userId:users.filter(u=>access(u).includes('pingpong')&&people.some(m=>m.uid===u.id&&m.apps.includes('pingpong'))).map(u=>u.id)});
+  const names=new Map(players.map(p=>[p.id,p.username]));
+  const pairs=(await PingpongPair.find({players:{$in:players.map(p=>p._id)}})).filter(p=>p.players.every(x=>names.has(String(x))));
+  for(const p of pairs)names.set(p.id,p.players.map(x=>names.get(String(x))).join(' + '));
+  for(const [type,group,a,b] of [['single',players,'player1','player2'],['double',pairs,'pair1','pair2']]){
+   const ids=group.map(x=>x._id);
+   const games=await PingpongMatch.find({type,[a]:{$in:ids},[b]:{$in:ids}}).sort({createdAt:1,_id:1}).lean();
+   ranks.push(...replay(games,type==='single'?1200:1000).map(r=>({...r,name:names.get(r.id),type})));
+  }
+ }
+ res.json({name:f.name,me:uid,owner:f.owner,own,people,allowed,rows,ranks,invites:own?f.invites.filter(i=>i.until>new Date()).map(i=>({id:i.id,email:i.email,until:i.until})):[]});
+});
+router.post('/:action',async(req,res,next)=>{
+ const u=req.user,uid=u.sub,b=req.body||{},action=req.params.action;
+ try{
+ if(action==='create'){
+  await Family.create({owner:uid,name:name.parse(b.name),members:[{uid,apps:keys}]});return res.json({ok:true});
+ }
+ if(action==='join'){
+  const hash=digest(z.string().length(43).parse(b.token));
+  const f=await Family.findOne({'invites.digest':hash});
+  const i=f?.invites.find(i=>i.digest===hash&&i.until>new Date()&&i.email===u.email.toLowerCase());
+  if(!i)return fail(res,'Invito scaduto, revocato o destinato a un altro account.');
+  if(!b.confirm)return res.json({name:f.name,apps:i.apps});
+  const m=f.members.find(x=>x.uid===uid);
+  if(m)m.apps=[...new Set([...m.apps,...i.apps])];else f.members.push({uid,apps:i.apps});
+  i.deleteOne();await f.save();return res.json({ok:true});
+ }
+ const f=await Family.findOne({'members.uid':uid});
+ if(!f)return res.sendStatus(403);
+ const own=f.owner===uid,allowed=scopes(f,u);
+ let out={ok:true};
+ if(action==='invite'&&own){
+  const email=z.string().email().parse(b.email).toLowerCase(),list=[...new Set(apps.parse(b.apps))];
+  if(!list.every(k=>allowed.includes(k))||!await User.exists({email})||email===u.email.toLowerCase())return fail(res,'Indica un altro account ALBI registrato.');
+  f.invites=f.invites.filter(i=>i.until>new Date()&&i.email!==email);
+  const t=randomBytes(32).toString('base64url');
+  const link=new URL('/famiglia',process.env.PUBLIC_URL||'http://localhost:8080');link.hash='invito='+t;
+  f.invites.push({email,apps:list,digest:digest(t),until:new Date(Date.now()+48*3600000)});
+  out={link:link.href,qr:await QRCode.toDataURL(link.href,{width:256})};
+ }else if(action==='cancel'&&own){f.invites.id(id.parse(b.id))?.deleteOne()}
+ else if(action==='remove'&&(own||b.uid===uid)&&b.uid!==f.owner){
+  const m=f.members.find(m=>m.uid===b.uid);if(!m)return fail(res);
+  const account=await User.findById(m.uid);
+  f.invites=f.invites.filter(i=>i.email!==account?.email.toLowerCase());m.deleteOne();
+ }else if(action==='close'&&own){
+  await Family.deleteOne({_id:f._id,__v:f.__v});return res.json(out);
+ }else{
+ const r=b.id?f.rows.id(id.parse(b.id)):null;
+ const app=r?.app||z.enum(keys).parse(b.app);
+ if(!allowed.includes(app)||app==='pingpong'||(r&&!visible(r,uid,allowed)))return res.sendStatus(403);
+ if(app!=='agenda'&&u.projectRoles?.[app]==='viewer')return res.sendStatus(403);
+ if(action==='add'){
+  const row={app,by:uid,title:name.parse(b.title),detail:z.string().max(1500).parse(b.detail||''),done:false};
+  if(b.date||app==='agenda')row.date=new Date(z.string().datetime().parse(b.date));
+  if(app==='spese'&&b.goal){row.done=true;row.value=z.number().int().positive().max(1e10).parse(b.value)}else if(app==='spese')row.value=z.number().int().min(-1e10).max(1e10).refine(n=>n!==0).parse(b.value);
+  if(app==='regali'&&b.hidden){if(!f.members.some(m=>m.uid===b.hidden&&m.uid!==uid))return fail(res);row.hidden=b.hidden}
+  if(app==='sanremo')row.artists=z.array(name).min(2).max(50).parse([...new Set(row.detail.split(',').map(s=>s.trim()).filter(Boolean))]);
+  if(f.rows.length>=1500)return fail(res,'Archivio pieno. Rimuovi alcune voci.');
+  f.rows.push(row);
+ }else if(!r)return fail(res);
+ else if(action==='delete'&&(r.by===uid||own))r.deleteOne();
+ else if(action==='check'&&['agenda','frigo','valigia','regali'].includes(app))r.done=z.boolean().parse(b.done);
+ else if(action==='vote'&&app==='sanremo'&&!r.result&&r.artists.includes(b.pick)){
+  r.votes=r.votes.filter(v=>v.uid!==uid);r.votes.push({uid,pick:b.pick});
+ }else if(action==='finish'&&app==='sanremo'&&r.by===uid&&!r.result&&r.artists.includes(b.pick))r.result=b.pick;
+ else return res.sendStatus(403);
+ }
+ await f.save();res.json(out);
+ }catch(e){
+ if(e.code===11000)return fail(res,'Puoi far parte di un solo nucleo per volta.');
+ if(e.name==='VersionError')return fail(res,'Dati cambiati, aggiorna e riprova.');
+ if(e instanceof z.ZodError)return fail(res);
+ next(e);
+ }
+});

@@ -169,7 +169,7 @@ router.patch("/products/:id", requireAuth, requireProjectAccess, async (req, res
         const update = { ...body };
         if (body.expiryDate) update.expiryDate = new Date(body.expiryDate);
 
-        const doc = await Product.findOneAndUpdate({ _id: req.params.id, ...writableFilter(req) }, update, { new: true }).lean();
+        const doc = await Product.findOneAndUpdate({ _id: req.params.id, ...writableFilter(req) }, update, { returnDocument:'after' }).lean();
         if (!doc) return res.status(404).json({ error: "Product not found" });
 
         const payload = enrichProduct(doc);

@@ -22,7 +22,7 @@ export async function createEdition(req, res, next) {
 
 export async function updateEdition(req, res, next) {
   try {
-    const edition = await SanremoEdition.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+    const edition = await SanremoEdition.findByIdAndUpdate(req.params.id, req.body, { returnDocument:'after', runValidators: true });
     req.app.get('io')?.to?.('project:sanremo')?.emit?.('sanremo:edition-updated', { edition });
     res.json({ edition });
   } catch (err) { next(err); }
@@ -35,7 +35,7 @@ export async function upsertPrediction(req, res, next) {
     const prediction = await SanremoAdvancedPrediction.findOneAndUpdate(
       { editionYear, userId },
       { winnerArtistId, top5, bestLookArtistId, bestPerformanceArtistId, surpriseArtistId },
-      { upsert: true, new: true, runValidators: true }
+      { upsert: true, returnDocument:'after', runValidators: true }
     );
     res.json({ prediction });
   } catch (err) { next(err); }

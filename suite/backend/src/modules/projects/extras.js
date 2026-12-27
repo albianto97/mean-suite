@@ -39,7 +39,7 @@ gifts.post('/',async(req,res)=>{
 });
 gifts.patch('/:id',async(req,res)=>{
  if(!id.safeParse(req.params.id).success||typeof req.body.paid!=='boolean'||!id.safeParse(req.body.userId).success)return invalid(res);
- const g=await Group.findOneAndUpdate({_id:req.params.id,owner:req.user.sub,'parts.userId':req.body.userId},{$set:{'parts.$.paid':req.body.paid}},{new:true});
+ const g=await Group.findOneAndUpdate({_id:req.params.id,owner:req.user.sub,'parts.userId':req.body.userId},{$set:{'parts.$.paid':req.body.paid}},{returnDocument:'after'});
  if(!g)return res.sendStatus(404);res.json(g);
 });
 gifts.delete('/:id',async(req,res)=>{
@@ -132,7 +132,7 @@ kitchen.post('/consume',async(req,res)=>{
  const parsed=z.object({product:id,qty:z.number().positive().max(100000)}).safeParse(req.body);
  if(!parsed.success)return invalid(res);
  const {product,qty}=parsed.data;
- const updated=await FrigoProductModel().findOneAndUpdate({_id:product,...frigoWritableScope(req.user.sub),quantity:{$gte:qty}},{$inc:{quantity:-qty},$push:{consumed:{qty,at:new Date()}}},{new:true});
+ const updated=await FrigoProductModel().findOneAndUpdate({_id:product,...frigoWritableScope(req.user.sub),quantity:{$gte:qty}},{$inc:{quantity:-qty},$push:{consumed:{qty,at:new Date()}}},{returnDocument:'after'});
  if(!updated)return invalid(res,'Quantità insufficiente o prodotto non modificabile.');
  res.json({ok:true});
 });
@@ -141,7 +141,7 @@ travel.post('/sync',async(req,res)=>{
  if(!parsed.success)return invalid(res);
  const {id:tripId,updatedAt,checked}=parsed.data;
  const updates=Object.fromEntries(checked.map((v,i)=>['items.'+i+'.checked',v]));
- const trip=await ValigiaTrip.findOneAndUpdate({_id:tripId,updatedAt:new Date(updatedAt),items:{$size:checked.length},$or:[{userId:req.user.sub},{sharedWith:{$elemMatch:{userId:req.user.sub,role:'editor'}}}]},{$set:updates},{new:true});
+ const trip=await ValigiaTrip.findOneAndUpdate({_id:tripId,updatedAt:new Date(updatedAt),items:{$size:checked.length},$or:[{userId:req.user.sub},{sharedWith:{$elemMatch:{userId:req.user.sub,role:'editor'}}}]},{$set:updates},{returnDocument:'after'});
  if(!trip)return res.status(409).json({message:'Lista cambiata o accesso revocato. Confronta la copia offline prima di sostituirla.'});
  res.json({trip});
 });

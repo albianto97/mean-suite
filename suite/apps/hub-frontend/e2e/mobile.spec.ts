@@ -20,10 +20,10 @@ test('navigazione mobile e apertura di un modulo', async ({ page }) => {
 
 test('home pubblica, filtri e apertura diretta dopo il login', async ({page})=>{
   await page.goto('/');
-  await expect(page.locator('.entry')).toHaveCount(7);
+  await expect(page.locator('.entry')).toHaveCount(8);
   await expect(page.locator('.feature')).toHaveAttribute('href','http://127.0.0.1:3000/');
   await page.getByRole('button',{name:'Giochi'}).click();
-  await expect(page.locator('.entry')).toHaveCount(2);
+  await expect(page.locator('.entry')).toHaveCount(3);
   await page.getByRole('button',{name:'Casa'}).click();
   await expect(page.locator('.entry')).toHaveCount(3);
   await page.getByTestId('project-card-frigo').locator('a').click();
@@ -97,4 +97,29 @@ test('Appunti, avviso privato, completamento e filtro per categoria',async({page
   await page.locator('select[name=category]').selectOption({label:'🐾 Animali'});
   await page.locator('[name=query]').fill('veter');
   await expect(page.locator('select[name=description] option:checked')).toContainText('Veterinario');
+});
+
+test('Tombola a 360 px, cartelle, PDF, estrazione e annullamento',async({page})=>{
+ await page.setViewportSize({width:360,height:800});
+ await page.goto('/login?app=tombola');
+ await page.getByPlaceholder('email@...').fill('admin.browser@albi.test');
+ await page.locator('input[type=password]').fill('AdminBrowser!123');
+ const click=(name:string)=>page.getByRole('button',{name,exact:true}).click();
+ await click('Entra');
+ await click('Genera 500 cartelle');
+ const file=page.waitForEvent('download');
+ await click('Stampa PDF cartelle');
+ expect((await file).suggestedFilename()).toBe('cartelle-tombola.pdf');
+ await click('Crea nuova partita');
+ await click('Estrai casuale');
+ await expect(page.locator('.recent-numbers strong')).toHaveCount(1);
+ await page.getByPlaceholder('Codice cartella, es. 27').fill('27');
+ await click('Mostra cartella');
+ await expect(page.locator('.ticket-cell')).toHaveCount(27);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+ await click('Annulla ultimo');
+ await expect(page.locator('.recent-numbers strong')).toHaveCount(0);
+ page.once('dialog',d=>d.accept());
+ await click('Concludi');
+ await expect(page.getByText('Crea nuova partita')).toBeVisible();
 });

@@ -89,7 +89,7 @@ export async function updateProduct(req, res, next) {
         }
 
         const updated = await RegaliProduct.findByIdAndUpdate(id, req.body, {
-            new: true,
+            returnDocument:'after',
             runValidators: true,
         });
 
@@ -144,7 +144,7 @@ export async function updateQuantity(req, res, next) {
         const prod = await RegaliProduct.findByIdAndUpdate(
             id,
             { $set: { stock } },
-            { new: true, runValidators: true }
+            { returnDocument:'after', runValidators: true }
         );
 
         if (!prod) {

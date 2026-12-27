@@ -6,4 +6,4 @@ Importa su Vercel come progetto Other. Il file vercel.json imposta build e carte
 
 Se vuoi riusare il dominio precedente, assegnalo al nuovo progetto dalla sezione Domains di Vercel solo dopo il collaudo, mantenendo il vecchio progetto per il ripristino. In alternativa condividi direttamente il nuovo dominio.
 
-Quando la suite completa sarà online aggiungi ALBI_URL in Vercel con il suo indirizzo HTTPS e ripeti il deploy. Le sette schede e il login si attiveranno. Non usare l'indirizzo del gioco per questa variabile.
+Quando la suite completa sarà online aggiungi ALBI_URL in Vercel con il suo indirizzo HTTPS e ripeti il deploy. Le otto schede e il login si attiveranno. Non usare l'indirizzo del gioco per questa variabile.

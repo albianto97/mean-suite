@@ -19,7 +19,7 @@ function stats(m){
  const [x,y]=m.sets.reduce(([x,y],s)=>[x+s.p1,y+s.p2],[0,0]);
  return [0,1].map(i=>({won:m.winnerSide==='side'+(i+1),setsWon:i?b:a,setsLost:i?a:b,pointsFor:i?y:x,pointsAgainst:i?x:y}));
 }
-function replay(list,initial){
+export function replay(list,initial){
  const ratings=new Map(),table=new Map();
  for(const m of list){
   const [a,b]=sides(m).map(String),ra=ratings.get(a)??initial,rb=ratings.get(b)??initial;

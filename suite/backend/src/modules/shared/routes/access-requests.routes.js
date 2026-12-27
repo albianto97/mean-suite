@@ -129,7 +129,7 @@ router.patch("/:id/review", requireAuth, requireAdmin, async (req, res, next) =>
       updatedUser = await User.findByIdAndUpdate(
         request.user,
         { $addToSet: { allowedProjects: request.projectKey }, $set: { [`projectRoles.${request.projectKey}`]: 'editor' } },
-        { new: true }
+        { returnDocument:'after' }
       ).select("_id email role allowedProjects projectRoles createdAt");
 
       if (updatedUser) {

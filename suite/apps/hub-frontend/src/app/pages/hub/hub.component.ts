@@ -1,3 +1,4 @@
+import {Pulse} from './pulse';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { catalog, GAME_URL } from '../../core/projects/catalog';
@@ -16,7 +17,7 @@ type HubWidget = { key: string; label: string; enabled: boolean; order: number }
 @Component({
   selector: 'app-hub',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [Pulse,CommonModule, RouterLink],
   templateUrl: './hub.component.html',
   styleUrls: ['./hub.component.css', './portal.css'],
 })
@@ -27,6 +28,13 @@ export class HubComponent {
   private hubApi = inject(HubApiService);
   private smartDashboard = inject(SmartDashboardService);
 
+  readonly invite = location.protocol==='https:' && location.hostname!=='localhost' && !location.hostname.startsWith('127.') && location.hostname!=='[::1]' ? location.origin+'/' : '';
+  readonly whatsapp = 'https://wa.me/?text='+encodeURIComponent('Ti invito su ALBI Suite! Apri le app e i giochi qui 👉 '+this.invite);
+  copyLabel=signal('Copia link');
+  async copyInvite(){
+    try{await navigator.clipboard.writeText(this.invite);this.copyLabel.set('Copiato ✓');setTimeout(()=>this.copyLabel.set('Copia link'),2500)}
+    catch{window.prompt('Copia questo link',this.invite)}
+  }
   readonly guest = !this.auth.isLoggedIn();
   readonly theme = inject(ThemeService);
   readonly gameUrl = GAME_URL;
@@ -47,7 +55,7 @@ export class HubComponent {
   private defaultWidgets: HubWidget[] = [
     { key: 'favorites', label: 'Preferiti', enabled: true, order: 1 },
     { key: 'overview', label: 'Panoramica smart', enabled: true, order: 2 },
-    { key: 'projects', label: 'Progetti', enabled: true, order: 3 },
+    { key: 'projects', label: 'Progetti', enabled: true, order: 0 },
   ];
   widgets = computed<HubWidget[]>(() => {
     const saved = this.preferences().widgets || [];

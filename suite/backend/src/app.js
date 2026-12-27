@@ -1,3 +1,6 @@
+import tombola from './modules/projects/tombola/routes/tombola.routes.js';
+import family from './family.js';
+import {pulse} from './pulse.js';
 import {gifts,music,kitchen,travel} from "./modules/projects/extras.js";
 import {devices} from "./delivery.js";
 import notesRouter from "./modules/projects/appunti.js";
@@ -50,7 +53,7 @@ export function buildApp() {
 
   app.use(helmet());
   if (env.nodeEnv !== "test") {
-    app.use(morgan("dev"));
+    app.use(morgan("dev",{skip:req=>req.path==="/login"}));
   }
   app.use(express.json({ limit: "1mb" }));
   app.use(sanitizeInput);
@@ -80,6 +83,9 @@ export function buildApp() {
 
   app.get("/api/projects", (req, res) => res.json({ projects: env.projectKeys }));
 
+  app.use("/api/tombola",tombola);
+  app.use("/api/family",family);
+  app.use("/api/pulse",pulse);
   app.use("/api/devices",devices);
   app.use("/api/auth", authLimiter, authRoutes);
   app.use("/api/admin", adminRoutes);

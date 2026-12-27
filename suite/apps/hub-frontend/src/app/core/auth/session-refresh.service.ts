@@ -35,7 +35,7 @@ export class SessionRefreshService {
     if (!this.inFlight$) {
       this.inFlight$ = this.http.post<RefreshResponse>(
         `${environment.apiBaseUrl}/api/auth/refresh`,
-        {},
+        {sid:this.tokenStore.sid()},
         { withCredentials: true },
       ).pipe(
         tap((response) => {

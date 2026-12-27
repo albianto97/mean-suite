@@ -16,7 +16,7 @@ router.get('/', async (req, res, next) => {
 
 router.patch('/:id/restore-marker', async (req, res, next) => {
   try {
-    const item = await TrashItem.findOneAndUpdate({ _id: req.params.id, userId: req.user.sub }, { restoredAt: new Date() }, { new: true }).lean();
+    const item = await TrashItem.findOneAndUpdate({ _id: req.params.id, userId: req.user.sub }, { restoredAt: new Date() }, { returnDocument:'after' }).lean();
     if (!item) return res.status(404).json({ error: 'Trash item not found' });
     res.json({ item, note: 'Elemento marcato come ripristinato. Il ripristino nel modello originale va gestito dal modulo specifico.' });
   } catch (e) { next(e); }

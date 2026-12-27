@@ -32,7 +32,7 @@ export async function upsertVote({ userId, artistId, night, category, value }) {
   return SanremoVote.findOneAndUpdate(
     { userId, artistId, night, category },
     { $set: { value } },
-    { new: true, upsert: true, runValidators: true }
+    { returnDocument:'after', upsert: true, runValidators: true }
   ).lean();
 }
 
@@ -82,7 +82,7 @@ export async function upsertPrediction(userId, payload) {
   return SanremoBasicPrediction.findOneAndUpdate(
     { userId },
     { $set: { winnerArtistId: payload.winnerArtistId || null, top5, notes: payload.notes || '' } },
-    { new: true, upsert: true, runValidators: true }
+    { returnDocument:'after', upsert: true, runValidators: true }
   ).populate('winnerArtistId top5.artistId').lean();
 }
 

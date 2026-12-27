@@ -32,7 +32,7 @@ export class SpeseMovementFormComponent implements OnInit {
     this.api.listLegends().subscribe({
       next: (r) => {
         this.legends = r.legends;
-        
+
       },
       error: (e) => (this.error = e.error?.error || 'Errore caricamento legenda'),
     });

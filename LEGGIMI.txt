@@ -1,3 +1,11 @@
+Aggiornamento dipendenze · Estrai in una cartella nuova. Leggi suite/AUDIT.md prima di trasferire dati esistenti.
+
+ALBI 8 APP · Leggi suite/BRANCH.md per la nuova Tombola e il confronto con GitHub.
+
+Per la versione Famiglia leggi FAMIGLIA.md.
+
+FASI 1 E 3 · Per sicurezza, widget e riepiloghi leggi SICUREZZA-E-HOME.md.
+
 ALBI PLUS · Leggi anche NOVITA.md per le sette app, i backup e il collaudo.
 
 ALBI  •  Guida alla prova locale
@@ -9,7 +17,7 @@ ALBI  •  Guida alla prova locale
 3. Su Windows apri Avvia.bat. Su macOS o Linux, nella cartella ALBI esegui
    node avvia.mjs
 4. Lascia aperto il terminale. Quando compare "ALBI pronta" visita
-   http://127.0.0.1:8080 e accedi come ada@albi.test con la password
+   http://localhost:8080 e accedi come ada@albi.test con la password
    generata al primo avvio e mostrata nel terminale. Per il gioco puoi
    anche aprire http://127.0.0.1:3000 in due finestre con profili diversi.
 5. Ferma con Ctrl+C. I dati rimangono in .locale/db. La password condivisa
@@ -87,8 +95,8 @@ origini verificate e configurazione delle URL prima della pubblicazione.
 Non usare i profili demo online.
 
 Test eseguiti su Linux con Node 24, MongoDB 7.0.24 e Chromium headless
-- suite/backend, npm run verify: sintassi, 16 test unitari e 1 scenario API.
-- suite/apps/hub-frontend, npm run test:e2e: 5 scenari desktop e mobile.
+- suite/backend, npm run verify: sintassi, 18 test unitari e 2 scenari API.
+- suite/apps/hub-frontend, npm run test:e2e: 6 scenari desktop e mobile.
 - gioco, npm test: 6 test inclusa persistenza, con TEST_MONGODB_URI
   impostata su un database usa e getta. Senza questa variabile viene
   saltato il test di recupero. test_mobile.py provato a 360 e 390 px.

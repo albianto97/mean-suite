@@ -65,7 +65,7 @@ router.patch("/:id", async (req, res, next) => {
     const item = await SpeseRecurringMovement.findOneAndUpdate(
       { _id: req.params.id, userId: req.user.sub },
       body,
-      { new: true }
+      { returnDocument:'after' }
     );
     if (!item) return res.status(404).json({ error: "Ricorrenza non trovata" });
     res.json({ recurring: item });

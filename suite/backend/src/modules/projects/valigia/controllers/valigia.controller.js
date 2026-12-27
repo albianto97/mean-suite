@@ -316,7 +316,7 @@ export async function getSettings(req, res, next) {
     const settings = await ValigiaSettings.findOneAndUpdate(
       { userId: userId(req) },
       { $setOnInsert: { userId: userId(req) } },
-      { new: true, upsert: true }
+      { returnDocument:'after', upsert: true }
     ).lean();
     res.json({ settings });
   } catch (err) {
@@ -333,7 +333,7 @@ export async function updateSettings(req, res, next) {
       reminderDaysBefore: Number(req.body.reminderDaysBefore ?? 2),
     };
     const settings = await ValigiaSettings.findOneAndUpdate({ userId: userId(req) }, payload, {
-      new: true,
+      returnDocument:'after',
       upsert: true,
       runValidators: true,
     }).lean();

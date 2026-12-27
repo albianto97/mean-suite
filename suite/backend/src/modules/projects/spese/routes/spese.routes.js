@@ -187,7 +187,7 @@ router.patch("/legends/:id", requireProjectAdmin, async (req, res, next) => {
     const body = legendSchema.partial().parse(req.body);
     if (body.description) body.description = normalizeDescription(body.description);
     const Legend = SpeseLegendModel();
-    const legend = await Legend.findByIdAndUpdate(req.params.id, body, { new: true }).lean();
+    const legend = await Legend.findByIdAndUpdate(req.params.id, body, { returnDocument:'after' }).lean();
     if (!legend) return res.status(404).json({ error: "Legend not found" });
     req.app.get("io")?.to("project:spese").emit("spese:legend-updated", { legend });
     res.json({ legend });

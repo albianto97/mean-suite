@@ -14,7 +14,7 @@ export async function upsertBudget(req, res, next) {
     const budget = await SpeseBudget.findOneAndUpdate(
       { userId: req.user.sub, year, month, category },
       { ...req.body, userId: req.user.sub },
-      { new: true, upsert: true }
+      { returnDocument:'after', upsert: true }
     );
     res.json({ budget });
   } catch (err) { next(err); }

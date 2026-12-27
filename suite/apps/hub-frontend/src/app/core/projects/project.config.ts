@@ -1,4 +1,4 @@
-export type ProjectKey = 'sanremo' | 'regali' | 'spese' | 'pingpong' | 'frigo' | 'valigia' | 'appunti';
+export type ProjectKey = 'sanremo' | 'regali' | 'spese' | 'pingpong' | 'frigo' | 'valigia' | 'appunti' | 'tombola';
 
 export type ProjectConfig = {
   key: ProjectKey;
@@ -9,6 +9,7 @@ export type ProjectConfig = {
 };
 
 export const PROJECTS: ProjectConfig[] = [
+  {key:'tombola',label:'Tombola',route:'/tombola',dashboardRoute:'/tombola',theme:'orange'},
   { key:'appunti',label:'Appunti',route:'/appunti',dashboardRoute:'/appunti',theme:'yellow' },
   {
     key: 'sanremo',

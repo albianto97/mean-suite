@@ -13,7 +13,7 @@ export async function listNights(req, res, next) {
 
 export async function updateNight(req, res, next) {
   try {
-    const night = await SanremoNight.findOneAndUpdate({ number: Number(req.params.number) }, { $set: req.body }, { new: true, runValidators: true, upsert: true }).lean();
+    const night = await SanremoNight.findOneAndUpdate({ number: Number(req.params.number) }, { $set: req.body }, { returnDocument:'after', runValidators: true, upsert: true }).lean();
     req.app.get('io')?.to('project:sanremo').emit('sanremo:night-updated', { night });
     res.json({ night });
   } catch (e) { next(e); }
@@ -33,7 +33,7 @@ export async function createArtist(req, res, next) {
 
 export async function updateArtist(req, res, next) {
   try {
-    const artist = await SanremoArtist.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true }).lean();
+    const artist = await SanremoArtist.findByIdAndUpdate(req.params.id, req.body, { returnDocument:'after', runValidators: true }).lean();
     if (!artist) return res.status(404).json({ message: 'Cantante non trovato' });
     req.app.get('io')?.to('project:sanremo').emit('sanremo:artist-updated', { artist });
     res.json({ artist });

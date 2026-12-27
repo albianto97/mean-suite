@@ -10,7 +10,7 @@ async function getOrCreate(userId) {
   return UserPreferences.findOneAndUpdate(
     { userId },
     { $setOnInsert: { userId } },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument:'after' }
   );
 }
 
@@ -25,7 +25,7 @@ router.patch('/', async (req, res, next) => {
     const allowed = ['onboardingCompleted', 'theme', 'favorites', 'widgets', 'projectFilters', 'quickActions'];
     const patch = {};
     for (const key of allowed) if (Object.prototype.hasOwnProperty.call(req.body, key)) patch[key] = req.body[key];
-    const preferences = await UserPreferences.findOneAndUpdate({ userId: req.user.sub }, { $set: patch }, { upsert: true, new: true });
+    const preferences = await UserPreferences.findOneAndUpdate({ userId: req.user.sub }, { $set: patch }, { upsert: true, returnDocument:'after' });
     await logActivity(req, { projectKey: 'hub', action: 'preferences:update', entityType: 'preferences', message: 'Preferenze utente aggiornate' });
     res.json({ preferences });
   } catch (e) { next(e); }

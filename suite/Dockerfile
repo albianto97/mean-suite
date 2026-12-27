@@ -1,4 +1,4 @@
-FROM node:22-bookworm-slim AS build
+FROM node:24-bookworm-slim AS build
 WORKDIR /ui
 COPY apps/hub-frontend/package*.json ./
 RUN npm ci --no-audit --no-fund
@@ -6,7 +6,7 @@ COPY apps/hub-frontend/ ./
 ENV NG_BUILD_MAX_WORKERS=2
 RUN npm run build -- --configuration production
 
-FROM node:22-bookworm-slim
+FROM node:24-bookworm-slim
 WORKDIR /app
 COPY backend/package*.json ./
 RUN npm ci --omit=dev --no-audit --no-fund

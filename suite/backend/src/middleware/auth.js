@@ -1,3 +1,4 @@
+import {active} from '../sessions.js';
 import { verifyAccessToken } from "../modules/shared/services/auth.service.js";
 import { User } from "../modules/shared/models/User.js";
 export { requireProjectAccess, requireProjectRole } from "./project-access.js";
@@ -25,7 +26,7 @@ export async function requireAuth(req, res, next) {
   try {
     const decoded = verifyAccessToken(token);
     const user = await User.findById(decoded.sub).select("_id email role allowedProjects projectRoles mustChangePassword sessionVersion");
-    if (!user || (decoded.sv||0)!==(user.sessionVersion||0)) return res.status(401).json({ error: "User not found" });
+    if (!user || !await active(decoded) || (decoded.sv||0)!==(user.sessionVersion||0)) return res.status(401).json({ error: "User not found" });
 
     // I permessi vengono sempre riletti dal DB: così approvazioni/rimozioni progetto
     // diventano effettive subito anche se il JWT emesso prima contiene permessi vecchi.
@@ -48,7 +49,7 @@ export async function optionalAuth(req, res, next) {
   try {
     const decoded = verifyAccessToken(token);
     const user = await User.findById(decoded.sub).select("_id email role allowedProjects projectRoles mustChangePassword sessionVersion");
-    req.user = user && (decoded.sv||0)===(user.sessionVersion||0) ? serializeAuthUser(user, decoded) : null;
+    req.user = user && await active(decoded) && (decoded.sv||0)===(user.sessionVersion||0) ? serializeAuthUser(user, decoded) : null;
     return next();
   } catch {
     req.user = null;

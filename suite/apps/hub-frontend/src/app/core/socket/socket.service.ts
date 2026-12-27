@@ -67,6 +67,7 @@ export class SocketService {
             timeout: 8000,
         });
 
+        this.socket.on('session-ended',(sid:string)=>{if(this.tokenStore.sid()===sid){this.tokenStore.clear();sessionStorage.removeItem('user_v1');location.replace('/login')}});
         this.socket.on('notification:new', n=>{
             if(n.projectKey!=='appunti'||!this.tokenStore.get())return;
             this.toast.show(n.message,{title:n.title,type:'warning',durationMs:11000});

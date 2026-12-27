@@ -1,12 +1,13 @@
+import {security,authorize} from '../../../security.js';
+import {end,refresh} from '../../../sessions.js';
+
 import {sendReset,mailReady,complete} from "../../../delivery.js";
 import express from "express";
 import { z } from "zod";
 import { User } from "../models/User.js";
 import {
   hashPassword,
-  signAccessToken,
-  signRefreshToken,
-  verifyRefreshToken,
+
 } from "../services/auth.service.js";
 import { requireAuth } from "../../../middleware/auth.js";
 import { validateBody } from "../../../middleware/validate.js";
@@ -23,11 +24,11 @@ router.post("/register", validateBody(registerSchema), async (req, res, next) =>
   try {
     const { email, password } = req.body;
 
-    const exists = await User.findOne({ email }).lean();
+    const exists = await User.findOne({ email:email.toLowerCase() }).lean();
     if (exists) return res.status(409).json({ error: "Email already exists" });
 
     const user = await User.create({
-      email,
+      email:email.toLowerCase(),
       passwordHash: await hashPassword(password),
       allowedProjects: [],
       role: "user",
@@ -43,33 +44,13 @@ router.post("/login", validateBody(loginSchema), async (req, res, next) => {
   try {
     const { email, password } = req.body;
 
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email:email.toLowerCase() });
     if (!user) return res.status(401).json({ error: "Bad credentials" });
 
     const ok = await user.verifyPassword(password);
     if (!ok) return res.status(401).json({ error: "Bad credentials" });
 
-    const payload = {
-      sub: String(user._id),
-      sv:user.sessionVersion||0,
-      email: user.email,
-      role: user.role,
-      allowedProjects: user.allowedProjects,
-      projectRoles: user.projectRoles || {},
-      mustChangePassword: Boolean(user.mustChangePassword),
-    };
-
-    const accessToken = signAccessToken(payload);
-    const refreshToken = signRefreshToken({ sub: payload.sub,sv:payload.sv });
-
-    res.cookie("refresh_token", refreshToken, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: "/api/auth/refresh",
-    });
-
-    res.json({ accessToken, user: payload });
+    return await authorize(req,res,user,'Password');
   } catch (e) {
     next(e);
   }
@@ -80,30 +61,8 @@ router.get("/me", requireAuth, async (req, res) => {
   res.json({ user: req.user });
 });
 
-router.post("/refresh", async (req, res, next) => {
-  try {
-    const token = req.cookies?.refresh_token;
-    if (!token) return res.status(401).json({ error: "Missing refresh token" });
-
-    const decoded = verifyRefreshToken(token);
-    const user = await User.findById(decoded.sub);
-    if (!user || (decoded.sv||0)!==(user.sessionVersion||0)) return res.status(401).json({ error: "Invalid refresh token" });
-
-    const payload = {
-      sub: String(user._id),
-      sv:user.sessionVersion||0,
-      email: user.email,
-      role: user.role,
-      allowedProjects: user.allowedProjects,
-      projectRoles: user.projectRoles || {},
-      mustChangePassword: Boolean(user.mustChangePassword),
-    };
-
-    res.json({ accessToken: signAccessToken(payload), user: payload });
-  } catch (e) {
-    next(e);
-  }
-});
+router.post('/refresh',refresh);
+router.use('/secure',security);
 
 router.post("/change-password", requireAuth, validateBody(changePasswordSchema), async (req, res, next) => {
   try {
@@ -119,7 +78,7 @@ router.post("/change-password", requireAuth, validateBody(changePasswordSchema),
     user.passwordResetStatus = "none";
     user.passwordResetRequestedAt = null;
     await user.save();
-
+    await end(req,{uid:user.id});
     res.json({ ok: true });
   } catch (e) {
     next(e);
@@ -149,7 +108,8 @@ router.post("/request-password-reset", validateBody(requestResetSchema), async (
   }
 });
 
-router.post("/logout", async (req, res) => {
+router.post("/logout", requireAuth, async (req, res) => {
+  if(req.user)await end(req,{_id:req.user.sid,uid:req.user.sub});
   res.clearCookie("refresh_token", { path: "/api/auth/refresh", sameSite: "lax", secure: process.env.NODE_ENV === "production" });
   res.json({ ok: true });
 });

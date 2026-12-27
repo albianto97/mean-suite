@@ -45,7 +45,7 @@ router.patch("/users/:id/projects", requireAuth, requireAdmin, async (req, res, 
     const user = await User.findByIdAndUpdate(
         req.params.id,
         { allowedProjects: filtered },
-        { new: true }
+        { returnDocument:'after' }
     ).select("_id email role allowedProjects projectRoles mustChangePassword passwordResetStatus passwordResetRequestedAt passwordResetResolvedAt createdAt");
 
     if (!user) {
@@ -87,7 +87,7 @@ router.patch("/users/:id/role", requireAuth, requireAdmin, async (req, res, next
     const user = await User.findByIdAndUpdate(
         req.params.id,
         { role },
-        { new: true }
+        { returnDocument:'after' }
     ).select("_id email role allowedProjects projectRoles mustChangePassword passwordResetStatus passwordResetRequestedAt passwordResetResolvedAt createdAt");
 
     if (!user) {
@@ -116,12 +116,12 @@ router.patch("/users/:id/role", requireAuth, requireAdmin, async (req, res, next
 
 router.patch("/users/:id/project-roles", requireAuth, requireAdmin, async (req, res, next) => {
   try {
-    const { projectRoles } = z.object({ projectRoles: z.record(z.enum(["viewer", "editor", "manager", "admin"])) }).parse(req.body);
+    const { projectRoles } = z.object({ projectRoles: z.record(z.string(),z.enum(["viewer", "editor", "manager", "admin"])) }).parse(req.body);
     const filtered = Object.fromEntries(Object.entries(projectRoles).filter(([key]) => !env.projectKeys.length || env.projectKeys.includes(key)));
     const user = await User.findByIdAndUpdate(
       req.params.id,
       { projectRoles: filtered, allowedProjects: Object.keys(filtered) },
-      { new: true }
+      { returnDocument:'after' }
     ).select("_id email role allowedProjects projectRoles mustChangePassword passwordResetStatus passwordResetRequestedAt passwordResetResolvedAt createdAt");
     if (!user) return res.status(404).json({ error: "User not found" });
     req.app.get("io")?.to(`user:${String(user._id)}`).emit("user:projects-updated", { user });
@@ -162,6 +162,7 @@ router.post("/users/:id/reset-password", requireAuth, requireAdmin, async (req, 
       mustChangePassword: true,
     });
 
+    req.app.get("io")?.in("user:"+user.id).disconnectSockets(true);
     res.json({
       ok: true,
       user: {

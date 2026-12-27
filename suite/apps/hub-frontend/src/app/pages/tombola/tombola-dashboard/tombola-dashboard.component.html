@@ -1,0 +1,133 @@
+<section class="tombola-page" [class.fullscreen-mode]="fullscreen()">
+  <header class="hero">
+    <div>
+      <span class="eyebrow">ALBI · Giochi</span>
+      <h1>Tombola</h1>
+      <p>Cartelle riutilizzabili, partita persistente, tabellone e verifica cartella tramite codice progressivo.</p>
+    </div>
+    <div class="hero-actions">
+      <button class="secondary" type="button" (click)="generateCards()" *ngIf="!cardsCount()||auth.isAdmin()" [disabled]="loading()||!!game()">{{cardsCount()?"Ricrea":"Genera"}} 500 cartelle</button>
+      <button class="primary" type="button" (click)="exportPdf()" [disabled]="!cardsCount()">Stampa PDF cartelle</button>
+      <button class="secondary" type="button" (click)="toggleFullscreen()">{{ fullscreen() ? 'Esci da tutto schermo' : 'Tutto schermo' }}</button>
+    </div>
+  </header>
+
+  <section class="fullscreen-stage" *ngIf="fullscreen()">
+    <div class="fullscreen-toolbar">
+      <button class="primary" type="button" (click)="drawRandom()" [disabled]="!canDraw()">Estrai numero casuale</button>
+
+      <div class="last-five compact" [class.empty]="!lastFiveNumbers().length">
+        <span>Ultimi 5</span>
+        <strong *ngFor="let n of lastFiveNumbers()">{{ n }}</strong>
+        <em *ngIf="!lastFiveNumbers().length">nessuno</em>
+      </div>
+
+      <div class="card-toggle">
+        <input type="number" min="1" max="500" [(ngModel)]="cardCode" placeholder="Codice cartella">
+        <button class="secondary" type="button" (click)="selectedCard() ? clearSelectedCard() : loadCard()">
+          {{ selectedCard() ? 'Non visualizzare cartella' : 'Visualizza cartella' }}
+        </button>
+      </div>
+
+      <div class="drawn-count"><strong>{{ game()?.drawnNumbers?.length || 0 }}</strong><span>/ 90 estratti</span></div>
+      <button class="ghost" type="button" (click)="toggleFullscreen()">Esci</button>
+    </div>
+
+    <div class="fullscreen-card" *ngIf="selectedCard() as card">
+      <div class="card-title">Cartella #{{ card.code }}</div>
+      <div class="ticket compact-ticket">
+        <div class="ticket-row" *ngFor="let row of card.rows">
+          <div class="ticket-cell" *ngFor="let n of row" [class.blank]="!n" [class.drawn]="isDrawn(n)">{{ n || '' }}</div>
+        </div>
+      </div>
+      <p class="win-message">{{ lastWinText() }}</p>
+    </div>
+
+    <div class="fullscreen-board-wrap">
+      <div class="board fullscreen-board">
+        <button type="button" *ngFor="let n of numbers()" [class.drawn]="isDrawn(n)" (click)="manualNumber = n; drawManual()" [disabled]="!canDraw()">
+          {{ n }}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <ng-container *ngIf="!fullscreen()">
+    <section class="stats-grid">
+      <article class="stat-card"><strong>{{ cardsCount() }}</strong><span>cartelle salvate</span></article>
+      <article class="stat-card"><strong>{{ game()?.drawnNumbers?.length || 0 }}</strong><span>numeri usciti</span></article>
+      <article class="stat-card"><strong>{{ remainingNumbers() }}</strong><span>numeri rimanenti</span></article>
+      <article class="stat-card"><strong>{{ game()?.status || 'nessuna' }}</strong><span>partita corrente</span></article>
+    </section>
+
+    <section class="grid-2">
+      <article class="panel">
+        <h2>Partita</h2><p *ngIf="game()&&!canDraw()">Segui il tabellone in diretta. Le estrazioni sono gestite da chi ha creato la partita.</p><button (click)="loadAll()">Aggiorna</button>
+        <div class="new-game" *ngIf="!game() || game()?.status === 'closed'">
+          <input [(ngModel)]="newGameName" placeholder="Nome partita">
+          <button class="primary" type="button" [disabled]="!cardsCount()" (click)="createGame()">Crea nuova partita</button>
+        </div>
+
+        <div class="game-box" *ngIf="game() as g">
+          <div>
+            <span class="eyebrow">{{ g.status === 'active' ? 'Attiva' : 'Conclusa' }}</span>
+            <h3>{{ g.name }}</h3>
+            <p>La partita viene salvata progressivamente nel database a ogni estrazione.</p>
+          </div>
+          <div class="current-number" [class.empty]="!g.currentNumber">{{ g.currentNumber || '—' }}</div>
+        </div>
+
+        <div class="recent-numbers" *ngIf="lastFiveNumbers().length">
+          <span>Ultimi 5 numeri estratti</span>
+          <strong *ngFor="let n of lastFiveNumbers()">{{ n }}</strong>
+        </div>
+
+        <div class="draw-actions" *ngIf="canDraw()">
+          <button class="primary" type="button" (click)="drawRandom()">Estrai casuale</button>
+          <input type="number" min="1" max="90" [(ngModel)]="manualNumber" placeholder="Numero">
+          <button class="secondary" type="button" (click)="drawManual()">Segna uscito</button>
+          <button class="ghost" type="button" (click)="undo()">Annulla ultimo</button>
+          <button class="danger" type="button" (click)="closeGame()">Concludi</button>
+        </div>
+
+        <h3>Riprendi partita salvata</h3>
+        <div class="saved-games">
+          <button type="button" class="saved-game" *ngFor="let g of games()" (click)="resumeGame(g)">
+            <strong>{{ g.name }}</strong>
+            <span>{{ g.status }} · {{ g.drawnNumbers.length }} numeri</span>
+          </button>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>Richiama cartella</h2>
+        <div class="lookup">
+          <input type="number" min="1" max="500" [(ngModel)]="cardCode" placeholder="Codice cartella, es. 27">
+          <button class="primary" type="button" (click)="loadCard()">Mostra cartella</button>
+          <button class="ghost" type="button" (click)="clearSelectedCard()" [disabled]="!selectedCard()">Annulla mostra cartella</button>
+        </div>
+
+        <div class="card-preview" *ngIf="selectedCard() as card">
+          <div class="card-title">Cartella #{{ card.code }}</div>
+          <div class="ticket">
+            <div class="ticket-row" *ngFor="let row of card.rows">
+              <div class="ticket-cell" *ngFor="let n of row" [class.blank]="!n" [class.drawn]="isDrawn(n)">
+                {{ n || '' }}
+              </div>
+            </div>
+          </div>
+          <p class="win-message">{{ lastWinText() }}</p>
+        </div>
+      </article>
+    </section>
+
+    <article class="panel board-panel">
+      <h2>Tabellone</h2>
+      <div class="board">
+        <button type="button" *ngFor="let n of numbers()" [class.drawn]="isDrawn(n)" (click)="manualNumber = n; drawManual()" [disabled]="!canDraw()">
+          {{ n }}
+        </button>
+      </div>
+    </article>
+  </ng-container>
+</section>

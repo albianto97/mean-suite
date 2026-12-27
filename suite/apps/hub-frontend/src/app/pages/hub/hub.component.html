@@ -10,6 +10,7 @@
       <button *ngFor="let c of categories" [attr.aria-pressed]="category()===c" (click)="category.set(c)">{{c}}</button>
     </div>
   </div>
+  <div *ngIf="!guest"><a class="btn" routerLink="/famiglia">Famiglia</a> <a class="btn" routerLink="/sicurezza">Sicurezza e dispositivi →</a><albi-pulse></albi-pulse></div>
   <a class="feature" *ngIf="category()==='Tutte'||category()==='Giochi'" [href]="gameUrl" target="_blank" rel="noopener noreferrer">
     <div class="pitch">
       <b>GIOCO ONLINE &nbsp; / &nbsp; 2–20 PERSONE</b>
@@ -20,7 +21,17 @@
     <div class="fan" aria-hidden="true"><i>N</i><i>C</i><i>C</i></div>
   </a>
   <div class="intro" *ngIf="guest">Per le altre app, accedi con il tuo account ALBI. <a routerLink="/register">Registrati</a></div>
-  <div class="catalog" *ngIf="guest || widgetEnabled('projects') || selected">
+  <div class="invite" *ngIf="invite; else localInvite">
+    <a [href]="whatsapp" target="_blank" rel="noopener noreferrer">Condividi su WhatsApp ↗</a>
+    <button type="button" (click)="copyInvite()">{{copyLabel()}}</button>
+  </div>
+  <ng-template #localInvite><p class="intro">Condivisione WhatsApp disponibile con il link pubblico HTTPS.</p></ng-template>
+  <ng-container *ngIf="guest;else privateHome"><ng-container *ngTemplateOutlet="apps"></ng-container></ng-container>
+  <ng-template #privateHome><ng-container *ngFor="let w of widgets()">
+    <ng-container *ngTemplateOutlet="w.key==='projects'?apps:w.key==='favorites'?pinned:summary"></ng-container>
+  </ng-container></ng-template>
+  <ng-template #apps>
+  <div class="catalog"  *ngIf="guest || widgetEnabled('projects') || selected">
     <div class="entry" *ngFor="let p of visible()" [attr.data-testid]="'project-card-'+p.key" [style.--tint]="p.color" [class.chosen]="p.key===selected">
       <a class="tile-main" [routerLink]="guest?'/login':p.available?p.route:null" [queryParams]="guest?{app:p.key}:null">
         <div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="p.icon"/></svg></div>
@@ -36,6 +47,49 @@
     </div>
   </div>
   <button *ngIf="!guest && !widgetEnabled('projects') && !selected" (click)="toggleWidget('projects')">Mostra le app</button>
+  </ng-template>
+  <ng-template #pinned><section class="card panel quick-home" *ngIf="widgetEnabled('favorites') && favoriteProjects().length">
+  <div><p class="eyebrow">Preferiti</p><h2>Azioni rapide</h2><p class="small">I progetti contrassegnati con la stella restano sempre a portata.</p></div>
+  <div class="quick-actions"><a class="btn" *ngFor="let p of favoriteProjects()" [routerLink]="p.route">Apri {{p.label}}</a></div>
+</section>
+
+
+</ng-template>
+  <ng-template #summary><section class="card panel" *ngIf="widgetEnabled('overview')">
+  <div>
+    <p class="eyebrow">Cose da controllare</p>
+    <h2>Dashboard intelligente</h2>
+    <p class="small">Avvisi aggregati da Frigo, Regali, Spese e Valigia.</p>
+  </div>
+  <div class="smart-list" *ngIf="smartItems().length; else noSmartItems">
+    <a class="smart-item" *ngFor="let item of smartItems()" [routerLink]="item.route || '/'" [attr.data-severity]="item.severity || 'info'">
+      <strong>{{ item.title }}</strong>
+      <span>{{ item.message }}</span>
+      <small>{{ item.projectKey }} <span *ngIf="item.date">· {{ item.date | date:'shortDate' }}</span></small>
+    </a>
+  </div>
+  <ng-template #noSmartItems><p class="small">Nessuna urgenza al momento.</p></ng-template>
+</section>
+
+<section class="smart-widgets" *ngIf="widgetEnabled('overview')">
+  <article class="card panel smart-widget">
+    <strong>Ricerca unica</strong>
+    <p class="small">Trova spese, prodotti, regali, viaggi e partite in un punto solo.</p>
+    <a class="btn" routerLink="/search">Cerca ora</a>
+  </article>
+  <article class="card panel smart-widget">
+    <strong>Assistente dati</strong>
+    <p class="small">Fai domande operative sui dati accessibili al tuo account.</p>
+    <a class="btn" routerLink="/assistant">Apri assistente</a>
+  </article>
+  <article class="card panel smart-widget">
+    <strong>Timeline attività</strong>
+    <p class="small">Controlla cosa è stato creato, modificato o eliminato.</p>
+    <a class="btn" routerLink="/activity">Vedi log</a>
+  </article>
+</section>
+
+</ng-template>
   <footer *ngIf="guest">ALBI Suite &nbsp; · &nbsp; Il gioco è aperto a tutti. Per i moduli privati serve l’abilitazione dell’amministratore.</footer>
 </main>
 
@@ -74,44 +128,4 @@
   </div>
 </section>
 
-</details><section class="card panel quick-home" *ngIf="widgetEnabled('favorites') && favoriteProjects().length">
-  <div><p class="eyebrow">Preferiti</p><h2>Azioni rapide</h2><p class="small">I progetti contrassegnati con la stella restano sempre a portata.</p></div>
-  <div class="quick-actions"><a class="btn" *ngFor="let p of favoriteProjects()" [routerLink]="p.route">Apri {{p.label}}</a></div>
-</section>
-
-
-<section class="card panel" *ngIf="widgetEnabled('overview')">
-  <div>
-    <p class="eyebrow">Cose da controllare</p>
-    <h2>Dashboard intelligente</h2>
-    <p class="small">Avvisi aggregati da Frigo, Regali, Spese e Valigia.</p>
-  </div>
-  <div class="smart-list" *ngIf="smartItems().length; else noSmartItems">
-    <a class="smart-item" *ngFor="let item of smartItems()" [routerLink]="item.route || '/'" [attr.data-severity]="item.severity || 'info'">
-      <strong>{{ item.title }}</strong>
-      <span>{{ item.message }}</span>
-      <small>{{ item.projectKey }} <span *ngIf="item.date">· {{ item.date | date:'shortDate' }}</span></small>
-    </a>
-  </div>
-  <ng-template #noSmartItems><p class="small">Nessuna urgenza al momento.</p></ng-template>
-</section>
-
-<section class="smart-widgets" *ngIf="widgetEnabled('overview')">
-  <article class="card panel smart-widget">
-    <strong>Ricerca unica</strong>
-    <p class="small">Trova spese, prodotti, regali, viaggi e partite in un punto solo.</p>
-    <a class="btn" routerLink="/search">Cerca ora</a>
-  </article>
-  <article class="card panel smart-widget">
-    <strong>Assistente dati</strong>
-    <p class="small">Fai domande operative sui dati accessibili al tuo account.</p>
-    <a class="btn" routerLink="/assistant">Apri assistente</a>
-  </article>
-  <article class="card panel smart-widget">
-    <strong>Timeline attività</strong>
-    <p class="small">Controlla cosa è stato creato, modificato o eliminato.</p>
-    <a class="btn" routerLink="/activity">Vedi log</a>
-  </article>
-</section>
-
-</div>
+</details></div>

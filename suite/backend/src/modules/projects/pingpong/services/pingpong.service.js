@@ -39,7 +39,7 @@ export async function ensurePlayerForUser(user) {
     throw Object.assign(new Error('Gli admin gestiscono Ping Pong ma non sono giocatori.'), { status: 403 });
   }
   const username = user.email.split("@")[0];
-  return PingpongPlayer.findOneAndUpdate({ userId: user.sub }, { $setOnInsert: { userId: user.sub, username } }, { new: true, upsert: true });
+  return PingpongPlayer.findOneAndUpdate({ userId: user.sub }, { $setOnInsert: { userId: user.sub, username } }, { returnDocument:'after', upsert: true });
 }
 
 export function pairKey(playerIds) {
@@ -56,7 +56,7 @@ export async function ensurePair(playerIds) {
   return PingpongPair.findOneAndUpdate(
     { key: pairKey(sorted) },
     { $setOnInsert: { key: pairKey(sorted), players: sorted } },
-    { new: true, upsert: true }
+    { returnDocument:'after', upsert: true }
   );
 }
 

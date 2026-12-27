@@ -14,7 +14,7 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
 
   const token = tokenStore.get();
 
-  const isAuthRoute =
+  const isAuthRoute = /\/api\/auth\/secure\/(options|key-start|key-end|google-start|google-end|otp)$/.test(req.url) ||
       req.url.includes('/api/auth/login') ||
       req.url.includes('/api/auth/register') ||
       req.url.includes('/api/auth/refresh') || req.url.includes('/api/auth/complete-reset') || req.url.includes('/api/auth/request-password-reset');

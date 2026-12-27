@@ -7,7 +7,11 @@
     <div class="hr"></div>
 
     <div class="form" *ngIf="resetToken"><label>Nuova password<input type="password" [(ngModel)]="password" autocomplete="new-password" placeholder="Almeno 10 caratteri"></label><button class="btn primary" (click)="change()" [disabled]="loading">Imposta password</button><p role="alert">{{error}}</p></div><div class="form" *ngIf="!resetToken">
-      <label class="small">Email</label>
+      <div class="form" *ngIf="challenge;else primary">
+      <label>Codice dell’app o codice di recupero<input [(ngModel)]="code" autocomplete="one-time-code"></label>
+      <button class="btn primary" (click)="login('otp')" [disabled]="loading||!code">Verifica codice</button>
+      <button class="btn" (click)="challenge=code=''">Indietro</button></div>
+      <ng-template #primary><label class="small">Email</label>
       <input [(ngModel)]="email" type="email" placeholder="email@..." />
 
       <label class="small">Password</label>
@@ -21,6 +25,9 @@
         Ho dimenticato la password
       </button>
 
+      <button class="btn" *ngIf="options.passkey" [disabled]="loading" (click)="login('key-end')">Accedi con passkey</button>
+      <button class="btn" *ngIf="options.google" [disabled]="loading" (click)="login('google-start')">Accedi con Google</button>
+      </ng-template>
       <div class="small" style="color: var(--danger)" *ngIf="error">{{ error }}</div>
       <div class="small" style="color: var(--success)" *ngIf="resetMessage">{{ resetMessage }}</div>
 

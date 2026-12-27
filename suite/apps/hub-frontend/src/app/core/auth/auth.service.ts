@@ -50,21 +50,11 @@ export class AuthService {
     allowedProjects = this.userStore.allowedProjects;
     isLoggedInSignal = computed(() => !!this.tokenStore.get());
 
-    login(email: string, password: string) {
-        return this.http
-            .post<LoginResponse>(
-                `${environment.apiBaseUrl}/api/auth/login`,
-                { email, password },
-                { withCredentials: true }
-            )
-            .pipe(
-                tap((res) => {
-                    this.tokenStore.set(res.accessToken);
-                    this.userStore.set(normalizeUser(res.user));
-                    this.socketInit.initOnce();
-                    this.socketInit.afterLogin();
-                })
-            );
+    accept(res:LoginResponse){
+        this.tokenStore.set(res.accessToken);
+        this.userStore.set(normalizeUser(res.user));
+        this.socketInit.initOnce();
+        this.socketInit.afterLogin();
     }
 
     register(email: string, password: string) {
