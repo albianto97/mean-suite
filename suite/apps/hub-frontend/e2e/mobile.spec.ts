@@ -5,7 +5,7 @@ test('navigazione mobile e apertura di un modulo', async ({ page }) => {
   await page.getByPlaceholder('email@...').fill('admin.browser@albi.test');
   await page.locator('input[type="password"]').fill('AdminBrowser!123');
   await page.getByRole('button', { name: 'Entra' }).click();
-  await expect(page.getByText('Hub progetti')).toBeVisible();
+  await expect(page.getByRole('button', {name:'Le mie app'})).toBeVisible();
 
   await page.getByRole('button', { name: 'Apri menu' }).click();
   await expect(page.getByRole('link', { name: 'Admin utenti' })).toBeVisible();
@@ -42,7 +42,7 @@ test('conto, acquisto e doppio a 360 px',async({page})=>{
   await page.getByPlaceholder('email@...').fill('admin.browser@albi.test');
   await page.locator('input[type=password]').fill('AdminBrowser!123');
   await page.getByRole('button',{name:'Entra'}).click();
-  await expect(page.getByText('Hub progetti')).toBeVisible();
+  await expect(page.getByRole('button', {name:'Le mie app'})).toBeVisible();
   const fits=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await page.goto('/spese/conti');
   await page.locator('[name=name]').fill('Casa');
@@ -122,4 +122,76 @@ test('Tombola a 360 px, cartelle, PDF, estrazione e annullamento',async({page})=
  page.once('dialog',d=>d.accept());
  await click('Concludi');
  await expect(page.getByText('Crea nuova partita')).toBeVisible();
+});
+
+test('Accesso e home compatta, menu e preferiti',async({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  const shot=async(name:string)=>{
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+    if(process.env.ALBI_SHOTS) await page.screenshot({path:process.env.ALBI_SHOTS+'/'+name+'.png'});
+  };
+  const button=(name:string)=>page.getByRole('button',{name,exact:true});
+  await page.goto('/register');
+  await page.getByLabel('Email').waitFor();
+  await shot('register');
+  await page.goto('/login?app=spese');
+  await page.getByText('Continua su').waitFor();
+  await button('Cambia tema').click();
+  await shot('light');
+  await button('Cambia tema').click();
+  await page.goto('/login');
+  await page.getByLabel('Email').waitFor();
+  await button('Mostra password').click();
+  await expect(page.locator('#pwd')).toHaveAttribute('type','text');
+  await button('Nascondi password').click();
+  await shot('login');
+  await button('Password dimenticata?').click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await page.getByLabel('Email').fill('admin.browser@albi.test');
+  await page.locator('#pwd').fill('AdminBrowser!123');
+  await page.locator('#pwd').press('Enter');
+  await button('Le mie app').waitFor();
+  await expect(page.locator('.entry')).toHaveCount(8);
+  await expect(page.locator('.smart-widgets,.hero-actions,.bottom-nav')).toHaveCount(0);
+  await shot('home');
+  await button('Apri menu').click();
+  await expect(page.getByRole('link',{name:'Assistente'})).toBeVisible();
+  await shot('menu');
+  await page.keyboard.press('Escape');
+  await button('Apri chat').click();
+  await expect(page.locator('.chat-panel')).toBeVisible();
+  await button('Apri notifiche').click();
+  await expect(page.locator('.chat-panel')).toHaveCount(0);
+  await expect(page.locator('.notify-panel')).toBeVisible();
+  await button('Chiudi notifiche').click();
+  await button('Riepilogo').click();
+  await page.getByText('La mia settimana').waitFor();
+  await shot('week');
+  await button('Le mie app').click();
+  await button('Opzioni Spese').click();
+  await expect(page.getByRole('link',{name:/Dashboard/})).toBeVisible();
+  await shot('options');
+  await page.getByRole('button',{name:/Aggiungi ai preferiti/}).click();
+  await expect(page.locator('.entry').first()).toHaveAttribute('data-testid','project-card-spese');
+  await button('Opzioni Spese').click();
+  await button('Rimuovi dai preferiti').click();
+  await page.setViewportSize({width:1280,height:840});
+  await shot('desktop');
+});
+
+test('Accesso con opzioni esterne e verifica in due passaggi',async({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  await page.route('**/api/auth/secure/options',route=>route.fulfill({json:{passkey:true,google:true}}));
+  await page.route('**/api/auth/login',route=>route.fulfill({json:{challenge:'test'}}));
+  await page.goto('/login');
+  await expect(page.getByText('Accedi con passkey')).toBeVisible();
+  await expect(page.getByText('Accedi con Google')).toBeVisible();
+  await expect(page.locator('.access-box form')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  if(process.env.ALBI_SHOTS) await page.screenshot({path:process.env.ALBI_SHOTS+'/external.png'});
+  await page.locator('#email').fill('demo@albi.test');
+  await page.locator('#pwd').fill('test');
+  await page.getByText('Entra',{exact:true}).click();
+  await expect(page.getByLabel('Codice dell’app o di recupero')).toBeVisible();
+  await page.getByText('Indietro').click();
+  await expect(page.locator('#pwd')).toHaveValue('');
 });

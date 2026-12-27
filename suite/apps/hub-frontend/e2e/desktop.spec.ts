@@ -9,7 +9,7 @@ async function login(page: Page, account: { email: string; password: string }) {
   await page.locator('input[type="password"]').fill(account.password);
   await page.getByRole('button', { name: 'Entra' }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByText('Hub progetti')).toBeVisible();
+  await expect(page.getByRole('button', {name:'Le mie app'})).toBeVisible();
 }
 
 async function clearSession(page: Page) {
@@ -67,7 +67,7 @@ test('registrazione, permessi amministrativi e flussi principali dei moduli', as
   await clearSession(page);
   await login(page, user);
   for (const key of ['sanremo', 'regali', 'spese', 'pingpong', 'frigo', 'valigia']) {
-    await expect(page.getByTestId(`project-card-${key}`).locator('.status-badge.available')).toContainText('Disponibile');
+    await expect(page.getByTestId(`project-card-${key}`).locator('a.tile-main')).toHaveAttribute('href', '/' + key);
   }
 
   await page.goto('/frigo');
@@ -118,4 +118,17 @@ test('registrazione, permessi amministrativi e flussi principali dei moduli', as
 
   await page.goto('/sanremo');
   await expect(page.getByRole('heading', { name: 'Sanremo' })).toBeVisible();
+});
+
+test('Logo desktop e schede con movimento ridotto', async ({page})=>{
+  await login(page,admin);
+  await expect(page.locator('.hub-btn img')).toHaveCSS('width','106px');
+  const tile=page.getByTestId('project-card-spese');
+  await tile.hover();
+  await expect.poll(()=>tile.evaluate(el=>getComputedStyle(el).transform)).toContain('-6)');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(tile).toHaveCSS('transform','none');
+  await expect(tile.locator('.symbol')).toHaveCSS('transform','none');
+  await page.setViewportSize({width:360,height:800});
+  await expect(page.locator('.hub-btn img')).toHaveCSS('width','68px');
 });

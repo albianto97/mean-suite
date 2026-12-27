@@ -1,6 +1,7 @@
 <div class="grid">
   <div class="card panel hero">
-    <div class="small">Profilo atleta</div>
+    <img class="module-art" src="/assets/pingpong.svg" alt="" width="68" height="75">
+      <div class="small">Profilo atleta</div>
     <div class="h1">{{ me()?.username || 'Giocatore' }}</div>
     <div class="profile-edit">
       <input [(ngModel)]="username" placeholder="Username pubblico" />

@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
 import { ThemeService } from '../../../core/preferences/theme.service';
 
 export type MobileMenuLink = { label: string; route: string };
@@ -19,10 +19,8 @@ export class MobileMenuComponent {
   @Input() showAdminLink = false;
   @Input() showGlobalLinks = true;
   @Output() logoutClick = new EventEmitter<void>();
-  open = false;
+  private router = inject(Router);
   theme = this.themeService.theme;
-  toggle() { this.open = !this.open; }
-  close() { this.open = false; }
+  home(){return this.router.url.split(/[?#]/)[0]==='/';}
   toggleTheme() { this.themeService.toggle(); }
-  logout() { this.close(); this.logoutClick.emit(); }
 }

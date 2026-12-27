@@ -50,6 +50,7 @@ import trashRouter from './modules/shared/trash/trash.routes.js';
 
 export function buildApp() {
   const app = express();
+  if (env.isProduction && process.env.RENDER_EXTERNAL_URL) app.set("trust proxy", 1);
 
   app.use(helmet());
   if (env.nodeEnv !== "test") {

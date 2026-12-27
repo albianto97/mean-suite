@@ -335,7 +335,8 @@ test('collaudo end-to-end: tre profili, otto moduli e isolamento dati', async (t
   assert.equal(totals.balance,960);
   const report=(await api('spese/summary?year=2031','b')).body;
   assert.equal(report.sections.find(x=>x.priority==='Contestate 🔵').total,120);
-  assert.equal(report.analysis.find(x=>x.label==='In Cassa').total,960);
+  assert.deepEqual(report.analysis.map(x=>x.label), ['Totale Guadagno','Totale Primarie','Totale Secondarie','Totale Contestate','Totale Spese','Totale Investimenti','Risparmio']);
+  assert.equal(report.analysis.at(-1).total,1160);
   assert.equal((await api('spese/analysis/yearly?year=2031','b')).body.monthly[1].net,960);
   const wallets='/api/spese/wallets';
   const create=expectStatus(await request(baseUrl,wallets,{method:'POST',token:accounts.a.token,body:{name:'Casa',cash:50000}}),201,'apertura');

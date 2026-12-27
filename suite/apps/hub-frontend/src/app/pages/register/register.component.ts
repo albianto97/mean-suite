@@ -11,7 +11,7 @@ import { ThemeService } from '../../core/preferences/theme.service';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './register.component.html',
-  styleUrls: ['./register.component.css'],
+  styleUrls: ['../access.css'],
 })
 export class RegisterComponent {
   readonly destination = getProjectByKey(inject(ActivatedRoute).snapshot.queryParamMap.get('app'));
@@ -19,6 +19,7 @@ export class RegisterComponent {
   private router = inject(Router);
   readonly themeService = inject(ThemeService);
 
+  revealed = false;
   email = '';
   password = '';
   loading = false;

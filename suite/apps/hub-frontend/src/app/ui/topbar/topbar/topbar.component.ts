@@ -43,12 +43,6 @@ export class TopbarComponent {
     });
   }
 
-  get primaryLinks(): MobileMenuLink[] { return this.visibleLinks.slice(0, 5); }
-  get overflowLinks(): MobileMenuLink[] { return this.visibleLinks.slice(5); }
-  get hasOverflow(): boolean { return this.overflowLinks.length > 0; }
-
-  toggleTheme(): void { this.themeService.toggle(); }
-
   logout() {
     this.auth.logout().subscribe({
       next: () => (location.href = '/login'),

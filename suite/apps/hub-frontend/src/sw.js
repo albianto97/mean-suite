@@ -1,4 +1,4 @@
-const id='albi-travel-4';
+const id='albi-travel-5';
 const offline=['/assets/viaggio.html','/assets/viaggio.js','/assets/albi192.png','/assets/albi512.png','/manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(id).then(c=>c.addAll(offline)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('albi-')&&k!==id)await caches.delete(k);await self.clients.claim()})()));

@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NotificationsApiService, AppNotification } from './notifications-api.service';
@@ -13,6 +13,7 @@ import { UserStore } from '../../core/auth/user-store.service';
   styleUrls: ['./notification-center.component.css']})
 export class NotificationCenterComponent implements OnInit {
   private api = inject(NotificationsApiService);
+  private destroy = inject(DestroyRef);
   private realtime = inject(RealtimeService);
   private userStore = inject(UserStore);
 
@@ -26,7 +27,7 @@ export class NotificationCenterComponent implements OnInit {
 
   ngOnInit() {
     this.api.list().subscribe(r => this.notifications.set(r.notifications));
-    this.realtime.on('notification:new', n => this.notifications.update(list => [n as AppNotification, ...list]));
+    this.destroy.onDestroy(this.realtime.on('notification:new', n => this.notifications.update(list => [n as AppNotification, ...list])));
   }
 
   toggle() {

@@ -1,12 +1,9 @@
 <div class="shell">
-    <app-topbar
-            [title]="'Hub'"
-            [subtitle]="'Accesso centrale ai progetti'"
-            [links]="links"
-            [showAdminLink]="true"
-    ></app-topbar>
-
-    <div class="content-container">
-        <router-outlet></router-outlet>
-    </div>
+  <app-topbar title="ALBI Suite" [links]="links" [showAdminLink]="true">
+<div class="inbox" *ngIf="home()" (keydown.escape)="chat.open.set(false);alerts.open.set(false)">
+  <app-global-chat #chat (click)="alerts.open.set(false)"></app-global-chat>
+  <app-notification-center #alerts (click)="chat.open.set(false)"></app-notification-center>
+</div>
+</app-topbar>
+  <div class="content-container"><router-outlet></router-outlet></div>
 </div>

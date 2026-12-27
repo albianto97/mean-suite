@@ -16,4 +16,4 @@ COPY --from=build /ui/dist/hub-frontend/browser /app/web
 ENV NODE_ENV=production ALBI_WEB_DIR=/app/web PORT=8080
 USER node
 EXPOSE 8080
-CMD ["node","src/server.js"]
+CMD ["node","src/render-start.js"]

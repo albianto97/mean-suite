@@ -15,7 +15,7 @@ import { ThemeService } from '../../core/preferences/theme.service';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './login.component.html',
-  styleUrls: ['./login.component.css'],
+  styleUrls: ['../access.css'],
 })
 export class LoginComponent {
   readonly destination = getProjectByKey(inject(ActivatedRoute).snapshot.queryParamMap.get('app'));
@@ -23,6 +23,7 @@ export class LoginComponent {
   private router = inject(Router);
   readonly themeService = inject(ThemeService);
 
+  revealed = false;
   email = '';
   password = '';
   loading = false;
@@ -73,7 +74,7 @@ export class LoginComponent {
         body={id:r.id,response:await startAuthentication({optionsJSON:r.options})};
       }else if(method==='otp')body={challenge:this.challenge,code:this.code};
       const r=await post(method==='login'?method:'secure/'+method,body);
-      this.password=this.code='';
+      this.revealed=false;this.password=this.code='';
       if(r.url){sessionStorage.setItem('oauth:'+r.state,r.verifier);location.assign(r.url);return}
       if(r.linked){this.router.navigateByUrl('/sicurezza');return}
       if(r.challenge){this.challenge=r.challenge;return}
@@ -83,7 +84,7 @@ export class LoginComponent {
       else this.router.navigate(['/'],{queryParams:app?{app:app.key}:{}});
     }catch(e:any){
       this.challenge=this.code='';
-      this.error=e.userMessage||'Accesso annullato o passkey non disponibile.';
+      this.error=e.userMessage || (method==='login'?'Accesso non riuscito. Controlla email e password.':method==='otp'?'Verifica non riuscita. Accedi di nuovo.':'Accesso annullato o non disponibile.');
     }finally{this.loading=false;this.cd.markForCheck()}
   }
 }

@@ -1,47 +1,82 @@
 <main class="portal" [class.public]="guest">
   <header *ngIf="guest">
-    <div class="brand"><i aria-hidden="true"></i>ALBI <em>Suite</em></div>
+    <div class="brand">✦ ALBI <em>Suite</em></div>
     <button class="switch" type="button" (click)="theme.toggle()" aria-label="Cambia tema">{{ theme.theme()==='dark'?'☀':'☾' }}</button>
     <a class="sign" routerLink="/login">Accedi</a>
   </header>
-  <div class="heading">
-    <h1>{{guest?'App e giochi':'Hub progetti'}}</h1>
-    <div class="filters" aria-label="Filtra le applicazioni">
+  <div class="heading"><div class="deck-logo" aria-hidden="true"><img src="/assets/deck.svg" alt="ALBI" width="210" height="82"></div>
+    <h1 *ngIf="guest">App e <span>giochi</span></h1><div *ngIf="!guest" class="home-tabs">
+      <button [attr.aria-pressed]="!overview()" (click)="overview.set(false)">Le mie app</button>
+      <button [attr.aria-pressed]="overview()" (click)="overview.set(true)">Riepilogo</button>
+    </div>
+    <div *ngIf="!overview()" class="filters" aria-label="Filtra le applicazioni">
       <button *ngFor="let c of categories" [attr.aria-pressed]="category()===c" (click)="category.set(c)">{{c}}</button>
     </div>
   </div>
-  <div *ngIf="!guest"><a class="btn" routerLink="/famiglia">Famiglia</a> <a class="btn" routerLink="/sicurezza">Sicurezza e dispositivi →</a><albi-pulse></albi-pulse></div>
+
+  <ng-container *ngIf="!guest && !overview()">
+    <ng-container *ngFor="let w of widgets()">
+      <ng-container *ngIf="w.key==='projects'" [ngTemplateOutlet]="apps"></ng-container>
+      <details class="fold" *ngIf="category()==='Tutte' && w.enabled && ((w.key==='overview' && smartItems().length) || (w.key==='favorites' && favoriteProjects().length))">
+        <summary>{{w.key==='favorites'?'Preferiti':'Avvisi dalle app'}}</summary>
+        <ng-container *ngTemplateOutlet="w.key==='favorites'?pinned:summary"></ng-container>
+      </details>
+    </ng-container>
+  </ng-container>
+  <section class="personal" *ngIf="overview()">
+    <albi-pulse></albi-pulse>
+    <ng-container *ngTemplateOutlet="summary"></ng-container>
+<details><summary>Personalizza le sezioni</summary><section class="widget-manager card panel">
+  <div>
+
+    <h2>Widget</h2>
+    <p class="small">Scegli cosa mostrare. Usa le frecce per riordinare le sezioni.</p>
+  </div>
+  <div class="widget-controls">
+    <div class="chip" *ngFor="let w of widgets()" [class.off]="!w.enabled">
+      <button class="chip-main" type="button" (click)="toggleWidget(w.key)">{{ w.enabled ? '✓' : '○' }} {{ w.label }}</button>
+      <span class="mini-actions">
+        <button type="button" (click)="moveWidget(w.key, -1)">↑</button>
+        <button type="button" (click)="moveWidget(w.key, 1)">↓</button>
+      </span>
+    </div>
+  </div>
+</section>
+
+</details>
+  </section>
+  <ng-container *ngIf="!overview()">
   <a class="feature" *ngIf="category()==='Tutte'||category()==='Giochi'" [href]="gameUrl" target="_blank" rel="noopener noreferrer">
     <div class="pitch">
-      <b>GIOCO ONLINE &nbsp; / &nbsp; 2–20 PERSONE</b>
-      <h2>Nomi, Cose, Città!</h2>
-      <p>Crea una stanza o entra con il codice degli amici.</p>
+      <b>✦ &nbsp; GIOCO ONLINE · 2–20</b>
+      <h2>Nomi <span>Cose</span> Città!</h2>
+      <p>Crea una stanza o usa un codice.</p>
       <strong>Gioca subito &nbsp; →</strong>
     </div>
     <div class="fan" aria-hidden="true"><i>N</i><i>C</i><i>C</i></div>
   </a>
-  <div class="intro" *ngIf="guest">Per le altre app, accedi con il tuo account ALBI. <a routerLink="/register">Registrati</a></div>
-  <div class="invite" *ngIf="invite; else localInvite">
-    <a [href]="whatsapp" target="_blank" rel="noopener noreferrer">Condividi su WhatsApp ↗</a>
-    <button type="button" (click)="copyInvite()">{{copyLabel()}}</button>
-  </div>
-  <ng-template #localInvite><p class="intro">Condivisione WhatsApp disponibile con il link pubblico HTTPS.</p></ng-template>
-  <ng-container *ngIf="guest;else privateHome"><ng-container *ngTemplateOutlet="apps"></ng-container></ng-container>
-  <ng-template #privateHome><ng-container *ngFor="let w of widgets()">
-    <ng-container *ngTemplateOutlet="w.key==='projects'?apps:w.key==='favorites'?pinned:summary"></ng-container>
-  </ng-container></ng-template>
+  </ng-container>
+  <ng-container *ngIf="guest" [ngTemplateOutlet]="apps"></ng-container>
   <ng-template #apps>
   <div class="catalog"  *ngIf="guest || widgetEnabled('projects') || selected">
     <div class="entry" *ngFor="let p of visible()" [attr.data-testid]="'project-card-'+p.key" [style.--tint]="p.color" [class.chosen]="p.key===selected">
       <a class="tile-main" [routerLink]="guest?'/login':p.available?p.route:null" [queryParams]="guest?{app:p.key}:null">
-        <div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="p.icon"/></svg></div>
+        <div class="symbol"><img [src]="'/assets/'+p.key+'.svg'" width="64" height="70" alt=""></div>
         <div class="copy"><h3>{{p.name}}</h3><p>{{p.description}}</p></div>
-        <span class="arr" *ngIf="guest || p.available" aria-hidden="true">→</span>
+        <span class="arr" *ngIf="guest" aria-hidden="true">→</span>
       </a>
-      <div class="controls" *ngIf="!guest">
-        <span class="status-badge" [class.available]="p.available">{{p.available?'Disponibile':'Non disponibile'}}</span>
-        <a *ngIf="p.available" [routerLink]="p.dashboardRoute">Dashboard</a>
-        <button *ngIf="p.available" type="button" class="star" (click)="toggleFavorite(p,$event)" [attr.aria-label]="'Preferito '+p.name" [attr.aria-pressed]="(preferences().favorites||[]).includes(p.key)">{{(preferences().favorites||[]).includes(p.key)?'★':'☆'}}</button>
+      <button class="more" *ngIf="!guest && p.available" [attr.aria-label]="'Opzioni '+p.name" (click)="options.showModal()" aria-haspopup="dialog">{{(preferences().favorites||[]).includes(p.key)?'★':'•••'}}</button>
+      <dialog #options class="app-options" [attr.aria-label]="p.name" (click)="$event.target===options && options.close()">
+        <div>
+          <button type="button" class="dismiss" (click)="options.close()" aria-label="Chiudi">×</button>
+          <img [src]="'/assets/'+p.key+'.svg'" alt="" width="58" height="64">
+          <h2>{{p.name}}</h2>
+          <a *ngIf="p.available && p.dashboardRoute!==p.route" [routerLink]="p.dashboardRoute" (click)="options.close()">Dashboard</a>
+          <button *ngIf="p.available" (click)="options.close();toggleFavorite(p,$event)">{{(preferences().favorites||[]).includes(p.key)?'Rimuovi dai preferiti':'Aggiungi ai preferiti'}}</button>
+        </div>
+      </dialog>
+      <div class="controls" *ngIf="!guest && !p.available">
+        <span class="status-badge">Non disponibile</span>
         <button *ngIf="!p.available" [disabled]="latestRequestStatus(p.key)==='pending'||requesting()[p.key]" (click)="requestAccess(p)">{{requesting()[p.key]?'Invio…':statusLabel(latestRequestStatus(p.key))}}</button>
       </div>
     </div>
@@ -57,8 +92,8 @@
 </ng-template>
   <ng-template #summary><section class="card panel" *ngIf="widgetEnabled('overview')">
   <div>
-    <p class="eyebrow">Cose da controllare</p>
-    <h2>Dashboard intelligente</h2>
+
+    <h2>Avvisi dalle app</h2>
     <p class="small">Avvisi aggregati da Frigo, Regali, Spese e Valigia.</p>
   </div>
   <div class="smart-list" *ngIf="smartItems().length; else noSmartItems">
@@ -71,61 +106,12 @@
   <ng-template #noSmartItems><p class="small">Nessuna urgenza al momento.</p></ng-template>
 </section>
 
-<section class="smart-widgets" *ngIf="widgetEnabled('overview')">
-  <article class="card panel smart-widget">
-    <strong>Ricerca unica</strong>
-    <p class="small">Trova spese, prodotti, regali, viaggi e partite in un punto solo.</p>
-    <a class="btn" routerLink="/search">Cerca ora</a>
-  </article>
-  <article class="card panel smart-widget">
-    <strong>Assistente dati</strong>
-    <p class="small">Fai domande operative sui dati accessibili al tuo account.</p>
-    <a class="btn" routerLink="/assistant">Apri assistente</a>
-  </article>
-  <article class="card panel smart-widget">
-    <strong>Timeline attività</strong>
-    <p class="small">Controlla cosa è stato creato, modificato o eliminato.</p>
-    <a class="btn" routerLink="/activity">Vedi log</a>
-  </article>
-</section>
-
 </ng-template>
+  <div class="intro" *ngIf="guest">Hai già un account? Accedi dall’app che preferisci. <a routerLink="/register">Registrati</a></div>
+  <div class="invite" *ngIf="invite && (guest || overview())">
+    <a [href]="whatsapp" target="_blank" rel="noopener noreferrer">Condividi su WhatsApp ↗</a>
+    <button type="button" (click)="copyInvite()">{{copyLabel()}}</button>
+  </div>
+
   <footer *ngIf="guest">ALBI Suite &nbsp; · &nbsp; Il gioco è aperto a tutti. Per i moduli privati serve l’abilitazione dell’amministratore.</footer>
 </main>
-
-<div *ngIf="!guest"><section class="hero card panel">
-    <div>
-        <div class="eyebrow">ALBI Suite</div>
-        <div class="h1">Strumenti</div>
-        <div class="small">Una sola home per progetti, widget, ricerca, notifiche e assistente interno.</div>
-    </div>
-
-    <div class="hero-actions">
-        <a class="btn" routerLink="/search">Ricerca globale</a>
-        <a class="btn" routerLink="/assistant">Assistente IA</a>
-        <a class="btn" routerLink="/notifiche">Centro notifiche</a>
-        <a class="btn" routerLink="/calendario">Calendario</a>
-        <a class="btn" routerLink="/amici">Amici</a>
-        <a class="btn" routerLink="/onboarding">Onboarding</a>
-        <a class="btn primary" routerLink="/admin/dashboard" *ngIf="isAdmin()">Admin dashboard</a>
-    </div>
-</section>
-
-<details><summary>Personalizza la home</summary><section class="widget-manager card panel">
-  <div>
-    <p class="eyebrow">Home personalizzabile</p>
-    <h2>Widget</h2>
-    <p class="small">Attiva, disattiva e riordina le sezioni principali dell'Hub.</p>
-  </div>
-  <div class="widget-controls">
-    <div class="chip" *ngFor="let w of widgets()" [class.off]="!w.enabled">
-      <button class="chip-main" type="button" (click)="toggleWidget(w.key)">{{ w.enabled ? '✓' : '○' }} {{ w.label }}</button>
-      <span class="mini-actions">
-        <button type="button" (click)="moveWidget(w.key, -1)">↑</button>
-        <button type="button" (click)="moveWidget(w.key, 1)">↓</button>
-      </span>
-    </div>
-  </div>
-</section>
-
-</details></div>

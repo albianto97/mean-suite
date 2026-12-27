@@ -24,7 +24,7 @@ export class ThemeService {
   private readInitialTheme(): AppTheme {
     const saved = localStorage.getItem(this.key);
     if (saved === 'light' || saved === 'dark') return saved;
-    return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    return 'dark';
   }
 
   private apply(theme: AppTheme): void {
