@@ -4,9 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="3d459885-1096-4cfd-9001-027b94e58fcd" name="Changes" comment="27/2/26 Albi Carte - grafica migliorata">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-    </list>
+    <list default="true" id="3d459885-1096-4cfd-9001-027b94e58fcd" name="Changes" comment="27/2/26 Albi login e altro - grafica migliorata" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -222,14 +220,6 @@
       <workItem from="1798306261805" duration="1670000" />
       <workItem from="1798372781369" duration="2196000" />
       <workItem from="1798375055280" duration="807000" />
-    </task>
-    <task id="LOCAL-00092" summary="v10 4">
-      <option name="closed" value="true" />
-      <created>1780500004749</created>
-      <option name="number" value="00092" />
-      <option name="presentableId" value="LOCAL-00092" />
-      <option name="project" value="LOCAL" />
-      <updated>1780500004749</updated>
     </task>
     <task id="LOCAL-00093" summary="environment.ts">
       <option name="closed" value="true" />
@@ -615,7 +605,15 @@
       <option name="project" value="LOCAL" />
       <updated>1798376526633</updated>
     </task>
-    <option name="localTasksCounter" value="141" />
+    <task id="LOCAL-00141" summary="27/2/26 Albi login e altro - grafica migliorata">
+      <option name="closed" value="true" />
+      <created>1798377903973</created>
+      <option name="number" value="00141" />
+      <option name="presentableId" value="LOCAL-00141" />
+      <option name="project" value="LOCAL" />
+      <updated>1798377903973</updated>
+    </task>
+    <option name="localTasksCounter" value="142" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -633,7 +631,6 @@
     </option>
   </component>
   <component name="VcsManagerConfiguration">
-    <MESSAGE value="v1 05*06" />
     <MESSAGE value="v2 05*06" />
     <MESSAGE value="v2 05*06 bis" />
     <MESSAGE value="v3 05*06" />
@@ -658,6 +655,7 @@
     <MESSAGE value="27/2/26 npm audit final" />
     <MESSAGE value="27/2/26 npm audit final post analyzing" />
     <MESSAGE value="27/2/26 Albi Carte - grafica migliorata" />
-    <option name="LAST_COMMIT_MESSAGE" value="27/2/26 Albi Carte - grafica migliorata" />
+    <MESSAGE value="27/2/26 Albi login e altro - grafica migliorata" />
+    <option name="LAST_COMMIT_MESSAGE" value="27/2/26 Albi login e altro - grafica migliorata" />
   </component>
 </project>
