@@ -66,6 +66,16 @@ test('conto, acquisto e doppio a 360 px',async({page})=>{
   await page.locator('.studio a').click();
   await expect(page.locator('.studio .line')).toHaveCount(2);
   await fits();
+  await page.getByText('Ponderata e media punti →').click();
+  await page.locator('.studio select').first().selectOption('double');
+  await expect(page.locator('.standing')).toHaveCount(2);
+  await expect(page.getByText('Provvisori',{exact:true})).toBeVisible();
+  await fits();
+  await page.getByRole('button',{name:'Media punti',exact:true}).click();
+  await expect(page.locator('.standing .value b').first()).toHaveText('3,00');
+  await fits();
+  await page.getByRole('button',{name:'Elo',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Classifica Elo'})).toBeVisible();
 });
 
 test('Appunti, avviso privato, completamento e filtro per categoria',async({page})=>{

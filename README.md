@@ -11,6 +11,18 @@ Otto app personali e condivise, accessibili dal telefono e dal computer. Il gioc
 - **Email** · Gli invii sono sospesi e compare «a breve disponibile». L’indirizzo continua a identificare l’account. **Password dimenticata?** inoltra una richiesta all’amministratore. Le notifiche interne e la condivisione WhatsApp restano indipendenti.
 - **Google** · Accesso rinviato. Restano disponibili le credenziali ALBI e, dove configurate, le passkey.
 
+## Ping Pong · Come leggere le classifiche
+
+Apri **Ping Pong → Ponderata, media punti e stagioni** e scegli singolo o coppie. Puoi usare tutto lo storico o selezionare un anno.
+
+- **Ponderata** · Stima la forza di ogni partecipante tenendo conto dei risultati degli avversari. Il valore 50 indica un livello di riferimento intermedio. Un indice di 70 non significa che hai vinto il 70% delle partite.
+- **Media punti** · Ogni vittoria vale 3 punti e ogni sconfitta 0. Dividi i punti per le partite giocate. Due vittorie su tre danno 2,00 punti di media.
+- **Elo** · Segue l’evoluzione partita dopo partita, con record di vittorie consecutive e picco raggiunto.
+
+Nelle prime due viste la posizione viene assegnata dopo 5 partite contro almeno 3 avversari distinti. Nel doppio ogni coppia è un partecipante. I gruppi senza una catena di sfide in comune restano separati. A parità di valore si condivide la posizione.
+
+La ponderata usa Bradley–Terry con regolarizzazione quadratica. Per ogni confronto diretto usa la frazione di vittorie su tutte le partite e un peso pari al minore tra 3 e il numero di partite. Il punteggio è 100 volte la probabilità stimata di battere un avversario di forza zero nel modello. I dati scarsi vengono avvicinati al centro. La stima viene ricalcolata sui risultati del periodo e non modifica i punti Elo.
+
 ## Avvio e pubblicazione
 
 In WebStorm apri la radice del progetto con Node.js 24 ed esegui `node avvia.mjs`. Il primo avvio prepara le dipendenze e compila il frontend se necessario. Apri [ALBI in locale](http://localhost:8080/). Il gioco usa la porta 3000.
@@ -52,7 +64,7 @@ Le priorità sono proposte da rivedere insieme. Spuntare una voce dopo averla ve
 | App | Prossimi miglioramenti da valutare |
 | --- | --- |
 | Spese | Budget per categoria, regole per le spese ricorrenti, importazione CSV con controllo duplicati, conguagli dei conti cointestati e storico degli investimenti |
-| Ping pong | Tornei a gironi, classifica delle coppie 2 contro 2, stagioni e statistiche degli scontri diretti |
+| Ping pong | Statistiche degli scontri diretti, andamento della forza nel tempo e proposte di sfide fra gruppi separati |
 | Appunti | Scadenze ricorrenti, rinvio rapido, etichette e allegati privati |
 | Frigo | Suggerimenti dagli alimenti in scadenza, lista della spesa condivisa e storico degli sprechi |
 | Valigia | Modelli per destinazione, assegnazione degli oggetti e sincronizzazione delle modifiche offline |

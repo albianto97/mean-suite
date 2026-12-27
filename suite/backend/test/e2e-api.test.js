@@ -468,6 +468,9 @@ test('collaudo end-to-end: tre profili, otto moduli e isolamento dati', async (t
   const seasonBoard=(await api('pingpong/seasons?type=single')).body;
   assert.equal(seasonBoard.rows[0].rating,1216);
   assert.equal(seasonBoard.rows[0].record,1);
+  assert.equal(seasonBoard.groups[0].length,2);
+  assert.ok(seasonBoard.groups[0].every(r=>r.played===1 && r.provisional));
+  assert.equal(seasonBoard.groups[0].find(r=>r.wins===1).average,3);
   assert.equal((await api('pingpong/players/me','b')).body.player.singleRating,1216);
   const duoBoard=(await api('pingpong/seasons?type=double')).body;
   expectStatus(await api('pingpong/matches/'+duoBoard.matches[0].id,'admin','DELETE'),200,'annulla doppio');

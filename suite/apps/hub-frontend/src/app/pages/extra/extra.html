@@ -2,10 +2,43 @@
 <div class="rail"><a [href]="'/'+key">← {{key|titlecase}}</a><button [disabled]="busy" (click)="load()">Aggiorna</button></div>
 <p role="status" *ngIf="msg">{{msg}}</p>
 <ng-container *ngIf="key==='pingpong'">
-<header><small>PING PONG / ALBO D’ORO</small><h1>Stagioni e record</h1></header>
+<header><small>PING PONG / ALBO D’ORO</small><h1>Classifiche e stagioni</h1></header>
 <div class="duo"><label>Formato<select [disabled]="busy" [(ngModel)]="type" (change)="load()"><option value="single">Singolo</option><option value="double">Coppie</option></select></label>
 <label>Stagione<select [disabled]="busy" [(ngModel)]="year" (change)="load()"><option value="">Sempre</option><option *ngFor="let y of data.years">{{y}}</option></select></label></div>
-<section class="sheet"><h2>Classifica Elo</h2><p>Ogni stagione solare riparte da {{type==='single'?1200:1000}} punti. Il record indica le vittorie consecutive.</p>
+<div class="modes" role="group" aria-label="Tipo di classifica">
+ <button [attr.aria-pressed]="mode==='index'" [class.chosen]="mode==='index'" (click)="selectRanking('index')">Ponderata</button>
+ <button [attr.aria-pressed]="mode==='average'" [class.chosen]="mode==='average'" (click)="selectRanking('average')">Media punti</button>
+ <button [attr.aria-pressed]="mode==='elo'" [class.chosen]="mode==='elo'" (click)="selectRanking('elo')">Elo</button>
+</div>
+<section class="sheet" *ngIf="mode!=='elo'">
+ <h2>{{mode==='index'?'Forza degli avversari e risultati':'Punti per partita'}}</h2>
+ <p *ngIf="mode==='index'">Battere chi ottiene buoni risultati vale di più. L’indice va da 0 a 100. Il livello medio del gruppo è 50.</p>
+ <p *ngIf="mode==='average'">3 punti per vittoria, 0 per sconfitta. La media è il totale diviso per le partite giocate.</p>
+ <details><summary>Come leggere la classifica</summary>
+  <p>Per entrare in classifica servono almeno 5 partite contro almeno 3 avversari diversi. Prima, il risultato è provvisorio.</p>
+  <p>La ponderata stima insieme la forza di tutti. Con pochi dati resta vicina a 50. Per ogni avversario contano tutti i risultati, ma il peso complessivo si ferma a 3 partite. La media punti usa invece ogni partita per intero.</p>
+  <p>In doppio conta la coppia. Cambiando stagione si considerano soltanto le partite del periodo scelto.</p>
+ </details>
+ <p *ngIf="groups.length>1">Gruppi separati perché mancano sfide dirette o indirette tra loro.</p>
+ <p *ngIf="!busy && !groups.length && !error">Nessun risultato in questa stagione.</p>
+ <div *ngFor="let group of groups; index as g">
+  <h3 *ngIf="groups.length>1">Gruppo {{g+1}}</h3>
+  <ng-container *ngFor="let r of group; index as i">
+   <h3 *ngIf="r.provisional && (!i || !group[i-1].provisional)">Provvisori</h3>
+   <div class="standing">
+    <strong *ngIf="r.position" [class.medal]="r.position===1">#{{r.position}}</strong>
+    <div class="who"><b>{{r.name}}</b>
+     <small>{{r.wins}} vinte su {{r.played}} · {{r.opponents}} {{r.opponents===1?'avversario':'avversari'}}</small>
+     <small *ngIf="r.provisional">Per entrare · {{r.played<5?'partite '+r.played+'/5':''}}{{r.played<5 && r.opponents<3?' · ':''}}{{r.opponents<3?'avversari '+r.opponents+'/3':''}}</small>
+    </div>
+    <div class="value"><b>{{mode==='index'?number(r.index,1):number(r.average,2)}}</b>
+     <small>{{mode==='index'?'Media '+number(r.average,2):'Indice '+number(r.index,1)}}</small>
+    </div>
+   </div>
+  </ng-container>
+ </div>
+</section>
+<section class="sheet" *ngIf="mode==='elo'"><h2>Classifica Elo</h2><p>Ogni stagione solare riparte da {{type==='single'?1200:1000}} punti. Il record indica le vittorie consecutive.</p>
 <div class="line" *ngFor="let r of data.rows;index as i"><strong [class.medal]="i<3">{{i<3?['Oro','Argento','Bronzo'][i]:'#'+(i+1)}}</strong>
 <div class="record"><b>{{r.name}}</b><br>{{r.wins}} vinte su {{r.played}}<br>Record {{r.record}} · Picco {{r.peak}}</div><b>{{r.rating}}</b></div>
 <p *ngIf="!data.rows?.length">Nessun risultato in questa stagione.</p></section>
