@@ -144,10 +144,6 @@ export function buildAnalysis(movements, year) {
   const contestate = sumMonthly(movements, m => m.priority === "Contestate 🔵");
   const spese = addMonthly(addMonthly(primarie, secondarie), contestate);
   const risparmio = subtractMonthly(guadagno, spese);
-  const interessi = sumMonthly(movements, (m) => m.priority==="Guadagno 🪙" && /interess/i.test(m.description));
-  const stipendio = sumMonthly(movements, (m) => /stipend/i.test(m.description));
-  const grattinoVincita = sumMonthly(movements, (m) => /grattino.*vinc/i.test(m.description));
-  const grattino = sumMonthly(movements, (m) => /grattino/i.test(m.description) && !/vinc/i.test(m.description));
 
   const rows = [
     ["Totale Guadagno", guadagno],
@@ -157,11 +153,6 @@ export function buildAnalysis(movements, year) {
     ["Totale Spese", spese],
     ["Totale Investimenti", investimenti],
     ["Risparmio", risparmio],
-    ["Risparmio Pulito - In Cassa (no investimenti)", subtractMonthly(subtractMonthly(subtractMonthly(guadagno, spese), investimenti), interessi)],
-    ["Risparmio Pulito + Interessi", subtractMonthly(subtractMonthly(guadagno, spese), investimenti)],
-    ["In Cassa - Copertura solo Stipendio", subtractMonthly(stipendio, spese)],
-    ["In Cassa", subtractMonthly(risparmio, investimenti)],
-    ["Differenza Grattino", subtractMonthly(grattinoVincita, grattino)],
   ];
 
   return rows.map(([label, values]) => {

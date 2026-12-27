@@ -20,7 +20,7 @@ import {environment} from '../../../environments/environment';
  </div>
  <p role="status" *ngIf="msg">{{msg}}</p>
  <div class="tiles"><a *ngFor="let k of d.order" [routerLink]="'/'+k">
-  <strong>{{card(k).name}} ↗</strong><b>{{card(k).value}}</b><span>{{card(k).label}}</span>
+  <strong>{{card(k).name}} →</strong><b>{{card(k).value}}</b><span>{{card(k).label}}</span>
  </a></div>
 </section>`,styles:[`
 .pulse{margin:18px 0 24px;color:var(--text);font-size:14px}.top,.row{display:flex;align-items:center;gap:6px;justify-content:space-between}.top>b{font-size:18px}.row label{flex:1}

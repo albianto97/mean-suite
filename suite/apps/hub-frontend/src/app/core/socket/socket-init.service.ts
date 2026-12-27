@@ -55,11 +55,15 @@ export class SocketInitService {
             this.toast.error(e.message, 'Socket');
         });
 
+        let disconnected = false;
         this.sockets.onConnect(() => {
+            if (!disconnected) return;
+            disconnected = false;
             this.toast.success('Connessione attiva', 'Socket');
         });
 
         this.sockets.onDisconnect(() => {
+            disconnected = true;
             this.toast.warning('Connessione interrotta', 'Socket');
         });
 

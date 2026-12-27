@@ -1,41 +1,16 @@
-<section class="spese-page">
-    <div class="hero">
-        <h1>Gestione Spese Personali</h1>
-<a class="btn" routerLink="/spese/conti">Conti e investimenti →</a>
-
-        <p class="muted">
-            Movimenti, legenda dinamica, riepilogo annuale, budget, analisi,
-            export Excel/PDF.
-        </p>
-
-        <div class="actions">
-            <a class="btn" routerLink="/spese/movimenti/new">
-                Aggiungi movimento
-            </a>
-
-            <a class="btn secondary" routerLink="/spese/dashboard">
-                Dashboard
-            </a>
-
-            <a class="btn secondary" routerLink="/spese/summary">
-                Riepilogo
-            </a>
-
-            <a class="btn secondary" routerLink="/spese/analysis">
-                Analisi
-            </a>
-
-            <a class="btn secondary" routerLink="/spese/budget">
-                Budget
-            </a>
-
-            <a class="btn secondary" routerLink="/spese/ricorrenti">
-                Ricorrenti
-            </a>
-
-            <a class="btn secondary" routerLink="/spese/legenda">
-                Legenda
-            </a>
-        </div>
-    </div>
+<section class="spese-page ledger">
+  <header><img src="/assets/spese.svg" alt="" width="90" height="99">
+    <div><small>ALBI &nbsp; / &nbsp; CASA</small><h1>Spese</h1></div>
+    <a class="btn primary" routerLink="/spese/movimenti/new">＋ Aggiungi movimento</a>
+  </header>
+  <div class="ledger-links">
+    <a routerLink="/spese/movimenti"><b>Movimenti</b>Consulta e modifica le operazioni</a>
+    <a routerLink="/spese/conti"><b>Conti e investimenti</b>Portafogli personali e condivisi</a>
+    <a routerLink="/spese/dashboard"><b>Dashboard</b>Saldo e ultime operazioni</a>
+    <a routerLink="/spese/summary"><b>Riepilogo</b>Confronto mensile, Excel e PDF</a>
+    <a routerLink="/spese/analysis"><b>Analisi</b>Andamento nel tempo</a>
+    <a routerLink="/spese/budget"><b>Budget</b>Limiti di spesa per categoria</a>
+    <a routerLink="/spese/ricorrenti"><b>Ricorrenti</b>Spese ed entrate periodiche</a>
+    <a routerLink="/spese/legenda"><b>Legenda</b>Descrizioni, categorie e priorità</a>
+  </div>
 </section>

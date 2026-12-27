@@ -1,31 +1,25 @@
 <main class="portal" [class.public]="guest">
   <header *ngIf="guest">
-    <div class="brand"><i aria-hidden="true"></i>ALBI <em>Suite</em></div>
+    <div class="brand">✦ ALBI <em>Suite</em></div>
     <button class="switch" type="button" (click)="theme.toggle()" aria-label="Cambia tema">{{ theme.theme()==='dark'?'☀':'☾' }}</button>
     <a class="sign" routerLink="/login">Accedi</a>
   </header>
-  <div class="heading">
-    <h1>{{guest?'App e giochi':'Hub progetti'}}</h1>
+  <div class="heading"><div class="deck-logo" aria-hidden="true"><img src="/assets/deck.svg" alt="ALBI" width="210" height="82"></div>
+    <h1 *ngIf="guest">App e <span>giochi</span></h1><h1 *ngIf="!guest">Hub progetti</h1>
     <div class="filters" aria-label="Filtra le applicazioni">
       <button *ngFor="let c of categories" [attr.aria-pressed]="category()===c" (click)="category.set(c)">{{c}}</button>
     </div>
   </div>
-  <div *ngIf="!guest"><a class="btn" routerLink="/famiglia">Famiglia</a> <a class="btn" routerLink="/sicurezza">Sicurezza e dispositivi →</a><albi-pulse></albi-pulse></div>
+  <div *ngIf="!guest" class="personal"><a class="btn" routerLink="/famiglia">Famiglia</a> <a class="btn" routerLink="/sicurezza">Sicurezza e dispositivi →</a><albi-pulse></albi-pulse></div>
   <a class="feature" *ngIf="category()==='Tutte'||category()==='Giochi'" [href]="gameUrl" target="_blank" rel="noopener noreferrer">
     <div class="pitch">
-      <b>GIOCO ONLINE &nbsp; / &nbsp; 2–20 PERSONE</b>
-      <h2>Nomi, Cose, Città!</h2>
-      <p>Crea una stanza o entra con il codice degli amici.</p>
+      <b>✦ &nbsp; GIOCO ONLINE · 2–20</b>
+      <h2>Nomi <span>Cose</span> Città!</h2>
+      <p>Crea una stanza o usa un codice.</p>
       <strong>Gioca subito &nbsp; →</strong>
     </div>
     <div class="fan" aria-hidden="true"><i>N</i><i>C</i><i>C</i></div>
   </a>
-  <div class="intro" *ngIf="guest">Per le altre app, accedi con il tuo account ALBI. <a routerLink="/register">Registrati</a></div>
-  <div class="invite" *ngIf="invite; else localInvite">
-    <a [href]="whatsapp" target="_blank" rel="noopener noreferrer">Condividi su WhatsApp ↗</a>
-    <button type="button" (click)="copyInvite()">{{copyLabel()}}</button>
-  </div>
-  <ng-template #localInvite><p class="intro">Condivisione WhatsApp disponibile con il link pubblico HTTPS.</p></ng-template>
   <ng-container *ngIf="guest;else privateHome"><ng-container *ngTemplateOutlet="apps"></ng-container></ng-container>
   <ng-template #privateHome><ng-container *ngFor="let w of widgets()">
     <ng-container *ngTemplateOutlet="w.key==='projects'?apps:w.key==='favorites'?pinned:summary"></ng-container>
@@ -34,7 +28,7 @@
   <div class="catalog"  *ngIf="guest || widgetEnabled('projects') || selected">
     <div class="entry" *ngFor="let p of visible()" [attr.data-testid]="'project-card-'+p.key" [style.--tint]="p.color" [class.chosen]="p.key===selected">
       <a class="tile-main" [routerLink]="guest?'/login':p.available?p.route:null" [queryParams]="guest?{app:p.key}:null">
-        <div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="p.icon"/></svg></div>
+        <div class="symbol"><img [src]="'/assets/'+p.key+'.svg'" width="64" height="70" alt=""></div>
         <div class="copy"><h3>{{p.name}}</h3><p>{{p.description}}</p></div>
         <span class="arr" *ngIf="guest || p.available" aria-hidden="true">→</span>
       </a>
@@ -90,6 +84,12 @@
 </section>
 
 </ng-template>
+  <div class="intro" *ngIf="guest">Hai già un account? Accedi dall’app che preferisci. <a routerLink="/register">Registrati</a></div>
+  <div class="invite" *ngIf="invite; else localInvite">
+    <a [href]="whatsapp" target="_blank" rel="noopener noreferrer">Condividi su WhatsApp ↗</a>
+    <button type="button" (click)="copyInvite()">{{copyLabel()}}</button>
+  </div>
+  <ng-template #localInvite></ng-template>
   <footer *ngIf="guest">ALBI Suite &nbsp; · &nbsp; Il gioco è aperto a tutti. Per i moduli privati serve l’abilitazione dell’amministratore.</footer>
 </main>
 
