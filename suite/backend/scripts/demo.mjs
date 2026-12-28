@@ -49,9 +49,8 @@ try{
    p.on('exit',()=>stop(1));
  }
  run('suite/backend','src/server.js',{MONGO_URI:uri,PORT:'8080',ALBI_WEB_DIR:resolve('suite/apps/hub-frontend/dist/hub-frontend/browser'),CORS_ORIGIN:'http://127.0.0.1:8080,http://localhost:8080',JWT_ACCESS_SECRET:randomBytes(44).toString('hex'),JWT_REFRESH_SECRET:randomBytes(44).toString('hex')});
- run('gioco','server.js',{MONGODB_URI:mongo.getUri('gioco_demo'),PORT:'3000'});
  const root='http://localhost:8080';
- for(const url of [root+'/health','http://127.0.0.1:3000/healthz']){
+ for(const url of [root+'/health',root+'/nomi-cose-citta']){
    for(let i=0;i<60;i++){
      if(await fetch(url).then(r=>r.ok).catch(()=>false))break;
      if(i===59)throw Error('Server non raggiungibile');

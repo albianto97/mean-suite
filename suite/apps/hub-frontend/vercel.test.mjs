@@ -14,6 +14,7 @@ test('API and health go to Render before the fallback for Angular deep links', (
   assert.deepEqual(config.rewrites, [
     { source: '/api/:path*', destination: 'https://albi-suite-omcr.onrender.com/api/:path*' },
     { source: '/health', destination: 'https://albi-suite-omcr.onrender.com/health' },
+    { source: '/nomi-cose-citta', destination: '/assets/ncc/index.html' },
     { source: '/(.*)', destination: '/index.html' },
   ]);
 });

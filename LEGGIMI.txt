@@ -28,7 +28,7 @@ ALBI  •  Guida alla prova locale
 4. Lascia aperto il terminale. Quando compare "ALBI pronta" visita
    http://localhost:8080 e accedi come ada@albi.test con la password
    generata al primo avvio e mostrata nel terminale. Per il gioco puoi
-   anche aprire http://127.0.0.1:3000 in due finestre con profili diversi.
+   anche aprire http://127.0.0.1:8080/nomi-cose-citta in due finestre con profili diversi.
 5. Ferma con Ctrl+C. I dati rimangono in .locale/db. La password condivisa
    dei profili di prova rimane in .locale/password.txt. Non pubblicare né
    inviare .locale. Usa solo dati inventati. La demo è limitata al PC.
@@ -94,24 +94,10 @@ La demo su loopback non riceve richieste da altri telefoni.
 
 Struttura e collaudo
 --------------------
-suite contiene sorgenti Angular, build pronta, backend Express e test.
-gioco contiene client e server multiplayer. home è il portale separato
-per la futura pubblicazione. In locale entra dalla suite, non dal file
-HTML del portale. Non è stato effettuato alcun deploy. I vecchi riferimenti
-a deploy e indirizzi nei manuali dei singoli progetti sono storici.
-Per il cloud serviranno Atlas, due database distinti, credenziali nuove,
-origini verificate e configurazione delle URL prima della pubblicazione.
-Non usare i profili demo online.
+La suite include ora il gioco. Le cartelle gioco e home sono storiche.
+Per il cloud segui RENDER.md. Non usare i profili demo online.
 
-Test eseguiti su Linux con Node 24, MongoDB 7.0.24 e Chromium headless
-- suite/backend, npm run verify: sintassi, 18 test unitari e 2 scenari API.
-- suite/apps/hub-frontend, npm run test:e2e: 6 scenari desktop e mobile.
-- gioco, npm test: 6 test inclusa persistenza, con TEST_MONGODB_URI
-  impostata su un database usa e getta. Senza questa variabile viene
-  saltato il test di recupero. test_mobile.py provato a 360 e 390 px.
-- La build è stata avviata, con login, apertura conto e verifica al riavvio.
-Per ripetere i test esegui npm ci nelle tre cartelle prima dei comandi.
+Per ripetere i test esegui npm ci nelle due cartelle, poi
+- in suite/backend esegui npm run verify
+- in suite/apps/hub-frontend esegui npm run test:e2e
 Per la build nella cartella frontend usa npm run build -- --configuration production.
-Per MongoDB nei test e nella demo puoi indicare un binario già disponibile
-impostando MONGOMS_SYSTEM_BINARY sul percorso assoluto di mongod.
-Il collaudo non comprende Windows, telefoni fisici o servizi cloud.

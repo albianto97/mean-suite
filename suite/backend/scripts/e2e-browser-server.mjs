@@ -42,6 +42,8 @@ await PingpongPlayer.create(["Ada","Leo","Teo","Mia"].map(username=>({username,u
 const app = buildApp();
 const server = http.createServer(app);
 const io = initSocket(server, app);
+const { startGame } = await import('../src/game/index.js');
+await startGame(app, io);
 registerChatSocket(io);
 registerNotificationSocket(io);
 

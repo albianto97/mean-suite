@@ -1,3 +1,4 @@
+import { startGame } from "./game/index.js";
 import {weekly} from './pulse.js';
 import {birthdays} from "./modules/projects/extras.js";
 import {snapshot} from "./backup.js";
@@ -29,6 +30,16 @@ async function main() {
   const httpServer = http.createServer(app);
 
   const io = initSocket(httpServer, app);
+  const closeGame = await startGame(app, io);
+  for (const signal of ["SIGTERM", "SIGINT"]) {
+    process.once(signal, () => {
+      io.close(async () => {
+        await closeGame();
+        await mongoose.disconnect();
+        process.exit(0);
+      });
+    });
+  }
   registerChatSocket(io);
   registerNotificationSocket(io);
   cron.schedule("0,15,30 8 * * 1",()=>weekly().catch(()=>console.warn("Riepiloghi non disponibili")),{timezone:"Europe/Rome",noOverlap:true});

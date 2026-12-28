@@ -1,10 +1,10 @@
-# ALBI Suite 1.0
+# ALBI Suite 1.1
 
-Otto app personali e condivise, accessibili dal telefono e dal computer. Il gioco Nomi Cose Città ha un servizio separato.
+Otto app personali e condivise, accessibili dal telefono e dal computer. [Nomi Cose Città](https://albisuite97.vercel.app/nomi-cose-citta) usa lo stesso frontend, backend e database. Chi riceve un invito può entrare senza account. Chi ha già effettuato l’accesso può salvare un soprannome sul profilo ALBI. In partita il soprannome è libero e non certifica l’identità.
 
 ## Stato e aggiornamenti
 
-La versione 1.0.0 mostra il logo ALBI durante l’avvio e controlla che il server e il database siano raggiungibili. Se la connessione si interrompe durante un salvataggio, verifica i dati prima di ripetere l’operazione.
+La suite mostra il logo ALBI durante l’avvio e controlla che il server e il database siano raggiungibili. Se la connessione si interrompe durante un salvataggio, verifica i dati prima di ripetere l’operazione.
 
 - In **Sicurezza e dispositivi** e nelle impostazioni dei moduli trovi versione, stato del server, database e connessione in tempo reale. **Verifica** ripete il controllo.
 - La suite controlla gli aggiornamenti all’apertura, quando torni sulla pagina e ogni cinque minuti mentre è visibile. **Più tardi** rimanda l’avviso per la versione corrente fino alla prossima apertura. Salva il lavoro prima di premere **Aggiorna**.
@@ -33,7 +33,7 @@ La ponderata usa Bradley–Terry con regolarizzazione quadratica. Per ogni confr
 
 ## Avvio e pubblicazione
 
-In WebStorm apri la radice del progetto con Node.js 24 ed esegui `node avvia.mjs`. Il primo avvio prepara le dipendenze e compila il frontend se necessario. Apri [ALBI in locale](http://localhost:8080/). Il gioco usa la porta 3000.
+In WebStorm apri la radice del progetto con Node.js 24 ed esegui `node avvia.mjs`. Il primo avvio prepara le dipendenze e compila il frontend se necessario. Apri [ALBI in locale](http://localhost:8080/). Per provare [il gioco](http://localhost:8080/nomi-cose-citta) apri una finestra normale e una privata sullo stesso computer.
 
 Per pubblicare segui [RENDER.md](RENDER.md). Usa il dominio stabile di Vercel sul telefono. Le credenziali del backend rimangono su Render. Conserva la cartella locale privata e le chiavi fuori da Git.
 
@@ -80,12 +80,15 @@ Le priorità sono proposte da rivedere insieme. Spuntare una voce dopo averla ve
 | Sanremo | Leghe tra amici, pronostici per serata e confronto fra edizioni |
 | Tombola | Ripresa della partita interrotta, premi personalizzati e modalità schermo condiviso |
 
-### Gioco separato
+### Nomi Cose Città
 
-- [ ] Verificare i collegamenti di andata e ritorno con Nomi Cose Città e valutare un profilo condiviso facoltativo.
+- [x] Integrare la pagina pubblica, gli inviti WhatsApp e QR, il ritorno alla suite e il soprannome facoltativo.
+- [ ] Aggiungere storico personale e classifica tra account verificati, con partecipazione facoltativa.
+- [ ] Valutare la sincronizzazione delle stanze fra più istanze del server.
 
 ## Cronologia
 
+- **28 dicembre 2026 · 1.1.0** · Gioco multiplayer integrato. Per la migrazione leggi [RENDER.md](RENDER.md).
 - **28 dicembre 2026 · 1.0.0** · Avvio guidato, stato dei servizi, avviso di aggiornamento e recupero dopo errori di rete. Verifiche locali di isolamento, ruoli e ripristino su database separato. Restano da collaudare i domini pubblici, i dispositivi fisici e il backup persistente.
 
 - **28 dicembre 2026** · Preparata l’installazione dal browser. Invii email e accesso Google sospesi. Da completare il collaudo sui dispositivi reali.

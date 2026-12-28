@@ -1,6 +1,6 @@
 # ALBI Suite · Vercel, Render e Atlas
 
-Il progetto usa un unico repository GitHub. La home Angular e le otto app vengono pubblicate su Vercel. Render gestisce API, accesso, chat e promemoria. Il gioco rimane separato. Per WebStorm resta valido `node avvia.mjs` dalla radice.
+Il progetto usa un unico repository GitHub. La home Angular e le otto app vengono pubblicate su Vercel. Render gestisce API, accesso, chat e promemoria. Nomi Cose Città usa gli stessi servizi. Per WebStorm resta valido `node avvia.mjs` dalla radice.
 
 ## 1. GitHub e Atlas
 
@@ -61,4 +61,13 @@ Lascia assenti ALBI_EMAIL_ENABLED e ALBI_GOOGLE_ENABLED. Gli invii e il login Go
 ## 7. Statistiche della suite e gioco
 
 - Nel progetto Vercel **albi_suite97** abilita Web Analytics prima del deploy. Il frontend usa @vercel/analytics con Angular solo nella versione preparata per Vercel. Il filtro conserva solo la sezione principale degli URL conosciuti, escludendo parametri, frammenti e identificativi. Dopo la pubblicazione verifica che /_vercel/insights/script.js restituisca JavaScript e che le visite appaiano nel pannello.
-- Il pulsante Nomi Cose Città apre https://nomi-cose-citta-weld.vercel.app/ e in locale usa la porta 3000. Il gioco utilizza il servizio Render separato https://nomi-cose-citta-dcj7.onrender.com per le stanze e le connessioni in tempo reale. Mantieni attivi entrambi i servizi del gioco finché usi questi indirizzi.
+- Il gioco usa la stessa integrazione Analytics. Il filtro invia il percorso /nomi-cose-citta senza parametri di invito.
+
+## 8. Passaggio alla versione 1.1
+
+1. Unisci la PR in master. Su Render apri albi-suite-omcr e avvia Manual Deploy → Deploy latest commit. Attendi Live e verifica /api/status. PUBLIC_URL deve essere https://albisuite97.vercel.app. Non aggiungere un altro database.
+2. Verifica che il progetto Vercel della suite abbia pubblicato lo stesso commit. Se la build termina prima di Render, attendi il nuovo backend prima di provare il gioco.
+3. Apri https://albisuite97.vercel.app/nomi-cose-citta. Crea una stanza e usa un altro telefono per aprire il QR o il link WhatsApp senza login. Gioca una manche, ricarica e verifica il rientro. Torna alla suite e controlla i moduli privati.
+4. Mantieni attivi i vecchi servizi durante la verifica. Le vecchie stanze e i vecchi link restano sul servizio originale. Per passare ad ALBI crea una nuova stanza e invia il nuovo link. In caso di problemi usa ancora il gioco precedente.
+
+I sorgenti attivi sono in suite/apps/hub-frontend/src/assets/ncc e suite/backend/src/game. La cartella gioco è una copia storica esclusa dall'avvio. Il namespace pubblico /ncc non richiede login. Il namespace principale richiede ancora l'autenticazione. Le stanze vengono salvate in ncc_rooms, escluse dai backup applicativi e soggette a scadenza dopo circa 24 ore di inattività. Mantieni una sola istanza Render perché la gestione in tempo reale è in memoria.
