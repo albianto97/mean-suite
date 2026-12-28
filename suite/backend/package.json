@@ -12,7 +12,7 @@
     "start": "node src/server.js",
     "start:e2e-browser": "node scripts/e2e-browser-server.mjs",
     "check:syntax": "node scripts/check-syntax.mjs",
-    "test:unit": "node --test test/app-smoke.test.js test/auth-permissions.test.js test/data-scope.test.js test/spese-services.test.js test/brevo.test.js",
+    "test:unit": "node --test test/app-smoke.test.js test/auth-permissions.test.js test/data-scope.test.js test/spese-services.test.js test/brevo.test.js test/weighted.test.js",
     "test:e2e": "node --test test/e2e-api.test.js test/security.test.js",
     "test": "npm run test:unit && npm run test:e2e",
     "verify": "npm run check:syntax && npm test"

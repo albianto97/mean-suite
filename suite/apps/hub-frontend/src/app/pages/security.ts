@@ -1,3 +1,4 @@
+import {StatusComponent} from '../runtime';
 import {Component,inject,signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
@@ -5,8 +6,8 @@ import {RouterLink} from '@angular/router';
 import {HttpClient} from '@angular/common/http';
 import {firstValueFrom} from 'rxjs';
 import {environment} from '../../environments/environment';
-@Component({standalone:true,imports:[CommonModule,FormsModule,RouterLink],template:`
-<main class="studio"><a routerLink="/">← Hub</a><h1>Sicurezza e dispositivi</h1>
+@Component({standalone:true,imports:[StatusComponent,CommonModule,FormsModule,RouterLink],template:`
+<main class="studio"><a routerLink="/">← Hub</a><h1>Sicurezza e dispositivi</h1><albi-status></albi-status>
 <p role="status" aria-live="polite">{{msg()}}</p>
 <section class="sheet" *ngIf="codes.length"><h2>Conserva i codici di recupero</h2>
 <p>Salvali adesso in un posto sicuro. Ciascuno funziona una volta al posto del codice dell’app.</p>
@@ -29,9 +30,19 @@ import {environment} from '../../environments/environment';
 <h3>Passkey</h3><p>Usa il PIN, il volto o l’impronta del dispositivo. Se hai attivato la 2FA ti servirà anche il codice.</p>
 <button [disabled]="busy()" (click)="run('add')">Aggiungi passkey</button>
 <div *ngFor="let k of d.keys" class="line"><span>{{k.created|date:'dd/MM/yy HH:mm'}} · {{k._id.slice(-6)}}</span><button [disabled]="busy()" (click)="run('remove',k._id)">Rimuovi</button></div>
-<h3>Google</h3><p>{{d.google?'Account collegato':d.googleReady?'Scegli lo stesso indirizzo di ALBI.':'Configurazione Google mancante sul server.'}}</p>
-<button [disabled]="busy()||(!d.googleReady&&!d.google)" (click)="run(d.google?'unlink':'link')">{{d.google?'Scollega Google':'Collega Google'}}</button>
+<ng-container *ngIf="d.googleReady || d.google"><h3>Google</h3><p>{{d.google?'Account collegato':d.googleReady?'Inserisci la password ALBI qui sopra, poi collega Google con lo stesso indirizzo email. Dai prossimi accessi potrai usare Accedi con Google.':'Configurazione Google mancante sul server.'}}</p>
+<button [disabled]="busy()||(!d.googleReady&&!d.google)" (click)="run(d.google?'unlink':'link')">{{d.google?'Scollega Google':'Collega Google'}}</button></ng-container>
 </section></ng-template>
+<section class="sheet" *ngIf="d.admin as admin">
+<h2>Servizi della suite</h2>
+<h3>Invio email</h3>
+<ng-container *ngIf="admin.brevoReady; else soon">
+<p>La prova sarà inviata al tuo indirizzo di amministratore.</p>
+<button [disabled]="busy()" (click)="testMail()">Invia email di prova</button>
+<p role="status">{{mailResult()}}</p>
+</ng-container>
+<ng-template #soon><p>Brevo · a breve disponibile</p></ng-template>
+</section>
 <section class="sheet"><h2>Sessioni attive</h2>
 <button class="chosen" [disabled]="busy()||d.sessions.length<2" (click)="run('revoke','others')">Disconnetti le altre sessioni</button>
 <div class="line" *ngFor="let s of d.sessions"><div><b>{{s.device}}</b><br>{{s.created|date:'dd/MM/yy HH:mm'}} · {{s.method}}</div>
@@ -39,8 +50,20 @@ import {environment} from '../../environments/environment';
 </ng-container></main>`,styles:[`.studio{max-width:650px;margin:auto;padding:20px 16px 140px}code{display:block;overflow-wrap:anywhere;letter-spacing:1px;padding:6px}img{width:220px;max-width:100%}h3{margin:22px 0 4px}p[role=status]:not(:empty){position:sticky;top:10px;z-index:5;padding:14px;background:#d9f9ee;color:#153a34;border-radius:16px}`]})
 export class Security{
  http=inject(HttpClient);url=environment.apiBaseUrl+'/api/auth/secure';data=signal<any>(null);busy=signal(false);msg=signal('');password='';code='';setup:any;codes:string[]=[];
+ mailResult=signal('');
+ async testMail(){
+  this.busy.set(true);this.mailResult.set('Invio in corso…');
+  try{
+   await firstValueFrom(this.http.post(environment.apiBaseUrl+'/api/admin/brevo-test',{}));
+   this.mailResult.set('Brevo ha accettato il messaggio. Controlla la posta e lo spam.');
+  }catch(e:any){this.mailResult.set(e.error?.error||'Invio non riuscito. Riprova tra un minuto.')}
+  finally{this.busy.set(false)}
+ }
  constructor(){this.load()}
- load(){this.http.get(this.url).subscribe(d=>this.data.set(d))}
+ load(){this.http.get(this.url).subscribe({
+  next:d=>this.data.set(d),
+  error:e=>this.msg.set(e.userMessage||'Impossibile caricare le sessioni. Riprova tra poco.')
+ })}
  post(path:string,body:any){return firstValueFrom(this.http.post<any>(this.url+'/'+path,body))}
  async run(action:string,key=''){
   if(['disable','unlink','remove','revoke'].includes(action)&&!confirm('Confermi la modifica?'))return;

@@ -31,10 +31,12 @@ export async function end(req,filter){
  for(const row of rows){const channel=req.app.get('io')?.in('sid:'+row._id);channel?.emit('session-ended',row._id);channel?.disconnectSockets(true);}
 }
 export async function refresh(req,res){
- try{
-  const d=verifyRefreshToken(req.cookies.refresh_token);
+ let d;
+ try { d=verifyRefreshToken(req.cookies.refresh_token); }
+ catch { return res.status(401).json({error:'Sessione terminata'}); }
+ try {
   const u=await User.findById(d.sub);
   if(u&&d.sv===(u.sessionVersion||0)&&await active(d)&&(!req.body?.sid||req.body.sid===d.sid))return answer(res,u,d.sid);
- }catch{}
+ } catch { return res.status(503).json({error:'Sessione temporaneamente non verificabile'}); }
  res.status(401).json({error:'Sessione terminata'});
 }

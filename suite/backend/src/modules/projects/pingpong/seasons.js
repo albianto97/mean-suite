@@ -1,3 +1,4 @@
+import {weightedRanking} from './services/weighted.js';
 import {PingpongMatch as Match} from './models/pingpongMatch.model.js';
 import {PingpongPlayer as Player} from './models/pingpongPlayer.model.js';
 import {PingpongPair as Pair} from './models/pingpongPair.model.js';
@@ -43,7 +44,8 @@ export async function season(req,res){
  const records=replay(list,double?1000:1200);
  const entries=double?await Pair.find().populate('players'):await Player.find();
  const names=new Map(entries.map(p=>[p.id,double?p.players.map(x=>x.username).join(' + '):p.username]));
- res.json({years:[...new Set(matches.map(m=>year(m.createdAt)))].reverse(),rows:records.map(r=>({...r,name:names.get(r.id)})),
+ const groups=weightedRanking(list).map(group=>group.map(r=>({...r,name:names.get(r.id)||"Partecipante"})));
+ res.json({groups,years:[...new Set(matches.map(m=>year(m.createdAt)))].reverse(),rows:records.map(r=>({...r,name:names.get(r.id)})),
  matches:list.reverse().map(m=>({id:m._id,at:m.createdAt,teams:sides(m).map(id=>names.get(String(id))),score:m.sets.map(s=>s.p1+'–'+s.p2).join(' / '),canUndo:req.user.role==='admin'||String(m.createdBy)===req.user.sub||req.user.projectRoles?.pingpong==='admin'}))});
 }
 export async function undo(req,res){

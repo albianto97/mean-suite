@@ -10,7 +10,17 @@
   <meta name="theme-color" content="#352461">
 </head>
   <body>
-    <app-root></app-root>
+    <app-root>
+      <main id="albi-boot" aria-live="polite">
+        <div>
+          <img src="/assets/deck.svg" width="196" height="76" alt="ALBI">
+          <h1 id="boot-title">Stiamo preparando ALBI</h1>
+          <p id="boot-info">Il server si sta avviando. Ancora qualche secondo…</p>
+          <button type="button" id="boot-retry" hidden>Riprova</button>
+          <a id="boot-travel" href="/assets/viaggio.html" hidden>Valigia offline</a>
+        </div>
+      </main>
+    </app-root>
   
 </body>
 </html>

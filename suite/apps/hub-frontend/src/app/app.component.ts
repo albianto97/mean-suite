@@ -1,3 +1,4 @@
+import {Runtime} from './runtime';
 import {Component, inject} from '@angular/core';
 import {NgIf} from '@angular/common';
 import {Router, RouterOutlet} from '@angular/router';
@@ -18,6 +19,7 @@ import {TokenStore} from './core/auth/token-store.service';
   styleUrls: ['./app.component.css'],
 })
 export class AppComponent {
+  readonly runtime=inject(Runtime);
   private projectAccessSync = inject(ProjectAccessSyncService);
   private themeService = inject(ThemeService);
   private router = inject(Router);

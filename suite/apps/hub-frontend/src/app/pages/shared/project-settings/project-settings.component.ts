@@ -1,3 +1,4 @@
+import {StatusComponent} from '../../../runtime';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -9,7 +10,7 @@ import { ProjectPreferences, UserPreferencesService } from '../../../core/prefer
 @Component({
   selector: 'app-project-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [StatusComponent,CommonModule, FormsModule],
   templateUrl: './project-settings.component.html',
   styleUrls: ['./project-settings.component.css']})
 export class ProjectSettingsComponent implements OnInit {

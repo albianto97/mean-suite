@@ -1,4 +1,4 @@
-<main class="studio"><header><small>PING PONG / RANKING</small><h1>Classifiche</h1></header>
+<main class="studio"><header><small>PING PONG / RANKING</small><h1>Classifiche</h1><a href="/pingpong/extra">Ponderata e media punti →</a></header>
 <div class="rail"><button *ngFor="let t of tabs;index as i" [class.chosen]="tab===i" (click)="tab=i">{{t}}</button></div>
 <section class="sheet"><label>Cerca giocatore<input type="search" [(ngModel)]="q" placeholder="Nome"></label>
 <p>{{descriptions[tab]}}</p>

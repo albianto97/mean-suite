@@ -1,1 +1,11 @@
 :host{display:block}.studio .sheet h2{margin-bottom:14px}.studio .sheet h3{margin-top:0}.studio .line button{width:auto;margin:0}.studio .line>*{min-width:0}.studio .line{flex-wrap:wrap}.studio button{white-space:normal}.studio .line strong{font-size:15px}.studio .sheet details{margin-top:12px}.studio summary{cursor:pointer;padding:12px 0;font-weight:650}.studio progress{width:100%;accent-color:#18ad81}.studio video{width:100%;max-height:300px;border-radius:16px}.studio [role=status]{padding:10px;background:#95eccc;color:#133836;border-radius:10px}.studio .issue{z-index:5;bottom:80px}.studio header{margin:14px 0}.studio .line .record{flex:1}.studio .line .record:last-child{max-width:80%}.studio input,.studio select{font-size:16px}.studio .medal{background:#ffde8a;color:#322218}.studio .rail{align-items:center}.studio .rail a{flex:auto}
+
+.modes{display:grid;grid-template-columns:1.2fr 1.3fr .7fr;gap:6px;margin:12px 0}
+.studio .modes button{min-width:0;margin:0;padding:9px 3px;font-size:13px;min-height:44px}
+.studio .modes [aria-pressed=true]{background:var(--pop,#7054bf);color:#102b26;outline:2px solid var(--pop)}
+.standing{display:flex;align-items:center;gap:10px;padding:15px 0;border-top:1px solid var(--stroke)}
+.standing .who{min-width:0;flex:1;overflow-wrap:anywhere}
+.standing .value{text-align:right;font-size:19px;font-variant-numeric:tabular-nums}
+.standing small{display:block;font-size:12px;margin-top:4px;line-height:1.4}
+.studio .sheet .standing strong{font-size:15px}
+.studio .sheet div h3{margin:18px 0 8px;font-size:16px}

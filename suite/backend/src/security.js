@@ -1,3 +1,4 @@
+import {brevoReady} from './brevo.js';
 import {Router} from 'express';
 import {randomBytes,createHash,createCipheriv,createDecipheriv} from 'node:crypto';
 import mongoose from 'mongoose';
@@ -61,7 +62,7 @@ export async function authorize(req,res,u,method){
 }
 const origin=()=>new URL(env.PUBLIC_URL).origin;
 const rp=()=>new URL(origin()).hostname;
-const googleReady=()=>!!(env.PUBLIC_URL&&env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET);
+const googleReady=()=>env.ALBI_GOOGLE_ENABLED==="true" && !!(env.PUBLIC_URL&&env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET);
 const client=()=>new OAuth2Client(env.GOOGLE_CLIENT_ID,env.GOOGLE_CLIENT_SECRET,origin()+'/login');
 const fail=res=>res.status(400).json({error:'Verifica non riuscita. Controlla i dati o ricomincia.'});
 const wrap=fn=>async(req,res)=>{try{await fn(req,res,req.body||{})}catch{fail(res)}};
@@ -95,6 +96,7 @@ async function googleStart(req,res){
 }
 security.post('/google-start',wrap(googleStart));
 security.post('/google-end',wrap(async(req,res,b)=>{
+ if(!googleReady())return fail(res);
  const p=take('google',b.state);
  if(p.proof!==hash(b.verifier)||typeof b.code!=='string')return fail(res);
  const oauth=client(),{tokens}=await oauth.getToken({code:b.code,codeVerifier:p.codeVerifier});
@@ -114,7 +116,10 @@ security.use(requireAuth);
 security.get('/',wrap(async(req,res)=>{
  const uid=req.user.sub,f=await Factor.findById(uid);
  const sessions=await Session.find({uid,sv:req.user.sv,expires:{$gt:new Date()}}).sort({created:-1}).select('device created method');
- res.json({googleReady:googleReady(),google:!!f?.google,enabled:!!f?.otp,remaining:f?.codes.length||0,mfaReady:validKey(),keys:await Key.find({uid}).select('created'),current:req.user.sid,sessions});
+ const admin = req.user.role === 'admin' ? {
+  brevoReady:brevoReady(), redirect:env.PUBLIC_URL ? origin()+'/login' : null
+ } : undefined;
+ res.json({admin,googleReady:googleReady(),google:!!f?.google,enabled:!!f?.otp,remaining:f?.codes.length||0,mfaReady:validKey(),keys:await Key.find({uid}).select('created'),current:req.user.sid,sessions});
 }));
 security.post('/revoke',wrap(async(req,res,b)=>{
  if(typeof b.id!=='string'||b.id===req.user.sid)return fail(res);

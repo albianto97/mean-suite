@@ -1,3 +1,5 @@
+import {brevoReady,sendBrevo} from '../../../brevo.js';
+import rateLimit from 'express-rate-limit';
 import express from "express";
 import { z } from "zod";
 import { requireAuth } from "../../../middleware/auth.js";
@@ -7,6 +9,25 @@ import { env } from "../../../config/env.js";
 import { hashPassword } from "../services/auth.service.js";
 
 const router = express.Router();
+
+router.post('/brevo-test', requireAuth, requireAdmin, (req, res, next) => {
+ if (!brevoReady()) return res.status(503).json({error:'Invio email · a breve disponibile'});
+ next();
+}, rateLimit({
+ windowMs: 60000, limit: 1, keyGenerator: req => req.user.sub,
+ message: {error:'Attendi un minuto prima di riprovare.'}
+}), async (req, res) => {
+ try {
+  await sendBrevo({
+   from:process.env.MAIL_FROM, to:req.user.email, subject:'ALBI · Prova di invio',
+   text:'Hai ricevuto il messaggio di prova richiesto da Sicurezza e dispositivi in ALBI Suite.'
+  }, process.env.BREVO_API_KEY);
+  res.json({ok:true});
+ } catch {
+  res.status(502).json({error:'Invio non riuscito. Controlla la chiave e il mittente verificato su Brevo.'});
+ }
+});
+
 
 router.get("/users", requireAuth, requireAdmin, async (req, res, next) => {
   try {

@@ -4,6 +4,10 @@ import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute} from '@angular/router';
 import {environment} from '../../../environments/environment';
+interface Ranked {
+ name:string; index:number; average:number; played:number; wins:number;
+ opponents:number; provisional:boolean; position?:number;
+}
 @Component({standalone:true,imports:[CommonModule,FormsModule],templateUrl:'./extra.html',styleUrls:['./extra.css']})
 export class ExtraPage implements OnDestroy{
  key=inject(ActivatedRoute).snapshot.data['key'] as string;
@@ -12,14 +16,35 @@ export class ExtraPage implements OnDestroy{
  data:any={};error='';busy=false;msg='';
  title='';emails='';total:number|null=null;date='';days=7;artistText='';artistChoices:Record<string,string[]>={};
  year='';type='single';code='';food='';product='';qty=1;expiry='';camera=false;controls?:{stop:()=>void};dead=false;
+ mode:'index'|'average'|'elo'='index';
+ groups:Ranked[][]=[];
+ selectRanking(mode:'index'|'average'|'elo'){
+  this.mode=mode;
+  if(mode==='elo'){this.groups=[];return}
+  this.groups=(this.data.groups||[]).map((group:Ranked[])=>{
+   const sorted=[...group].sort((a,b)=>Number(a.provisional)-Number(b.provisional)
+     || b[mode]-a[mode] || a.name.localeCompare(b.name,'it'));
+   let position=0;
+   return sorted.map((r,i)=>{
+    if(r.provisional)return {...r,position:undefined};
+    if(!i || r[mode]!==sorted[i-1][mode])position=i+1;
+    return {...r,position};
+   });
+  });
+ }
+ number(value:number,digits:number){
+  return value.toLocaleString('it-IT',{minimumFractionDigits:digits,maximumFractionDigits:digits});
+ }
  constructor(){this.load()}
  ngOnDestroy(){this.dead=true;this.stop()}
  fail=(e:any)=>{this.error=e.error?.message||e.error?.error||'Controlla i dati e i permessi.';this.busy=false}
  load(){
-  this.busy=true;
+  this.busy=true;this.error='';
+  if(this.key==='pingpong'){this.groups=[];this.data={years:this.data.years}}
   const path=this.key==='pingpong'?'seasons?type='+this.type+'&year='+this.year:'extra';
   this.http.get<any>(this.api+path).subscribe({next:r=>{
     this.busy=false;this.data=r;
+    if(this.key==='pingpong')this.selectRanking(this.mode);
     if(this.key==='sanremo'){
       if(!this.artistText)this.artistText=r.artists.join(', ');
       for(const l of r.leagues)this.artistChoices[l._id]=l.picks.find((p:any)=>p.userId===r.me)?.order||['','',''];

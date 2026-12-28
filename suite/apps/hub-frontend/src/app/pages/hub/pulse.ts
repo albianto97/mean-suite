@@ -14,8 +14,8 @@ import {environment} from '../../../environments/environment';
    <button [disabled]="!i||i>=order.length" (click)="move(i,-1)" [attr.aria-label]="'Sposta su '+card(key).name">↑</button>
    <button [disabled]="i>=order.length-1" (click)="move(i,1)" [attr.aria-label]="'Sposta giù '+card(key).name">↓</button>
   </div>
-  <label><input type="checkbox" [(ngModel)]="weekly"> Riepilogo via email ogni lunedì alle 8, ora italiana</label>
-  <p>Solo i conteggi delle schede visibili. {{d.ready?'':'Invio in attesa della configurazione email.'}}</p>
+  <label *ngIf="d.ready"><input type="checkbox" [(ngModel)]="weekly"> Riepilogo via email ogni lunedì alle 8, ora italiana</label>
+  <p>{{d.ready?'Solo i conteggi delle schede visibili.':'Riepilogo via email · a breve disponibile'}}</p>
   <button class="save" [disabled]="busy" (click)="save()">Salva preferenze</button>
  </div>
  <p role="status" *ngIf="msg">{{msg}}</p>

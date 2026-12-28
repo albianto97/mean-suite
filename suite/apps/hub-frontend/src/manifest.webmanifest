@@ -1,6 +1,7 @@
 {
   "name": "ALBI Suite",
   "short_name": "ALBI",
+  "id": "/", "scope": "/", "lang": "it",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#15132e",

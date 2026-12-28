@@ -66,6 +66,16 @@ test('conto, acquisto e doppio a 360 px',async({page})=>{
   await page.locator('.studio a').click();
   await expect(page.locator('.studio .line')).toHaveCount(2);
   await fits();
+  await page.getByText('Ponderata e media punti →').click();
+  await page.locator('.studio select').first().selectOption('double');
+  await expect(page.locator('.standing')).toHaveCount(2);
+  await expect(page.getByText('Provvisori',{exact:true})).toBeVisible();
+  await fits();
+  await page.getByRole('button',{name:'Media punti',exact:true}).click();
+  await expect(page.locator('.standing .value b').first()).toHaveText('3,00');
+  await fits();
+  await page.getByRole('button',{name:'Elo',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'Classifica Elo'})).toBeVisible();
 });
 
 test('Appunti, avviso privato, completamento e filtro per categoria',async({page})=>{
@@ -194,4 +204,92 @@ test('Accesso con opzioni esterne e verifica in due passaggi',async({page})=>{
   await expect(page.getByLabel('Codice dell’app o di recupero')).toBeVisible();
   await page.getByText('Indietro').click();
   await expect(page.locator('#pwd')).toHaveValue('');
+});
+
+test('installazione guidata e richiesta nativa sul telefono', async ({page})=>{
+  await page.goto('/login');
+  const install=page.getByRole('button',{name:'Installa ALBI'});
+  await install.click();
+  await expect(page.getByText(/Apri ALBI in Chrome/)).toBeVisible();
+  await page.evaluate(()=>{
+    const e=Object.assign(new Event('beforeinstallprompt',{cancelable:true}),{
+      prompt:async()=>{document.body.dataset['prompt']='shown'},
+      userChoice:Promise.resolve({outcome:'accepted'})
+    });
+    window.dispatchEvent(e);
+  });
+  await install.click();
+  await expect(page.locator('body')).toHaveAttribute('data-prompt','shown');
+  await page.evaluate(()=>window.dispatchEvent(new Event('appinstalled')));
+  await expect(install).toHaveCount(0);
+});
+
+test('email in pausa, recupero amministrativo e Google rimandato', async ({page})=>{
+  await page.goto('/');
+  await expect(page.getByRole('button',{name:'Installa ALBI'})).toBeVisible();
+  await page.goto('/login');
+  await page.getByPlaceholder('email@...').fill('nessuno@albi.test');
+  await page.getByRole('button',{name:'Password dimenticata?'}).click();
+  await expect(page.getByText(/Recupero via email · a breve disponibile/)).toBeVisible();
+  await expect(page.getByText('Accedi con Google')).toHaveCount(0);
+});
+
+test('avvio lento e ripresa dopo indisponibilità del database',async({page})=>{
+  let ready=false;
+  await page.route('**/api/status', route=>route.fulfill({
+    status:ready?200:503,json:{server:true,database:ready}
+  }));
+  await page.goto('/login');
+  await expect(page.getByText('Stiamo preparando ALBI')).toBeVisible();
+  await expect(page.getByText(/Attendiamo il database/)).toBeVisible();
+  ready=true;
+  await page.getByRole('button',{name:'Riprova'}).click();
+  await expect(page.getByPlaceholder('email@...')).toBeVisible();
+});
+
+test('aggiornamento rinviabile senza perdere i campi e singolo tentativo di scrittura',async({page})=>{
+  await page.addInitScript(()=>{
+    const insert=()=>{
+      if(!document.head)return;
+      const meta=document.createElement('meta');
+      meta.name='albi-build';meta.content='aaaaaaaaaaaaaaaa';
+      document.head.appendChild(meta);
+      observer.disconnect();
+    };
+    const observer=new MutationObserver(insert);
+    observer.observe(document,{subtree:true,childList:true});
+    insert();
+  });
+  await page.route('**/version.json',r=>r.fulfill({json:{build:'bbbbbbbbbbbbbbbb'}}));
+  let attempts=0;
+  await page.route('**/api/auth/login',r=>{attempts++;return r.fulfill({status:503,json:{}})});
+  await page.goto('/login');
+  const email=page.getByPlaceholder('email@...');
+  await email.fill('test@albi.test');
+  await page.getByRole('button',{name:'Più tardi'}).click();
+  await expect(email).toHaveValue('test@albi.test');
+  await page.locator('input[type=password]').fill('test-offline');
+  await page.getByRole('button',{name:'Entra'}).click();
+  await expect(page.getByText(/Operazione non confermata/)).toBeVisible();
+  await expect(email).toHaveValue('test@albi.test');
+  expect(attempts).toBe(1);
+});
+
+test('stato dei servizi e sessione conservata se il rinnovo non risponde',async({page})=>{
+  await page.goto('/login');
+  await page.getByPlaceholder('email@...').fill('admin.browser@albi.test');
+  await page.locator('input[type=password]').fill('AdminBrowser!123');
+  await page.getByRole('button',{name:'Entra'}).click();
+  await expect(page.getByRole('button',{name:'Le mie app'})).toBeVisible();
+  await page.goto('/sicurezza');
+  await expect(page.getByText('ALBI Suite · v1.0.0')).toBeVisible();
+  await expect(page.getByText('Server e database · operativi')).toBeVisible();
+  await page.route('**/api/auth/secure',r=>r.fulfill({status:401,json:{}}));
+  await page.route('**/api/auth/refresh',r=>r.fulfill({status:503,json:{}}));
+  const refresh=page.waitForResponse('**/api/auth/refresh');
+  await page.reload();
+  await refresh;
+  await expect(page.getByText('ALBI Suite · v1.0.0')).toBeVisible();
+  expect(await page.evaluate(()=>!!sessionStorage.getItem('access_token_v1'))).toBe(true);
+  await expect(page).toHaveURL(/sicurezza/);
 });

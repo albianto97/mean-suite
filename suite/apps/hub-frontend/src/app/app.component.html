@@ -5,3 +5,18 @@
 <app-notification-center *ngIf="showGlobalFloatingActions()"></app-notification-center>
 
 <app-bottom-nav *ngIf="tokenStore.isLoggedIn() && !isHome()"></app-bottom-nav>
+@if(runtime.state()!=='ready' || runtime.warning() || runtime.update()){
+ <aside class="notice" role="status">
+ @if(runtime.state()!=='ready'){
+   <span>{{runtime.state()==='offline'?'Sei offline.':runtime.state()==='database'?'Database temporaneamente non disponibile.':'Connessione al server interrotta.'}}</span>
+   <button [disabled]="runtime.checking()" (click)="runtime.check()">Riprova</button>
+ } @else if(runtime.warning()){
+   <span>{{runtime.warning()}}</span>
+   <button (click)="runtime.warning.set('')">Chiudi</button>
+ } @else {
+   <span>È disponibile una nuova versione. Salva le modifiche prima di ricaricare.</span>
+   <button (click)="runtime.defer()">Più tardi</button>
+   <button (click)="runtime.reload()">Aggiorna</button>
+ }
+ </aside>
+}

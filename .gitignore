@@ -3,3 +3,4 @@
 **/.env
 **/.angular/
 **/test-results/
+suite/apps/hub-frontend/dist/
