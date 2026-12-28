@@ -25,6 +25,11 @@ test('l’applicazione Express risponde agli endpoint pubblici di base', async (
   assert.equal(health.status, 200);
   assert.deepEqual(await health.json(), { ok: true });
 
+  const status = await fetch(baseUrl+'/api/status');
+  assert.equal(status.status,503);
+  assert.deepEqual(await status.json(), {server:true,database:false});
+  assert.equal(status.headers.get('cache-control'),'private, no-store');
+
   const projects = await fetch(`${baseUrl}/api/projects`);
   assert.equal(projects.status, 200);
   assert.equal(projects.headers.get('cache-control'), 'private, no-store');

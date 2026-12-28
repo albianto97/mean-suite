@@ -23,8 +23,10 @@ export async function requireAuth(req, res, next) {
     return res.status(401).json({ error: "Missing token" });
   }
 
+  let decoded;
+  try { decoded=verifyAccessToken(token); }
+  catch { return res.status(401).json({error:'Invalid/expired token'}); }
   try {
-    const decoded = verifyAccessToken(token);
     const user = await User.findById(decoded.sub).select("_id email role allowedProjects projectRoles mustChangePassword sessionVersion");
     if (!user || !await active(decoded) || (decoded.sv||0)!==(user.sessionVersion||0)) return res.status(401).json({ error: "User not found" });
 
@@ -33,7 +35,7 @@ export async function requireAuth(req, res, next) {
     req.user = serializeAuthUser(user, decoded);
     return next();
   } catch {
-    return res.status(401).json({ error: "Invalid/expired token" });
+    return res.status(503).json({error:"Sessione temporaneamente non verificabile"});
   }
 }
 

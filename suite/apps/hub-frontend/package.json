@@ -5,6 +5,7 @@
   "scripts": {
     "start": "ng serve",
     "build": "ng build",
+    "postbuild": "node release.mjs",
     "test:e2e": "node e2e/prepare-chromium.mjs && playwright test"
   },
   "dependencies": {

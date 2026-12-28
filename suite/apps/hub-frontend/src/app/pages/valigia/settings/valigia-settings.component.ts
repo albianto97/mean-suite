@@ -1,3 +1,4 @@
+import {StatusComponent} from '../../../runtime';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -7,7 +8,7 @@ import { ValigiaSettings } from '../../../core/valigia/valigia.models';
 @Component({
   standalone: true,
   selector: 'app-valigia-settings',
-  imports: [CommonModule, FormsModule],
+  imports: [StatusComponent,CommonModule, FormsModule],
   templateUrl: './valigia-settings.component.html',
   styleUrls: ['./valigia-settings.component.css'],
 })

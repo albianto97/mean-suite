@@ -1,5 +1,5 @@
 import { ToastService } from '../../ui/toast/toast.service';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { io, Socket } from 'socket.io-client';
 import { environment } from '../../../environments/environment';
 import { TokenStore } from '../auth/token-store.service';
@@ -47,6 +47,7 @@ type AccessRequestPayload = {
 
 @Injectable({ providedIn: 'root' })
 export class SocketService {
+    readonly connected=signal(false);
     private toast=inject(ToastService);
     private tokenStore = inject(TokenStore);
     private socket: Socket | null = null;
@@ -80,16 +81,29 @@ export class SocketService {
             }catch{}
         });
         this.socket.on('connect', () => {
+            this.connected.set(true);
             console.log('[socket] connected', this.socket?.id);
         });
 
         this.socket.on('disconnect', (reason) => {
+            this.connected.set(false);
             console.log('[socket] disconnected', reason);
         });
 
         this.socket.on('connect_error', (error) => {
+            this.connected.set(false);
             console.error('[socket] connect_error', error.message);
         });
+    }
+
+    retryConnection() {
+        if (!this.socket) return this.connect();
+        if (this.socket.connected || this.socket.active) return;
+        const token=this.tokenStore.get();
+        if (token) {
+            this.socket.auth={token};
+            this.socket.connect();
+        }
     }
 
     reconnectWithLatestToken() {
@@ -98,6 +112,7 @@ export class SocketService {
     }
 
     disconnect() {
+        this.connected.set(false);
         this.socket?.disconnect();
         this.socket = null;
     }

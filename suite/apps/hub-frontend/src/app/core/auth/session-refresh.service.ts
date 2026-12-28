@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpBackend, HttpClient } from '@angular/common/http';
-import { Observable, finalize, shareReplay, tap } from 'rxjs';
+import { Observable, timeout, finalize, shareReplay, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { TokenStore } from './token-store.service';
 import { AppUser, UserStore } from './user-store.service';
@@ -38,6 +38,7 @@ export class SessionRefreshService {
         {sid:this.tokenStore.sid()},
         { withCredentials: true },
       ).pipe(
+        timeout(45000),
         tap((response) => {
           this.tokenStore.set(response.accessToken);
           this.userStore.set(normalizeUser(response.user));

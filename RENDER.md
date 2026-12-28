@@ -28,6 +28,18 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 ## 4. Collaudo
 
+1. Pubblica prima il backend aggiornato. Controlla /health per il processo e /api/status per la connessione al database. Il secondo deve restituire HTTP 200 con server e database entrambi true. Se il backend è ancora alla vecchia versione, la nuova pagina di avvio non può completare il controllo.
+2. Apri /api/status anche sul dominio Vercel. Su /version.json verifica che compaiano versione e identificativo della build. Accedi e apri Sicurezza e dispositivi. Controlla che il servizio in tempo reale si colleghi.
+3. Dopo un successivo aggiornamento del frontend, torna a una scheda aperta. Salva eventuali modifiche e premi Aggiorna.
+
+### Backup
+
+Il collaudo automatico utilizza dati temporanei e un secondo database vuoto. Il Blueprint gratuito non configura un archivio persistente. Non usare il filesystem temporaneo del servizio come unica copia di sicurezza. Prima di inserire dati reali, prepara una destinazione persistente, conserva separatamente BACKUP_KEY e MFA_KEY e verifica un ripristino isolato.
+
+Per ripristinare una copia .enc imposta RESTORE_URI su un database di prova vuoto e BACKUP_KEY nel tuo ambiente privato. Dalla cartella suite/backend esegui `node scripts/restore.mjs percorso/copia.enc`. Verifica il contenuto e gli indici. Le sessioni, i token di reset e le sottoscrizioni push sono esclusi. Non usare il database di produzione come destinazione di prova.
+
+### Controlli funzionali
+
 - Apri /health e /api/projects sul dominio Vercel. Devono restituire JSON. Apri /login e ricarica la pagina direttamente.
 - Accedi, cambia la password iniziale e verifica che la sessione sopravviva al ricaricamento. Verifica il logout. Le API usano il dominio della pagina e il cookie HttpOnly. Socket.IO usa direttamente Render con il token di accesso.
 - Prova chat e notifiche su due dispositivi, un invito e un appunto con scadenza. La sospensione del piano gratuito può ritardare i promemoria. Verifica il recupero tramite amministratore e i backup con ripristino prima di usare dati reali.

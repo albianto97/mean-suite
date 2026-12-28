@@ -61,6 +61,7 @@ test('collaudo end-to-end: tre profili, otto moduli e isolamento dati', async (t
   assert.ok(address && typeof address === 'object');
   const baseUrl = `http://127.0.0.1:${address.port}`;
 
+  assert.deepEqual(expectStatus(await request(baseUrl,'/api/status'),200,'database pronto'),{server:true,database:true});
   const accounts = {
     admin: { email: 'admin.e2e@albi.test', password: 'AdminE2E!123' },
     a: { email: 'utente.a@albi.test', password: 'UtenteAE2E!123' },
@@ -104,6 +105,11 @@ test('collaudo end-to-end: tre profili, otto moduli e isolamento dati', async (t
   assert.equal(legendCatalog.filter(x=>x.description==='Veterinario').length,1);
   assert.ok(legendCatalog.length>=140);
   const api=(path,user='a',method='GET',body)=>request(baseUrl,'/api/'+path,{token:accounts[user].token,method,body});
+  assert.equal((await request(baseUrl,'/api/admin/users')).status,401);
+  assert.equal((await api('admin/users','b')).status,403);
+  assert.equal((await api('admin/users','admin')).status,200);
+  assert.equal((await api('admin/users/'+accounts.b.id+'/project-roles','a','PATCH',{projectRoles:{spese:'admin'}})).status,403);
+
   {
     const play=(path,who='a',method='PATCH',body={})=>api('tombola/'+path,who,method,body);
     assert.equal((await play('cards/generate','a','POST')).status,201);
@@ -531,11 +537,22 @@ test('collaudo end-to-end: tre profili, otto moduli e isolamento dati', async (t
   const fs=await import('node:fs/promises');
   const tmp=await fs.mkdtemp((await import('node:os')).tmpdir()+'/albi-check-');
   const secret=(await import('node:crypto')).randomBytes(32).toString('hex');
+  await mongoose.connection.db.collection('push_devices').insertOne({endpoint:'https://example.test/test'});
+  await mongoose.connection.db.collection('users').updateOne({email:accounts.a.email},{$set:{resetHash:'test-only',resetUntil:new Date()}});
   const file=await snapshot(mongoose.connection.db,tmp,secret);
   const copy=mongoose.connection.client.db('check_restore');
   await assert.rejects(restore(copy,file,'a'.repeat(64)));
   assert.ok(await restore(copy,file,secret)>0);
   assert.equal(await copy.collection('users').countDocuments(),3);
+  assert.equal(await copy.collection('users').countDocuments({$or:[{resetHash:{$exists:true}},{resetUntil:{$exists:true}}]}),0);
+  assert.equal((await copy.listCollections().toArray()).some(x=>['access_sessions','push_devices'].includes(x.name)),false);
+  assert.ok((await copy.collection('users').indexes()).some(i=>i.key.email && i.unique));
+  const corrupted=await fs.readFile(file);
+  corrupted[corrupted.length-1]^=1;
+  await fs.writeFile(file+'.bad',corrupted);
+  const empty=mongoose.connection.client.db('bad_restore');
+  await assert.rejects(restore(empty,file+'.bad',secret));
+  assert.equal((await empty.listCollections().toArray()).length,0);
   assert.equal((await copy.collection('appunti_notes').findOne({title:'Prova ricorrente'})).tasks[0].checked,true);
   await assert.rejects(restore(copy,file,secret),/non vuota/);
   await fs.rm(tmp,{recursive:true});

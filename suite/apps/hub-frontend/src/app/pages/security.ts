@@ -1,3 +1,4 @@
+import {StatusComponent} from '../runtime';
 import {Component,inject,signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
@@ -5,8 +6,8 @@ import {RouterLink} from '@angular/router';
 import {HttpClient} from '@angular/common/http';
 import {firstValueFrom} from 'rxjs';
 import {environment} from '../../environments/environment';
-@Component({standalone:true,imports:[CommonModule,FormsModule,RouterLink],template:`
-<main class="studio"><a routerLink="/">← Hub</a><h1>Sicurezza e dispositivi</h1>
+@Component({standalone:true,imports:[StatusComponent,CommonModule,FormsModule,RouterLink],template:`
+<main class="studio"><a routerLink="/">← Hub</a><h1>Sicurezza e dispositivi</h1><albi-status></albi-status>
 <p role="status" aria-live="polite">{{msg()}}</p>
 <section class="sheet" *ngIf="codes.length"><h2>Conserva i codici di recupero</h2>
 <p>Salvali adesso in un posto sicuro. Ciascuno funziona una volta al posto del codice dell’app.</p>
@@ -59,7 +60,10 @@ export class Security{
   finally{this.busy.set(false)}
  }
  constructor(){this.load()}
- load(){this.http.get(this.url).subscribe(d=>this.data.set(d))}
+ load(){this.http.get(this.url).subscribe({
+  next:d=>this.data.set(d),
+  error:e=>this.msg.set(e.userMessage||'Impossibile caricare le sessioni. Riprova tra poco.')
+ })}
  post(path:string,body:any){return firstValueFrom(this.http.post<any>(this.url+'/'+path,body))}
  async run(action:string,key=''){
   if(['disable','unlink','remove','revoke'].includes(action)&&!confirm('Confermi la modifica?'))return;

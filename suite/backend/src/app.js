@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import tombola from './modules/projects/tombola/routes/tombola.routes.js';
 import family from './family.js';
 import {pulse} from './pulse.js';
@@ -83,6 +84,18 @@ export function buildApp() {
         credentials: true,
       })
   );
+
+  // Liveness stays independent of database readiness.
+  app.get('/api/status', async (_req, res) => {
+    let database = false;
+    try {
+      if (mongoose.connection.readyState === 1) {
+        const reply = await mongoose.connection.db.command({ping:1}, {timeoutMS:3000});
+        database = reply.ok === 1;
+      }
+    } catch { /* Do not expose connection details. */ }
+    res.status(database ? 200 : 503).json({server:true, database});
+  });
 
   app.get("/health", (req, res) => res.json({ ok: true }));
 

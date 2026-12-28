@@ -79,3 +79,7 @@
 :host-context([data-theme='light']) textarea{
   background:#ffffff !important;color:#101827 !important;border-color:rgba(15,23,42,.18) !important;
 }
+.notice{position:fixed;z-index:20000;bottom:calc(86px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94vw,560px);box-sizing:border-box;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;padding:14px;background:#282047;color:#fff;border:1px solid #ffffff44;box-shadow:0 6px 30px #12092966;border-radius:20px;font:15px/1.45 system-ui}
+.notice span{flex:1 1 200px}
+.notice button{padding:10px 14px;min-height:44px;cursor:pointer;background:#ffda69;color:#241944;border:0;border-radius:12px;font-weight:700}
+.notice button:not(:last-child){background:transparent;color:#fff}

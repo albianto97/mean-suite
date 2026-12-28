@@ -95,6 +95,10 @@ test('Sessioni, secondo fattore e riepiloghi privati', async (t) => {
   await User.updateOne({_id:reg.body.id},{$set:{role:'user'}});
   const cookie=b.headers.get('set-cookie').split(';')[0];
   const refresh=()=>request(baseUrl,'/api/auth/refresh',{method:'POST',headers:{cookie}});
+  const unavailable=t.mock.method(User,'findById',()=>{throw Error('Database non raggiungibile')});
+  assert.equal((await refresh()).status,503);
+  assert.equal((await call('auth/me',undefined,token,'GET')).status,503);
+  unavailable.mock.restore();
   assert.equal((await refresh()).status,200);
   assert.equal((await secure('revoke',{id:b.body.user.sid})).status,200);
   assert.equal((await refresh()).status,401);

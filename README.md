@@ -1,8 +1,16 @@
-# ALBI Suite
+# ALBI Suite 1.0
 
 Otto app personali e condivise, accessibili dal telefono e dal computer. Il gioco Nomi Cose Città ha un servizio separato.
 
-## Versione attuale
+## Stato e aggiornamenti
+
+La versione 1.0.0 mostra il logo ALBI durante l’avvio e controlla che il server e il database siano raggiungibili. Se la connessione si interrompe durante un salvataggio, verifica i dati prima di ripetere l’operazione.
+
+- In **Sicurezza e dispositivi** e nelle impostazioni dei moduli trovi versione, stato del server, database e connessione in tempo reale. **Verifica** ripete il controllo.
+- La suite controlla gli aggiornamenti all’apertura, quando torni sulla pagina e ogni cinque minuti mentre è visibile. **Più tardi** rimanda l’avviso per la versione corrente fino alla prossima apertura. Salva il lavoro prima di premere **Aggiorna**.
+- Il controllo della versione è disponibile nelle build di produzione. Per generare il file version.json usa `npm run build -- --configuration production` nella cartella del frontend.
+
+## Funzioni disponibili
 
 - **Installazione** · Apri il dominio HTTPS della suite nel browser del telefono. Trovi **Installa ALBI** sulla home pubblica, al login e, dopo l’accesso, in **Riepilogo** e **Notifiche**.
 - **Android** · Apri ALBI in Chrome e conferma l’installazione. Se manca la richiesta automatica, apri il menu ⋮ e scegli **Aggiungi a schermata Home** o **Installa app**.
@@ -56,7 +64,7 @@ Le priorità sono proposte da rivedere insieme. Spuntare una voce dopo averla ve
 - [ ] Calendario condiviso con esportazione delle scadenze e promemoria personalizzati.
 - [ ] Collegamenti di invito revocabili con durata e permessi selezionabili.
 - [ ] Centro privacy per esportare o eliminare i dati personali.
-- [ ] Avviso di aggiornamento dell’app, sincronizzazione offline con gestione dei conflitti e blocco locale sui dispositivi condivisi.
+- [ ] Sincronizzazione offline con gestione dei conflitti e blocco locale sui dispositivi condivisi.
 - [ ] Test automatici sulle modifiche GitHub e ambiente di prova separato dalla produzione.
 
 ### Idee per le otto app
@@ -77,5 +85,7 @@ Le priorità sono proposte da rivedere insieme. Spuntare una voce dopo averla ve
 - [ ] Verificare i collegamenti di andata e ritorno con Nomi Cose Città e valutare un profilo condiviso facoltativo.
 
 ## Cronologia
+
+- **28 dicembre 2026 · 1.0.0** · Avvio guidato, stato dei servizi, avviso di aggiornamento e recupero dopo errori di rete. Verifiche locali di isolamento, ruoli e ripristino su database separato. Restano da collaudare i domini pubblici, i dispositivi fisici e il backup persistente.
 
 - **28 dicembre 2026** · Preparata l’installazione dal browser. Invii email e accesso Google sospesi. Da completare il collaudo sui dispositivi reali.
