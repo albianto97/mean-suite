@@ -1,6 +1,6 @@
 import { ProjectKey } from './project.config';
 
-export const GAME_URL = ['localhost','127.0.0.1'].includes(location.hostname) ? 'http://'+location.hostname+':3000/' : 'https://nomi-cose-citta-dcj7.onrender.com/';
+export const GAME_URL = ['localhost','127.0.0.1'].includes(location.hostname) ? 'http://'+location.hostname+':3000/' : 'https://nomi-cose-citta-weld.vercel.app/';
 export const catalog: Record<ProjectKey, {name:string; group:string; description:string; color:string; icon:string}> = {
   tombola:{name:'Tombola',group:'Giochi',description:'Estrazioni, cartelle e tabellone in diretta.',color:'#ffba84',icon:'M3 4h18v16H3z M9 4v16 M15 4v16 M3 12h18 M5 8h2 M17 16h2'},
   appunti:{name:'Appunti',group:'Personale',description:'Note private, scadenze e promemoria.',color:'#ffe095',icon:'M5 3h14a2 2 0 0 1 2 2v10l-6 6H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z M15 21v-6h6 M8 8h8 M8 12h4'},

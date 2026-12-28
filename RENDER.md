@@ -57,3 +57,8 @@ Lascia assenti ALBI_EMAIL_ENABLED e ALBI_GOOGLE_ENABLED. Gli invii e il login Go
 
 - Per Brevo verifica il mittente, poi imposta BREVO_API_KEY, MAIL_FROM e PUBLIC_URL. Prima di abilitare ALBI_EMAIL_ENABLED=true ricontrolla le preferenze settimanali. La stessa opzione abilita anche SMTP se configurato. Prova la consegna dalla pagina Sicurezza e dispositivi come amministratore.
 - Per Google crea un client OAuth web con il dominio Vercel seguito da /login come URI autorizzato. Imposta GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET e ALBI_GOOGLE_ENABLED=true su Render. Collega l’indirizzo verificato da Sicurezza e dispositivi prima di tentare il login.
+
+## 7. Statistiche della suite e gioco
+
+- Nel progetto Vercel **albi_suite97** abilita Web Analytics prima del deploy. Il frontend usa @vercel/analytics con Angular solo nella versione preparata per Vercel. Il filtro conserva solo la sezione principale degli URL conosciuti, escludendo parametri, frammenti e identificativi. Dopo la pubblicazione verifica che /_vercel/insights/script.js restituisca JavaScript e che le visite appaiano nel pannello.
+- Il pulsante Nomi Cose Città apre https://nomi-cose-citta-weld.vercel.app/ e in locale usa la porta 3000. Il gioco utilizza il servizio Render separato https://nomi-cose-citta-dcj7.onrender.com per le stanze e le connessioni in tempo reale. Mantieni attivi entrambi i servizi del gioco finché usi questi indirizzi.

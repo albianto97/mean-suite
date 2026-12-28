@@ -1,3 +1,4 @@
+import { startAnalytics } from './app/analytics';
 import './app/install';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
@@ -8,7 +9,7 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 
-waitForSuite().then(()=>bootstrapApplication(AppComponent, appConfig)).catch(()=>{
+void bootstrapApplicationAfterReady().catch(()=>{
   const title=document.getElementById('boot-title');
   if(title)title.textContent='Avvio non riuscito';
   const info=document.getElementById('boot-info');
@@ -16,3 +17,9 @@ waitForSuite().then(()=>bootstrapApplication(AppComponent, appConfig)).catch(()=
   const retry=document.getElementById('boot-retry');
   if(retry){retry.hidden=false;retry.onclick=()=>location.reload()}
 });
+
+async function bootstrapApplicationAfterReady(){
+  await waitForSuite();
+  await bootstrapApplication(AppComponent, appConfig);
+  try { startAnalytics(); } catch { /* Analytics is optional. */ }
+}
