@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <base href="/assets/ncc/" />
+    <meta name="referrer" content="origin" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#282044" />
+    <link rel="apple-touch-icon" href="/assets/albi192.png" />
+    <title>Nomi Cose Città!</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <nav>
+        <button id="cancelRoom" hidden>Chiudi stanza</button>
+        <b><a href="/">← ALBI Suite</a></b><button id="theme" aria-label="Cambia tema">☀</button
+        ><button id="sound">Suoni sì</button>
+      </nav>
+      <div id="notice" role="alert"></div>
+      <p id="connection" role="status" hidden></p>
+      <section id="home">
+        <header>
+          <div class="deck" aria-hidden="true"><i>N</i><i>C</i><i>C</i></div>
+          <h1>Nomi<span> Cose</span> Città!</h1>
+          <p>Una lettera, mille idee. Chi finisce prima?</p>
+        </header>
+        <button id="resume" hidden></button>
+        <label
+          >Il tuo nome<input id="name" maxlength="30" autocomplete="nickname"
+        /></label>
+        <button class="secondary" id="alias" hidden>Salva nome su ALBI</button>
+        <div id="choices">
+          <button id="new">＋ &nbsp; Crea partita</button
+          ><button class="secondary" id="enter">
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              style="vertical-align: middle"
+            >
+              <path d="M3 12h16m-7-7 7 7-7 7" />
+            </svg>
+            &nbsp; Entra in partita
+          </button>
+        </div>
+        <button hidden id="back">← Indietro</button>
+        <div class="panel" id="setup" hidden>
+          <h2>Crea una stanza</h2>
+          <label>Pacchetto di categorie<select id="pack"></select></label>
+          <label
+            >Categorie (una per riga, massimo 30)<textarea
+              id="categories"
+              rows="6"
+            >
+Nomi
+Cose
+Città
+Animali
+Mestieri</textarea>
+          </label>
+          <label
+            >Tempo totale per manche (secondi)<input
+              type="number"
+              id="limit"
+              value="0"
+              min="0"
+              max="3600"
+          /></label>
+          <small
+            >0 = senza limite. Se imposti un limite, deve superare il tempo dopo
+            la prima conclusione.</small
+          >
+          <label
+            >Secondi dopo la prima conclusione<input
+              id="seconds"
+              type="number"
+              min="5"
+              max="120"
+              value="20"
+          /></label>
+          <small id="timing" role="status"></small>
+          <label
+            >Manche<input
+              id="rounds"
+              type="number"
+              min="1"
+              max="20"
+              value="5" /></label
+          ><label
+            >Modalità<select id="mode">
+              <option value="online">Online · voto a maggioranza</option>
+              <option value="presence" selected>
+                In presenza · decide chi guida
+              </option>
+            </select></label
+          ><label
+            >Partecipazione<select id="teams">
+              <option value="no">Individuale</option>
+              <option value="yes">Due squadre · Menta e Viola</option>
+            </select></label
+          >
+          <label class="check"
+            ><input type="checkbox" checked id="late" /> Consenti ingressi dalla
+            prossima manche</label
+          >
+          <details id="alphabet">
+            <summary>Lettere · <span id="selected"></span></summary>
+            <div class="quick">
+              <button id="italian">Italiane</button
+              ><button id="all">Tutte</button><button id="none">Nessuna</button>
+            </div>
+            <div id="letters"></div>
+            <small>Esaurite le lettere scelte, l’estrazione ricomincia.</small>
+          </details>
+          <details id="scoreset">
+            <summary>Punteggi · <span id="values"></span></summary>
+            <div class="quick">
+              <button id="classic">Classici</button
+              ><button id="bonus">20 / 10 / 5 / 0</button>
+            </div>
+            <div id="rules"></div>
+            <p class="examples">
+              Con la T, se solo tu scrivi una città valida, vale il primo
+              punteggio. Se scrivi Torino e un altro scrive Trento, vale il
+              secondo per entrambi.
+            </p>
+            <small
+              >Torino e torino sono la stessa risposta. Un campo vuoto rientra
+              tra le risposte non valide.</small
+            >
+          </details>
+          <button id="create">Crea stanza</button>
+        </div>
+        <div class="panel" id="access" hidden>
+          <h2>Entra con un codice</h2>
+          <input
+            id="code"
+            placeholder="Codice di 6 caratteri"
+            aria-label="Codice stanza"
+            maxlength="6"
+          /><button id="join">Entra</button>
+        </div>
+        <button id="install" hidden>Installa sul telefono</button>
+        <details id="help">
+          <summary>Aggiungi alla schermata Home</summary>
+          <p id="instructions">
+            Su Android apri il menu del browser e scegli Installa app o Aggiungi
+            alla schermata Home. Su iPhone usa Condividi in Safari e poi
+            Aggiungi alla schermata Home. Per giocare serve la connessione al
+            server.
+          </p>
+        </details>
+      </section>
+      <section id="game" hidden></section>
+    </main>
+    <script src="socket.io.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

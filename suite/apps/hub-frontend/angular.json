@@ -24,6 +24,11 @@
               "src/favicon.ico",
               "src/assets",
               {
+                "glob": "socket.io.min.js",
+                "input": "node_modules/socket.io-client/dist",
+                "output": "/assets/ncc/"
+              },
+              {
                 "glob": "sw.js",
                 "input": "src",
                 "output": "/"

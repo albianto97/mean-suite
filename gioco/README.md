@@ -1,3 +1,5 @@
+> Copia storica del gioco autonomo. Per ALBI Suite 1.1 usa [la guida aggiornata](../RENDER.md). I servizi attivi della suite usano solo i sorgenti in suite/.
+
 # Nomi Cose Città! 3.0
 Per pubblicare il gioco segui [PUBBLICAZIONE.md](PUBBLICAZIONE.md).
 

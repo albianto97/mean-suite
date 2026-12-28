@@ -12,7 +12,7 @@ export async function snapshot(db,dir,secret){
  const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',key(secret),iv);
  const tables=[];
  for(const {name} of await db.listCollections({type:'collection'}).toArray()){
-  if(name.startsWith('system.')||['push_devices','access_sessions'].includes(name))continue;
+  if(name.startsWith('system.')||['push_devices','access_sessions','ncc_rooms'].includes(name))continue;
   const c=db.collection(name);
   const rows=await c.find({}).toArray();
   if(name==='users')for(const r of rows){delete r.resetHash;delete r.resetUntil}

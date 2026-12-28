@@ -49,6 +49,8 @@ import trashRouter from './modules/shared/trash/trash.routes.js';
 
 
 
+import { gameRouter } from "./game/index.js";
+
 export function buildApp() {
   const app = express();
   if (env.isProduction && process.env.RENDER_EXTERNAL_URL) app.set("trust proxy", 1);
@@ -101,6 +103,8 @@ export function buildApp() {
 
   app.get("/api/projects", (req, res) => res.json({ projects: env.projectKeys }));
 
+  app.set("gameRouter", gameRouter());
+  app.use("/api/gioco", app.get("gameRouter"));
   app.use("/api/tombola",tombola);
   app.use("/api/family",family);
   app.use("/api/pulse",pulse);
@@ -148,6 +152,7 @@ export function buildApp() {
 
   if (process.env.ALBI_WEB_DIR) {
     const web = path.resolve(process.env.ALBI_WEB_DIR);
+    app.get("/nomi-cose-citta", (_req, res) => res.sendFile(path.join(web, "assets/ncc/index.html")));
     app.use(express.static(web, {index:false, redirect:false}));
     app.get(/^(?!\/api(?:\/|$)|\/socket\.io(?:\/|$))[^.]*$/, (req,res) => {
       res.set("Cache-Control", "no-cache");

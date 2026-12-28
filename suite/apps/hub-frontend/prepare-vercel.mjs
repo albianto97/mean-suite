@@ -7,8 +7,9 @@ const origin = new URL(config.rewrites.find(rule => rule.source === '/api/:path*
 if (!origin.startsWith('https://')) throw Error('Serve un backend HTTPS');
 rmSync(out, { recursive: true, force: true });
 cpSync('dist/hub-frontend/browser', out, { recursive: true });
-const index = out + '/index.html';
-const html = readFileSync(index, 'utf8');
-if (!html.includes('<head>')) throw Error('Elemento head mancante');
-writeFileSync(index, html.replace('<head>',
-  '<head><meta name="albi-socket-origin" content="' + origin + '">'));
+for (const index of [out + '/index.html', out + '/assets/ncc/index.html']) {
+  const html = readFileSync(index, 'utf8');
+  if (!html.includes('<head>')) throw Error('Elemento head mancante');
+  writeFileSync(index, html.replace('<head>',
+    '<head><meta name="albi-socket-origin" content="' + origin + '">'));
+}

@@ -9,7 +9,10 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
 
-void bootstrapApplicationAfterReady().catch(()=>{
+// ng serve has no Vercel/Express rewrites. Preserve the room on direct links.
+if (location.pathname === '/nomi-cose-citta') {
+  location.replace('/assets/ncc/index.html' + location.search);
+} else void bootstrapApplicationAfterReady().catch(()=>{
   const title=document.getElementById('boot-title');
   if(title)title.textContent='Avvio non riuscito';
   const info=document.getElementById('boot-info');

@@ -4,6 +4,7 @@ import bcrypt from "bcrypt";
 const schema = new mongoose.Schema(
   {
     email: { type: String, unique: true, index: true, required: true },
+    gameAlias: { type: String, maxlength: 30, select: false },
     passwordHash: { type: String, required: true },
     sessionVersion:{type:Number,default:0},resetHash:{type:String,select:false},resetUntil:{type:Date,select:false},
     allowedProjects: { type: [String], default: [] },

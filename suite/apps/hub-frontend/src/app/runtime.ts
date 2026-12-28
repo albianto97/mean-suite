@@ -5,7 +5,7 @@ import {SocketService} from './core/socket/socket.service';
 const meta=(name:string)=>document.querySelector<HTMLMetaElement>('meta[name="'+name+'"]')?.content;
 @Injectable({providedIn:'root'})
 export class Runtime {
- readonly version=meta('albi-version')||'1.0.0';
+ readonly version=meta('albi-version')||'1.1.0';
  readonly build=meta('albi-build');
  readonly state=signal<Health>('ready');
  readonly checking=signal(false);

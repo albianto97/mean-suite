@@ -21,7 +21,7 @@ test('navigazione mobile e apertura di un modulo', async ({ page }) => {
 test('home pubblica, filtri e apertura diretta dopo il login', async ({page})=>{
   await page.goto('/');
   await expect(page.locator('.entry')).toHaveCount(8);
-  await expect(page.locator('.feature')).toHaveAttribute('href','http://127.0.0.1:3000/');
+  await expect(page.locator('.feature')).toHaveAttribute('href','/nomi-cose-citta');
   await page.getByRole('button',{name:'Giochi'}).click();
   await expect(page.locator('.entry')).toHaveCount(3);
   await page.getByRole('button',{name:'Casa'}).click();
@@ -282,14 +282,45 @@ test('stato dei servizi e sessione conservata se il rinnovo non risponde',async(
   await page.getByRole('button',{name:'Entra'}).click();
   await expect(page.getByRole('button',{name:'Le mie app'})).toBeVisible();
   await page.goto('/sicurezza');
-  await expect(page.getByText('ALBI Suite · v1.0.0')).toBeVisible();
+  await expect(page.getByText('ALBI Suite · v1.1.0')).toBeVisible();
   await expect(page.getByText('Server e database · operativi')).toBeVisible();
   await page.route('**/api/auth/secure',r=>r.fulfill({status:401,json:{}}));
   await page.route('**/api/auth/refresh',r=>r.fulfill({status:503,json:{}}));
   const refresh=page.waitForResponse('**/api/auth/refresh');
   await page.reload();
   await refresh;
-  await expect(page.getByText('ALBI Suite · v1.0.0')).toBeVisible();
+  await expect(page.getByText('ALBI Suite · v1.1.0')).toBeVisible();
   expect(await page.evaluate(()=>!!sessionStorage.getItem('access_token_v1'))).toBe(true);
   await expect(page).toHaveURL(/sicurezza/);
+});
+
+test('NCC · profilo ALBI, invito pubblico, QR, rientro e ritorno alla suite', async ({page, browser}) => {
+  await page.goto('/login');
+  await page.getByPlaceholder('email@...').fill('admin.browser@albi.test');
+  await page.locator('input[type="password"]').fill('AdminBrowser!123');
+  await page.getByRole('button', { name: 'Entra' }).click();
+  await page.locator('.feature').click();
+  await page.locator('#name').fill('Ada');
+  await page.locator('#alias').click();
+  await expect(page.locator('#notice')).toContainText('salvato');
+  await page.reload();
+  await expect(page.locator('#name')).toHaveValue('Ada');
+  await page.locator('#new').click();
+  await page.locator('#create').click();
+  await expect.poll(() => page.locator('#qr').evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0);
+  const message = new URL((await page.locator('#wa').getAttribute('href'))!).searchParams.get('text')!;
+  const link = message.split(' ').pop()!;
+  expect(link).toMatch(/^http:\/\/127\.0\.0\.1:4200\/nomi-cose-citta\?room=[A-F0-9]{6}$/);
+  const guest = await browser.newPage();
+  try {
+    await guest.goto(link);
+    await expect(guest.locator('#alias')).toBeHidden();
+    await guest.locator('#name').fill('Leo');
+    await guest.locator('#join').click();
+    await expect(page.locator('#game')).toContainText('Leo');
+    await guest.reload();
+    await expect(guest.locator('#game')).toContainText('Ada');
+    await guest.locator('nav a').click();
+    await expect(guest.locator('.entry')).toHaveCount(8);
+  } finally { await guest.close(); }
 });
