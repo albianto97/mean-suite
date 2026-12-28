@@ -7,3 +7,6 @@
 @media(min-width:761px){
   .hub-btn img{width:106px;height:42px}
 }
+.left{min-width:0}
+.left albi-back:not(:has(button)){display:none}
+@media(max-width:480px){.left:has(albi-back button) .mini-logo{display:none}.brand-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.brand-copy{min-width:0}}

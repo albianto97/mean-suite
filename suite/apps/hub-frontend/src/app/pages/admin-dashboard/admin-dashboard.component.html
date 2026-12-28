@@ -1,40 +1,33 @@
-  <section class="admin-dashboard">
-    <div class="hero panel">
-      <p class="badge">Admin</p>
-      <h1>Dashboard amministrazione</h1>
-      <p>Utenti, accessi progetto, moduli più popolati, notifiche e attività recenti.</p>
-      <div class="actions"><a routerLink="/admin/users">Gestisci utenti</a><a routerLink="/activity">Log attività</a></div>
-    </div>
-
-    <ng-container *ngIf="data() as d; else loading">
-      <div class="cards">
-        <article><span>Utenti</span><strong>{{ d.cards.usersTotal }}</strong></article>
-        <article><span>Admin</span><strong>{{ d.cards.adminsTotal }}</strong></article>
-        <article><span>Utenti standard</span><strong>{{ d.cards.normalUsers }}</strong></article>
-        <article><span>Notifiche non lette</span><strong>{{ d.cards.unreadNotifications }}</strong></article>
-      </div>
-
-      <div class="grid">
-        <section class="panel">
-          <h2>Dati per modulo</h2>
-          <div class="row" *ngFor="let m of d.modules"><span>{{ m.label }}</span><strong>{{ m.value ?? 'n/d' }}</strong></div>
-        </section>
-        <section class="panel">
-          <h2>Accessi per progetto</h2>
-          <div class="row" *ngFor="let p of d.projectAccess"><span>{{ p.projectKey }}</span><strong>{{ p.users }}</strong></div>
-        </section>
-      </div>
-
-      <div class="grid">
-        <section class="panel">
-          <h2>Ultimi utenti</h2>
-          <div class="user" *ngFor="let u of d.recentUsers"><strong>{{ u.email }}</strong><small>{{ u.role }} · {{ (u.allowedProjects || []).join(', ') || 'nessun progetto' }}</small></div>
-        </section>
-        <section class="panel">
-          <h2>Attività recenti</h2>
-          <div class="activity" *ngFor="let a of d.recentActivity"><strong>{{ a.projectKey || 'hub' }} · {{ a.action }}</strong><small>{{ a.message }}</small></div>
-        </section>
-      </div>
-    </ng-container>
-    <ng-template #loading><p class="panel">Caricamento dashboard...</p></ng-template>
-  </section>
+<main>
+<header class="banner">
+ <div><small>ALBI · AMMINISTRAZIONE</small><h1>Panoramica</h1></div>
+ <div class="choices"><a routerLink="/admin/users">Gestisci utenti →</a><a routerLink="/activity">Attività</a></div>
+</header>
+@if(data(); as d){
+<div class="stats">
+ <article class="box">Utenti totali<strong>{{d.cards.usersTotal}}</strong></article>
+ <article class="box">Amministratori<strong>{{d.cards.adminsTotal}}</strong></article>
+ <article class="box">Utenti standard<strong>{{d.cards.normalUsers}}</strong></article>
+ <article class="box">Avvisi non letti<strong>{{d.cards.unreadNotifications}}</strong></article>
+</div>
+<div class="grid">
+ <section class="box"><h2>Accessi assegnati</h2><p>App abilitate esplicitamente sul totale degli account.</p>
+ @for(p of d.projectAccess;track p.projectKey){
+  <div class="meter"><div class="pair"><span>{{label(p.projectKey)}}</span><strong>{{p.users}}</strong></div>
+  <progress [attr.aria-label]="label(p.projectKey)" [value]="p.users" [max]="d.cards.usersTotal||1"></progress></div>
+ }@empty{<p>Nessun accesso assegnato.</p>}
+ </section>
+ <section class="box"><h2>Contenuti delle app</h2>
+ @for(m of d.modules;track m.label){<div class="pair line"><span>{{metrics[m.label]||m.label}}</span><strong>{{m.value??'—'}}</strong></div>}
+ </section>
+ <section class="box"><h2>Ultime iscrizioni</h2>
+ @for(u of d.recentUsers;track u._id){<div class="line"><strong>{{u.email}}</strong><small>{{u.role==='admin'?'Amministratore':'Utente'}} · {{u.createdAt|date:'dd/MM/yyyy'}}</small></div>}
+ </section>
+ <section class="box"><h2>Attività recenti</h2>
+ @for(a of d.recentActivity.slice(0,6);track $index){<div class="line"><strong>{{label(a.projectKey)||'Hub'}} · {{a.action}}</strong><small>{{a.message}}</small></div>}@empty{<p>Nessuna attività recente.</p>}
+ <a routerLink="/activity">Vedi tutte le attività →</a>
+ </section>
+</div>
+}@else if(error()){<p role="alert">Dashboard non disponibile.</p><button (click)="load()">Riprova</button>}
+@else{<p role="status">Caricamento dashboard…</p>}
+</main>

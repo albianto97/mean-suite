@@ -89,11 +89,40 @@ test('collaudo end-to-end: tre profili, otto moduli e isolamento dati', async (t
     'utente senza modulo Frigo',
   );
 
+  const adminChange = (path, body) => request(baseUrl, '/api/'+path, {
+    method:'PATCH', token:accounts.admin.token, body
+  });
+  const targetPath = 'admin/users/'+accounts.a.id;
+  for (const [path, body] of [
+    [targetPath+'/projects/spese',{access:null}], [targetPath+'/role',{role:'admin'}], [targetPath+'/projects',{allowedProjects:['frigo']}],
+    [targetPath+'/project-roles',{projectRoles:{spese:'admin'}}],
+    ['access-requests/'+accounts.a.id+'/review',{status:'approved'}]
+  ]) assert.equal((await adminChange(path,body)).status,403);
+  assert.equal((await adminChange(targetPath+'/role',{role:'admin', adminPassword:accounts.a.password})).status,403);
+  assert.equal((await User.findById(accounts.a.id)).role,'user');
+  assert.equal((await adminChange('admin/users/'+accounts.admin.id+'/role',
+    {role:'user',adminPassword:accounts.admin.password})).status,409);
+  const extra = await User.create({email:'extra@albi.test',passwordHash:'unused'});
+  for(const role of ['admin','user']){
+    const result = await adminChange('admin/users/'+extra.id+'/role',{role,adminPassword:accounts.admin.password});
+    assert.equal(result.status,200);
+    assert.equal(result.body.user.role,role);
+    assert.ok(!result.body.user.passwordHash);
+  }
+  for(const access of ['viewer','manager',null]){
+    const result = await adminChange('admin/users/'+extra.id+'/projects/spese',
+      {access,adminPassword:accounts.admin.password});
+    assert.equal(result.status,200);
+    assert.equal(result.body.user.allowedProjects.includes('spese'),!!access);
+    assert.equal(result.body.user.projectRoles?.spese,access??undefined);
+  }
+  await User.deleteOne({_id:extra.id});
+
   for (const account of [accounts.a, accounts.b]) {
     const assigned = await request(baseUrl, `/api/admin/users/${account.id}/project-roles`, {
       method: 'PATCH',
       token: accounts.admin.token,
-      body: { projectRoles: Object.fromEntries(ALL_PROJECTS.map((key) => [key, 'editor'])) },
+      body: { adminPassword: accounts.admin.password, projectRoles: Object.fromEntries(ALL_PROJECTS.map((key) => [key, 'editor'])) },
     });
     expectStatus(assigned, 200, `assegnazione moduli ${account.email}`);
   }
@@ -496,7 +525,7 @@ test('collaudo end-to-end: tre profili, otto moduli e isolamento dati', async (t
 
   expectStatus(await request(baseUrl, `/api/admin/users/${accounts.b.id}/projects`, {
     method: 'PATCH', token: accounts.admin.token,
-    body: { allowedProjects: ALL_PROJECTS.filter((key) => key !== 'frigo') },
+    body: { adminPassword: accounts.admin.password, allowedProjects: ALL_PROJECTS.filter((key) => key !== 'frigo') },
   }), 200, 'revoca Frigo a B');
   expectStatus(await request(baseUrl, '/api/frigo/products', { token: accounts.b.token }), 403, 'revoca immediata con token esistente');
 
@@ -508,7 +537,7 @@ test('collaudo end-to-end: tre profili, otto moduli e isolamento dati', async (t
   assert.ok(pending.requests.some((entry) => String(entry._id) === accounts.a.id));
   const temporaryPassword = 'TemporaneaE2E!123';
   expectStatus(await request(baseUrl, `/api/admin/users/${accounts.a.id}/reset-password`, {
-    method: 'POST', token: accounts.admin.token, body: { newPassword: temporaryPassword },
+    method: 'POST', token: accounts.admin.token, body: { adminPassword: accounts.admin.password, newPassword: temporaryPassword },
   }), 200, 'reset password amministratore');
   expectStatus(await request(baseUrl, '/api/auth/login', { method: 'POST', body: accounts.a }), 401, 'vecchia password rifiutata');
   const temporaryLogin = expectStatus(await request(baseUrl, '/api/auth/login', {

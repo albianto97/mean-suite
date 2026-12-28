@@ -144,3 +144,5 @@ input, select, textarea {
 :host-context([data-theme='dark']) .eyebrow{
   color:var(--project-accent,var(--accent)) !important;
 }
+
+:host .spese-page > a[href="/spese/conti"]{margin-bottom:18px}

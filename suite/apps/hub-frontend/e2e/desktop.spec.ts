@@ -47,13 +47,28 @@ test('registrazione, permessi amministrativi e flussi principali dei moduli', as
   const requestRow = page.locator('.request-row').filter({ hasText: user.email });
   await expect(requestRow).toBeVisible();
   await requestRow.getByRole('button', { name: 'Approva' }).click();
+  const dialog=page.getByRole('dialog',{name:/Approva|Assegna|Revoca|Promuovi/});
+  const confirmAccess=async(password:string)=>{
+    await dialog.getByLabel('La tua password amministratore').fill(password);
+    await dialog.getByRole('button',{name:'Conferma'}).click();
+  };
+  await confirmAccess('password non valida');
+  await expect(dialog.getByRole('alert')).toContainText('errata');
+  await expect(requestRow).toBeVisible();
+  await confirmAccess(admin.password);
   await expect(requestRow).toBeHidden();
 
   const userRow = page.locator(`[data-user-email="${user.email}"]`);
   await expect(userRow).toBeVisible();
+  await userRow.locator('summary').click();
+  await userRow.getByText('Promuovi ad admin').click();
+  await dialog.getByText('Annulla').click();
+  await expect(userRow.getByText('Promuovi ad admin')).toBeVisible();
   for (const label of ['Sanremo', 'Sito regali', 'Spese', 'Pingpong', 'Valigia']) {
     const button = userRow.getByRole('button', { name: label, exact: true });
     await button.click();
+    await expect(button).not.toHaveClass(/\bon\b/);
+    await confirmAccess(admin.password);
     await expect(button).toHaveClass(/\bon\b/);
     await expect(button).toBeEnabled();
   }

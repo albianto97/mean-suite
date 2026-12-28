@@ -37,9 +37,9 @@ export class AccessRequestsService {
     return this.http.get<{ requests: AccessRequest[] }>(this.base);
   }
 
-  review(id: string, status: 'approved' | 'rejected') {
+  review(id: string, status: 'approved' | 'rejected', adminPassword: string) {
     return this.http.patch<{ request: AccessRequest; user?: any }>(`${this.base}/${id}/review`, {
-      status,
+      status, adminPassword,
     });
   }
 }

@@ -324,3 +324,36 @@ test('NCC · profilo ALBI, invito pubblico, QR, rientro e ritorno alla suite', a
     await expect(guest.locator('.entry')).toHaveCount(8);
   } finally { await guest.close(); }
 });
+
+test('Indietro nella suite, tutorial ripetibile e amministrazione a 360 px', async ({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  await page.goto('/login');
+  await page.getByPlaceholder('email@...').fill('admin.browser@albi.test');
+  await page.locator('input[type="password"]').fill('AdminBrowser!123');
+  await page.getByRole('button',{name:'Entra'}).click();
+  await page.getByTestId('project-card-spese').locator('a.tile-main').click();
+  const back=page.locator('albi-back button');
+  await page.locator('.ledger-links a[href="/spese/dashboard"]').click();
+  await back.click();
+  await expect(page).toHaveURL(/\/spese$/);
+  await back.click();
+  await expect(page.getByText('Le mie app',{exact:true})).toBeVisible();
+  await page.goto('/spese/dashboard');
+  await back.click();
+  await expect(page).toHaveURL(/\/spese$/);
+  await page.goto('/onboarding');
+  for(let n=1;n<5;n++)await page.getByRole('button',{name:'Avanti →'}).click();
+  await page.getByRole('button',{name:'Vai alla home'}).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto('/onboarding');
+  await expect(page.getByText('Passaggio 1 di 5')).toBeVisible();
+  await page.goto('/admin/dashboard');
+  await expect(page.getByText('Utenti totali')).toBeVisible();
+  await page.getByText('Gestisci utenti →').click();
+  await page.getByLabel('Cerca per email').fill('admin.browser');
+  await page.locator('details.account summary').first().click();
+  await expect(page.locator('details.account')).toHaveCount(1);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await back.click();
+  await expect(page).toHaveURL(/\/admin\/dashboard$/);
+});

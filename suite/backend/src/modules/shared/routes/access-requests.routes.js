@@ -1,7 +1,7 @@
 import express from "express";
 import { z } from "zod";
 import { requireAuth } from "../../../middleware/auth.js";
-import { requireAdmin } from "../../../middleware/admin.js";
+import { requireAdmin, confirmAdmin } from "../../../middleware/admin.js";
 import { env } from "../../../config/env.js";
 import { User } from "../models/User.js";
 import { AccessRequest } from "../models/AccessRequest.js";
@@ -108,7 +108,7 @@ router.get("/", requireAuth, requireAdmin, async (req, res, next) => {
   }
 });
 
-router.patch("/:id/review", requireAuth, requireAdmin, async (req, res, next) => {
+router.patch("/:id/review", requireAuth, requireAdmin, ...confirmAdmin, async (req, res, next) => {
   try {
     const io = req.app.get("io");
     const { status } = z.object({ status: z.enum(["approved", "rejected"]) }).parse(req.body);

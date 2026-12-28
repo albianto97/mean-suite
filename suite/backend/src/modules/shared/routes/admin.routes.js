@@ -3,12 +3,27 @@ import rateLimit from 'express-rate-limit';
 import express from "express";
 import { z } from "zod";
 import { requireAuth } from "../../../middleware/auth.js";
-import { requireAdmin } from "../../../middleware/admin.js";
+import { requireAdmin, confirmAdmin } from "../../../middleware/admin.js";
 import { User } from "../models/User.js";
 import { env } from "../../../config/env.js";
 import { hashPassword } from "../services/auth.service.js";
 
 const router = express.Router();
+
+// Serialize role changes in the single Render instance, including concurrent demotions.
+let roleQueue = Promise.resolve();
+async function changeRole(actor, target, role) {
+  const operation = roleQueue.then(async () => {
+    if (!await User.exists({_id:actor, role:"admin"}))
+      throw Object.assign(new Error("Permessi amministrativi revocati."), {status:403});
+    if (role === "user" && !await User.exists({_id:{$ne:target}, role:"admin"}))
+      throw Object.assign(new Error("Deve rimanere almeno un amministratore. Promuovi prima un altro utente."), {status:409});
+    return User.findByIdAndUpdate(target, {$set:{role}, $inc:{sessionVersion:1}}, {returnDocument:"after"})
+      .select("_id email role allowedProjects projectRoles mustChangePassword passwordResetStatus passwordResetRequestedAt passwordResetResolvedAt createdAt");
+  });
+  roleQueue = operation.catch(() => {});
+  return operation;
+}
 
 router.post('/brevo-test', requireAuth, requireAdmin, (req, res, next) => {
  if (!brevoReady()) return res.status(503).json({error:'Invio email · a breve disponibile'});
@@ -42,12 +57,32 @@ router.get("/users", requireAuth, requireAdmin, async (req, res, next) => {
   }
 });
 
-router.patch("/users/:id/projects", requireAuth, requireAdmin, async (req, res, next) => {
+// Update one permission without replacing another administrator's changes.
+router.patch("/users/:id/projects/:key", requireAuth, requireAdmin, ...confirmAdmin, async (req, res) => {
+  const { id, key } = req.params;
+  if (!env.projectKeys.includes(key)) return res.status(400).json({error:"App non valida."});
+  const { access } = z.object({access:z.enum(["viewer","editor","manager","admin"]).nullable()}).parse(req.body);
+  const field = "projectRoles." + key;
+  const change = access
+    ? { $addToSet:{allowedProjects:key}, $set:{[field]:access} }
+    : { $pull:{allowedProjects:key}, $unset:{[field]:1} };
+  const before = await User.findByIdAndUpdate(id, change, {returnDocument:"before"})
+    .select("allowedProjects");
+  if (!before) return res.status(404).json({error:"Utente non trovato."});
+  const user = await User.findById(id).select("_id email role allowedProjects projectRoles createdAt").lean();
+  req.app.get("io")?.to("user:"+id).emit("user:projects-updated", {
+    user:{...user,sub:id}, addedProjects:access&&!before.allowedProjects.includes(key)?[key]:[],
+    removedProjects:!access&&before.allowedProjects.includes(key)?[key]:[]
+  });
+  res.json({user});
+});
+
+router.patch("/users/:id/projects", requireAuth, requireAdmin, ...confirmAdmin, async (req, res, next) => {
   try {
     const io = req.app.get("io");
 
     const { allowedProjects } = z.object({
-      allowedProjects: z.array(z.string()).default([]),
+      allowedProjects: z.array(z.string()),
     }).parse(req.body);
 
     const filtered = env.projectKeys.length
@@ -65,7 +100,8 @@ router.patch("/users/:id/projects", requireAuth, requireAdmin, async (req, res, 
 
     const user = await User.findByIdAndUpdate(
         req.params.id,
-        { allowedProjects: filtered },
+        { allowedProjects: filtered, projectRoles: Object.fromEntries(filtered.map(key =>
+          [key, prevProjects.includes(key) ? prevUser.projectRoles?.get(key) || "editor" : "editor"])) },
         { returnDocument:'after' }
     ).select("_id email role allowedProjects projectRoles mustChangePassword passwordResetStatus passwordResetRequestedAt passwordResetResolvedAt createdAt");
 
@@ -97,7 +133,7 @@ router.patch("/users/:id/projects", requireAuth, requireAdmin, async (req, res, 
   }
 });
 
-router.patch("/users/:id/role", requireAuth, requireAdmin, async (req, res, next) => {
+router.patch("/users/:id/role", requireAuth, requireAdmin, ...confirmAdmin, async (req, res, next) => {
   try {
     const io = req.app.get("io");
 
@@ -105,12 +141,7 @@ router.patch("/users/:id/role", requireAuth, requireAdmin, async (req, res, next
       role: z.enum(["user", "admin"]),
     }).parse(req.body);
 
-    const user = await User.findByIdAndUpdate(
-        req.params.id,
-        { role },
-        { returnDocument:'after' }
-    ).select("_id email role allowedProjects projectRoles mustChangePassword passwordResetStatus passwordResetRequestedAt passwordResetResolvedAt createdAt");
-
+    const user = await changeRole(req.user.sub, req.params.id, role);
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
@@ -126,6 +157,7 @@ router.patch("/users/:id/role", requireAuth, requireAdmin, async (req, res, next
         },
         role: user.role,
       });
+      io.in(`user:${String(user._id)}`).disconnectSockets(true);
     }
 
     res.json({ user });
@@ -135,7 +167,7 @@ router.patch("/users/:id/role", requireAuth, requireAdmin, async (req, res, next
 });
 
 
-router.patch("/users/:id/project-roles", requireAuth, requireAdmin, async (req, res, next) => {
+router.patch("/users/:id/project-roles", requireAuth, requireAdmin, ...confirmAdmin, async (req, res, next) => {
   try {
     const { projectRoles } = z.object({ projectRoles: z.record(z.string(),z.enum(["viewer", "editor", "manager", "admin"])) }).parse(req.body);
     const filtered = Object.fromEntries(Object.entries(projectRoles).filter(([key]) => !env.projectKeys.length || env.projectKeys.includes(key)));
@@ -163,7 +195,7 @@ router.get("/password-reset-requests", requireAuth, requireAdmin, async (req, re
   }
 });
 
-router.post("/users/:id/reset-password", requireAuth, requireAdmin, async (req, res, next) => {
+router.post("/users/:id/reset-password", requireAuth, requireAdmin, ...confirmAdmin, async (req, res, next) => {
   try {
     const { newPassword } = z.object({ newPassword: z.string().min(8, "Password minima 8 caratteri") }).parse(req.body);
 
