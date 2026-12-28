@@ -1,9 +1,10 @@
 import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { config } from './vercel.mjs';
+const config = JSON.parse(readFileSync(new URL('./vercel.json', import.meta.url), 'utf8'));
 
 // Keep the standalone Angular build available to avvia.mjs.
 const out = config.outputDirectory;
-const origin = new URL(config.rewrites[0].destination).origin;
+const origin = new URL(config.rewrites.find(rule => rule.source === '/api/:path*').destination).origin;
+if (!origin.startsWith('https://')) throw Error('Serve un backend HTTPS');
 rmSync(out, { recursive: true, force: true });
 cpSync('dist/hub-frontend/browser', out, { recursive: true });
 const index = out + '/index.html';
