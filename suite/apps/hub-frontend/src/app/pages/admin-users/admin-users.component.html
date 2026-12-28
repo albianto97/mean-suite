@@ -1,114 +1,60 @@
-<div class="card panel">
-  <div class="h1">Admin utenti</div>
-  <div class="small">Assegna progetti, ruoli e gestisci le richieste di accesso.</div>
-
-  <div class="hr"></div>
-
-  <div class="small" style="color: var(--danger)" *ngIf="!isAdmin">
-    Non sei admin (il backend bloccherà comunque).
-  </div>
-
-  <section class="requests-box">
-    <div class="section-head">
-      <div>
-        <div class="section-title">Richieste accesso</div>
-        <div class="small">Arrivano in tempo reale via socket quando un utente le invia dalla home.</div>
-      </div>
-      <span class="badge">pending: {{ pendingRequests.length }}</span>
-    </div>
-
-    <div class="small" *ngIf="requestsLoading">Caricamento richieste…</div>
-
-    <div class="request-list" *ngIf="!requestsLoading && pendingRequests.length">
-      <div class="request-row" *ngFor="let r of pendingRequests">
-        <div>
-          <div class="email">{{ r.email }}</div>
-          <div class="meta">
-            <span class="badge">{{ getProjectLabel(r.projectKey) }}</span>
-            <span class="badge">{{ r.status }}</span>
-          </div>
-        </div>
-
-        <div class="role-actions">
-          <button class="btn" (click)="reviewRequest(r, 'rejected')">Rifiuta</button>
-          <button class="btn primary" (click)="reviewRequest(r, 'approved')">Approva</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="small" *ngIf="!requestsLoading && !pendingRequests.length">
-      Nessuna richiesta in attesa.
-    </div>
-  </section>
-
-  <div class="hr"></div>
-
-  <section class="requests-box">
-    <div class="section-head">
-      <div>
-        <div class="section-title">Richieste recupero password</div>
-        <div class="small">L'admin non vede mai la vecchia password: può solo impostare una password temporanea dopo una richiesta.</div>
-      </div>
-      <span class="badge">pending: {{ pendingPasswordResetRequests.length }}</span>
-    </div>
-
-    <div class="request-list" *ngIf="pendingPasswordResetRequests.length">
-      <div class="request-row" *ngFor="let u of pendingPasswordResetRequests">
-        <div>
-          <div class="email">{{ u.email }}</div>
-          <div class="meta">
-            <span class="badge">{{ u.passwordResetStatus }}</span>
-            <span class="badge" *ngIf="u.passwordResetRequestedAt">{{ u.passwordResetRequestedAt }}</span>
-          </div>
-        </div>
-
-        <div class="role-actions">
-          <button class="btn primary" (click)="resetPassword(u)">Imposta password temporanea</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="small" *ngIf="!pendingPasswordResetRequests.length">
-      Nessuna richiesta password in attesa.
-    </div>
-  </section>
-
-
-  <div class="hr"></div>
-
-  <div class="small" *ngIf="loading">Caricamento…</div>
-  <div class="small" style="color: var(--danger)" *ngIf="error">{{ error }}</div>
-
-  <div class="list" *ngIf="!loading && users.length">
-    <div class="user-row" *ngFor="let u of users" [attr.data-user-email]="u.email">
-      <div class="user-main">
-        <div>
-          <div class="email">{{ u.email }}</div>
-          <div class="meta">
-            <span class="badge">role: {{ u.role }}</span>
-            <span class="badge" *ngIf="u.passwordResetStatus && u.passwordResetStatus !== 'none'">password: {{ u.passwordResetStatus }}</span>
-            <span class="badge" *ngIf="u.mustChangePassword">cambio password obbligatorio</span>
-            <span class="badge">id: {{ u._id }}</span>
-          </div>
-        </div>
-
-        <div class="role-actions">
-          <button class="btn" (click)="setRole(u, 'user')">User</button>
-          <button class="btn" (click)="setRole(u, 'admin')">Admin</button>
-        </div>
-      </div>
-
-      <div class="pills">
-        <button
-          class="pill"
-          *ngFor="let p of projects"
-          [class.on]="hasProject(u, p.key)"
-          [disabled]="isSavingProjects(u)"
-          (click)="toggleProject(u, p.key)"
-        >
-          {{ p.label }}
-        </button>
-      </div>
-    </div>
-  </div>
+<main>
+<header class="banner">
+  <div><small>ALBI · AMMINISTRAZIONE</small><h1>Utenti e accessi</h1></div>
+  <a routerLink="/admin/dashboard">Dashboard ↗</a>
+</header>
+<p role="alert" *ngIf="error">{{error}}</p>
+<section class="box queue">
+  <h2>Da gestire <b>{{pendingRequests.length+pendingPasswordResetRequests.length}}</b></h2>
+  @if(requestsLoading){<p>Controllo richieste…</p>}
+  @else if(!pendingRequests.length&&!pendingPasswordResetRequests.length&&!error){<p>Nessuna richiesta in attesa.</p>}
+  @for(r of pendingRequests;track r._id){
+    <div class="request-row"><div><strong>{{r.email}}</strong><p>Accesso a {{getProjectLabel(r.projectKey)}}</p></div>
+    <div class="choices"><button (click)="reviewRequest(r,'rejected')">Rifiuta</button><button class="mint" (click)="reviewRequest(r,'approved')">Approva</button></div></div>
+  }
+  @for(u of pendingPasswordResetRequests;track u._id){
+    <div class="request-row"><div><strong>{{u.email}}</strong><p>Recupero password · {{u.passwordResetRequestedAt|date:'dd/MM/yyyy'}}</p></div>
+    <button (click)="resetPassword(u)">Imposta password temporanea</button></div>
+  }
+</section>
+<div class="tools">
+<input #query type="search" aria-label="Cerca per email" placeholder="Cerca per email" (input)="search=query.value">
+<select #scope aria-label="Filtra per ruolo" (change)="filter=scope.value"><option value="all">Tutti</option><option value="admin">Admin</option><option value="user">Utenti</option></select>
 </div>
+<p role="status">{{loading?'Aggiornamento…':visible.length+' di '+users.length+' account'}}</p>
+@for(u of visible;track u._id){
+ <details class="box account" [attr.data-user-email]="u.email">
+  <summary><span class="avatar">{{u.email.slice(0,1)|uppercase}}</span>
+   <span><strong>{{u.email}}</strong><small>{{u.role==='admin'?'Amministratore · Tutte le app':'Utente · '+u.allowedProjects.length+' app'}} {{u._id===myId?' · Tu':''}}</small></span>
+  </summary>
+  <div class="request-row"><strong>Ruolo nella suite</strong><button (click)="setRole(u)">{{u.role==='admin'?'Passa a utente':'Promuovi ad admin'}}</button></div>
+  @if(u.role==='admin'){<p>Gli amministratori hanno accesso a tutte le app. I permessi individuali valgono quando si torna utenti standard.</p>}
+  <p>Tocca un’app per aggiungerla o rimuoverla. Usa il menu a fianco per cambiare il ruolo.</p>
+  <div class="apps">
+    @for(p of projects;track p.key){
+      <div class="unit">
+       <button [class.on]="u.allowedProjects.includes(p.key)" [attr.aria-pressed]="u.allowedProjects.includes(p.key)" [attr.aria-label]="p.label" (click)="access(u,p.key,u.allowedProjects.includes(p.key)?null:'editor')">
+        <img [src]="'/assets/'+p.key+'.svg'" alt="" width="26" height="28">{{p.label}}<span>{{u.allowedProjects.includes(p.key)?'✓':'+'}}</span>
+       </button>
+       @if(u.allowedProjects.includes(p.key)){
+         <select #level [attr.aria-label]="'Ruolo '+p.label" (change)="access(u,p.key,level.value);level.value=u.projectRoles?.[p.key]||'editor'">
+           @for(item of roles|keyvalue;track item.key){<option [value]="item.key" [selected]="(u.projectRoles?.[p.key]||'editor')===item.key">{{item.value}}</option>}
+         </select>
+       }
+      </div>
+    }
+  </div>
+ </details>
+}@empty{ @if(!loading&&!error){<p>Non ci sono account con questi filtri.</p>} }
+<dialog #confirm aria-labelledby="operation" (cancel)="busy && $event.preventDefault()" (close)="form.reset();action=undefined">
+<form #form (submit)="submit($event,form)">
+ <small>CONFERMA MODIFICA</small>
+ <h2 id="operation">{{action?.title}}</h2><p>{{action?.email}}</p>
+ @if(action?.self){<p>Stai cambiando il tuo ruolo. Dovrai accedere di nuovo.</p>}
+ @if(action?.reset){<label>Nuova password temporanea<input type="password" name="temporary" required minlength="8" autocomplete="new-password"></label>}
+ <label>La tua password amministratore<input name="adminPassword" type="password" autofocus required autocomplete="current-password"></label>
+ @if(problem){<p role="alert">{{problem}}</p>}
+ <div class="choices"><button type="button" [disabled]="busy" (click)="confirm.close()">Annulla</button><button class="mint" type="submit" [disabled]="busy">{{busy?'Verifica…':'Conferma'}}</button></div>
+</form>
+</dialog>
+</main>

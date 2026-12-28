@@ -1,3 +1,4 @@
+import {SuiteHistory} from './ui/back';
 import {Runtime} from './runtime';
 import {Component, inject} from '@angular/core';
 import {NgIf} from '@angular/common';
@@ -26,6 +27,7 @@ export class AppComponent {
   readonly tokenStore = inject(TokenStore);
 
   constructor() {
+    inject(SuiteHistory);
     inject(SocketService).connect();
     this.projectAccessSync.start();
     this.themeService.theme();

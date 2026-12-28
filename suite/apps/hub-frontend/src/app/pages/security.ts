@@ -1,13 +1,13 @@
+import {BackButton} from '../ui/back';
 import {StatusComponent} from '../runtime';
 import {Component,inject,signal} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
-import {RouterLink} from '@angular/router';
 import {HttpClient} from '@angular/common/http';
 import {firstValueFrom} from 'rxjs';
 import {environment} from '../../environments/environment';
-@Component({standalone:true,imports:[StatusComponent,CommonModule,FormsModule,RouterLink],template:`
-<main class="studio"><a routerLink="/">← Hub</a><h1>Sicurezza e dispositivi</h1><albi-status></albi-status>
+@Component({standalone:true,imports:[BackButton,StatusComponent,CommonModule,FormsModule],template:`
+<main class="studio"><albi-back/><h1>Sicurezza e dispositivi</h1><albi-status></albi-status>
 <p role="status" aria-live="polite">{{msg()}}</p>
 <section class="sheet" *ngIf="codes.length"><h2>Conserva i codici di recupero</h2>
 <p>Salvali adesso in un posto sicuro. Ciascuno funziona una volta al posto del codice dell’app.</p>

@@ -1,0 +1,27 @@
+:host{display:block;color:var(--fg)}
+main{max-width:1060px;margin:12px auto 130px;overflow-wrap:anywhere}
+.banner,.request-row,.choices,.pair{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.banner{background:radial-gradient(circle at 80% -50%,#825fe4,transparent 58%),#251c51;color:white;padding:clamp(20px,4vw,36px);border-radius:26px;box-shadow:0 6px var(--depth);margin-bottom:22px;border:1px solid #ffffff36}
+.banner small,form>small{font-size:11px;letter-spacing:.13em;font-weight:850;color:#94f3db}
+form>small{color:var(--gold)}
+h1{font-size:clamp(28px,5vw,40px);margin:7px 0 0;color:white;line-height:1.1}
+h2{font-size:20px;margin:0 0 12px}
+h2 b{color:var(--gold);margin-left:6px}
+.box,dialog{padding:clamp(14px,2.4vw,24px);background:var(--sheet);color:var(--fg);border:1px solid var(--edge-line);border-radius:20px;box-shadow:0 4px var(--depth);min-width:0}
+p,small{color:var(--dim-text);line-height:1.5;margin:6px 0}
+a,button,select,input{font:inherit;font-weight:700;font-size:14px;min-height:44px;padding:10px 14px;border:1px solid var(--edge-line);background:var(--well);color:var(--fg);border-radius:13px;cursor:pointer;min-width:0}
+a,button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button:disabled{opacity:.6;cursor:wait}
+a:hover,button:enabled:hover,summary:hover,:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.banner a,.mint{background:#89f1d4;color:#142d37}
+.request-row,.line{padding:14px 0;border-top:1px solid var(--edge-line)}
+.line small,summary small{display:block;margin:4px 0 0}
+.line:last-child{padding-bottom:0}
+[role=alert]{padding:12px;border-left:4px solid #ff808e;color:var(--fg);background:var(--well)}
+:host main{--project-accent:var(--fg)}
+:host main .banner{--project-accent:#fff;--albi-dark-muted:#94f3db;--albi-light-muted:#94f3db}
+:host main .banner h1,:host main .banner small{color:white!important}
+:host main .banner a,:host main button.mint,:host main button.on,:host main .avatar,:host main button.on span{color:#17284a!important;-webkit-text-fill-color:#17284a!important}
+:host main .unit button.on{background:#94efd7!important}
+:host main .stats article.box:first-child{background:#94efd7!important;color:#163637!important}
+:host main .stats article.box:first-child strong{color:#163637!important}

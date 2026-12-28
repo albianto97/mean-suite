@@ -1,5 +1,16 @@
-<section class="onboarding card panel">
-  <p class="badge">Primo avvio</p><h1>Configura ALBI</h1><p class="small">Scegli i preferiti e completa i passaggi essenziali. Potrai cambiare tutto dall’Hub.</p>
-  <div class="steps"><article *ngFor="let s of steps; let i=index" [class.done]="i < current()"><strong>{{i+1}}. {{s.title}}</strong><p>{{s.text}}</p></article></div>
-  <div class="actions"><button class="btn primary" (click)="next()">{{ current() >= steps.length ? 'Entra nell’Hub' : 'Avanti' }}</button><a class="btn" routerLink="/">Salta</a></div>
+<main>
+<header><strong>GUIDA INIZIALE</strong><a routerLink="/">Salta la guida</a></header>
+<nav aria-label="Passaggi della guida">@for(s of steps;track s.title;let i=$index){
+<button [attr.aria-current]="i===current()?'step':null" [attr.aria-label]="s.title" [class.filled]="i<=current()" (click)="current.set(i)"></button>
+}</nav>
+<section aria-live="polite">
+<img [src]="'/assets/'+steps[current()].art+'.svg'" alt="">
+<strong>Passaggio {{current()+1}} di {{steps.length}}</strong>
+<h1>{{steps[current()].title}}</h1>
+<p>{{steps[current()].text}}</p>
+<aside>{{steps[current()].hint}}</aside>
 </section>
+@if(error){<p role="alert">Non ho potuto salvare i progressi. Riprova o torna alla home.</p>}
+<footer>@if(current()>0){<button (click)="current.set(current()-1)">Precedente</button>}
+<button class="forward" [disabled]="saving" (click)="next()">{{current()===steps.length-1?'Vai alla home':'Avanti →'}}</button></footer>
+</main>

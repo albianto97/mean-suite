@@ -1,3 +1,6 @@
+import {ElementRef, ViewChild} from '@angular/core';
+import {RouterLink} from '@angular/router';
+import {Observable} from 'rxjs';
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -13,6 +16,7 @@ type UserRow = {
   email: string;
   role: 'user' | 'admin' | string;
   allowedProjects: string[];
+  projectRoles?:Record<string,string>;
   createdAt: string;
   mustChangePassword?: boolean;
   passwordResetStatus?: 'none' | 'pending' | 'resolved';
@@ -22,9 +26,9 @@ type UserRow = {
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule,RouterLink],
   templateUrl: './admin-users.component.html',
-  styleUrls: ['./admin-users.component.css'],
+  styleUrls: ['../admin-shared.css','./admin-users.component.css'],
 })
 export class AdminUsersComponent {
   private http = inject(HttpClient);
@@ -39,7 +43,7 @@ export class AdminUsersComponent {
   loading = false;
   requestsLoading = false;
   error = '';
-  projectSavingUsers = new Set<string>();
+
 
   projects = PROJECTS.map((p) => ({ key: p.key, label: p.label }));
 
@@ -99,6 +103,7 @@ export class AdminUsersComponent {
       },
       error: () => {
         this.requestsLoading = false;
+        this.error="Impossibile caricare le richieste.";
       },
     });
   }
@@ -110,85 +115,68 @@ export class AdminUsersComponent {
         this.passwordResetRequests = res.requests || [];
       },
       error: () => {
-        this.passwordResetRequests = [];
+        this.error="Impossibile caricare i recuperi password.";
       },
     });
   }
 
-  resetPassword(u: UserRow) {
-    const newPassword = window.prompt(`Nuova password temporanea per ${u.email}. Minimo 8 caratteri.`);
-    if (!newPassword) return;
+  @ViewChild('confirm') confirm!:ElementRef<HTMLDialogElement>;
+  search='';
+  filter='all';
+  busy=false;
+  problem='';
+  roles:Record<string,string>={viewer:'Lettore',editor:'Editor',manager:'Responsabile',admin:'Admin app'};
+  action?:{title:string,email:string,reset:boolean,send:(password:string,temporary:string)=>Observable<unknown>,self:boolean};
 
-    this.http.post<{ ok: true }>(`${environment.apiBaseUrl}/api/admin/users/${u._id}/reset-password`, { newPassword }).subscribe({
-      next: () => {
-        this.toast.success('Password temporanea impostata. Al prossimo login l\'utente dovrà cambiarla.');
-        this.load();
-        this.loadPasswordResetRequests();
+  get visible(){
+    return this.users.filter(u=>u.email.toLowerCase().includes(this.search.toLowerCase().trim()) &&
+      (this.filter==='all'||this.filter===u.role));
+  }
+  get myId(){return this.auth.getUser()?.sub;}
+  ask(title:string,email:string,send:(password:string,temp:string)=>Observable<unknown>,reset=false,self=false){
+    this.action={title,email,send,reset,self};
+    this.problem='';
+    this.confirm.nativeElement.showModal();
+  }
+  setRole(u:UserRow){
+    const role=u.role==='admin'?'user':'admin';
+    this.ask(role==='admin'?'Promuovi ad amministratore':'Passa a utente standard',u.email,
+      adminPassword=>this.http.patch(environment.apiBaseUrl+'/api/admin/users/'+u._id+'/role',{role,adminPassword}),false,u._id===this.myId);
+  }
+  access(u:UserRow,key:string,access:string|null){
+    const app=getProjectLabel(key);
+    this.ask(access?app+' · Assegna il ruolo '+this.roles[access]:'Revoca accesso a '+app,u.email,
+      adminPassword=>this.http.patch(environment.apiBaseUrl+'/api/admin/users/'+u._id+'/projects/'+key,{access,adminPassword}));
+  }
+  reviewRequest(r:AccessRequest,status:'approved'|'rejected'){
+    this.ask((status==='approved'?'Approva':'Rifiuta')+' la richiesta per '+getProjectLabel(r.projectKey),r.email,
+      password=>this.accessRequests.review(r._id,status,password));
+  }
+  resetPassword(u:UserRow){
+    this.ask('Imposta password temporanea',u.email,(adminPassword,newPassword)=>
+      this.http.post(environment.apiBaseUrl+'/api/admin/users/'+u._id+'/reset-password',{adminPassword,newPassword}),true);
+  }
+  submit(event:Event,form:HTMLFormElement){
+    event.preventDefault();
+    const action=this.action;
+    if(!action||this.busy)return;
+    const values=new FormData(form);
+    this.busy=true;
+    this.problem='';
+    form.reset();
+    action.send(String(values.get('adminPassword')),String(values.get('temporary')||'')).subscribe({
+      next:()=>{
+        this.busy=false;
+        this.confirm.nativeElement.close();
+        if(action.self){this.auth.logout().subscribe({next:()=>location.assign('/login'),error:()=>location.assign('/login')});return;}
+        this.toast.success('Modifica confermata');
+        this.load();this.loadRequests();this.loadPasswordResetRequests();
       },
-      error: (e) => this.toast.error(e?.error?.error || 'Reset password fallito'),
-    });
-  }
-
-  hasProject(u: UserRow, key: string) {
-    return (u.allowedProjects || []).includes(key);
-  }
-
-  isSavingProjects(u: UserRow) {
-    return this.projectSavingUsers.has(u._id);
-  }
-
-  toggleProject(u: UserRow, key: string) {
-    if (this.isSavingProjects(u)) return;
-    this.projectSavingUsers.add(u._id);
-    const curr = new Set(u.allowedProjects || []);
-    curr.has(key) ? curr.delete(key) : curr.add(key);
-    const allowedProjects = Array.from(curr);
-
-    const prev = [...u.allowedProjects];
-    u.allowedProjects = allowedProjects;
-
-    this.http.patch<{ user: UserRow }>(
-        `${environment.apiBaseUrl}/api/admin/users/${u._id}/projects`,
-        { allowedProjects }
-    ).subscribe({
-      next: (res) => {
-        u.allowedProjects = res.user.allowedProjects || [];
-        this.projectSavingUsers.delete(u._id);
-      },
-      error: () => {
-        u.allowedProjects = prev;
-        this.projectSavingUsers.delete(u._id);
-        this.error = 'Salvataggio fallito';
+      error:e=>{
+        this.busy=false;
+        this.problem=e.error?.error||'Non è stato possibile confermare. Verifica e riprova.';
+        this.confirm.nativeElement.querySelector('input')?.focus();
       }
-    });
-  }
-
-  setRole(u: UserRow, role: 'user' | 'admin') {
-    const prev = u.role;
-    u.role = role;
-
-    this.http.patch<{ user: UserRow }>(
-        `${environment.apiBaseUrl}/api/admin/users/${u._id}/role`,
-        { role }
-    ).subscribe({
-      next: (res) => {
-        u.role = res.user.role;
-      },
-      error: () => {
-        u.role = prev;
-        this.error = 'Cambio ruolo fallito';
-      }
-    });
-  }
-
-  reviewRequest(request: AccessRequest, status: 'approved' | 'rejected') {
-    this.accessRequests.review(request._id, status).subscribe({
-      next: (res) => {
-        this.requests = this.requests.map((r) => r._id === request._id ? res.request : r);
-        if (status === 'approved') this.load();
-        this.toast.success(status === 'approved' ? 'Richiesta approvata' : 'Richiesta rifiutata');
-      },
-      error: (e) => this.toast.error(e?.error?.error || 'Operazione fallita'),
     });
   }
 }
