@@ -9,6 +9,7 @@ import { FormsModule } from '@angular/forms';
 import { getProjectByKey } from '../../core/projects/project.config';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import {single} from '../../launch';
 import { Colors, ThemeService } from '../../core/preferences/theme.service';
 
 @Component({
@@ -19,7 +20,9 @@ import { Colors, ThemeService } from '../../core/preferences/theme.service';
   styleUrls: ['../access.css'],
 })
 export class LoginComponent {
-  readonly destination = getProjectByKey(inject(ActivatedRoute).snapshot.queryParamMap.get('app'));
+  readonly single=single;
+  private route=inject(ActivatedRoute);
+  readonly destination = single||getProjectByKey(this.route.snapshot.queryParamMap.get('app'));
   private auth = inject(AuthService);
   private router = inject(Router);
   readonly themeService = inject(ThemeService);

@@ -1,5 +1,5 @@
 <main class="access">
-  <nav><a routerLink="/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H4l7-7m-7 7 7 7"/></svg>Tutte le app</a>
+  <nav *ngIf="!single"><a routerLink="/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H4l7-7m-7 7 7 7"/></svg>Tutte le app</a>
     <albi-colors/>
   </nav>
   <img class="deck" src="/assets/deck.svg" alt="ALBI" width="158" height="62">
@@ -38,5 +38,5 @@
     <p role="alert" *ngIf="error">{{error}}</p>
   </section>
   <p *ngIf="!resetToken && !challenge">Non hai un account? <a routerLink="/register" [queryParams]="destination ? {app:destination.key}:{}">Registrati</a></p>
-  <albi-install *ngIf="!resetToken && !challenge"></albi-install>
+  <albi-install *ngIf="!single && !resetToken && !challenge"></albi-install>
 </main>

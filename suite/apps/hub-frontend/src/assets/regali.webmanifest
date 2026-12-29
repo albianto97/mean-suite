@@ -4,7 +4,7 @@
   "id": "/regali",
   "scope": "/regali",
   "lang": "it",
-  "start_url": "/regali",
+  "start_url": "/regali/eventi?launch=regali",
   "display": "standalone",
   "background_color": "#15132e",
   "theme_color": "#352461",

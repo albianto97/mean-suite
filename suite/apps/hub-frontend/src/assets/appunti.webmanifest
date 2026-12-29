@@ -4,7 +4,7 @@
   "id": "/appunti",
   "scope": "/appunti",
   "lang": "it",
-  "start_url": "/appunti",
+  "start_url": "/appunti?launch=appunti",
   "display": "standalone",
   "background_color": "#15132e",
   "theme_color": "#352461",

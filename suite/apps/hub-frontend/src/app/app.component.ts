@@ -1,3 +1,4 @@
+import {standalone} from './launch';
 import {Install} from './install';
 import {SuiteHistory} from './ui/back';
 import {Runtime} from './runtime';
@@ -16,7 +17,7 @@ import {SocketService} from './core/socket/socket.service';
   styleUrls: ['./app.component.css'],
 })
 export class AppComponent {
-  installing=new URLSearchParams(location.search).get('install')==='1';
+  installing=!standalone && new URLSearchParams(location.search).get('install')==='1';
   dismiss(){this.installing=false;history.replaceState(history.state,'',location.pathname)}
   readonly runtime=inject(Runtime);
   private projectAccessSync = inject(ProjectAccessSyncService);

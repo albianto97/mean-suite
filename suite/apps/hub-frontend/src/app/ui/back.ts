@@ -24,10 +24,11 @@ export class SuiteHistory {
     });
   }
   get path(){return this.router.url.split(/[?#]/)[0]}
+  get project(){return PROJECTS.find(p=>this.path===p.route||this.path.startsWith(p.route+'/'))}
   back(){
+    if(this.project){void this.router.navigateByUrl(this.project.route,{replaceUrl:true});return}
     if(this.entries.length>1){this.location.back();return;}
-    const project=PROJECTS.find(p=>this.path.startsWith(p.route+'/'));
-    const fallback=this.path==='/regali/eventi'?'/':this.path==='/admin/users'?'/admin/dashboard':project?.route || '/';
+    const fallback=this.path==='/admin/users'?'/admin/dashboard':'/';
     void this.router.navigateByUrl(fallback,{replaceUrl:true});
   }
 }
@@ -35,9 +36,12 @@ export class SuiteHistory {
 @Component({
   selector:'albi-back',standalone:true,
   template:`@if(history.path!=='/'){
-    <button type="button" aria-label="Indietro" title="Indietro" (click)="history.back()">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
-      <span>Indietro</span>
+    <button type="button" [attr.aria-label]="history.project?'Home '+history.project.label:'Indietro'" [title]="history.project?'Home '+history.project.label:'Indietro'"  (click)="history.back()">
+      @if(history.project){
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 12 3l9 7v10H15v-7H9v7H3z"/></svg>
+      }@else{
+      <svg width="20"  height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+      <span>Indietro</span>}
     </button>
   }`,
   styles:[`:host:empty{display:none}button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;padding:8px 12px;border:1px solid var(--edge-line);color:var(--fg);background:var(--sheet);border-radius:15px;font-weight:750;cursor:pointer}

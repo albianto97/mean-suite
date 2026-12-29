@@ -1,5 +1,5 @@
 import {getProjectByKey} from './core/projects/project.config';
-import {Component, signal} from '@angular/core';
+import {Component, signal, Input, Output, EventEmitter} from '@angular/core';
 
 interface InstallEvent extends Event {
   prompt(): Promise<void>;
@@ -23,7 +23,7 @@ window.addEventListener('appinstalled', () => {
  template:`
  @if (!installed()) {
    <button type="button" [attr.aria-expanded]="help()" (click)="install()">
-     <img src="/assets/albi192.png" width="24" height="24" alt="">Installa {{label}}
+     <img src="/assets/albi192.png" width="24" height="24" alt="">{{confirm?'Conferma installazione di':'Installa'}} {{label}}
    </button>
    @if (help()) {
      <div role="status">
@@ -44,18 +44,21 @@ window.addEventListener('appinstalled', () => {
  `]
 })
 export class Install {
+ @Input() confirm=false;
+ @Output() accepted=new EventEmitter<void>();
  label=getProjectByKey(location.pathname.split('/')[1])?.label||'ALBI';
  installed=installed;
  help=signal(false);
  apple=/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
  async install(){
+   if(!this.confirm && this.label==='ALBI' && document.querySelector('link[rel=manifest]')?.getAttribute('href')?.startsWith('/assets/')){location.assign('/?install=1');return}
    const event=pending();
    if(!event){this.help.update(v=>!v);return}
    pending.set(null);
    this.help.set(false);
    try {
      await event.prompt();
-     if((await event.userChoice).outcome==='dismissed') this.help.set(true);
+     if((await event.userChoice).outcome==='accepted')this.accepted.emit();
    } catch {this.help.set(true)}
  }
 }

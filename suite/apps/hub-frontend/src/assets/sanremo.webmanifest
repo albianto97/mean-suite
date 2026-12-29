@@ -4,7 +4,7 @@
   "id": "/sanremo",
   "scope": "/sanremo",
   "lang": "it",
-  "start_url": "/sanremo",
+  "start_url": "/sanremo/dashboard?launch=sanremo",
   "display": "standalone",
   "background_color": "#15132e",
   "theme_color": "#352461",

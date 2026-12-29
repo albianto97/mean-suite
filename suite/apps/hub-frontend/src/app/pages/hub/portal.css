@@ -64,13 +64,6 @@
 .portal .entry button.more{position:absolute;right:5px;top:5px;width:44px;height:44px;padding:0;background:transparent;border:none;box-shadow:none;color:var(--sub);letter-spacing:1px}
 .portal .entry button.more:hover{background:var(--well)}
 .portal .entry button.more:focus-visible{outline-offset:0}
-.portal .entry .app-options{background:var(--paper);color:var(--ink);padding:0;border-radius:24px;border:1px solid var(--edge);width:min(360px,92vw)}
-.app-options::backdrop{background:#100a2f99;backdrop-filter:blur(4px)}
-.app-options>div{padding:20px;display:grid;gap:12px;text-align:center;justify-items:stretch}
-.app-options img{margin:auto}
-.app-options h2{margin:0}
-.app-options .dismiss{position:absolute;right:14px;top:14px;font-size:23px}
-.app-options a{color:var(--brand);padding:12px;font-weight:700}
 .portal .fold,.personal details{border-top:1px solid var(--edge);margin:8px 0}
 .portal summary{padding:15px 6px;cursor:pointer;font-weight:650;color:var(--sub)}
 .portal:not(.public) .catalog{margin:14px 0 24px}
@@ -97,3 +90,9 @@
 @media (prefers-reduced-motion:reduce){
   .portal .catalog .entry,.portal .catalog .entry .symbol{transition:none!important;transform:none!important}
 }
+.portal .entry button.more{display:grid;place-items:center;z-index:3;font:27px/1 system-ui;cursor:pointer}
+.portal .entry button.more[aria-pressed=true]{color:var(--suite-action)!important}
+.portal .entry .download-app{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:7px;background:var(--suite-inset);color:var(--suite-text)!important;border-radius:13px;font-size:14px;font-weight:700;min-height:42px;margin:0 10px 10px}
+.portal .entry .download-app:hover{outline:2px solid var(--suite-action)}
+.portal:not(.public) .entry:has(.download-app) .tile-main{position:static}
+.portal .entry:has(.download-app) .tile-main::after{content:'';position:absolute;inset:0;z-index:1;border-radius:22px}

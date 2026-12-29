@@ -181,13 +181,12 @@ test('Accesso e home compatta, menu e preferiti',async({page})=>{
   await page.getByText('La mia settimana').waitFor();
   await shot('week');
   await button('Le mie app').click();
-  await button('Opzioni Spese').click();
-  await expect(page.getByRole('link',{name:/Dashboard/})).toBeVisible();
+  const tile=page.getByTestId('project-card-spese');
+  await expect(tile.getByRole('link',{name:'Installa Spese'})).toBeVisible();
   await shot('options');
-  await page.getByRole('button',{name:/Aggiungi ai preferiti/}).click();
+  await button('Aggiungi ai preferiti Spese').click();
   await expect(page.locator('.entry').first()).toHaveAttribute('data-testid','project-card-spese');
-  await button('Opzioni Spese').click();
-  await button('Rimuovi dai preferiti').click();
+  await button('Rimuovi dai preferiti Spese').click();
   await page.setViewportSize({width:1280,height:840});
   await shot('desktop');
 });
@@ -339,9 +338,11 @@ test('Indietro nella suite, tutorial ripetibile e amministrazione a 360 px', asy
   await expect(page.locator('.bottom-nav')).toHaveCount(0);
   await page.getByText('Vedi tutti',{exact:true}).click();
   await expect(page).toHaveURL(/\/spese\/movimenti$/);
+  await page.getByText('＋ Nuovo movimento').click();
+  await expect(back).toHaveAccessibleName('Home Spese');
   await back.click();
   await expect(page).toHaveURL(/\/spese$/);
-  await back.click();
+  await page.getByRole('link',{name:'Hub',exact:true}).click();
   await expect(page.getByText('Le mie app',{exact:true})).toBeVisible();
   await page.goto('/spese/dashboard');
   await back.click();
@@ -375,9 +376,16 @@ test('Tema condiviso, riapertura di Spese e menu Frigo',async({page,context})=>{
   await page.getByRole('button',{name:'Cambia tema'}).click();
   await page.getByRole('button',{name:'Verde',exact:true}).click();
   await page.getByRole('button',{name:'Chiudi menu'}).click();
-  await page.getByRole('button',{name:'Opzioni Spese'}).click();
   await page.getByRole('link',{name:'Installa Spese'}).click();
-  await expect(page.getByRole('button',{name:'Installa Spese'})).toBeVisible();
+  await expect(page).toHaveURL(/spese\/dashboard\?install=1/);
+  const confirm=page.getByRole('button',{name:'Conferma installazione di Spese'});
+  await expect(confirm).toBeVisible();
+  await page.evaluate(()=>window.dispatchEvent(Object.assign(new Event('beforeinstallprompt',{cancelable:true}),{
+    prompt:async()=>document.body.dataset['prompt']='shown',userChoice:Promise.resolve({outcome:'accepted'})
+  })));
+  await confirm.click();
+  await expect(page.locator('body')).toHaveAttribute('data-prompt','shown');
+  await expect(page).toHaveURL(/spese\/dashboard$/);
   expect(await page.locator('link[rel=manifest]').getAttribute('href')).toBe('/assets/spese.webmanifest');
   const cookie=(await context.cookies()).find(c=>c.name==='refresh_token');
   expect(cookie?.httpOnly).toBe(true);
@@ -397,4 +405,29 @@ test('Tema condiviso, riapertura di Spese e menu Frigo',async({page,context})=>{
   await expect(next.locator('#pwd')).toBeVisible();
   await next.goto('/frigo');
   await expect(next.locator('#pwd')).toBeVisible();
+});
+
+test('Spese installata resta nel modulo e la suite completa resta libera',async({page,context})=>{
+  await context.addInitScript(()=>{
+    const real=window.matchMedia.bind(window);
+    window.matchMedia=q=>real(q==='(display-mode: standalone)'?'all':q);
+  });
+  await page.goto('/spese?launch=spese');
+  await page.getByPlaceholder('email@...').fill('admin.browser@albi.test');
+  await page.locator('#pwd').fill('AdminBrowser!123');
+  await page.getByRole('button',{name:'Entra'}).click();
+  await expect(page.getByText('Ultimi movimenti')).toBeVisible();
+  await page.getByRole('button',{name:'Apri menu'}).click();
+  await expect(page.getByRole('link',{name:'Hub'})).toHaveCount(0);
+  await expect(page.getByRole('link',{name:'Appunti'})).toHaveCount(0);
+  await page.getByRole('link',{name:'Movimenti',exact:true}).click();
+  await page.reload();
+  await page.getByRole('button',{name:'Home Spese'}).click();
+  await expect(page).toHaveURL(/\/spese$/);
+  await page.goto('/frigo');
+  await expect(page.getByText('Ultimi movimenti')).toBeVisible();
+  const suite=await context.newPage();
+  await suite.goto('/?launch=suite');
+  await suite.getByTestId('project-card-frigo').locator('.tile-main').click();
+  await expect(suite.getByText('Prodotti in casa')).toBeVisible();
 });

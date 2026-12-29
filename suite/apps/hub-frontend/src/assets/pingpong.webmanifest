@@ -4,7 +4,7 @@
   "id": "/pingpong",
   "scope": "/pingpong",
   "lang": "it",
-  "start_url": "/pingpong",
+  "start_url": "/pingpong?launch=pingpong",
   "display": "standalone",
   "background_color": "#15132e",
   "theme_color": "#352461",

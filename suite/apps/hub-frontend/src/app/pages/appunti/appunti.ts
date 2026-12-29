@@ -1,3 +1,4 @@
+import {single} from '../../launch';
 import {Sections} from '../../sections';
 import {BackButton} from '../../ui/back';
 import {Component,inject,OnDestroy} from '@angular/core';
@@ -12,6 +13,7 @@ type Note={files:Attachment[],tasks:{text:string,checked:boolean}[],repeat:strin
 const blank=():Note=>({files:[],tasks:[],repeat:'none',title:'',body:'',tag:'',done:false,pinned:false,due:null,advance:0});
 @Component({standalone:true,imports:[BackButton,CommonModule,FormsModule,RouterLink],templateUrl:'./appunti.html',styleUrls:['./appunti.css']})
 export class AppuntiPage implements OnDestroy{
+ readonly single=single;
  sections=inject(Sections);
  private http=inject(HttpClient);
  private base=environment.apiBaseUrl+'/api/appunti';

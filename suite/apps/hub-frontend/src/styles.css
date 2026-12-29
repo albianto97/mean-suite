@@ -1335,3 +1335,4 @@ html[data-palette][data-theme] body app-root .access nav a{background:transparen
 html[data-palette][data-theme] body app-root .access .access-box{box-shadow:0 6px 20px #0001!important}
 html[data-palette][data-theme] body app-root .studio :is(.cover,.spotlight,#albi-balance){background:var(--suite-surface)!important;color:var(--suite-text)!important}
 html[data-palette][data-theme] body app-root .studio :is(.cover,.spotlight,#albi-balance) :is(h1,p,b,small){color:var(--suite-text)!important}
+html[data-single] :is(.hub-btn,.access nav,.access albi-colors,.access albi-install){display:none!important}

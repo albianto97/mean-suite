@@ -1,4 +1,5 @@
 import {SocketService} from '../../core/socket/socket.service';
+import {standalone} from '../../launch';
 import {Install} from '../../install';
 import {Pulse} from './pulse';
 import { Component, computed, inject, signal } from '@angular/core';
@@ -37,6 +38,7 @@ export class HubComponent {
     try{await navigator.clipboard.writeText(this.invite);this.copyLabel.set('Copiato ✓');setTimeout(()=>this.copyLabel.set('Copia link'),2500)}
     catch{window.prompt('Copia questo link',this.invite)}
   }
+  readonly standalone=standalone;
   readonly guest = !this.auth.isLoggedIn();
   readonly theme = inject(ThemeService);
   readonly gameUrl = GAME_URL;

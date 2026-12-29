@@ -4,7 +4,7 @@
   "id": "/valigia",
   "scope": "/valigia",
   "lang": "it",
-  "start_url": "/valigia",
+  "start_url": "/valigia?launch=valigia",
   "display": "standalone",
   "background_color": "#15132e",
   "theme_color": "#352461",
