@@ -1,4 +1,5 @@
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ChatApiService, ChatMessage, ChatUser } from './global-chat.service';
@@ -18,7 +19,7 @@ export class GlobalChatComponent implements OnInit {
   private userStore = inject(UserStore);
 
   user = this.userStore.user;
-  open = signal(false);
+  private router = inject(Router);
   mode = signal<'global' | 'private'>('global');
   messages = signal<ChatMessage[]>([]);
   allMessages = signal<ChatMessage[]>([]);
@@ -38,7 +39,7 @@ export class GlobalChatComponent implements OnInit {
       this.allMessages.update(list => this.upsert(list, msg));
       if (this.matchesActiveConversation(msg)) {
         this.messages.update(list => this.upsert(list, msg));
-        if (this.open()) this.markReadSoon();
+        this.markReadSoon();
       }
     }));
 
@@ -48,10 +49,7 @@ export class GlobalChatComponent implements OnInit {
     }));
   }
 
-  toggle() {
-    this.open.update(v => !v);
-    if (this.open()) this.markReadSoon();
-  }
+  close() { void this.router.navigateByUrl("/"); }
 
   setGlobal() {
     this.mode.set('global');

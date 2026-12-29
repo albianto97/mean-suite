@@ -1,0 +1,124 @@
+import {Component,inject,ViewEncapsulation} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {FormsModule} from '@angular/forms';
+import {ActivatedRoute,RouterLink} from '@angular/router';
+import {SpeseApiService} from '../../core/spese/spese-api.service';
+import {SpeseExportService} from '../../core/spese/spese-export.service';
+import {SpeseMovement as Move,SpeseSummaryResponse} from '../../core/spese/spese.models';
+
+const iso=(date:Date)=>date.toISOString().slice(0,10);
+const today=new Date().toLocaleDateString('sv-SE');
+const months='Gennaio Febbraio Marzo Aprile Maggio Giugno Luglio Agosto Settembre Ottobre Novembre Dicembre'.split(' ');
+const euro=new Intl.NumberFormat('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const income=(m:Move)=>m.priority.startsWith('Guadagno');
+const cents=(m:Move)=>Math.round(m.amount*100);
+const total=(list:Move[])=>list.reduce((v,m)=>v+cents(m),0);
+const shift=(day:string,n:number)=>iso(new Date(Date.parse(day)+n*86400000));
+function bucket(day:string,unit:string){
+  if(unit==='Anni')return day.slice(0,4);
+  if(unit==='Mesi')return day.slice(0,7);
+  if(unit==='Settimane')return shift(day,-((new Date(day).getUTCDay()+6)%7));
+  return day;
+}
+function label(key:string){
+  const [y,m,d]=key.split('-');
+  return d?d+'/'+m+'/'+y.slice(2):m?months[+m-1].slice(0,3)+' '+y.slice(2):y;
+}
+@Component({encapsulation:ViewEncapsulation.ShadowDom,standalone:true,imports:[CommonModule,FormsModule,RouterLink],templateUrl:'./ledger.html',styleUrl:'./ledger.css'})
+export class Ledger {
+  private api=inject(SpeseApiService);
+  exporter=inject(SpeseExportService);
+  page=inject(ActivatedRoute).snapshot.routeConfig?.path || '';
+  dashboard=!this.page||this.page==='dashboard';
+  analysis=this.page==='analysis';
+  annual=this.page==='summary';
+  title=this.dashboard?'Dashboard':this.annual?'Riepilogo annuale':this.analysis?'Analisi':'Movimenti';
+  today=today;
+  weekday=new Date(today).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+  year=+today.slice(0,4);
+  month=+today.slice(5,7);
+  months=months;
+  years=Array.from({length:32},(_,i)=>this.year+1-i);
+  unit='Mesi'; start=this.year+'-01-01'; end=today;
+  query=''; priority=''; tab=0; selected=0; busy=true; error='';
+  data:Move[]=[]; summary?:SpeseSummaryResponse;
+  income=income; cents=cents;
+  money=(n:number)=> (n<0?'− ':'')+'€ '+euro.format(Math.abs(n)/100);
+  icon=(s:string)=>s.match(/^[^\p{L}\d\s]+/u)?.[0]||'🧾';
+  clean=(s:string)=>s.replace(/^[^\p{L}\d]+/u,'');
+  pay=(m:Move)=>m.notes?.match(/Pagamento: (.*)/)?.[1];
+  date=(day:string)=>day.slice(0,10).split('-').reverse().join('/');
+  amount=[0,0,0]; recent:Move[]=[];
+  days:{day:string,items:Move[],net:number}[]=[];
+  bars:{name:string,values:number[]}[]=[];
+  categories:{name:string,value:number}[]=[];
+  details:{category:string,values:number[],entries:{description:string,values:number[]}[]}[]=[];
+  opened=new Set<string>();
+  max=1;positive=1;
+  private seq=0;
+  constructor(){this.load()}
+  load(){
+    const seq=++this.seq;
+    this.error='';
+    if(this.analysis&&(this.start.length!==10||this.end.length!==10||this.start<'1900-01-01'||Date.parse(this.end)-Date.parse(this.start)>3660*86400000||this.start>this.end)){
+      this.error='Verifica le date. Seleziona al massimo dieci anni dal 1900 in poi.';this.busy=false;return;
+    }
+    this.busy=true;
+    const error=()=>{if(seq===this.seq){this.busy=false;this.error='Impossibile caricare i movimenti.'}};
+    const done=(items:Move[])=>{if(seq===this.seq){this.data=items;this.busy=false;this.rebuild()}};
+    if(this.annual){
+      this.api.summary(this.year).subscribe({next:s=>{if(seq===this.seq){done(s.movements);this.summary={...s,analysis:[...s.analysis,...["Uscite incl. investimenti","Risparmio netto"].map((label,i)=>{const amounts=this.bars.map(b=>b.values[i+1]);const total=amounts.reduce((a,b)=>a+b,0)/100;return {label,values:amounts.map(v=>v/100),total,avg:Math.round(total*100/12)/100}})]}}},error});
+    }else{
+      this.api.listMovements(this.analysis?{from:this.start,to:this.end+'T23:59:59.999Z'}:this.dashboard?{}:{year:this.year,month:this.month||undefined})
+        .subscribe({next:r=>done(r.movements),error});
+    }
+  }
+  period(n:number){
+    this.end=today;
+    const d=new Date(today); d.setUTCDate(1);
+    d.setUTCMonth(n===0?0:d.getUTCMonth()-n+1);
+    this.start=iso(d);this.load();
+  }
+  rebuild(){
+    const month=this.year+'-'+String(this.month).padStart(2,'0');
+    const list=this.data.filter(m=>(!this.dashboard||m.date.startsWith(month))&&(!this.priority||m.priority===this.priority));
+    this.recent=this.data.slice(0,10);
+    const inc=total(list.filter(income)),out=total(list)-inc;
+    this.amount=[inc,out,inc-out];
+    const byDay=new Map<string,Move[]>(),cats=new Map<string,number>(),groups=new Map<string,number[]>();
+    const unit=this.annual?'Mesi':this.unit;
+    if(this.annual||this.analysis){
+      const end=this.annual?this.year+'-12-31':this.end;
+      for(let day=this.annual?this.year+'-01-01':this.start;day<=end;){
+        groups.set(bucket(day,unit),[0,0,0]);
+        if(unit==='Mesi'||unit==='Anni'){
+          const d=new Date(day);d.setUTCDate(1);d.setUTCMonth(unit==='Mesi'?d.getUTCMonth()+1:12);if(d.getUTCFullYear()>9999)break;day=iso(d);
+        }else{if(day==='9999-12-31')break;day=shift(day,1)}
+      }
+    }
+    for(const m of list){
+      const day=m.date.slice(0,10),i=income(m)?0:1;
+      const b=groups.get(bucket(day,unit));
+      if(b){b[i]+=cents(m);b[2]=b[0]-b[1]}
+      if(i)cats.set(m.category,(cats.get(m.category)||0)+cents(m));
+      if(this.tab&&this.tab!==i+1)continue;
+      if(![m.description,m.category,m.notes,this.date(day)].join(' ').toLowerCase().includes(this.query.trim().toLowerCase()))continue;
+      if(!byDay.has(day))byDay.set(day,[]);
+      byDay.get(day)!.push(m);
+    }
+    this.days=Array.from(byDay,([day,items])=>({day:day===today?'Oggi':day===shift(today,-1)?'Ieri':this.date(day),items,net:2*total(items.filter(income))-total(items)}));
+    this.categories=Array.from(cats,([name,value])=>({name,value})).sort((a,b)=>b.value-a.value);
+    this.bars=Array.from(groups,([key,values])=>({name:this.annual||(unit==='Mesi'&&groups.size<=12)?label(key).slice(0,3):label(key),values}));
+    this.selected=Math.max(0,this.bars.map(b=>b.values.some(Boolean)).lastIndexOf(true));
+    const values=this.bars.flatMap(b=>b.values);
+    this.positive=values.reduce((a,b)=>Math.max(a,b),1);
+    this.max=this.positive-values.reduce((a,b)=>Math.min(a,b),0);
+    this.details=(this.summary?.sections||[]).filter(s=>s.priority.startsWith('Guadagno')===(this.tab===1))
+      .flatMap(s=>s.rows.map(r=>({...r,entries:r.details})));
+  }
+  toggle(k:string){this.opened.has(k)?this.opened.delete(k):this.opened.add(k)}
+  expand(all:boolean){this.opened=new Set(all?this.details.map(d=>d.category):[])}
+  remove(m:Move){
+    if(m.editable&&confirm('Eliminare questo movimento?'))this.api.deleteMovement(m._id).subscribe({next:()=>this.load(),error:()=>this.error='Eliminazione non riuscita.'});
+  }
+}

@@ -92,6 +92,23 @@ test('collaudo end-to-end: tre profili, otto moduli e isolamento dati', async (t
   const adminChange = (path, body) => request(baseUrl, '/api/'+path, {
     method:'PATCH', token:accounts.admin.token, body
   });
+  {
+  const ask = () => request(baseUrl, '/api/access-requests', {
+    method:'POST',token:accounts.b.token,body:{projectKey:'spese'}
+  });
+  const pending=expectStatus(await ask(),201,'richiesta iniziale').request;
+  const reviewed=expectStatus(await adminChange('access-requests/'+pending._id+'/review',
+    {status:'rejected',adminPassword:accounts.admin.password}),200,'rifiuto').request;
+  assert.ok(Date.parse(reviewed.retryAt)>Date.now());
+  assert.equal((await ask()).status,409);
+  const notices=await request(baseUrl,'/api/notifications',{token:accounts.b.token});
+  assert.ok(notices.body.notifications.some(n=>n.title==='Accesso rifiutato'&&n.meta.requestId===pending._id));
+  const {retryDate}=await import('../src/modules/shared/routes/access-requests.routes.js');
+  assert.equal(retryDate({status:'rejected',reviewedAt:'2028-01-31T12:00Z'}).toISOString(),'2028-02-29T12:00:00.000Z');
+  await mongoose.connection.collection('access_requests').updateOne({_id:new mongoose.Types.ObjectId(pending._id)},
+    {$set:{reviewedAt:new Date(Date.now()-33*86400000)}});
+  assert.equal((await ask()).status,201);
+  }
   const targetPath = 'admin/users/'+accounts.a.id;
   for (const [path, body] of [
     [targetPath+'/projects/spese',{access:null}], [targetPath+'/role',{role:'admin'}], [targetPath+'/projects',{allowedProjects:['frigo']}],

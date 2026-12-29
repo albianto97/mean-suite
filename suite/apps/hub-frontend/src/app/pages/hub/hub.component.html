@@ -77,7 +77,7 @@
       </dialog>
       <div class="controls" *ngIf="!guest && !p.available">
         <span class="status-badge">Non disponibile</span>
-        <button *ngIf="!p.available" [disabled]="latestRequestStatus(p.key)==='pending'||requesting()[p.key]" (click)="requestAccess(p)">{{requesting()[p.key]?'Invio…':statusLabel(latestRequestStatus(p.key))}}</button>
+        <button *ngIf="ready() && !blocked(p.key)" [disabled]="latestRequestStatus(p.key)==='pending'||requesting()[p.key]" (click)="requestAccess(p)">{{requesting()[p.key]?'Invio…':statusLabel(latestRequestStatus(p.key))}}</button>
       </div>
     </div>
   </div>

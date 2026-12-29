@@ -9,6 +9,16 @@ import { notifyUser } from "../notifications/notifications.service.js";
 
 const router = express.Router();
 
+// A calendar month, clamped to the last day of the following month.
+export function retryDate(r) {
+  if (r.status !== 'rejected') return null;
+  const date = new Date(r.reviewedAt || r.updatedAt);
+  const day = date.getUTCDate();
+  date.setUTCMonth(date.getUTCMonth() + 2, 0);
+  date.setUTCDate(Math.min(day, date.getUTCDate()));
+  return date;
+}
+
 const serializeRequest = (r) => ({
   _id: String(r._id),
   user: String(r.user),
@@ -18,6 +28,7 @@ const serializeRequest = (r) => ({
   message: r.message || "",
   reviewedBy: r.reviewedBy ? String(r.reviewedBy) : null,
   reviewedAt: r.reviewedAt,
+  retryAt: retryDate(r),
   createdAt: r.createdAt,
   updatedAt: r.updatedAt,
 });
@@ -69,6 +80,13 @@ router.post("/", requireAuth, async (req, res, next) => {
 
     if (existing) {
       return res.json({ request: serializeRequest(existing), alreadyPending: true });
+    }
+
+    const last = await AccessRequest.findOne({ user: user._id, projectKey })
+      .sort({ createdAt: -1 }).lean();
+    const retryAt = last && retryDate(last);
+    if (retryAt && retryAt.getTime() > Date.now()) {
+      return res.status(409).json({error: 'Richiesta rifiutata. Attendi la data indicata negli avvisi.', retryAt});
     }
 
     const request = await AccessRequest.create({
@@ -152,10 +170,10 @@ router.patch("/:id/review", requireAuth, requireAdmin, ...confirmAdmin, async (r
     io?.to(`user:${String(request.user)}`).emit("access-request:reviewed", payload);
     await notifyUser(request.user, {
       projectKey: request.projectKey,
-      title: status === "approved" ? "Accesso approvato" : "Accesso non approvato",
+      title: status === "approved" ? "Accesso approvato" : "Accesso rifiutato",
       message: status === "approved"
         ? `Ora puoi accedere a ${request.projectKey}`
-        : `La richiesta per ${request.projectKey} è stata rifiutata`,
+        : `La richiesta per ${request.projectKey} è stata rifiutata. Puoi riprovare dal ${retryDate(request).toLocaleString('it-IT', {timeZone:'Europe/Rome',dateStyle:'short',timeStyle:'short'})}.`,
       meta: { type: "access-request", requestId: String(request._id), status }
     });
 

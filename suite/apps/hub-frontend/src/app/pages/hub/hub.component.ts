@@ -1,3 +1,4 @@
+import {SocketService} from '../../core/socket/socket.service';
 import {Install} from '../../install';
 import {Pulse} from './pulse';
 import { Component, computed, inject, signal } from '@angular/core';
@@ -49,6 +50,21 @@ export class HubComponent {
   user = this.auth.user;
   isAdmin = this.auth.isAdmin;
 
+  private socket = inject(SocketService);
+  private refresh = () => this.loadRequests();
+  private timer?: ReturnType<typeof setInterval>;
+  private revision = 0;
+  ready = signal(false);
+  now = signal(Date.now());
+  blocked(key:string) {
+    const retry = this.requests().find(r=>r.projectKey===key)?.retryAt;
+    return !!retry && Date.parse(retry)>this.now();
+  }
+  ngOnDestroy(){
+    clearInterval(this.timer);
+    this.socket.off('access-request:reviewed',this.refresh);
+    window.removeEventListener('focus',this.refresh);
+  }
   requests = signal<AccessRequest[]>([]);
   smartItems = signal<SmartDashboardItem[]>([]);
   smartStats = signal<Record<string, any>>({});
@@ -78,6 +94,9 @@ export class HubComponent {
   ngOnInit() {
     if(this.guest)return;
     this.loadRequests();
+    this.socket.on('access-request:reviewed',this.refresh);
+    window.addEventListener('focus',this.refresh);
+    this.timer=setInterval(()=>this.now.set(Date.now()),15000);
     this.hubApi.preferences().subscribe(r => this.preferences.set(r.preferences || {}));
     this.smartDashboard.summary().subscribe(r => { this.smartItems.set(r.items || []); this.smartStats.set(r.stats || {}); });
   }
@@ -127,12 +146,12 @@ export class HubComponent {
   statusLabel(status: string | null): string {
     if (status === 'pending') return 'Richiesta inviata';
     if (status === 'approved') return 'Approvata';
-    if (status === 'rejected') return 'Rifiutata';
+
     return 'Richiedi accesso';
   }
 
   requestAccess(project: ProjectConfig) {
-    if (this.canOpen(project) || this.latestRequestStatus(project.key) === 'pending') return;
+    if (!this.ready() || this.blocked(project.key) || this.canOpen(project) || this.latestRequestStatus(project.key) === 'pending') return;
 
     this.requesting.update((v) => ({ ...v, [project.key]: true }));
 
@@ -143,6 +162,7 @@ export class HubComponent {
         this.requesting.update((v) => ({ ...v, [project.key]: false }));
       },
       error: (e) => {
+        if(e.error?.retryAt)this.loadRequests();
         this.toast.error(e?.error?.error || 'Invio richiesta fallito', 'Accesso progetto');
         this.requesting.update((v) => ({ ...v, [project.key]: false }));
       },
@@ -152,9 +172,10 @@ export class HubComponent {
   private loadRequests() {
     if (!this.user()) return;
 
+    const rev=++this.revision;
     this.accessRequests.mine().subscribe({
-      next: (res) => this.requests.set(res.requests || []),
-      error: () => this.requests.set([]),
+      next: res => { if(rev===this.revision){this.requests.set(res.requests || []);this.now.set(Date.now());this.ready.set(true);} },
+      error: () => this.toast.error('Impossibile aggiornare le richieste'),
     });
   }
 }
