@@ -10,3 +10,8 @@
 .left{min-width:0}
 .left albi-back:not(:has(button)){display:none}
 @media(max-width:480px){.left:has(albi-back button) .mini-logo{display:none}.brand-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.brand-copy{min-width:0}}
+@media(max-width:480px){
+ .theme-yellow .left:has(albi-back) .mini-logo{display:block;width:28px;height:32px}
+ .theme-yellow .left{gap:5px}
+ .theme-yellow .brand-title{font-size:15px}
+}

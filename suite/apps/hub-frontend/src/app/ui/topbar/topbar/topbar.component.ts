@@ -1,9 +1,8 @@
 import {single} from '../../../launch';
 import {Sections} from '../../../sections';
 import {BackButton} from '../../back';
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input, inject, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { MobileMenuComponent, MobileMenuLink } from '../../mobile-menu/mobile-menu/mobile-menu.component';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ProjectConfig } from '../../../core/projects/project.config';
@@ -12,12 +11,13 @@ import { ThemeService } from '../../../core/preferences/theme.service';
 @Component({
   selector: 'app-topbar',
   standalone: true,
-  imports: [BackButton,CommonModule, RouterLink, MobileMenuComponent],
+  imports: [BackButton,CommonModule, MobileMenuComponent],
   templateUrl: './topbar.component.html',
   styleUrls: ['./topbar.component.css'],
 })
 export class TopbarComponent {
   readonly single=single;
+  readonly homeClick=output<void>();
   private sections=inject(Sections);
   private auth = inject(AuthService);
   readonly themeService = inject(ThemeService);
@@ -43,7 +43,7 @@ export class TopbarComponent {
   get visibleLinks(): MobileMenuLink[] {
     const links=this.links.filter(link => {
       if(single && link.route!==single.route && !link.route.startsWith(single.route+'/'))return false;
-      if (this.project && this.isGlobalRoute(link)) return false;
+      if (this.project && this.project.key!=='appunti' && this.isGlobalRoute(link)) return false;
       return !(this.isAdminRoute(link) && !this.isAdmin());
 
     });

@@ -3,7 +3,7 @@ import {Install} from './install';
 import {SuiteHistory} from './ui/back';
 import {Runtime} from './runtime';
 import {Component, inject} from '@angular/core';
-import {RouterOutlet} from '@angular/router';
+import {NavigationEnd,Router,RouterOutlet} from '@angular/router';
 import {ToastHostComponent} from "./ui/toast/toast-host/toast-host.component";
 import {ProjectAccessSyncService} from "./core/auth/project-access-sync.service";
 import {ThemeService} from './core/preferences/theme.service';
@@ -25,6 +25,12 @@ export class AppComponent {
 
   constructor() {
     inject(SuiteHistory);
+    if(this.installing){
+      const origin=location.pathname;
+      inject(Router).events.subscribe(event=>{
+        if(event instanceof NavigationEnd && location.pathname!==origin)this.installing=false;
+      });
+    }
     inject(SocketService).connect();
     this.projectAccessSync.start();
     this.themeService.theme();

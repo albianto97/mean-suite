@@ -1314,7 +1314,7 @@ html[data-palette],html[data-palette] body,html[data-palette] body app-root,html
 }
 html[data-palette][data-theme=dark]{color-scheme:dark;--green:#73e8b3;--red:#ff9999}
 html[data-palette][data-theme=light]{color-scheme:light;--green:#006141;--red:#a1212a}
-html[data-palette][data-theme] body app-root :is(.portal .entry,.access .access-box,.topbar-inner,.card.panel,app-mobile-menu dialog,app-mobile-menu .inner,.studio .sheet,.content-container .panel,.content-container .card){
+html[data-palette][data-theme] body app-root :is(.portal .entry,.access .access-box,.card.panel,app-mobile-menu dialog,app-mobile-menu .inner,.studio .sheet,.content-container .panel,.content-container .card){
  background:var(--suite-surface)!important;color:var(--suite-text)!important
 }
 html[data-palette][data-theme] body app-root :is(.access .access-box,.portal .entry,.topbar-inner,.card.panel,.studio .sheet,app-mobile-menu dialog) :is(h1,h2,h3,label,.brand-title,.drawer-link,.tile-main,.title){
@@ -1323,7 +1323,7 @@ html[data-palette][data-theme] body app-root :is(.access .access-box,.portal .en
 html[data-palette][data-theme] body app-root :is(.portal,.access,.content-container,app-mobile-menu) :is(input:not([type=checkbox],[type=radio],[type=color]),select,textarea){
  background:var(--suite-inset)!important;color:var(--suite-text)!important
 }
-html[data-palette][data-theme] body app-root :is(.portal .filters button,.portal .home-tabs button,.topbar-inner .launcher,.portal .entry .more,.portal header .sign){
+html[data-palette][data-theme] body app-root :is(.portal .filters button,.portal .home-tabs button,.portal .entry .more,.portal header .sign){
  background:var(--suite-surface)!important;color:var(--suite-text)!important
 }
 html[data-palette][data-theme] body app-root :is(.portal .filters button,.portal .home-tabs button)[aria-pressed=true],html[data-palette][data-theme] body app-root .access form button[type=submit]{
@@ -1336,3 +1336,13 @@ html[data-palette][data-theme] body app-root .access .access-box{box-shadow:0 6p
 html[data-palette][data-theme] body app-root .studio :is(.cover,.spotlight,#albi-balance){background:var(--suite-surface)!important;color:var(--suite-text)!important}
 html[data-palette][data-theme] body app-root .studio :is(.cover,.spotlight,#albi-balance) :is(h1,p,b,small){color:var(--suite-text)!important}
 html[data-single] :is(.hub-btn,.access nav,.access albi-colors,.access albi-install){display:none!important}
+
+html[data-palette][data-theme] body app-root app-topbar :is(.topbar-shell,.topbar-inner,.launcher,.global-search,.notify-fab,albi-back button){
+ background:transparent!important;box-shadow:none!important;color:var(--suite-text)!important
+}
+html[data-palette][data-theme] body app-root .topbar-shell{border:0;backdrop-filter:none}
+html[data-palette][data-theme] body app-root app-topbar :is(.launcher,.global-search,.notify-fab,albi-back button):hover{outline:2px solid var(--suite-action)}
+html[data-palette][data-theme] body app-root .portal albi-install button.whole{
+ background:var(--suite-inset)!important;color:var(--suite-text)!important;border:0;border-radius:13px;font:700 14px system-ui;min-height:44px
+}
+html[data-palette][data-theme] body app-root .portal albi-install button.whole:hover{outline:2px solid var(--suite-action)}

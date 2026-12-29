@@ -14,6 +14,7 @@
     </div>
   </div>
 
+  <albi-install [suite]="true"/>
   <ng-container *ngIf="!guest && !overview()">
     <ng-container *ngFor="let w of widgets()">
       <ng-container *ngIf="w.key==='projects'" [ngTemplateOutlet]="apps"></ng-container>
@@ -112,6 +113,5 @@
     <button type="button" (click)="copyInvite()">{{copyLabel()}}</button>
   </div>
 
-  <albi-install *ngIf="guest || overview()"></albi-install>
   <footer *ngIf="guest">ALBI Suite &nbsp; · &nbsp; Il gioco è aperto a tutti. Per i moduli privati serve l’abilitazione dell’amministratore.</footer>
 </main>

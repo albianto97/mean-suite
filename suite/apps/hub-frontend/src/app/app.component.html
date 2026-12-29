@@ -1,4 +1,4 @@
-@if(installing){<aside class="install-hint"><albi-install [confirm]="true" (accepted)="dismiss()"/><button (click)="dismiss()" aria-label="Chiudi installazione">×</button></aside>}
+@if(installing){<aside class="install-hint"><albi-install [confirm]="true" (accepted)="dismiss()"/><button class="dismiss-install" type="button" (click)="dismiss()" aria-label="Chiudi installazione"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="m9 9 6 6m0-6-6 6"/></svg></button></aside>}
 <app-toast-host></app-toast-host>
 <router-outlet></router-outlet>
 
