@@ -746,11 +746,16 @@ if (render) {
   script.src = "/_vercel/insights/script.js";
   document.head.appendChild(script);
 }
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  $("install").hidden = false;
-  $("install").onclick = () => {
-    e.prompt();
-    $("install").hidden = true;
-  };
-});
+function showInstall(){
+  $("install").hidden=!window.albiInstallEvent;
+}
+window.addEventListener("albi-install-ready",showInstall);
+window.addEventListener("appinstalled",showInstall);
+$("install").onclick=async()=>{
+  const event=window.albiInstallEvent;
+  if(!event)return;
+  window.albiInstallEvent=undefined;
+  showInstall();
+  try{await event.prompt()}catch{$("help").open=true}
+};
+showInstall();

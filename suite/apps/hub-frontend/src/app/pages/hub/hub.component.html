@@ -8,6 +8,7 @@
     <h1 *ngIf="guest">App e <span>giochi</span></h1><div *ngIf="!guest" class="home-tabs">
       <button [attr.aria-pressed]="!overview()" (click)="overview.set(false)">Le mie app</button>
       <button [attr.aria-pressed]="overview()" (click)="overview.set(true)">Riepilogo</button>
+      <a routerLink="/demo" class="demo-link">Demo</a>
     </div>
     <div *ngIf="!overview()" class="filters" aria-label="Filtra le applicazioni">
       <button *ngFor="let c of categories" [attr.aria-pressed]="category()===c" (click)="category.set(c)">{{c}}</button>

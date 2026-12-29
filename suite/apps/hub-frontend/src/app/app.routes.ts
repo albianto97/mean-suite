@@ -40,6 +40,7 @@ const suiteRoutes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./layouts/hub-layout/hub-layout.component').then(m => m.HubLayoutComponent),
     children: [
+      {path:'demo',loadComponent:()=>import('./pages/demo/demo').then(m=>m.Demo)},
       {
         path: '',
         loadComponent: () => import('./pages/hub/hub.component').then(m => m.HubComponent),

@@ -7,14 +7,12 @@ interface InstallEvent extends Event {
 }
 const standalone = matchMedia('(display-mode: standalone)');
 const installed = signal(standalone.matches || !!(navigator as Navigator & {standalone?:boolean}).standalone);
-const pending = signal<InstallEvent|null>(null);
+declare global { interface Window { albiInstallEvent?:InstallEvent } }
+const ready = signal(!!window.albiInstallEvent);
 standalone.addEventListener('change', event => installed.set(event.matches));
-window.addEventListener('beforeinstallprompt', event => {
-  event.preventDefault();
-  pending.set(event as InstallEvent);
-});
+window.addEventListener('albi-install-ready', () => ready.set(true));
 window.addEventListener('appinstalled', () => {
-  pending.set(null);
+  ready.set(false);
   installed.set(true);
 });
 
@@ -33,9 +31,13 @@ window.addEventListener('appinstalled', () => {
    @if (help()) {
      <div role="status">
        @if (apple) {
-         Apri {{label}} in Safari, tocca Condividi e scegli “Aggiungi alla schermata Home”. Attiva “Apri come app web” se disponibile, poi tocca Aggiungi.
+         Apri {{label}} in Safari, tocca Condividi e scegli “Aggiungi alla schermata Home”. Attiva “Apri come app web” e tocca Aggiungi.
        } @else {
-         Apri {{label}} in Chrome. Nel menu ⋮ scegli “Aggiungi a schermata Home” o “Installa app”. Su computer cerca l’icona di installazione nella barra degli indirizzi.
+         @if(ready()){
+           Installazione disponibile. Tocca di nuovo il pulsante per confermare.
+         }@else{
+           Apri {{label}} in Chrome e cerca “Installa app” nel menu. Se compare solo “Crea scorciatoia”, annulla e controlla se l’app è già installata. Su computer cerca l’icona di installazione nella barra degli indirizzi.
+         }
        }
      </div>
    }
@@ -56,14 +58,16 @@ export class Install {
  @Input() suite=false;
  @Output() accepted=new EventEmitter<void>();
  label=getProjectByKey(location.pathname.split('/')[1])?.label||'ALBI';
+ ready=ready;
  installed=installed;
  help=signal(false);
  apple=/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
  async install(){
    if(!this.confirm && this.label==='ALBI' && document.querySelector('link[rel=manifest]')?.getAttribute('href')?.startsWith('/assets/')){location.assign('/?install=1');return}
-   const event=pending();
+   const event=window.albiInstallEvent;
    if(!event){this.help.update(v=>!v);return}
-   pending.set(null);
+   window.albiInstallEvent=undefined;
+   ready.set(false);
    this.help.set(false);
    try {
      await event.prompt();
