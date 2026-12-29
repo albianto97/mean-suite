@@ -1,19 +1,16 @@
-import {single} from '../../launch';
 import {Sections} from '../../sections';
-import {BackButton} from '../../ui/back';
 import {Component,inject,OnDestroy} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import {HttpClient} from '@angular/common/http';
-import {ActivatedRoute,RouterLink} from '@angular/router';
+import {ActivatedRoute} from '@angular/router';
 import {environment} from '../../../environments/environment';
 
 type Attachment={name:string,data:string};
 type Note={files:Attachment[],tasks:{text:string,checked:boolean}[],repeat:string,_id?:string,__v?:number,title:string,body:string,tag:string,done:boolean,pinned:boolean,due:string|null,advance:number};
 const blank=():Note=>({files:[],tasks:[],repeat:'none',title:'',body:'',tag:'',done:false,pinned:false,due:null,advance:0});
-@Component({standalone:true,imports:[BackButton,CommonModule,FormsModule,RouterLink],templateUrl:'./appunti.html',styleUrls:['./appunti.css']})
+@Component({standalone:true,imports:[CommonModule,FormsModule],templateUrl:'./appunti.html',styleUrls:['./appunti.css']})
 export class AppuntiPage implements OnDestroy{
- readonly single=single;
  sections=inject(Sections);
  private http=inject(HttpClient);
  private base=environment.apiBaseUrl+'/api/appunti';

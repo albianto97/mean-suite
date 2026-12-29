@@ -9,8 +9,8 @@
 
     <header class="topbar-inner">
         <div class="left">
-            <albi-back class="compact"/>
-            <a *ngIf="!single" class="hub-btn" routerLink="/" aria-label="Hub"><img alt="ALBI" width="88" height="36" src="/assets/deck.svg"></a>
+            <albi-back class="compact" (click)="homeClick.emit()"/>
+            <a *ngIf="!single" class="hub-btn" href="/" aria-label="Hub"><img alt="ALBI" width="88" height="36" src="/assets/deck.svg"></a>
 
             <img class="mini-logo" *ngIf="project" [src]="'/assets/'+project.key+'.svg'" alt="" width="42" height="46"><div class="brand-copy" *ngIf="project">
                 <div class="brand-title">{{ project?.label || title }}</div>
