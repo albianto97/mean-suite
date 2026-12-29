@@ -4,7 +4,7 @@
   "id": "/spese",
   "scope": "/spese",
   "lang": "it",
-  "start_url": "/spese",
+  "start_url": "/spese?launch=spese",
   "display": "standalone",
   "background_color": "#15132e",
   "theme_color": "#352461",

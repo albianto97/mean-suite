@@ -4,7 +4,7 @@
   "id": "/frigo",
   "scope": "/frigo",
   "lang": "it",
-  "start_url": "/frigo",
+  "start_url": "/frigo/dashboard?launch=frigo",
   "display": "standalone",
   "background_color": "#15132e",
   "theme_color": "#352461",

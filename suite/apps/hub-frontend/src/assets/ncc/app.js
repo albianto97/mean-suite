@@ -1,3 +1,4 @@
+if(matchMedia('(display-mode: standalone)').matches || navigator.standalone)document.querySelector('nav a[href="/"]')?.remove();
 const gamePath = "/nomi-cose-citta";
 if (location.pathname !== gamePath) history.replaceState(null, "", gamePath + location.search);
 const render = document.querySelector('meta[name="albi-socket-origin"]')?.content;

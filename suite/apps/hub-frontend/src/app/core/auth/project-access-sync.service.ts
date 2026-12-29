@@ -1,3 +1,4 @@
+import {single} from '../../launch';
 import { Injectable, effect, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { UserStore } from './user-store.service';
@@ -36,7 +37,7 @@ export class ProjectAccessSyncService {
                     'Permesso rimosso'
                 );
 
-                this.router.navigateByUrl('/');
+                this.router.navigateByUrl(single?'/no-access':'/');
             }
         });
     }

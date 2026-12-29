@@ -65,17 +65,15 @@
         <div class="copy"><h3>{{p.name}}</h3><p>{{p.description}}</p></div>
         <span class="arr" *ngIf="guest" aria-hidden="true">→</span>
       </a>
-      <button class="more" *ngIf="!guest && p.available" [attr.aria-label]="'Opzioni '+p.name" (click)="options.showModal()" aria-haspopup="dialog">{{(preferences().favorites||[]).includes(p.key)?'★':'•••'}}</button>
-      <dialog #options class="app-options" [attr.aria-label]="p.name" (click)="$event.target===options ? options.close() : null">
-        <div>
-          <button type="button" class="dismiss" (click)="options.close()" aria-label="Chiudi">×</button>
-          <img [src]="'/assets/'+p.key+'.svg'" alt="" width="58" height="64">
-          <h2>{{p.name}}</h2>
-          <a *ngIf="p.available" [href]="p.route+'?install=1'">Installa {{p.name}}</a>
-          <a *ngIf="p.available && p.dashboardRoute!==p.route" [routerLink]="p.dashboardRoute" (click)="options.close()">Dashboard</a>
-          <button *ngIf="p.available" (click)="options.close();toggleFavorite(p,$event)">{{(preferences().favorites||[]).includes(p.key)?'Rimuovi dai preferiti':'Aggiungi ai preferiti'}}</button>
-        </div>
-      </dialog>
+      @if(!guest && p.available){
+        @let isFavorite=(preferences().favorites||[]).includes(p.key);
+        <button class="more" type="button" [attr.aria-pressed]="isFavorite"
+          [attr.aria-label]="(isFavorite?'Rimuovi dai preferiti ':'Aggiungi ai preferiti ')+p.name"
+          (click)="toggleFavorite(p,$event)">{{isFavorite?'★':'☆'}}</button>
+        @if(!standalone){<a class="download-app" [attr.aria-label]="'Installa '+p.name" [href]="p.dashboardRoute+'?install=1'">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Installa
+        </a>}
+      }
       <div class="controls" *ngIf="!guest && !p.available">
         <span class="status-badge">Non disponibile</span>
         <button *ngIf="ready() && !blocked(p.key)" [disabled]="latestRequestStatus(p.key)==='pending'||requesting()[p.key]" (click)="requestAccess(p)">{{requesting()[p.key]?'Invio…':statusLabel(latestRequestStatus(p.key))}}</button>

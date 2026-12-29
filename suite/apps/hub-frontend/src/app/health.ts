@@ -1,3 +1,4 @@
+import {single} from './launch';
 import {environment} from '../environments/environment';
 
 export type Health='ready'|'offline'|'server'|'database';
@@ -32,7 +33,7 @@ export async function waitForSuite(){
     result==='database'?'Il server risponde. Attendiamo il database.':
     stopped?'Il server non risponde. Riprova tra poco.':'Il server si sta avviando. Ancora qualche secondo…';
   retry.hidden=false;
-  travel.hidden=result!=='offline';
+  travel.hidden=result!=='offline'||!!(single&&single.key!=='valigia');
   await new Promise<void>(resolve=>{
    const timer=stopped?undefined:setTimeout(done,Math.min(8000,attempts*1500));
    function done(){

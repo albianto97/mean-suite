@@ -1,3 +1,4 @@
+import {single} from './launch';
 import { Routes } from '@angular/router';
 import { adminGuard } from './core/auth/admin.guard';
 import { projectGuard } from './core/auth/project.guard';
@@ -6,7 +7,7 @@ import { authGuard } from './core/auth/auth.guard';
 import { inject } from '@angular/core';
 import { TokenStore } from './core/auth/token-store.service';
 
-export const routes: Routes = [
+const suiteRoutes: Routes = [
   {
     path: 'tombola',
     canActivate: [authGuard, projectGuard],
@@ -312,3 +313,10 @@ export const routes: Routes = [
 
   { path: '**', redirectTo: '' },
 ];
+
+// Do not mount the hub, global tools or other projects in an installed module.
+export const routes: Routes = single ? [
+  ...suiteRoutes.filter(r=>r.path===single?.key||r.path==='login'||r.path==='register'),
+  {path:'no-access',loadComponent:()=>import('./no-access').then(m=>m.NoAccess)},
+  {path:'**',redirectTo:single.key}
+] : suiteRoutes;

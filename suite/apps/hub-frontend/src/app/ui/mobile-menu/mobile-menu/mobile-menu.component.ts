@@ -1,3 +1,4 @@
+import {single} from '../../../launch';
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, Router } from '@angular/router';
@@ -14,6 +15,7 @@ export type MobileMenuLink = { label: string; route: string };
   styleUrls: ['./mobile-menu.component.css'],
 })
 export class MobileMenuComponent {
+  readonly single=single;
   general=false;
   private themeService = inject(ThemeService);
   @Input() title = 'Menu';

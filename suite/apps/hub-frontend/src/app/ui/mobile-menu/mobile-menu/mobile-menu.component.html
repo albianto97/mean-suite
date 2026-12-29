@@ -5,9 +5,9 @@
   <div class="inner">
     <header><strong>{{title}}</strong><button type="button" autofocus (click)="sheet.close()" aria-label="Chiudi menu">×</button></header>
     <nav>
-      <a *ngIf="!showGlobalLinks || !home()" class="drawer-link" routerLink="/" (click)="sheet.close()">Hub</a>
+      <a *ngIf="!single && (!showGlobalLinks || !home())" class="drawer-link" routerLink="/" (click)="sheet.close()">Hub</a>
       <a class="drawer-link" *ngFor="let link of links" [routerLink]="link.route" (click)="sheet.close()">{{link.label}}</a>
-      <a class="drawer-link" routerLink="/admin/users" *ngIf="showAdminLink" (click)="sheet.close()">Admin utenti</a>
+      <a class="drawer-link" routerLink="/admin/users"  *ngIf="showAdminLink && !single" (click)="sheet.close()">Admin utenti</a>
     </nav>
     <footer>
       @if(showGlobalLinks && home()){

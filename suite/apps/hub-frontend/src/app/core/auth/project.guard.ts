@@ -1,3 +1,4 @@
+import {single} from '../../launch';
 import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
 import { AuthService } from './auth.service';
@@ -12,7 +13,7 @@ export const projectGuard: CanActivateFn = (route) => {
     if (!user) return router.parseUrl('/login');
 
     const projectKey = route.routeConfig?.path;
-    if (!projectKey) return router.parseUrl('/');
+    if (!projectKey) return router.parseUrl(single?'/no-access':'/');
 
     if (user.role === 'admin') return true;
 
@@ -20,5 +21,5 @@ export const projectGuard: CanActivateFn = (route) => {
     if (allowed.includes(projectKey)) return true;
 
     toast.warning(`Non sei autorizzato al progetto: ${projectKey}`, 'Accesso negato');
-    return router.parseUrl('/');
+    return router.parseUrl(single?'/no-access':'/');
 };
