@@ -1,0 +1,38 @@
+<main>
+<header><a routerLink="/">← Esci dalla demo</a><strong>DATI SIMULATI</strong></header>
+<h1>ALBI in prova</h1>
+<p>Scegli un profilo di fantasia. Le modifiche restano in questa pagina e si azzerano cambiando profilo o uscendo.</p>
+<nav aria-label="Profili di esempio">@for(name of names;track name;let i=$index){
+  <button [attr.aria-pressed]="person===i" (click)="change(i)">{{name}}</button>
+}</nav>
+@if(selected;as app){
+  <button class="back" (click)="open()">← Tutte le app</button>
+  <section [style.--tint]="app.color">
+    <strong>{{app.name}}</strong><h2>{{app.title}}</h2><p>{{app.summary}}</p>
+    @if(app.key==='tombola'){
+      <div class="numbers">@for(r of app.rows.slice(0,draws);track r){<b>{{r.title.slice(7)}}</b>}</div>
+      <button (click)="draws=draws===90?0:draws+1">{{draws===90?'Ricomincia':'Estrai un numero'}}</button>
+    }@else{
+      @if(app.rows[0].done!==undefined){
+        <label>{{checked(app)}} su {{app.rows.length}} · {{app.key==='regali'?'prenotati':app.key==='valigia'?'in valigia':'completati'}}
+        <progress [value]="checked(app)" [max]="app.rows.length"></progress></label>
+      }
+      @for(r of app.rows.slice(0,limit);track r){
+        <article><div><b>{{r.title}}</b><small>{{r.detail}}</small></div>
+        <div>{{r.value}}
+        @if(r.done!==undefined){<button [attr.aria-pressed]="r.done" (click)="toggle(r)">{{state(app,r)}}</button>}
+        </div></article>
+      }
+      @if(app.rows.length>limit){<button (click)="limit=limit+15">Mostra altri movimenti</button>}
+    }
+  </section>
+}@else{
+  <div class="grid">@for(app of apps;track app.key){
+    <button class="tile" [style.--tint]="app.color" (click)="open(app)">
+      <span>@if(app.key==='ncc'){<b>NCC</b>}@else{<img width="40" height="44" [src]="'/assets/'+app.key+'.svg'" alt="">}↗</span>
+      <b>{{app.name}}</b><small>{{app.summary}}</small>
+      <div>{{app.key==='tombola'?app.rows[draws?draws-1:0].title:app.rows[0].title}}</div>
+    </button>
+  }</div>
+}
+</main>
