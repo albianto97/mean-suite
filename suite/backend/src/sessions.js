@@ -22,7 +22,7 @@ export async function begin(req,res,user,method){
  const ua=req.get('user-agent')||'';
  const device=(ua.match(/Android|iPhone|iPad|Windows|Macintosh|Linux/i)?.[0]||'Dispositivo')+' · '+(ua.match(/Edg|Firefox|CriOS|Chrome|Safari/i)?.[0]||'Browser');
  await Session.create({_id:sid,sv,uid:user.id,device,method,created:new Date(),expires:new Date(jwt.decode(token).exp*1000)});
- res.cookie('refresh_token',token,cookie);
+ res.cookie('refresh_token',token,{...cookie,expires:new Date(jwt.decode(token).exp*1000)});
  return answer(res,user,sid);
 }
 export async function end(req,filter){

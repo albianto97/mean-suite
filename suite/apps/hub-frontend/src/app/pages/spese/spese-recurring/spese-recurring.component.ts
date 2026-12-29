@@ -1,3 +1,4 @@
+import {ViewEncapsulation} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -6,11 +7,12 @@ import { SpeseRecurringService } from '../../../core/spese/spese-recurring.servi
 import { SpeseApiService } from '../../../core/spese/spese-api.service';
 
 @Component({
+  encapsulation:ViewEncapsulation.ShadowDom,
   selector: 'app-spese-recurring',
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './spese-recurring.component.html',
-  styleUrls: ['./spese-recurring.component.css'],
+  styleUrls: ['../simple.css'],
 })
 export class SpeseRecurringComponent implements OnInit {
   private readonly api = inject(SpeseRecurringService);
@@ -54,8 +56,8 @@ export class SpeseRecurringComponent implements OnInit {
   save() {
     this.message = '';
     this.error = '';
-    if (!this.draft.description || !this.draft.amount) {
-      this.error = 'Inserisci descrizione e importo.';
+    if (!this.draft.description || !this.draft.amount || this.draft.amount<=0 || !this.draft.dayOfMonth || this.draft.dayOfMonth>28 || this.draft.dayOfMonth<1) {
+      this.error = 'Verifica descrizione, importo e giorno (1–28).';
       return;
     }
     this.api.create(this.draft).subscribe({

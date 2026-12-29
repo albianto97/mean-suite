@@ -79,3 +79,10 @@
 :host-context([data-theme='light']) textarea{
   background:#ffffff !important;color:#101827 !important;border-color:rgba(15,23,42,.18) !important;
 }
+
+.section-choice{display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid var(--edge-line)}
+.section-choice input{appearance:none;min-height:0!important;width:44px!important;height:26px!important;border-radius:20px!important;background:var(--suite-inset)!important;padding:3px!important;cursor:pointer;border:1px solid var(--suite-soft)!important}
+.section-choice input:before{content:'';display:block;width:18px;height:18px;border-radius:50%;background:var(--suite-soft)}
+.section-choice input:checked{background:#0860ce!important}
+.section-choice input:checked:before{transform:translateX(18px);background:white}
+summary{padding:18px 0;cursor:pointer}

@@ -2,9 +2,9 @@
     <header class="header">
         <div>
             <p class="eyebrow">Budget</p>
-            <h1>Budget categorie</h1>
+            <h1>Budget per categoria</h1>
             <p class="muted">
-                Crea limiti di spesa usando le categorie presenti nella legenda.
+                Quanto vuoi spendere? Scegli una categoria e un periodo.
             </p>
         </div>
     </header>
@@ -35,24 +35,24 @@
         </label>
 
         <label>
-            Limite
+            Limite in euro
             <input
                     [(ngModel)]="draft.limitAmount"
                     name="limitAmount"
                     type="number"
-                    min="0"
-                    step="10"
+                    min="0.01"
+                    step="0.01" inputmode="decimal"
                     placeholder="Limite"
                     required
             />
         </label>
 
         <label>
-            Mese opzionale
+            Periodo
             <select [(ngModel)]="draft.month" name="month">
                 <option [ngValue]="null">Tutto l'anno</option>
                 <option *ngFor="let m of [1,2,3,4,5,6,7,8,9,10,11,12]" [ngValue]="m">
-                    {{ m }}
+                    {{ months[m-1] }}
                 </option>
             </select>
         </label>
@@ -72,12 +72,12 @@
             <div class="info">
                 <strong>{{ b.category }}</strong>
                 <small>
-                    {{ b.month ? 'Mese ' + b.month : 'Annuale' }} · {{ b.year }}
+                    {{ b.month ? months[b.month-1] : 'Annuale' }} · {{ b.year }}
                 </small>
             </div>
 
             <span class="amount">
-        {{ b.limitAmount | currency:'EUR' }}
+        {{ b.limitAmount | currency:'EUR':'symbol':'1.2-2':'it' }}
       </span>
 
             <button type="button" class="danger" (click)="remove(b)">

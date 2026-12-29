@@ -9,12 +9,12 @@ import { FormsModule } from '@angular/forms';
 import { getProjectByKey } from '../../core/projects/project.config';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { ThemeService } from '../../core/preferences/theme.service';
+import { Colors, ThemeService } from '../../core/preferences/theme.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [Install, CommonModule, FormsModule, RouterLink],
+  imports: [Colors,Install, CommonModule, FormsModule, RouterLink],
   templateUrl: './login.component.html',
   styleUrls: ['../access.css'],
 })
@@ -35,6 +35,7 @@ export class LoginComponent {
   http=inject(HttpClient);cd=inject(ChangeDetectorRef);
   options:any={};challenge='';code='';
   constructor(){
+    if(this.auth.isLoggedIn() && !this.resetToken && !new URLSearchParams(location.search).has("state")){void this.router.navigateByUrl(this.destination?.route||"/",{replaceUrl:true});return}
     const q=new URLSearchParams(location.search),state=q.get('state'),code=q.get('code');
     if(this.resetToken||state)history.replaceState(null,'',location.pathname);
     this.http.get(this.api+'secure/options').subscribe(r=>{this.options=r;this.cd.markForCheck()});

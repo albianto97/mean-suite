@@ -1,0 +1,54 @@
+:host{display:block;color:var(--suite-text);font:500 15px/1.45 system-ui;max-width:760px;margin:auto;padding:20px 14px calc(38px + env(safe-area-inset-bottom))}
+*{box-sizing:border-box;min-width:0}
+h1,h2,h3,p{margin:0 0 12px}
+h1{font-size:clamp(24px,6vw,32px);line-height:1.12;letter-spacing:-.04em}
+h2{font-size:20px;letter-spacing:-.025em}
+h3,.badge,.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:750}
+p,small,h3,.badge,.eyebrow,.empty{color:var(--suite-soft)}
+header,.line,.row-head,.row,.comparison div,.recurring-list p{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{margin-bottom:14px}
+header h1{margin:0}
+a,summary{color:var(--suite-action);font-weight:650;cursor:pointer;text-decoration:none}
+button,input,select,textarea{font:inherit;border:0;border-radius:14px;min-height:46px;color:inherit;background:var(--suite-inset);padding:10px 12px;width:100%}
+textarea{resize:vertical;margin:16px 0 10px}
+input::placeholder,textarea::placeholder{color:var(--suite-soft);opacity:1}
+button{font-weight:700;cursor:pointer}
+button:disabled{opacity:.55}
+button.primary,.form button,.actions .btn,.import-page button{background:linear-gradient(115deg,#075ec5,#5042ce);color:white;min-height:52px}
+button.danger,.error,.danger-text,[role=alert]{color:var(--red)}
+label{display:grid;gap:5px;font-weight:650;font-size:14px}
+label input,label select{font-size:16px;font-weight:550}
+.panel,.form,.toolbar,.stats-grid article,.rows,.sheet{border-radius:22px;background:var(--suite-surface);padding:18px;margin:12px 0}
+.form-grid,.form,.stats-grid{display:grid;gap:14px}
+.actions,.help,.result,details{margin-top:16px}
+.stats-grid,.compact{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stats-grid article{margin:0;padding:14px}
+.stats-grid span{font-size:clamp(17px,4.7vw,23px);font-weight:750;display:block;overflow-wrap:anywhere}
+.stats-grid article:nth-child(3){border:2px solid var(--suite-action)}
+.row,.budget-row,.comparison div,.recurring-list p{padding:12px 0;flex-wrap:wrap;border-bottom:1px solid var(--suite-inset)}
+.row button,header button{width:auto;font-size:13px}
+.row small,.row strong{display:block}
+.progress{background:var(--suite-inset);border-radius:12px;height:10px;overflow:hidden;margin:10px 0}
+.progress i{display:block;height:100%;background:var(--green)}
+.progress .warn{background:#d98100}.progress .danger{background:var(--red)}
+.sheet{max-width:490px;margin:0 auto;border-radius:28px;padding:20px 16px}
+.sheet header a{background:var(--suite-inset);border-radius:50%;font:26px/42px system-ui;text-align:center;width:42px;color:inherit}
+.sheet nav,.payments{display:flex;gap:6px}
+.sheet nav,.block{border-radius:17px;background:var(--suite-inset);padding:4px}
+.sheet nav button{min-height:38px;padding:5px}
+.sheet nav button[aria-pressed=true]{background:var(--suite-surface);box-shadow:0 2px 6px #0001}
+.amount{text-align:center;padding:20px 0 12px;color:var(--suite-soft)}
+.amount input{font-size:clamp(34px,10vw,50px);font-weight:800;text-align:center;background:none;padding:0;appearance:textfield;color:var(--suite-text)}
+.amount input::placeholder{color:inherit}
+.amount input::-webkit-inner-spin-button{appearance:none}
+.line{padding:5px 10px;color:var(--suite-soft)}
+.line+.line{border-top:1px solid color-mix(in srgb,var(--suite-soft) 25%,transparent)}
+.line input,.line select{width:63%;text-align:right;padding-inline:0;color:var(--suite-text);text-overflow:ellipsis}
+.sheet h3{margin:16px 0 8px}
+.sheet details{font-size:14px;margin:10px 0}
+.sheet details label{margin:10px 0}
+.payments button{padding:8px 2px;border:1px solid var(--suite-soft);background:transparent}
+.payments button[aria-pressed=true]{background:var(--suite-text);color:var(--suite-surface)}
+@media(max-width:560px){:host:has(.sheet){padding:12px 0 0}.sheet{border-radius:26px 26px 0 0;min-height:calc(100dvh - 86px)}}
+@media(min-width:650px){.form,.form-grid,.grid.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.form button{grid-column:1/-1}.stats-grid{grid-template-columns:repeat(4,1fr)}}
+header button{flex-shrink:0}.hero p:last-child{margin:8px 0}.alerts span{display:block}.alerts{padding-left:16px}.actions{display:grid;gap:8px}

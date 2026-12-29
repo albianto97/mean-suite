@@ -1,3 +1,4 @@
+import {ViewEncapsulation} from '@angular/core';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -17,16 +18,18 @@ type SpeseLegend = {
 };
 
 @Component({
+  encapsulation:ViewEncapsulation.ShadowDom,
   selector: 'app-budget-manager',
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './budget-manager.component.html',
-  styleUrls: ['./budget-manager.component.css'],
+  styleUrls: ['../simple.css'],
 })
 export class BudgetManagerComponent implements OnInit {
   private api = inject(SpeseBudgetService);
   private http = inject(HttpClient);
 
+  months="Gennaio Febbraio Marzo Aprile Maggio Giugno Luglio Agosto Settembre Ottobre Novembre Dicembre".split(" ");
   year = new Date().getFullYear();
 
   budgets: SpeseBudget[] = [];
@@ -52,7 +55,7 @@ export class BudgetManagerComponent implements OnInit {
           this.legends = Array.isArray(res) ? res : res.legends ?? [];
 
           this.categories = [...new Set(
-              this.legends
+              this.legends.filter(l=>!l.priority.startsWith('Guadagno'))
                   .map((l) => l.category)
                   .filter(Boolean)
           )].sort();
@@ -69,6 +72,7 @@ export class BudgetManagerComponent implements OnInit {
     if (!this.draft.category || !this.draft.limitAmount) return;
 
     this.api.save(this.draft).subscribe(() => {
+      this.year=this.draft.year||this.year;
       this.draft = {
         year: this.year,
         category: '',

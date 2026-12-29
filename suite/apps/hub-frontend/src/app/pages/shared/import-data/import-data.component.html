@@ -1,14 +1,16 @@
-  <section class="import-page panel">
-    <p class="badge">Import</p>
-    <h1>Importa dati {{ projectKey() }}</h1>
-    <p class="small">CSV gestito dal backend. Excel/XLSX viene letto nel browser e inviato come righe JSON.</p>
-    <input type="file" accept=".csv,.xlsx" (change)="fileSelected($event)">
-    <div class="help">
-      <strong>Colonne riconosciute</strong>
-      <p><b>Spese:</b> description/descrizione, amount/importo, date/data, notes/note.</p>
-      <p><b>Frigo:</b> name/nome, quantity/quantita, expiryDate/scadenza, category/categoria, location/posizione.</p>
-      <p><b>Regali:</b> type/tipo, title/nome/regalo, price/prezzo, status/stato, visibility/visibilita.</p>
-    </div>
+<section class="import-page panel">
+<h1>Importa {{projectKey()|titlecase}}</h1>
+<p>Usa un file CSV o Excel (.xlsx) con i nomi delle colonne nella prima riga.</p>
+<div *ngIf="projectKey()==='spese'">
+<h2>1. Prepara le colonne</h2>
+<p>Descrizione, importo, data e note facoltative. Usa le descrizioni della legenda.</p>
+<p>Esempio · Treno, 12.50, 2026-12-29, Carta</p>
+<h2>2. Scegli il file</h2></div>
+<p *ngIf="projectKey()==='frigo'">Nome, quantità (quantita), scadenza, categoria e posizione.</p>
+<p *ngIf="projectKey()==='regali'">Tipo, nome, prezzo, stato e visibilità.</p>
+<input aria-label="File CSV o Excel" [disabled]="busy" type="file" accept=".csv,.xlsx" (change)="fileSelected($event)">
+<p *ngIf="file">File selezionato · {{file.name}}</p>
+<button type="button" [disabled]="!file||busy" (click)="submit()">{{busy?'Importazione…':'Conferma importazione'}}</button>
     <div class="result" *ngIf="result() as r">
       <h2>Import completato</h2>
       <p>Righe lette: <strong>{{ r.rows }}</strong></p>

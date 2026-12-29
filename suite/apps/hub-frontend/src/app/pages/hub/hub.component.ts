@@ -4,7 +4,7 @@ import {Pulse} from './pulse';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { catalog, GAME_URL } from '../../core/projects/catalog';
-import { ThemeService } from '../../core/preferences/theme.service';
+import { Colors, ThemeService } from '../../core/preferences/theme.service';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { PROJECTS, ProjectConfig } from '../../core/projects/project.config';
@@ -19,7 +19,7 @@ type HubWidget = { key: string; label: string; enabled: boolean; order: number }
 @Component({
   selector: 'app-hub',
   standalone: true,
-  imports: [Install,Pulse,CommonModule, RouterLink],
+  imports: [Colors,Install,Pulse,CommonModule, RouterLink],
   templateUrl: './hub.component.html',
   styleUrls: ['./hub.component.css', './portal.css'],
 })

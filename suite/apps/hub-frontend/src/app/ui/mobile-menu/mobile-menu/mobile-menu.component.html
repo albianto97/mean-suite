@@ -1,7 +1,7 @@
 <button class="launcher" type="button" aria-label="Apri menu" aria-haspopup="dialog" (click)="sheet.showModal()">
   <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span>
 </button>
-<dialog #sheet aria-label="Menu" (click)="$event.target===sheet && sheet.close()">
+<dialog #sheet aria-label="Menu" (click)="$event.target===sheet ? sheet.close() : null">
   <div class="inner">
     <header><strong>{{title}}</strong><button type="button" autofocus (click)="sheet.close()" aria-label="Chiudi menu">×</button></header>
     <nav>
@@ -10,7 +10,9 @@
       <a class="drawer-link" routerLink="/admin/users" *ngIf="showAdminLink" (click)="sheet.close()">Admin utenti</a>
     </nav>
     <footer>
-      <button type="button" (click)="toggleTheme()">Tema {{theme()==='dark'?'chiaro':'scuro'}}</button>
+      @if(showGlobalLinks && home()){
+       <button type="button" class="general-toggle" [attr.aria-expanded]="general" (click)="general=!general">Impostazioni generali {{general?"−":"+"}}</button>@if(general){<div class="general"><p>Colori della suite</p><albi-colors/><p><a routerLink="/sicurezza" (click)="sheet.close()">Sicurezza e dispositivi</a></p><albi-status/></div>}
+      }
       <button type="button" (click)="sheet.close();logoutClick.emit()">Esci</button>
     </footer>
   </div>

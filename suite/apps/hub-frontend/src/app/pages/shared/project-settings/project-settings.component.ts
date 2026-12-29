@@ -1,29 +1,27 @@
-import {StatusComponent} from '../../../runtime';
+import {Sections} from '../../../sections';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { PROJECTS, ProjectKey, getProjectByKey } from '../../../core/projects/project.config';
-import { ThemeService, AppTheme } from '../../../core/preferences/theme.service';
 import { ProjectPreferences, UserPreferencesService } from '../../../core/preferences/user-preferences.service';
 
 @Component({
   selector: 'app-project-settings',
   standalone: true,
-  imports: [StatusComponent,CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './project-settings.component.html',
   styleUrls: ['./project-settings.component.css']})
 export class ProjectSettingsComponent implements OnInit {
+  sections=inject(Sections);
   private route = inject(ActivatedRoute);
   private prefService = inject(UserPreferencesService);
-  private themeService = inject(ThemeService);
 
   projectKey: ProjectKey = 'spese';
   project = getProjectByKey(this.projectKey);
   prefs: ProjectPreferences = {};
   saved = signal(false);
   feedback = signal('Salvato.');
-  theme = this.themeService.theme;
 
   ngOnInit(): void {
     const key = this.route.snapshot.data['projectKey'] as ProjectKey | undefined;
@@ -32,7 +30,6 @@ export class ProjectSettingsComponent implements OnInit {
     this.prefs = { notifications: true, compactMode: false, defaultSort: 'recent', ...this.prefService.get(this.projectKey) };
   }
 
-  setTheme(theme: AppTheme): void { this.themeService.setTheme(theme); }
 
   save(): void {
     this.prefService.save(this.projectKey, this.prefs);

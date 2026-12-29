@@ -1,13 +1,13 @@
   <section class="budget-page">
-    <header class="hero"><div><p class="eyebrow">Spese Budget</p><h1>Budget mensili e alert</h1><p>Confronta limiti, speso reale, ricorrenti e andamento rispetto al mese precedente.</p></div><button class="primary" (click)="load()">Aggiorna</button></header>
+    <header class="hero"><div><p class="eyebrow">Spese Budget</p><h1>Budget avanzato</h1><p>Confronta le uscite con i limiti mensili. I limiti annuali restano separati.</p></div><button class="primary" (click)="load()">Aggiorna</button></header>
 
-    <div class="toolbar"><label>Mese<input type="month" [(ngModel)]="monthKey" (change)="loadMovements()"></label></div>
+    <p role="alert" *ngIf="error">{{error}}</p><div class="toolbar"><label>Mese<input type="month" [(ngModel)]="monthKey" (change)="load()"></label></div>
 
     <div class="stats-grid">
-      <article><span>{{totalBudget() | currency:'EUR'}}</span><small>budget totale</small></article>
-      <article><span>{{spentThisMonth() | currency:'EUR'}}</span><small>speso mese</small></article>
-      <article><span>{{remaining() | currency:'EUR'}}</span><small>residuo</small></article>
-      <article><span>{{recurringTotal() | currency:'EUR'}}</span><small>ricorrenti attive</small></article>
+      <article><span>{{totalBudget() | currency:'EUR':'symbol':'1.2-2':'it'}}</span><small>limiti mensili</small></article>
+      <article><span>{{spentThisMonth() | currency:'EUR':'symbol':'1.2-2':'it'}}</span><small>speso mese</small></article>
+      <article><span>{{remaining() | currency:'EUR':'symbol':'1.2-2':'it'}}</span><small>residuo categorie con limite</small></article>
+      <article><span>{{recurringTotal() | currency:'EUR':'symbol':'1.2-2':'it'}}</span><small>ricorrenze del mese</small></article>
     </div>
 
     <div class="grid two">
@@ -15,29 +15,29 @@
         <h2>Budget per categoria</h2>
         <div class="budget-list" *ngIf="budgetRows().length; else noBudget">
           <article *ngFor="let row of budgetRows()" class="budget-row">
-            <div class="row-head"><strong>{{row.category}}</strong><span>{{row.spent | currency:'EUR'}} / {{row.limit | currency:'EUR'}}</span></div>
+            <div class="row-head"><strong>{{row.category}}</strong><span>{{row.spent | currency:'EUR':'symbol':'1.2-2':'it'}} / {{row.limit | currency:'EUR':'symbol':'1.2-2':'it'}}</span></div>
             <div class="progress"><i [style.width.%]="row.percent" [class.warn]="row.percent>=80" [class.danger]="row.percent>=100"></i></div>
-            <small [class.danger-text]="row.percent>=100">{{row.percent/100 | percent:'1.0-0'}} usato · {{row.remaining | currency:'EUR'}} residui</small>
+            <small [class.danger-text]="row.percent>=100">{{row.percent/100 | percent:'1.0-0'}} usato · {{row.remaining | currency:'EUR':'symbol':'1.2-2':'it'}} residui</small>
           </article>
         </div>
-        <ng-template #noBudget><div class="empty">Nessun budget avanzato configurato.</div></ng-template>
+        <ng-template #noBudget><div class="empty">Nessun limite mensile. <a href="/spese/budget">Crea budget</a></div></ng-template>
       </article>
 
       <article class="panel">
-        <h2>Alert intelligenti</h2>
+        <h2>Avvisi</h2>
         <ul class="alerts" *ngIf="alerts().length; else noAlerts"><li *ngFor="let a of alerts()" [class.danger]="a.level==='danger'"><strong>{{a.title}}</strong><span>{{a.text}}</span></li></ul>
-        <ng-template #noAlerts><div class="empty good">Nessun alert: spese sotto controllo.</div></ng-template>
+        <ng-template #noAlerts><div class="empty good">Nessun avviso per questo mese.</div></ng-template>
       </article>
     </div>
 
     <div class="grid two">
       <article class="panel">
         <h2>Confronto mese precedente</h2>
-        <div class="comparison"><div><strong>{{spentThisMonth() | currency:'EUR'}}</strong><span>Mese corrente</span></div><div><strong>{{spentPreviousMonth() | currency:'EUR'}}</strong><span>Mese precedente</span></div><div><strong [class.negative]="monthDelta()>0">{{monthDelta() | currency:'EUR'}}</strong><span>Differenza</span></div></div>
+        <div class="comparison"><div><strong>{{spentThisMonth() | currency:'EUR':'symbol':'1.2-2':'it'}}</strong><span>Mese corrente</span></div><div><strong>{{spentPreviousMonth() | currency:'EUR':'symbol':'1.2-2':'it'}}</strong><span>Mese precedente</span></div><div><strong [class.negative]="monthDelta()>0">{{monthDelta() | currency:'EUR':'symbol':'1.2-2':'it'}}</strong><span>Differenza</span></div></div>
       </article>
       <article class="panel">
-        <h2>Spese ricorrenti incluse</h2>
-        <div class="recurring-list" *ngIf="recurring().length; else noRecurring"><p *ngFor="let r of recurring()"><strong>{{r.description || r.name}}</strong><span>{{(r.amount || r.value || 0) | currency:'EUR'}} · {{r.frequency || 'mensile'}}</span></p></div>
+        <h2>Ricorrenze del mese</h2>
+        <div class="recurring-list" *ngIf="recurring().length; else noRecurring"><p *ngFor="let r of recurring()"><strong>{{r.description || r.name}}</strong><span>{{(r.amount || r.value || 0) | currency:'EUR':'symbol':'1.2-2':'it'}} · {{r.frequency==='yearly'?'annuale':'mensile'}}</span></p></div>
         <ng-template #noRecurring><div class="empty">Nessuna ricorrenza attiva.</div></ng-template>
       </article>
     </div>

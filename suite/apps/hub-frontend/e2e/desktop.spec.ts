@@ -22,7 +22,7 @@ async function clearSession(page: Page) {
 
 test('registrazione, permessi amministrativi e flussi principali dei moduli', async ({ page }) => {
   await page.goto('/frigo');
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/login\?app=frigo$/);
 
   await page.goto('/register');
   await page.getByPlaceholder('email@...').fill(user.email);
@@ -106,7 +106,7 @@ test('registrazione, permessi amministrativi e flussi principali dei moduli', as
   });
   await page.locator('input[name="amount"]').fill('650');
   await page.locator('textarea[name="notes"]').fill('Movimento creato dalla UI');
-  await page.getByRole('button', { name: 'Salva', exact: true }).click();
+  await page.getByRole('button', { name: 'Salva movimento', exact: true }).click();
   await expect(page).toHaveURL(/\/spese\/movimenti$/);
   await expect(page.getByText('Affitto browser E2E', { exact: true })).toBeVisible();
   await expect(page.locator("summary").filter({hasText:"Affitto browser E2E"})).toContainText("650,00");

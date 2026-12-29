@@ -1,18 +1,12 @@
   <section class="card panel settings-page">
-    <p class="badge">Impostazioni</p>
+    <a *ngIf="projectKey==='appunti'" href="/appunti">← Appunti</a><p class="badge">Impostazioni</p>
     <h1 class="h1">{{ project?.label || 'Progetto' }}</h1>
-  <albi-status></albi-status>
-    <p class="small">Preferenze salvate nel browser dell'utente: tema, notifiche, modalità compatta e filtri predefiniti.</p>
-
-    <div class="hr"></div>
-
-    <div class="albi-form-row">
-      <label> Tema globale
-        <select [ngModel]="theme()" (ngModelChange)="setTheme($event)">
-          <option value="dark">Scuro</option>
-          <option value="light">Chiaro</option>
-        </select>
-      </label>
+  <div *ngIf="projectKey!=='spese'">
+  <h2>Sezioni visibili</h2><p>Personalizza il menu su questo dispositivo.</p>
+  <label class="section-choice" *ngFor="let item of sections.items(projectKey)">
+    {{item.label}} <input type="checkbox" role="switch" [checked]="sections.show(projectKey,item.route)" (change)="sections.toggle(projectKey,item.route)">
+  </label></div>
+  <details><summary>Altre preferenze di {{project?.label}}</summary><div class="albi-form-row">
       <label> Ordinamento predefinito
         <select [(ngModel)]="prefs.defaultSort" (ngModelChange)="save()">
           <option value="recent">Più recenti</option>
@@ -46,4 +40,4 @@
       <button class="btn danger" type="button" (click)="deleteSavedFilters()">Elimina filtri preferiti</button>
       <span class="small" *ngIf="saved()">{{ feedback() }}</span>
     </div>
-  </section>
+  </details></section>

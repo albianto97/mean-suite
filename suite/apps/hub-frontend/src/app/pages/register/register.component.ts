@@ -4,12 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { getProjectByKey } from '../../core/projects/project.config';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { ThemeService } from '../../core/preferences/theme.service';
+import { Colors, ThemeService } from '../../core/preferences/theme.service';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [Colors,CommonModule, FormsModule, RouterLink],
   templateUrl: './register.component.html',
   styleUrls: ['../access.css'],
 })

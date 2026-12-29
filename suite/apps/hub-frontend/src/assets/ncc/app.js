@@ -30,16 +30,18 @@ let muted = false,
   lastBeat = "";
 try {
   muted = localStorage.nccMuted === "1";
-  light = localStorage.nccTheme === "light";
+  const palette=localStorage.getItem('albi.theme')||'dark';
+  light=['light','green','yellow','orange'].includes(palette);
+  document.body.dataset.palette=palette;
 } catch {}
 function prefs() {
   document.body.classList.toggle("light", light);
-  $("theme").textContent = light ? "☾" : "☀";
+
   $("sound").textContent = muted ? "Suoni no" : "Suoni sì";
   $("sound").setAttribute("aria-pressed", String(!muted));
   try {
     localStorage.nccMuted = muted ? "1" : "0";
-    localStorage.nccTheme = light ? "light" : "dark";
+  
   } catch {}
 }
 prefs();
@@ -72,10 +74,7 @@ $("sound").onclick = () => {
   unlock();
   pulse(600);
 };
-$("theme").onclick = () => {
-  light = !light;
-  prefs();
-};
+
 function avatar(p) {
   return `<i class="avatar" aria-hidden="true" style="--h:${parseInt(p.id.slice(0, 5), 16) % 360}">${esc([...p.name][0].toUpperCase())}</i>`;
 }
@@ -701,8 +700,15 @@ if (!window.isSecureContext)
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 
 async function nickname() {
-  const token = sessionStorage.getItem("access_token_v1");
-  if (!token) return;
+  let token = sessionStorage.getItem("access_token_v1");
+  if (!token) {
+    const refresh=await fetch(api+"/api/auth/refresh",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:"{}"});
+    if(!refresh.ok)return;
+    const session=await refresh.json();
+    token=session.accessToken;
+    sessionStorage.setItem("user_v1",JSON.stringify(session.user));
+    sessionStorage.setItem("access_token_v1",token);
+  }
   const headers = { Authorization: "Bearer " + token, "Content-Type": "application/json" };
   const path = api + "/api/gioco/profilo";
   const response = await fetch(path, { headers });

@@ -1,2 +1,1 @@
-:host{display:block;min-height:100dvh;background:#f4f6fb;--paper:#fff;--track:#e6eaf2;--ink:#112340;--hint:#536581;--green:#00865f;--red:#ca363d;--blue:#0766ce;--sheet:var(--paper);--well:#f4f6fb;--fg:var(--ink);--edge-line:var(--track);--gold:var(--blue);--dim-text:var(--hint);color:var(--ink);color-scheme:light}
-:host([data-mode=dark]){background:#10182b;--paper:#1d2941;--well:#10182b;--ink:#f4f7ff;--hint:#bac9e0;--track:#313e58;--green:#51dfb1;--red:#ff8b89;--blue:#85bdff;color-scheme:dark}
+:host{display:block;min-height:100dvh;background:var(--suite-canvas);color:var(--suite-text)}

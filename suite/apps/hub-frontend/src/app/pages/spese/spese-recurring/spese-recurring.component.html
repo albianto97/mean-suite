@@ -1,10 +1,19 @@
 <section class="spese-page">
   <div class="hero">
-    <p class="eyebrow">Spese ricorrenti</p>
-    <h1>Movimenti ricorrenti</h1>
-    <p class="muted">Usali per Netflix, affitto, palestra, abbonamenti e tutte le spese automatiche mensili o annuali.</p>
+    <h1>Ricorrenti</h1>
+    <p>Imposta le spese che si ripetono. Poi scegli il mese per registrarle.</p>
   </div>
-
+  <p role="status" *ngIf="message">{{message}}</p>
+  <p role="alert" *ngIf="error">{{error}}</p>
+  <div class="panel">
+    <h2>Le tue ricorrenze</h2>
+    <div class="row" *ngFor="let item of recurring">
+      <div><strong>{{item.description}}</strong><small>Giorno {{item.dayOfMonth}} · {{item.frequency==='monthly'?'Ogni mese':'Ogni gennaio'}} · {{item.active?'Attiva':'In pausa'}}</small><small>{{item.note}}</small></div>
+      <b>{{item.amount| currency:'EUR':'symbol':'1.2-2':'it'}}</b>
+      <div><button (click)="toggle(item)">{{item.active?'Pausa':'Riattiva'}}</button> <button class="danger" (click)="remove(item)">Elimina</button></div>
+    </div>
+    <p *ngIf="!recurring.length">Aggiungi la prima ricorrenza qui sotto.</p>
+  </div>
   <div class="panel">
     <h2>Nuova ricorrenza</h2>
     <div class="form-grid">
@@ -14,16 +23,16 @@
           <option *ngFor="let d of descriptions" [value]="d">{{ d }}</option>
         </select>
       </label>
-      <label class="field">Importo
-        <input type="number" step="0.01" [(ngModel)]="draft.amount" />
+      <label class="field">Importo in euro
+        <input type="number" min="0.01" inputmode="decimal" step="0.01" [(ngModel)]="draft.amount" />
       </label>
       <label class="field">Frequenza
         <select [(ngModel)]="draft.frequency">
           <option value="monthly">Mensile</option>
-          <option value="yearly">Annuale</option>
+          <option value="yearly">Annuale (gennaio)</option>
         </select>
       </label>
-      <label class="field">Giorno del mese
+      <label class="field">Giorno (1–28)
         <input type="number" min="1" max="28" [(ngModel)]="draft.dayOfMonth" />
       </label>
       <label class="field">Nota
@@ -44,30 +53,5 @@
     <div class="actions">
       <button class="btn secondary" type="button" (click)="generate()">Genera ricorrenze del mese</button>
     </div>
-    <p class="success" *ngIf="message">{{ message }}</p>
-    <p class="error" *ngIf="error">{{ error }}</p>
-  </div>
-
-  <div class="panel">
-    <h2>Ricorrenze salvate</h2>
-    <div class="table-wrap" *ngIf="recurring.length; else empty">
-      <table>
-        <thead><tr><th>Descrizione</th><th>Importo</th><th>Frequenza</th><th>Giorno</th><th>Stato</th><th>Azioni</th></tr></thead>
-        <tbody>
-          <tr *ngFor="let item of recurring">
-            <td><strong>{{ item.description }}</strong><br><small>{{ item.note }}</small></td>
-            <td>{{ item.amount | currency:'EUR':'symbol':'1.2-2' }}</td>
-            <td>{{ item.frequency === 'monthly' ? 'Mensile' : 'Annuale' }}</td>
-            <td>{{ item.dayOfMonth }}</td>
-            <td><span class="pill">{{ item.active ? 'Attiva' : 'Pausa' }}</span></td>
-            <td class="row-actions">
-              <button class="btn secondary" type="button" (click)="toggle(item)">{{ item.active ? 'Pausa' : 'Riattiva' }}</button>
-              <button class="btn danger" type="button" (click)="remove(item)">Elimina</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <ng-template #empty><p class="muted">Nessuna ricorrenza configurata.</p></ng-template>
   </div>
 </section>

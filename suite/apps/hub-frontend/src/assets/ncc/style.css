@@ -729,3 +729,9 @@ body:has(#cancelRoom:not([hidden])) input {
 nav b a { color:inherit; letter-spacing:normal; text-decoration:none; padding-block:12px }
 nav b a:hover { text-decoration:underline }
 #alias { margin:0 0 12px; font-size:14px; min-height:44px }
+body[data-palette=dark]{background:#0e0e10}
+body[data-palette=blue]{background:#062a42}
+body[data-palette=purple]{background:#191333}
+body.light[data-palette=green]{background:#62ce8a;color:#071b0f}
+body.light[data-palette=orange]{background:#ff993f;color:#191006}
+body.light[data-palette=yellow]{background:#ffda43;color:#161306}
