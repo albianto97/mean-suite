@@ -1013,7 +1013,7 @@ html[data-theme='dark'] app-sanremo-layout small{
 
 /* Spese: pulsanti leggibili e coerenti con Movimenti/Sanremo. */
 html[data-theme='dark'] app-spese-layout .btn,
-html[data-theme='dark'] app-spese-layout button,
+html[data-theme='dark'] app-spese-layout button:not(.ledger29 *, app-topbar *),
 html[data-theme='dark'] app-spese-layout a.btn,
 html[data-theme='dark'] app-spese-layout .actions a,
 html[data-theme='dark'] app-spese-layout .actions button{
@@ -1023,7 +1023,7 @@ html[data-theme='dark'] app-spese-layout .actions button{
   box-shadow:none !important;
 }
 html[data-theme='dark'] app-spese-layout .btn:hover,
-html[data-theme='dark'] app-spese-layout button:hover,
+html[data-theme='dark'] app-spese-layout button:not(.ledger29 *, app-topbar *):hover,
 html[data-theme='dark'] app-spese-layout a.btn:hover{
   background:rgba(59,130,246,.28) !important;
   border-color:rgba(59,130,246,.72) !important;
@@ -1298,3 +1298,9 @@ html[data-theme=light] body app-root .portal dialog.app-options h2{color:#221948
 #albi-boot [hidden]{display:none}
 @keyframes albi-float{50%{transform:translateY(-7px) rotate(2deg)}}
 @media(prefers-reduced-motion:reduce){#albi-boot img{animation:none}}
+
+html[data-theme] body app-root .portal .invite a {color:#000!important}
+.inbox .global-search{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--sheet);color:var(--fg);border:1px solid var(--edge-line)}
+html[data-theme] body app-root app-hub-layout app-global-chat .chat-panel{display:flex!important;position:relative;inset:auto;width:min(100%,760px);max-height:calc(100dvh - 110px);margin:auto}
+html[data-theme] body app-root app-spese-layout .topbar-inner .launcher{color:var(--blue);background:var(--paper);border-radius:50px}
+

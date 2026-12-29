@@ -12,6 +12,7 @@ export type AccessRequest = {
   status: AccessRequestStatus;
   message?: string;
   reviewedBy?: string | null;
+  retryAt?: string | null;
   reviewedAt?: string | null;
   createdAt: string;
   updatedAt: string;

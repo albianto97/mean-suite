@@ -1,0 +1,72 @@
+<main class="ledger29">
+  <header><small>{{dashboard?weekday:annual?'Entrate e uscite mese per mese':analysis?date(start)+' – '+date(end):(months[month-1]||'Tutto il')+' '+year}}</small><h1>{{title}}</h1></header>
+  @if(dashboard){<h2>{{months[month-1]}} {{year}}</h2>}
+  @else if(analysis){
+    <nav>@for(u of ['Giorni','Settimane','Mesi','Anni'];track u){<button [attr.aria-pressed]="unit===u" (click)="unit=u;rebuild()">{{u}}</button>}</nav>
+    <div class="quick">@for(p of ['Questo mese','3 mesi','6 mesi','Anno'];track p;let i=$index){<button (click)="period([1,3,6,0][i])">{{p}}</button>}</div>
+    <div class="fields"><label>Dal<input type="date" min="1900-01-01" max="9999-12-31" [(ngModel)]="start" (change)="load()"></label><label>Al<input type="date" min="1900-01-01" max="9999-12-31" [(ngModel)]="end" (change)="load()"></label></div>
+  }@else{
+    <div class="fields">
+    @if(!annual){<select aria-label="Mese" [(ngModel)]="month" (change)="load()"><option [ngValue]="0">Tutti i mesi</option>@for(m of months;track m;let i=$index){<option [ngValue]="i+1">{{m}}</option>}</select>}
+    <select aria-label="Anno" [(ngModel)]="year" (change)="load()">@for(y of years;track y){<option [ngValue]="y">{{y}}</option>}</select>
+    </div>
+  }
+  @if(error){<p role="alert">{{error}} <button (click)="load()">Riprova</button></p>}
+  @else if(busy){<p role="status">Caricamento…</p>}
+  @else{
+    <div class="metrics">@for(k of ['Entrate','Uscite','Risparmio'];track k;let i=$index){
+      <div>@if(dashboard){<i aria-hidden="true">{{['↗︎','↙︎','▣'][i]}}</i>}<small>{{k}}</small><b>{{money(amount[i])}}</b></div>
+    }</div>
+    @if(dashboard){
+      <h2>Ultimi movimenti <a routerLink="/spese/movimenti">Vedi tutti</a></h2>
+      <section><ng-container *ngTemplateOutlet="rows;context:{$implicit:recent}"/></section>
+    }@else if(!analysis){
+      <nav>@for(k of [annual?'Riepilogo':'Tutti','Entrate','Uscite'];track k;let i=$index){<button [attr.aria-pressed]="tab===i" (click)="tab=i;rebuild()">{{k}}</button>}</nav>
+    }
+    @if(page==='movimenti'){
+      <div class="fields"><input type="search" placeholder="Cerca movimento" aria-label="Cerca movimento" [(ngModel)]="query" (input)="rebuild()">
+      <select aria-label="Priorità" [(ngModel)]="priority" (change)="rebuild()"><option value="">Tutte</option>@for(p of ['Guadagno 🪙','Primarie 🟢','Secondarie 🟤','Contestate 🔵','Futuro🔴'];track p){<option>{{p}}</option>}</select></div>
+      @for(d of days;track d.day){<h3>{{d.day}} <span>{{money(d.net)}}</span></h3><section><ng-container *ngTemplateOutlet="rows;context:{$implicit:d.items}"/></section>}@empty{<p>Nessun movimento trovato.</p>}
+    }
+    @if(analysis||annual){
+      @if(!tab){
+        <h2>{{annual?'Mese per mese':'Entrate, uscite e risparmio'}}</h2>
+        <section class="plot">
+          @if(bars[selected];as b){<b>{{b.name}}</b><div class="key">@for(v of b.values;track $index){<span>{{money(v)}}</span>}</div>}
+          <div class="scroll"><div class="bars" [style.minWidth.px]="bars.length*(annual||(unit==='Mesi'&&bars.length<=12)?25:46)">
+          @for(b of bars;track $index;let i=$index){
+            <button (click)="selected=i" [attr.aria-pressed]="selected===i" [attr.aria-label]="b.name">
+              @for(v of b.values;track $index){<i [style.top.%]="100*(positive-(v>0?v:0))/max" [style.height.%]="100*(v>0?v:-v)/max"></i>}
+              <small>{{b.name}}</small>
+            </button>
+          }</div></div>
+          <div class="key"><span>Entrate</span><span>Uscite</span><span>Risparmio</span></div>
+        </section>
+        @if(analysis){
+          <h2>Spese per categoria</h2><section>
+          @for(c of categories;track c.name){<div class="cat"><b>{{c.name}}</b><span>{{money(c.value)}} · {{(amount[1]?100*c.value/amount[1]:0)|number:'1.0-0'}}%</span><progress [value]="c.value" [max]="amount[1]||1"></progress></div>}@empty{<p>Nessuna uscita nel periodo.</p>}
+          </section><a class="more" routerLink="/spese/anomalie">Filtri avanzati e anomalie →</a>
+        }@else{
+          <h2>Tabella riassuntiva</h2><section class="scroll"><table><thead><tr><th>Mese</th><th>Entrate</th><th>Uscite</th><th>Risparmio</th></tr></thead>
+          <tbody>@for(b of bars;track b.name){<tr><th>{{b.name}}</th>@for(v of b.values;track $index){<td>{{money(v)}}</td>}</tr>}</tbody></table></section>
+        }
+      }@else{
+        <h2>{{tab===1?'Entrate':'Uscite'}} {{year}} <span><button (click)="expand(true)">Apri tutto</button> · <button (click)="expand(false)">Chiudi</button></span></h2>
+        <section class="scroll"><table><thead><tr><th>Categoria</th>@for(m of exporter.months;track m){<th>{{m}}</th>}</tr></thead>
+        <tbody>@for(g of details;track g.category){
+          <tr><th><button (click)="toggle(g.category)" [attr.aria-expanded]="opened.has(g.category)">{{opened.has(g.category)?'⌄':'›'}} {{g.category}}</button></th>@for(v of g.values;track $index){<td>{{money(v*100)}}</td>}</tr>
+          @if(opened.has(g.category)){@for(d of g.entries;track d.description){<tr><th>{{d.description}}</th>@for(v of d.values;track $index){<td>{{money(v*100)}}</td>}</tr>}}
+        }</tbody><tfoot><tr><th>Totale generale</th>@for(b of bars;track b.name){<td>{{money(b.values[tab-1])}}</td>}</tr></tfoot></table></section>
+      }
+      @if(annual&&summary){<div class="quick"><button (click)="exporter.exportExcel(summary)">Excel</button><button (click)="exporter.exportPDF(summary)">PDF</button></div>}
+    }
+  }
+  @if(dashboard||page==='movimenti'){<a class="float" routerLink="/spese/movimenti/new">＋ Nuovo movimento</a>}
+  <ng-template #rows let-list>
+    @for(m of list;track m._id){
+      <details><summary><i>{{icon(m.category)}}</i><div><b>{{m.description}}</b><small>{{dashboard?date(m.date):clean(m.category)+(pay(m)?' · '+pay(m):'')}}</small></div><b [class.plus]="income(m)">{{income(m)?'+ ':''}}{{money(cents(m))}}</b></summary>
+        <p>{{m.category}} · {{m.priority}}<br>{{m.notes}}</p>@if(!dashboard&&m.editable){<button class="remove" (click)="remove(m)">Elimina</button>}
+      </details>
+    }@empty{<p>Nessun movimento registrato.</p>}
+  </ng-template>
+</main>

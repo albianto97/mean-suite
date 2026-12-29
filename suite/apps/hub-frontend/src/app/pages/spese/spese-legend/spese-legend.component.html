@@ -1,36 +1,29 @@
-<section class="spese-page">
-  <div class="hero">
-    <h1>Legenda globale</h1>
-    <p class="muted">Tutti gli utenti vedono queste voci. Solo admin può inserirle, modificarle o eliminarle.</p>
+<main class="ledger29">
+  <header><small>{{filtered.length}} voci disponibili</small><h1>Legenda</h1></header>
+  <div class="fields"><input type="search" aria-label="Cerca nella legenda" [(ngModel)]="search" placeholder="Cerca nella legenda">
+    <select aria-label="Elenco" [(ngModel)]="scope"><option value="all">Tutte le voci</option><option value="base">Legenda originale</option><option value="extra">Voci aggiuntive</option></select>
   </div>
-
-  <form class="panel form-grid" *ngIf="isAdmin()" (ngSubmit)="save()">
+  @if(error&&!editor.open){<p role="alert">{{error}}</p>}
+  @for(g of groups;track g.category){
+    <section><details [open]="!!search || $first"><summary><div><b>{{g.category}}</b><small>{{g.items.length}} voci</small></div><small>{{g.items[0].priority}}</small>⌄</summary>
+      @for(l of g.items;track l._id){
+        <div class="cat"><span style="flex:1">{{l.description}}</span>
+          @if(isAdmin()){<button (click)="show(editor,l)">Modifica</button><button (click)="delete(l)">Elimina</button>}
+        </div>
+      }
+      @if(isAdmin()){<div class="quick"><button (click)="show(editor,g.items[0],true)">＋ Aggiungi a {{g.category}}</button></div>}
+    </details></section>
+  }@empty{<p>Nessuna voce disponibile.</p>}
+  @if(isAdmin()){<button class="float" (click)="show(editor)">＋ Nuova voce</button>}
+  <dialog #editor class="editor" aria-label="Voce legenda">
+    <h2>{{editingId?'Modifica voce':'Nuova voce'}}</h2>
+  <form  *ngIf="isAdmin()" (ngSubmit)="save()">
     <label class="field">Descrizione<input required [(ngModel)]="form.description" name="description" placeholder="Amazon" /></label>
     <label class="field">Tipologia<input required [(ngModel)]="form.category" name="category" placeholder="🛒 Acquisti" /></label>
     <label class="field">Necessità<select [(ngModel)]="form.priority" name="priority"><option *ngFor="let p of priorities" [ngValue]="p">{{ p }}</option></select></label>
     <label class="field">Colore<input type="color" [(ngModel)]="form.color" name="color" /></label>
-    <div class="actions"><button class="btn" type="submit">{{ editingId ? 'Aggiorna' : 'Crea' }}</button><button class="btn secondary" type="button" (click)="reset()">Reset</button></div>
+    <div class="quick"><button  type="submit">{{ editingId ? 'Aggiorna' : 'Crea' }}</button><button  type="button" (click)="editor.close()">Annulla</button></div>
     <p class="error" *ngIf="error">{{ error }}</p>
   </form>
-
-  <div class="panel admin-note" *ngIf="!isAdmin()">
-    Puoi consultare la legenda, ma la modifica è riservata agli admin.
-  </div>
-
-  <label class="field">Elenco<select name="scope" [(ngModel)]="scope" ><option value="all">Tutte le voci</option><option value="base">Legenda originale</option><option value="extra">Voci aggiuntive</option></select></label>
-    <label class="field">Cerca nella legenda<input type="search" [(ngModel)]="search" placeholder="Voce o categoria"></label>
-  <div class="panel table-wrap">
-    <table>
-      <thead><tr><th>Colore</th><th>Descrizione</th><th>Tipologia</th><th>Necessità</th><th *ngIf="isAdmin()"></th></tr></thead>
-      <tbody>
-        <tr *ngFor="let l of filtered">
-          <td><span class="color-dot" [style.background]="l.color"></span></td>
-          <td>{{ l.description }}</td>
-          <td>{{ l.category }}</td>
-          <td>{{ l.priority }}</td>
-          <td class="actions" *ngIf="isAdmin()"><button class="btn secondary" (click)="edit(l)">Modifica</button><button class="btn danger" (click)="delete(l)">Elimina</button></td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</section>
+  </dialog>
+</main>

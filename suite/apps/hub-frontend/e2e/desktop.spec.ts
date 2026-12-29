@@ -74,10 +74,12 @@ test('registrazione, permessi amministrativi e flussi principali dei moduli', as
   }
 
   await page.goto('/spese/legenda');
+  await page.getByText('＋ Nuova voce').click();
   await page.getByPlaceholder('Amazon').fill('Affitto browser E2E');
   await page.getByPlaceholder('🛒 Acquisti').fill('Casa');
   await page.getByRole('button', { name: 'Crea', exact: true }).click();
-  await expect(page.getByRole('cell', { name: 'Affitto browser E2E' })).toBeVisible();
+  await page.getByPlaceholder('Cerca nella legenda').fill('Affitto browser E2E');
+  await expect(page.getByText('Affitto browser E2E',{exact:true})).toBeVisible();
 
   await clearSession(page);
   await login(page, user);
@@ -107,6 +109,7 @@ test('registrazione, permessi amministrativi e flussi principali dei moduli', as
   await page.getByRole('button', { name: 'Salva', exact: true }).click();
   await expect(page).toHaveURL(/\/spese\/movimenti$/);
   await expect(page.getByText('Affitto browser E2E', { exact: true })).toBeVisible();
+  await expect(page.locator("summary").filter({hasText:"Affitto browser E2E"})).toContainText("650,00");
 
   await page.goto('/regali/mia-lista');
   await page.getByPlaceholder('Nome prodotto, es. gioco lego').fill('Libro browser E2E');

@@ -168,8 +168,7 @@ test('Accesso e home compatta, menu e preferiti',async({page})=>{
   await expect(page.getByRole('link',{name:'Assistente'})).toBeVisible();
   await shot('menu');
   await page.keyboard.press('Escape');
-  await button('Apri chat').click();
-  await expect(page.locator('.chat-panel')).toBeVisible();
+  await expect(page.getByRole('link',{name:'Ricerca globale'})).toBeVisible();
   await button('Apri notifiche').click();
   await expect(page.locator('.chat-panel')).toHaveCount(0);
   await expect(page.locator('.notify-panel')).toBeVisible();
@@ -333,7 +332,9 @@ test('Indietro nella suite, tutorial ripetibile e amministrazione a 360 px', asy
   await page.getByRole('button',{name:'Entra'}).click();
   await page.getByTestId('project-card-spese').locator('a.tile-main').click();
   const back=page.locator('albi-back button');
-  await page.locator('.ledger-links a[href="/spese/dashboard"]').click();
+  await expect(page.locator('.bottom-nav')).toHaveCount(0);
+  await page.getByText('Vedi tutti',{exact:true}).click();
+  await expect(page).toHaveURL(/\/spese\/movimenti$/);
   await back.click();
   await expect(page).toHaveURL(/\/spese$/);
   await back.click();
