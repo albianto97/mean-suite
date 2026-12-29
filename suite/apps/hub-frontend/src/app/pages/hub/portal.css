@@ -96,4 +96,3 @@
 .portal .entry .download-app:hover{outline:2px solid var(--suite-action)}
 .portal:not(.public) .entry:has(.download-app) .tile-main{position:static}
 .portal .entry:has(.download-app) .tile-main::after{content:'';position:absolute;inset:0;z-index:1;border-radius:22px}
-.portal .home-tabs .demo-link{display:inline-flex;align-items:center;padding:8px 13px;font:700 15px system-ui;color:var(--suite-text);border-radius:14px}.portal .demo-link:hover{background:var(--suite-inset)}@media(max-width:380px){.portal .home-tabs button{padding-inline:10px}.portal .home-tabs .demo-link{padding-inline:9px}}
