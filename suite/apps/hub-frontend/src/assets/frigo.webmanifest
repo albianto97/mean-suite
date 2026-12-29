@@ -1,0 +1,30 @@
+{
+  "name": "ALBI · Frigo",
+  "short_name": "Frigo",
+  "id": "/frigo",
+  "scope": "/frigo",
+  "lang": "it",
+  "start_url": "/frigo",
+  "display": "standalone",
+  "background_color": "#15132e",
+  "theme_color": "#352461",
+  "description": "Apri Frigo in ALBI",
+  "icons": [
+    {
+      "src": "/assets/albi192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/albi512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/frigo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

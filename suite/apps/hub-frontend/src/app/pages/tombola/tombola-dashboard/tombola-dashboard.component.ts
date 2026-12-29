@@ -1,3 +1,4 @@
+import {Sections} from '../../../sections';
 import {AuthService} from '../../../core/auth/auth.service';
 import {SocketService} from '../../../core/socket/socket.service';
 import {HostListener} from '@angular/core';
@@ -16,6 +17,7 @@ import { ToastService } from '../../../ui/toast/toast.service';
   styleUrls: ['./tombola-dashboard.component.css']
 })
 export class TombolaDashboardComponent implements OnInit {
+ sections=inject(Sections);
   private api = inject(TombolaService);
   private toast = inject(ToastService);
 

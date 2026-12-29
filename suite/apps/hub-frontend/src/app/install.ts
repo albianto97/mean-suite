@@ -1,3 +1,4 @@
+import {getProjectByKey} from './core/projects/project.config';
 import {Component, signal} from '@angular/core';
 
 interface InstallEvent extends Event {
@@ -22,14 +23,14 @@ window.addEventListener('appinstalled', () => {
  template:`
  @if (!installed()) {
    <button type="button" [attr.aria-expanded]="help()" (click)="install()">
-     <img src="/assets/albi192.png" width="24" height="24" alt="">Installa ALBI
+     <img src="/assets/albi192.png" width="24" height="24" alt="">Installa {{label}}
    </button>
    @if (help()) {
      <div role="status">
        @if (apple) {
-         Apri ALBI in Safari, tocca Condividi e scegli “Aggiungi alla schermata Home”. Attiva “Apri come app web” se disponibile, poi tocca Aggiungi.
+         Apri {{label}} in Safari, tocca Condividi e scegli “Aggiungi alla schermata Home”. Attiva “Apri come app web” se disponibile, poi tocca Aggiungi.
        } @else {
-         Apri ALBI in Chrome. Nel menu ⋮ scegli “Aggiungi a schermata Home” o “Installa app”. Su computer cerca l’icona di installazione nella barra degli indirizzi.
+         Apri {{label}} in Chrome. Nel menu ⋮ scegli “Aggiungi a schermata Home” o “Installa app”. Su computer cerca l’icona di installazione nella barra degli indirizzi.
        }
      </div>
    }
@@ -43,6 +44,7 @@ window.addEventListener('appinstalled', () => {
  `]
 })
 export class Install {
+ label=getProjectByKey(location.pathname.split('/')[1])?.label||'ALBI';
  installed=installed;
  help=signal(false);
  apple=/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);

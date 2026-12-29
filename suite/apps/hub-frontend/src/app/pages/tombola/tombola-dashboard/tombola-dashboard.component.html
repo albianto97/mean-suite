@@ -100,7 +100,7 @@
         </div>
       </article>
 
-      <article class="panel">
+      <article class="panel" *ngIf="sections.show('tombola','cards')">
         <h2>Richiama cartella</h2>
         <div class="lookup">
           <input type="number" min="1" max="500" [(ngModel)]="cardCode" placeholder="Codice cartella, es. 27">
@@ -122,7 +122,7 @@
       </article>
     </section>
 
-    <article class="panel board-panel">
+    <article class="panel board-panel" *ngIf="sections.show('tombola','board')">
       <h2>Tabellone</h2>
       <div class="board">
         <button type="button" *ngFor="let n of numbers()" [class.drawn]="isDrawn(n)" (click)="manualNumber = n; drawManual()" [disabled]="!canDraw()">

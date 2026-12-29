@@ -1304,3 +1304,34 @@ html[data-theme] body app-root .portal .invite a {color:#000!important}
 html[data-theme] body app-root app-hub-layout app-global-chat .chat-panel{display:flex!important;position:relative;inset:auto;width:min(100%,760px);max-height:calc(100dvh - 110px);margin:auto}
 html[data-theme] body app-root app-spese-layout .topbar-inner .launcher{color:var(--blue);background:var(--paper);border-radius:50px}
 
+
+/* The suite and its shadow roots share one palette. */
+html[data-palette],html[data-palette] body,html[data-palette] body app-root,html[data-palette] body app-root :is(.shell,.access,.portal,app-spese-layout,.studio,.topbar-shell){
+ --bg:var(--suite-canvas)!important;--well:var(--suite-canvas)!important;--sheet:var(--suite-surface)!important;--card:var(--suite-surface)!important;--paper:var(--suite-surface)!important;--track:var(--suite-inset)!important;
+ --fg:var(--suite-text)!important;--ink:var(--suite-text)!important;--text:var(--suite-text)!important;--sub:var(--suite-soft)!important;--hint:var(--suite-soft)!important;--dim-text:var(--suite-soft)!important;--muted:var(--suite-soft)!important;
+ --gold:var(--suite-action)!important;--blue:var(--suite-action)!important;--accent:var(--suite-action)!important;--edge-line:color-mix(in srgb,var(--suite-text) 22%,transparent)!important;
+ background:var(--suite-canvas)!important;color:var(--suite-text)!important
+}
+html[data-palette][data-theme=dark]{color-scheme:dark;--green:#73e8b3;--red:#ff9999}
+html[data-palette][data-theme=light]{color-scheme:light;--green:#006141;--red:#a1212a}
+html[data-palette][data-theme] body app-root :is(.portal .entry,.access .access-box,.topbar-inner,.card.panel,app-mobile-menu dialog,app-mobile-menu .inner,.studio .sheet,.content-container .panel,.content-container .card){
+ background:var(--suite-surface)!important;color:var(--suite-text)!important
+}
+html[data-palette][data-theme] body app-root :is(.access .access-box,.portal .entry,.topbar-inner,.card.panel,.studio .sheet,app-mobile-menu dialog) :is(h1,h2,h3,label,.brand-title,.drawer-link,.tile-main,.title){
+ color:var(--suite-text)!important;-webkit-text-fill-color:var(--suite-text)!important
+}
+html[data-palette][data-theme] body app-root :is(.portal,.access,.content-container,app-mobile-menu) :is(input:not([type=checkbox],[type=radio],[type=color]),select,textarea){
+ background:var(--suite-inset)!important;color:var(--suite-text)!important
+}
+html[data-palette][data-theme] body app-root :is(.portal .filters button,.portal .home-tabs button,.topbar-inner .launcher,.portal .entry .more,.portal header .sign){
+ background:var(--suite-surface)!important;color:var(--suite-text)!important
+}
+html[data-palette][data-theme] body app-root :is(.portal .filters button,.portal .home-tabs button)[aria-pressed=true],html[data-palette][data-theme] body app-root .access form button[type=submit]{
+ color:var(--suite-surface)!important;background:var(--suite-text)!important;box-shadow:none!important
+}
+html[data-palette][data-theme] body app-root .portal .entry .tile-main,
+html[data-palette][data-theme] body app-root .portal .entry .more{background:transparent!important}
+html[data-palette][data-theme] body app-root .access nav a{background:transparent!important;color:var(--suite-text)!important}
+html[data-palette][data-theme] body app-root .access .access-box{box-shadow:0 6px 20px #0001!important}
+html[data-palette][data-theme] body app-root .studio :is(.cover,.spotlight,#albi-balance){background:var(--suite-surface)!important;color:var(--suite-text)!important}
+html[data-palette][data-theme] body app-root .studio :is(.cover,.spotlight,#albi-balance) :is(h1,p,b,small){color:var(--suite-text)!important}

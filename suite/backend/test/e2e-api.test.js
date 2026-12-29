@@ -81,6 +81,8 @@ test('collaudo end-to-end: tre profili, otto moduli e isolamento dati', async (t
     const payload = expectStatus(loggedIn, 200, `login ${account.email}`);
     account.token = payload.accessToken;
     account.cookie = loggedIn.headers.get('set-cookie');
+    assert.match(account.cookie, /Expires=/i);
+    assert.match(account.cookie, /HttpOnly/i);
   }
 
   expectStatus(

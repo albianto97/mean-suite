@@ -18,7 +18,7 @@ export const routes: Routes = [
   },
   {path:'famiglia',loadComponent:()=>import('./pages/family').then(m=>m.Family)},
   {path:'sicurezza',canActivate:[authGuard],loadComponent:()=>import('./pages/security').then(m=>m.Security)},
-  {path:'appunti',canActivate:[authGuard,projectGuard],loadComponent:()=>import('./pages/appunti/appunti').then(m=>m.AppuntiPage)},
+  {path:'appunti',canActivate:[authGuard,projectGuard],children:[{path:'settings',data:{projectKey:'appunti'},loadComponent:()=>import('./pages/shared/project-settings/project-settings.component').then(m=>m.ProjectSettingsComponent)},{path:'',loadComponent:()=>import('./pages/appunti/appunti').then(m=>m.AppuntiPage)}]},
   { path: '', pathMatch: 'full', canMatch: [() => !inject(TokenStore).isLoggedIn()],
     loadComponent: () => import('./pages/hub/hub.component').then(m => m.HubComponent) },
   {

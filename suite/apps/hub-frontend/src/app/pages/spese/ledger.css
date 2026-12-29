@@ -70,3 +70,9 @@ input[role=switch]:checked{background:var(--blue)}
 input[role=switch]:before{display:block;content:'';background:white;width:18px;height:18px;border-radius:50%;box-shadow:0 1px 5px #0003}
 input[role=switch]:checked:before{transform:translateX(18px)}
 .quick button:first-child{flex:1.35}.fields select[aria-label="Priorità"]{padding-inline:6px;font-size:13px}
+:host-context(html[data-theme=dark]) .metrics>div{background:#143c30;color:#99ebc7}
+:host-context(html[data-theme=dark]) .metrics>div:nth-child(2){background:#46201e;color:#ffaba5}
+:host-context(html[data-theme=dark]) .metrics>div:nth-child(3){background:#28204e;color:#c5b7ff}
+:host-context(html[data-theme=dark]) .metrics b{color:#fff}
+.metrics b{font-size:clamp(12px,3.55vw,22px)}
+@media(max-width:480px){.metrics b.large{font-size:clamp(11px,3vw,14px);letter-spacing:-.05em}}

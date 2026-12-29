@@ -15,7 +15,7 @@
   @else if(busy){<p role="status">Caricamento…</p>}
   @else{
     <div class="metrics">@for(k of ['Entrate','Uscite','Risparmio'];track k;let i=$index){
-      <div>@if(dashboard){<i aria-hidden="true">{{['↗︎','↙︎','▣'][i]}}</i>}<small>{{k}}</small><b>{{money(amount[i])}}</b></div>
+      <div>@if(dashboard){<i aria-hidden="true">{{['↗︎','↙︎','▣'][i]}}</i>}<small>{{k}}</small><b [class.large]="money(amount[i]).length>11">{{money(amount[i])}}</b></div>
     }</div>
     @if(dashboard){
       <h2>Ultimi movimenti <a routerLink="/spese/movimenti">Vedi tutti</a></h2>

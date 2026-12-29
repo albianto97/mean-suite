@@ -1,7 +1,7 @@
 <main class="portal" [class.public]="guest">
   <header *ngIf="guest">
     <div class="brand">✦ ALBI <em>Suite</em></div>
-    <button class="switch" type="button" (click)="theme.toggle()" aria-label="Cambia tema">{{ theme.theme()==='dark'?'☀':'☾' }}</button>
+    <albi-colors/>
     <a class="sign" routerLink="/login">Accedi</a>
   </header>
   <div class="heading"><div class="deck-logo" aria-hidden="true"><img src="/assets/deck.svg" alt="ALBI" width="210" height="82"></div>
@@ -66,11 +66,12 @@
         <span class="arr" *ngIf="guest" aria-hidden="true">→</span>
       </a>
       <button class="more" *ngIf="!guest && p.available" [attr.aria-label]="'Opzioni '+p.name" (click)="options.showModal()" aria-haspopup="dialog">{{(preferences().favorites||[]).includes(p.key)?'★':'•••'}}</button>
-      <dialog #options class="app-options" [attr.aria-label]="p.name" (click)="$event.target===options && options.close()">
+      <dialog #options class="app-options" [attr.aria-label]="p.name" (click)="$event.target===options ? options.close() : null">
         <div>
           <button type="button" class="dismiss" (click)="options.close()" aria-label="Chiudi">×</button>
           <img [src]="'/assets/'+p.key+'.svg'" alt="" width="58" height="64">
           <h2>{{p.name}}</h2>
+          <a *ngIf="p.available" [href]="p.route+'?install=1'">Installa {{p.name}}</a>
           <a *ngIf="p.available && p.dashboardRoute!==p.route" [routerLink]="p.dashboardRoute" (click)="options.close()">Dashboard</a>
           <button *ngIf="p.available" (click)="options.close();toggleFavorite(p,$event)">{{(preferences().favorites||[]).includes(p.key)?'Rimuovi dai preferiti':'Aggiungi ai preferiti'}}</button>
         </div>

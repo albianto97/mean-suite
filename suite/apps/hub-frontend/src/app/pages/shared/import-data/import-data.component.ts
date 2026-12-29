@@ -1,14 +1,16 @@
+import {ViewEncapsulation} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ImportDataService, ImportResult } from '../../../core/import/import-data.service';
 
 @Component({
+  encapsulation:ViewEncapsulation.ShadowDom,
   selector: 'app-import-data',
   standalone: true,
   imports: [CommonModule],
   templateUrl: './import-data.component.html',
-  styleUrls: ['./import-data.component.css']})
+  styleUrls: ['../../spese/simple.css']})
 export class ImportDataComponent {
   private route = inject(ActivatedRoute);
   private api = inject(ImportDataService);
@@ -16,13 +18,23 @@ export class ImportDataComponent {
   result = signal<ImportResult | null>(null);
   error = signal('');
 
-  async fileSelected(event: Event) {
-    const file = (event.target as HTMLInputElement).files?.[0];
-    if (!file) return;
+  file?:File;
+  busy=false;
+  fileSelected(event: Event) {
+    this.file=(event.target as HTMLInputElement).files?.[0];
+    this.error.set('');this.result.set(null);
+  }
+  async submit(){
+    if(!this.file||this.busy)return;
+    const file=this.file;
+    this.busy=true;
+    const next=(r:ImportResult)=>{this.result.set(r);this.file=undefined;this.busy=false};
+    const error=(e:any)=>{this.error.set(e?.error?.error||'Importazione non riuscita');this.busy=false};
+
     this.error.set(''); this.result.set(null);
     const lower = file.name.toLowerCase();
     if (lower.endsWith('.csv')) {
-      this.api.uploadCsv(this.projectKey(), file).subscribe({ next: r => this.result.set(r), error: e => this.error.set(e?.error?.error || 'Import CSV non riuscito') });
+      this.api.uploadCsv(this.projectKey(), file).subscribe({next,error});
       return;
     }
     try {
@@ -32,7 +44,7 @@ export class ImportDataComponent {
       const rows = data.slice(1).map((values) =>
         Object.fromEntries(headers.map((header, index) => [header, values[index] ?? ''])),
       ).filter((record) => Object.values(record).some((value) => value !== ''));
-      this.api.uploadRows(this.projectKey(), rows).subscribe({ next: r => this.result.set(r), error: e => this.error.set(e?.error?.error || 'Import Excel non riuscito') });
-    } catch { this.error.set('File Excel non leggibile'); }
+      this.api.uploadRows(this.projectKey(), rows).subscribe({next,error});
+    } catch {this.busy=false; this.error.set('File Excel non leggibile'); }
   }
 }

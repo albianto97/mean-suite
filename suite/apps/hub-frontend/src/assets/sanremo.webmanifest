@@ -1,0 +1,30 @@
+{
+  "name": "ALBI · Sanremo",
+  "short_name": "Sanremo",
+  "id": "/sanremo",
+  "scope": "/sanremo",
+  "lang": "it",
+  "start_url": "/sanremo",
+  "display": "standalone",
+  "background_color": "#15132e",
+  "theme_color": "#352461",
+  "description": "Apri Sanremo in ALBI",
+  "icons": [
+    {
+      "src": "/assets/albi192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/albi512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/sanremo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 <main class="studio notebook">
-<nav><albi-back/><a routerLink="/notifiche">Avvisi</a></nav>
+<nav><albi-back/><a routerLink="/appunti/settings">Impostazioni</a><a routerLink="/notifiche">Avvisi</a></nav>
 <ng-container *ngIf="!editing;else form">
 <div class="cover">
 <small>PERSONALE · SOLO TU</small><h1>Appunti</h1>
@@ -8,7 +8,7 @@
 <svg viewBox="0 0 120 130" aria-hidden="true"><g transform="rotate(10 60 65)"><rect x="21" y="16" width="87" height="111" rx="11" fill="#9482fd"/><rect x="13" y="9" width="87" height="110" rx="10" fill="#ffe195"/><path d="M30 4v14M47 4v14M64 4v14M81 4v14M30 41h52M30 56h40M30 71h24" stroke="#382762" stroke-width="5" stroke-linecap="round"/></g><circle cx="87" cy="94" r="26" fill="#9cf2d5"/><path d="m75 94 8 8 16-18" fill="none" stroke="#173050" stroke-width="5" stroke-linecap="round"/></svg>
 </div>
 <label><input type="search" placeholder="Cerca nel titolo, testo o etichetta" aria-label="Cerca appunti" [(ngModel)]="q"></label>
-<div class="rail"><button *ngFor="let f of ['Aperti','In agenda','Scaduti','Conclusi','Tutti']" (click)="filter=f" [class.chosen]="filter===f">{{f}}</button></div>
+<div class="rail"><button *ngFor="let f of ['Aperti','In agenda','Scaduti','Conclusi','Tutti']" [style.display]="sections.show('appunti',f)?null:'none'" (click)="filter=f"  [class.chosen]="filter===f">{{f}}</button></div>
 <p role="status" *ngIf="!busy&&!visible.length">{{notes.length?'Nessun appunto con questi filtri.':'Qui puoi annotare idee e impegni. Aggiungi una scadenza per ricevere un avviso.'}}</p>
 <div class="cards">
 <article class="sheet" *ngFor="let n of visible" [class.late]="late(n)">

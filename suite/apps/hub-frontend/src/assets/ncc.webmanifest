@@ -1,0 +1,25 @@
+{
+  "name": "ALBI · Nomi Cose Città",
+  "short_name": "Nomi Cose Città",
+  "id": "/nomi-cose-citta",
+  "scope": "/nomi-cose-citta",
+  "lang": "it",
+  "start_url": "/nomi-cose-citta",
+  "display": "standalone",
+  "background_color": "#15132e",
+  "theme_color": "#352461",
+  "description": "Apri Nomi Cose Città in ALBI",
+  "icons": [
+    {
+      "src": "/assets/albi192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/albi512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

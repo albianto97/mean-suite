@@ -48,7 +48,7 @@ export class AuthService {
     user = this.userStore.user;
     isAdmin = this.userStore.isAdmin;
     allowedProjects = this.userStore.allowedProjects;
-    isLoggedInSignal = computed(() => !!this.tokenStore.get());
+    isLoggedInSignal = computed(() => !!this.userStore.user() && !!this.tokenStore.get());
 
     accept(res:LoginResponse){
         this.tokenStore.set(res.accessToken);

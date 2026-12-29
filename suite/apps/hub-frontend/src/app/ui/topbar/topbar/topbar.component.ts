@@ -1,3 +1,4 @@
+import {Sections} from '../../../sections';
 import {BackButton} from '../../back';
 import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -15,6 +16,7 @@ import { ThemeService } from '../../../core/preferences/theme.service';
   styleUrls: ['./topbar.component.css'],
 })
 export class TopbarComponent {
+  private sections=inject(Sections);
   private auth = inject(AuthService);
   readonly themeService = inject(ThemeService);
 
@@ -37,11 +39,15 @@ export class TopbarComponent {
   }
 
   get visibleLinks(): MobileMenuLink[] {
-    return this.links.filter(link => {
+    const links=this.links.filter(link => {
       if (this.project && this.isGlobalRoute(link)) return false;
       return !(this.isAdminRoute(link) && !this.isAdmin());
 
     });
+    const key=this.project?.key;
+    if(!key||key==='spese')return links;
+    this.sections.register(key,links);
+    return links.filter(l=>l.route.endsWith('/settings')||l.route.endsWith('/settings-ui')||this.sections.show(key,l.route));
   }
 
   logout() {
