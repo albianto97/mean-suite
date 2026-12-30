@@ -12,11 +12,11 @@ La suite mostra il logo ALBI durante l’avvio e controlla che il server e il da
 
 ## Funzioni disponibili
 
-- **Installazione** · Apri il dominio HTTPS della suite nel browser del telefono. Trovi **Installa ALBI** sulla home pubblica, al login e, dopo l’accesso, in **Riepilogo** e **Notifiche**.
-- **Android** · Apri ALBI in Chrome e conferma l’installazione. Se manca la richiesta automatica, apri il menu ⋮ e scegli **Aggiungi a schermata Home** o **Installa app**.
+- **Installazione** · Dopo l’accesso trovi **Installa ALBI Suite completa** sopra le app. Per installare un singolo modulo abilitato scegli **Installa** sulla sua scheda e conferma dalla pagina del modulo. Tocca il nome per aprirlo e la stella per aggiungerlo ai preferiti.
+- **Android** · Apri il sito HTTPS in Chrome. Se compare solo **Crea scorciatoia**, controlla se l’app è già installata. Il browser decide quando offrire l’installazione come app.
 - **iPhone** · In Safari scegli **Condividi → Aggiungi alla schermata Home**. Attiva **Apri come app web** se presente e premi **Aggiungi**.
 - **Senza rete** · Puoi consultare la lista Valigia salvata sul dispositivo. I dati delle altre app richiedono una connessione.
-- **Email** · Gli invii sono sospesi e compare «a breve disponibile». L’indirizzo continua a identificare l’account. **Password dimenticata?** inoltra una richiesta all’amministratore. Le notifiche interne e la condivisione WhatsApp restano indipendenti.
+- **Email** · Quando l’invio email è disattivato, **Password dimenticata?** inoltra una richiesta all’amministratore. Con l’invio configurato, il recupero avviene tramite link. Le notifiche interne e la condivisione WhatsApp restano indipendenti.
 - **Google** · Accesso rinviato. Restano disponibili le credenziali ALBI e, dove configurate, le passkey.
 
 ## Ping Pong · Come leggere le classifiche
@@ -39,15 +39,93 @@ Per pubblicare segui [RENDER.md](RENDER.md). Usa il dominio stabile di Vercel su
 
 ## Idee e priorità future
 
-Le priorità sono proposte da rivedere insieme. Spuntare una voce dopo averla verificata in un ambiente reale e annotare data ed esito nella cronologia.
+Aggiornamento del 30 dicembre 2026. Le caselle aperte indicano lavoro da fare o prove da completare. Le idee nelle tabelle sono proposte da valutare. La prossima app proposta è [Segnapunti](#segnapunti).
 
-### Prima di usare dati reali
+### Cosa è già disponibile
 
-- [ ] Limitare l’utente Atlas al database albi e controllare gli indirizzi in uscita autorizzati.
-- [ ] Collaudare accesso, cambio password, logout e isolamento dei dati tra due famiglie.
-- [ ] Configurare backup automatici cifrati, conservazione e prova di ripristino in un database separato.
-- [ ] Verificare installazione, aggiornamento e riapertura su Android e iPhone reali.
-- [ ] Controllare dipendenze, aggiornamenti di sicurezza e monitoraggio degli errori prima di ogni rilascio.
+- [x] Temi selezionabili dal login, preferiti, ricerca globale e avvisi nella home.
+- [x] Richieste di accesso per app, notifica di rifiuto e attesa di un mese di calendario prima di riprovare.
+- [x] Sessioni persistenti e installazione guidata della suite e dei singoli moduli sui browser compatibili.
+- [x] Pagina Demo rimossa. I dati di esempio sono salvati nelle raccolte delle app e contrassegnati per distinguerli dai dati ordinari.
+- [x] Nomi Cose Città integrato con inviti WhatsApp, QR, rientro nella suite e soprannome facoltativo.
+
+### Priorità immediate
+
+- [ ] **Dati di esempio** · Aggiungere un filtro per escluderli da saldi, budget, voti e classifiche. Mostrare quando un totale comprende simulazioni.
+- [ ] **Pulizia dei dati** · Offrire all’amministratore un’anteprima per app e account, con conteggi e backup. Distinguere le importazioni precedenti dal lotto più recente. Dopo la rimozione ricalcolare Elo, statistiche e classifiche preservando le partite reali.
+- [ ] **Permessi** · Provare con due famiglie separate che ricerca, allegati, esportazioni e link condivisi rispettino i ruoli anche dopo una revoca. Verificare che un nuovo iscritto riceva solo le app autorizzate.
+- [ ] **Accesso** · Collaudare primo accesso, recupero password, cambio dispositivo e revoca delle sessioni sui domini pubblici. Provare una richiesta rifiutata il 31 gennaio e la riapertura a fine febbraio.
+- [ ] **Telefoni reali** · Su Android e iPhone provare suite sola, modulo solo ed entrambi installati. Controllare icona, avvio nella dashboard corretta, permanenza dell’accesso, aggiornamento e disinstallazione separata.
+- [ ] **Backup** · Pianificare copie cifrate su spazio persistente, stabilire la durata di conservazione e ripetere il ripristino in un database isolato. Confrontare conteggi e allegati dopo il recupero.
+- [ ] **Infrastruttura** · Verificare i privilegi Atlas sul solo database ALBI, gli indirizzi autorizzati e gli avvisi per errori, spazio e indisponibilità.
+- [ ] **Rilasci** · Automatizzare su GitHub build, test dei permessi, prove mobili e controlli delle dipendenze. Separare i dati di prova dalla produzione.
+
+## Segnapunti
+
+**Nuovo modulo proposto.** Al tavolo basta un telefono. Chi tiene il conto sceglie un gioco, inserisce i partecipanti anche senza account, conferma le regole e registra una mano alla volta. Prima di iniziare, una frase riassume come si vince.
+
+### Prima versione
+
+- [ ] **Tavolo** · Numero di giocatori configurabile, nomi, ospiti, coppie o squadre. Ogni modello suggerisce le composizioni ammesse e segnala squadre incomplete.
+- [ ] **Regole** · Scegliere punti iniziali, direzione del conteggio, limite, numero di mani e criterio di vittoria. Salvare una variante con un nome, per esempio «Pedro del venerdì».
+- [ ] **Tabellone** · Totali grandi, punti mancanti, ordine di turno e mazziere a rotazione. Mostrare la classifica senza cambiare l’ordine dei campi mentre si inseriscono i punti.
+- [ ] **Mano** · Inserire punti, bonus e penalità per ciascun giocatore o squadra. Distinguere zero da un campo vuoto. Mostrare i nuovi totali prima della conferma e impedire il doppio salvataggio.
+- [ ] **Correzioni** · Annullare l’ultima mano o modificarne una precedente. Ricalcolare tutte le successive e riaprire la partita se cambia l’esito.
+- [ ] **Fine partita** · Mostrare vincitore, criterio applicato, distacco e riepilogo delle mani. Offrire rivincita con gli stessi partecipanti e azzerare solo i nuovi punteggi.
+- [ ] **Continuità** · Salvare ogni mano sul dispositivo, riprendere dopo la chiusura e sincronizzare lo storico dell’account quando torna la rete.
+
+### Come si calcola la vittoria
+
+Il verso del conteggio, la condizione di fine e la scelta del vincitore sono indipendenti. Il punteggio massimo può essere un traguardo oppure il limite che fa perdere. Il sistema valuta la mano completa, così l’ordine di inserimento non decide il risultato.
+
+| Modalità | Esempio di configurazione | Esito |
+| --- | --- | --- |
+| Crescente | Si parte da 0, obiettivo 100 | A fine mano, tra chi raggiunge o supera 100 vince il totale più alto |
+| Decrescente | Si parte da 301 e si sottraggono i punti | Vince chi arriva a 0. Se serve lo zero esatto, un lancio che scende sotto zero lascia invariato il totale del turno |
+| Penalità | Si parte da 0, limite massimo 100 | Quando qualcuno raggiunge 100, vince chi ha meno punti |
+| Eliminazione | Ogni giocatore ha 5 vite | A 0 si esce. Vince l’ultimo rimasto |
+| Mani fisse | Si giocano 8 mani | Vince il totale più alto o più basso secondo la regola scelta |
+| Partita a manche | Al meglio di 5 | Vince chi conquista 3 manche. I punti della singola manche ripartono da zero |
+
+- [ ] Impostare soglia esatta o superabile, punteggi negativi ammessi, gestione dello sforamento e conclusione immediata o a fine giro.
+- [ ] In caso di parità scegliere vittoria condivisa, mano di spareggio o prosecuzione fino a un distacco minimo. Gestire anche l’eliminazione simultanea degli ultimi giocatori.
+- [ ] Conservare le regole usate in ogni partita, così modificare un modello non cambia i risultati passati.
+
+### Modelli di gioco
+
+Le configurazioni sono proposte modificabili. Per Pedro va concordata la variante giocata dal gruppo prima di fissare valori predefiniti.
+
+| Gioco | Cosa inserire al tavolo | Cosa calcolare o controllare |
+| --- | --- | --- |
+| Pedro | Giocatori, eventuali coppie, punti della mano, premi e penalità | Direzione, soglia e vittoria secondo la variante salvata |
+| Briscola | Punti delle prese individuali o di squadra | Controllo della somma prevista dal mazzo, pareggi e manche vinte |
+| Flip 7 | Punti della mano, bonus, modificatori e giocatori fuori dalla mano | Totale del turno e confronto di tutti i giocatori al raggiungimento della soglia |
+| Burraco | Punti delle carte, chiusura, burraco pulito o sporco, pozzetto e carte rimaste | Dettaglio di premi e detrazioni, anche con saldo negativo |
+| Scopa | Carte, denari, settebello, primiera e scope | Assegnazione delle singole voci, gestione delle parità e somma delle scope |
+| Scopone | Due coppie, prese, scope e varianti locali | Totali di squadra, rotazione del mazziere e spareggio |
+| Scala 40 e UNO | Carte residue o penalità | Limite di eliminazione oppure minor punteggio dopo un numero fisso di mani |
+| Tressette | Punti di presa, ultima presa ed eventuali dichiarazioni | Frazioni e arrotondamento secondo la variante |
+| Freccette | Punti di ogni turno, partenza da 301 o 501 | Residuo, superamento dello zero e conteggio dei leg |
+| Giochi da tavolo | Categorie personalizzate, punti per obiettivi e risorse | Somma finale e criterio di spareggio per ciascun gioco |
+
+### Prove per la prima versione
+
+- [ ] Con obiettivo 100, due squadre a 92 e 97 segnano 12 e 5. Vince la prima per 104 a 102, indipendentemente da chi viene compilato prima.
+- [ ] Con zero esatto e 12 punti residui, segnare 15 lascia 12. Segnare poi 12 chiude la partita.
+- [ ] Con limite di penalità 100 e totali 102, 74 e 74, lo spareggio coinvolge solo i due giocatori a 74.
+- [ ] Correggere il 12 del primo esempio in 8 assegna la vittoria alla seconda squadra per 102 a 100. Riaprendo l’app il risultato deve restare corretto.
+- [ ] Due telefoni che sincronizzano la stessa mano devono produrre una sola registrazione. Se i punteggi differiscono, chiedere quale versione conservare.
+
+### Evoluzioni di Segnapunti
+
+- [ ] Condividere il tabellone in sola lettura tramite QR o televisore e affidare l’inserimento a un secondo segnapunti.
+- [ ] Aggiungere sorteggio equilibrato delle squadre, rotazione dei compagni, timer facoltativo e avviso di turno.
+- [ ] Organizzare tornei a gironi o eliminazione diretta con calendario, pause e assegnazione dei tavoli.
+- [ ] Mostrare andamento mano per mano, rimonte, record, coppie più frequenti e bilancio degli scontri diretti.
+- [ ] Esportare il referto in PDF o CSV e condividere su WhatsApp una scheda con risultato e rivincita.
+- [ ] Creare modelli personalizzati con voci, moltiplicatori e limiti. Provare il calcolo su una mano di esempio prima di salvare.
+
+## Altri sviluppi della suite
 
 ### Prossimi servizi
 
@@ -65,30 +143,50 @@ Le priorità sono proposte da rivedere insieme. Spuntare una voce dopo averla ve
 - [ ] Collegamenti di invito revocabili con durata e permessi selezionabili.
 - [ ] Centro privacy per esportare o eliminare i dati personali.
 - [ ] Sincronizzazione offline con gestione dei conflitti e blocco locale sui dispositivi condivisi.
-- [ ] Test automatici sulle modifiche GitHub e ambiente di prova separato dalla produzione.
+- [ ] Pannello notifiche con orari di silenzio, preferenze per app e raggruppamento degli avvisi ripetuti.
+- [ ] Accessibilità con testo ingrandito, navigazione da tastiera, contrasto verificato per ogni tema e riduzione delle animazioni.
+- [ ] Diagnostica con esportazione di un rapporto privo di dati personali, utile per segnalare un problema.
+- [ ] Azioni rapide dalla home per inserire una spesa, aggiungere una nota o riprendere una partita.
 
 ### Idee per le otto app
 
-| App | Prossimi miglioramenti da valutare |
-| --- | --- |
-| Spese | Budget per categoria, regole per le spese ricorrenti, importazione CSV con controllo duplicati, conguagli dei conti cointestati e storico degli investimenti |
-| Ping pong | Statistiche degli scontri diretti, andamento della forza nel tempo e proposte di sfide fra gruppi separati |
-| Appunti | Scadenze ricorrenti, rinvio rapido, etichette e allegati privati |
-| Frigo | Suggerimenti dagli alimenti in scadenza, lista della spesa condivisa e storico degli sprechi |
-| Valigia | Modelli per destinazione, assegnazione degli oggetti e sincronizzazione delle modifiche offline |
-| Regali | Budget per occasione, quote da saldare e modalità sorpresa per nascondere le idee al destinatario |
-| Sanremo | Leghe tra amici, pronostici per serata e confronto fra edizioni |
-| Tombola | Ripresa della partita interrotta, premi personalizzati e modalità schermo condiviso |
+| App | Base già presente | Prossimi passi proposti |
+| --- | --- | --- |
+| Spese | Dashboard, budget per categoria, budget avanzato e ricorrenti | Anteprima delle importazioni con righe duplicate evidenziate, annullamento per lotto, previsione di fine mese, obiettivi di risparmio e conguagli tra cointestatari |
+| Ping Pong | Singolo, doppio, Elo, classifiche ponderate e stagioni | Confronto tra due giocatori, curva di rendimento, suggerimenti di sfide fra gruppi separati e calendario dei campi |
+| Appunti | Etichette, allegati, liste e promemoria ricorrenti | Rinvio di 10 minuti o al giorno successivo, ricerca negli allegati, modelli di nota, cronologia delle revisioni e collegamenti tra note |
+| Frigo | Scadenze, scorte, consumi e suggerimenti dagli ingredienti | Menu settimanale che privilegi i prodotti in scadenza, ingredienti mancanti nella lista della spesa, costo degli sprechi e confronto mensile |
+| Valigia | Viaggi, liste, condivisione e consultazione offline | Incarichi per persona, controllo del peso per bagaglio, avvisi per documenti in scadenza e modifiche offline sincronizzate |
+| Regali | Eventi, idee, regali di gruppo e quote | Budget per occasione, promemoria per le quote aperte, modalità sorpresa per il destinatario e sorteggio anonimo con esclusioni |
+| Sanremo | Voti, pronostici, leghe private e simulatore | Confronto tra serate ed edizioni, regole di lega personalizzate, progressione delle posizioni e scheda finale condivisibile |
+| Tombola | Cartelle, estrazioni e partite salvate | Ripresa guidata dopo una disconnessione, premi personalizzati, verifica delle vincite, lettura vocale dei numeri e tabellone per TV |
 
 ### Nomi Cose Città
 
-- [x] Integrare la pagina pubblica, gli inviti WhatsApp e QR, il ritorno alla suite e il soprannome facoltativo.
-- [ ] Aggiungere storico personale e classifica tra account verificati, con partecipazione facoltativa.
-- [ ] Valutare la sincronizzazione delle stanze fra più istanze del server.
+Le stanze temporanee scadono dopo 24 ore dall’ultimo salvataggio. Le classifiche simulate conservate negli Appunti sono esempi separati dallo storico del gioco.
+
+- [ ] Salvare a fine partita un riepilogo facoltativo per gli account verificati, con punteggi per manche, categorie e avversari. Distinguere gli ospiti senza pubblicare indirizzi email.
+- [ ] Permettere di organizzare una rivincita con le stesse impostazioni, salvare gruppi di categorie e creare campionati fra amici.
+- [ ] Mostrare le parole contestate e l’esito delle votazioni nel riepilogo finale.
+- [ ] Provare la riconnessione del creatore, il passaggio della gestione a un altro giocatore e la sincronizzazione fra più istanze del server.
+
+### Altri moduli da valutare
+
+| Modulo | Prima funzione utile | Collegamento con la suite |
+| --- | --- | --- |
+| Conti di gruppo | Dividere spese di un viaggio con quote diverse e calcolare chi deve rimborsare chi | Spese e Valigia |
+| Dispensa e ricette | Pianificare porzioni e generare la lista degli ingredienti mancanti | Frigo e Spese |
+| Casa | Ruotare le faccende, registrare manutenzioni e ricordare i controlli periodici | Appunti e calendario |
+| Abbonamenti | Raccogliere rinnovi, costo annuo e ultimo giorno utile per disdire | Spese e promemoria |
+| Auto e moto | Annotare rifornimenti, chilometri, tagliandi e scadenze | Spese e calendario |
+| Biblioteca e prestiti | Segnare a chi è stato prestato un oggetto e quando deve rientrare | Appunti e contatti |
+| Serate tra amici | Votare la data, raccogliere adesioni e scegliere giochi e squadre | Segnapunti e Nomi Cose Città |
+| Tornei | Gestire iscritti, gironi, campi, tavoli e risultati | Ping Pong e Segnapunti |
 
 ## Cronologia
 
+- **30 dicembre 2026** · Aggiornate le priorità e proposta la prima versione di Segnapunti. Il modulo è in fase di progettazione.
+- **29 dicembre 2026** · Rimossa la pagina Demo, caricati dati di esempio negli account scelti e migliorata la gestione della richiesta di installazione del browser. Verificati build e flussi mobili simulati. Resta la prova su dispositivi fisici.
 - **28 dicembre 2026 · 1.1.0** · Gioco multiplayer integrato. Per la migrazione leggi [RENDER.md](RENDER.md).
 - **28 dicembre 2026 · 1.0.0** · Avvio guidato, stato dei servizi, avviso di aggiornamento e recupero dopo errori di rete. Verifiche locali di isolamento, ruoli e ripristino su database separato. Restano da collaudare i domini pubblici, i dispositivi fisici e il backup persistente.
-
 - **28 dicembre 2026** · Preparata l’installazione dal browser. Invii email e accesso Google sospesi. Da completare il collaudo sui dispositivi reali.
