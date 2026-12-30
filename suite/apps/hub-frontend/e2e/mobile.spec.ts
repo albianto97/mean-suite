@@ -20,10 +20,10 @@ test('navigazione mobile e apertura di un modulo', async ({ page }) => {
 
 test('home pubblica, filtri e apertura diretta dopo il login', async ({page})=>{
   await page.goto('/');
-  await expect(page.locator('.entry')).toHaveCount(8);
+  await expect(page.locator('.entry')).toHaveCount(9);
   await expect(page.locator('.feature')).toHaveAttribute('href','/nomi-cose-citta');
   await page.getByRole('button',{name:'Giochi'}).click();
-  await expect(page.locator('.entry')).toHaveCount(3);
+  await expect(page.locator('.entry')).toHaveCount(4);
   await page.getByRole('button',{name:'Casa'}).click();
   await expect(page.locator('.entry')).toHaveCount(3);
   await page.getByTestId('project-card-frigo').locator('a').click();
@@ -165,7 +165,7 @@ test('Accesso e home compatta, menu e preferiti',async({page})=>{
   await page.locator('#pwd').fill('AdminBrowser!123');
   await page.locator('#pwd').press('Enter');
   await button('Le mie app').waitFor();
-  await expect(page.locator('.entry')).toHaveCount(8);
+  await expect(page.locator('.entry')).toHaveCount(9);
   await expect(page.locator('.smart-widgets,.hero-actions,.bottom-nav')).toHaveCount(0);
   await shot('home');
   await button('Apri menu').click();
@@ -323,7 +323,7 @@ test('NCC · profilo ALBI, invito pubblico, QR, rientro e ritorno alla suite', a
     await guest.reload();
     await expect(guest.locator('#game')).toContainText('Ada');
     await guest.locator('nav a').click();
-    await expect(guest.locator('.entry')).toHaveCount(8);
+    await expect(guest.locator('.entry')).toHaveCount(9);
   } finally { await guest.close(); }
 });
 
@@ -430,4 +430,85 @@ test('Spese installata resta nel modulo e la suite completa resta libera',async(
   await suite.goto('/?launch=suite');
   await suite.getByTestId('project-card-frigo').locator('.tile-main').click();
   await expect(suite.getByText('Prodotti in casa')).toBeVisible();
+});
+
+test('Segnapunti · mano, modifica, ripresa e condivisione',async({page,context})=>{
+  await page.setViewportSize({width:360,height:800});
+  await page.goto('/login?app=segnapunti');
+  await page.getByPlaceholder('email@...').fill('admin.browser@albi.test');
+  await page.locator('#pwd').fill('AdminBrowser!123');
+  await page.getByRole('button',{name:'Entra'}).click();
+  const click=async(name:string)=>page.getByRole('button',{name}).first().click({timeout:10000});
+  await click('Pedro');
+  await page.getByPlaceholder('Nome 1').fill('Lia');
+  await page.getByPlaceholder('Nome 2').fill('Luca');
+  await click('Inizia partita');
+  await click('Inserisci punti');
+  const fill=async(a:string,b:string)=>{
+    const fields=page.getByPlaceholder('Punti',{exact:true});
+    await fields.first().fill(a);await fields.last().fill(b);
+    await click('Vedi anteprima');await click('Conferma mano');
+  };
+  await fill('104','102');
+  await expect(page.getByText('Lia 🏆')).toBeVisible();
+  await click('Modifica');await fill('100','102');
+  await expect(page.getByText('Luca 🏆')).toBeVisible();
+  await expect(page.getByText('Sincronizzato',{exact:true})).toBeVisible();
+  await page.reload();
+  await click('Storico');await click('Pedro');
+  await expect(page.getByText('Luca 🏆')).toBeVisible();
+  await page.getByText('Condividi ed esporta').click();
+  await click('Genera QR');
+  const link=await page.getByRole('link',{name:/Apri tabellone/}).getAttribute('href',{timeout:8000});
+  const guest=await context.browser()!.newPage();
+  await guest.goto(link!);
+  await expect(guest.getByText('Luca',{exact:true})).toBeVisible();
+  await click('Revoca link');
+  await expect(guest.getByText('Link scaduto o revocato.')).toBeVisible();
+  await guest.close();
+  expect(await page.evaluate(()=>document.body.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test('Spese · correggi senza duplicare il movimento',async({page})=>{
+  await page.goto('/login?app=spese');
+  await page.getByPlaceholder('email@...').fill('admin.browser@albi.test');
+  await page.locator('#pwd').fill('AdminBrowser!123');
+  await page.getByRole('button',{name:'Entra'}).click();
+  await page.getByText('＋ Nuovo movimento').click();
+  await page.locator('[name=amount]').fill('8.25');
+  await page.locator('[name=description]').selectOption({index:2});
+  await page.getByRole('button',{name:'Carta',exact:true}).click();
+  await page.locator('[name=notes]').fill('Test correzione');
+  await page.getByRole('button',{name:'Salva movimento'}).click();
+  const row=page.locator('details').filter({hasText:'Test correzione'});
+  await row.locator('summary').click();
+  await row.getByRole('button',{name:/Modifica/}).click();
+  await expect(page.locator('[name=notes]')).toHaveValue('Test correzione');
+  await expect(page.getByRole('button',{name:'Carta',exact:true})).toHaveAttribute('aria-pressed','true');
+  await page.locator('[name=amount]').fill('9.5');
+  await page.getByRole('button',{name:'Salva modifiche'}).click();
+  await expect(row).toHaveCount(1);
+  await expect(row.locator('summary')).toContainText('9,50');
+});
+
+test('Segnapunti · zero esatto e recupero dopo assenza di rete',async({page,context})=>{
+  await page.goto('/login?app=segnapunti');
+  await page.getByPlaceholder('email@...').fill('admin.browser@albi.test');
+  await page.locator('#pwd').fill('AdminBrowser!123');
+  await page.getByRole('button',{name:'Entra'}).click();
+  const click=async(name:string)=>page.getByRole('button',{name}).first().click({timeout:10000});
+  await click('Freccette');await page.getByLabel('Partenza').fill('12');
+  await click('Inizia partita');
+  await expect(page.getByText('Sincronizzato',{exact:true})).toBeVisible();
+  await context.setOffline(true);
+  await click('Inserisci punti');
+  const fields=page.getByPlaceholder('Punti',{exact:true});
+  await fields.first().fill('15');await fields.last().fill('4');
+  await click('Vedi anteprima');await click('Conferma mano');
+  await expect(page.locator('.boards strong')).toHaveText(['12','8']);
+  await expect(page.getByText(/Salvataggio locale/)).toBeVisible();
+  await context.setOffline(false);
+  await expect(page.getByText('Sincronizzato',{exact:true})).toBeVisible();
+  await page.reload();await click('Riprendi');
+  await expect(page.locator('.boards strong')).toHaveText(['12','8']);
 });

@@ -4,6 +4,7 @@ import family from './family.js';
 import {pulse} from './pulse.js';
 import {gifts,music,kitchen,travel} from "./modules/projects/extras.js";
 import {devices} from "./delivery.js";
+import scores,{scoreboard} from './modules/projects/segnapunti.js';
 import notesRouter from "./modules/projects/appunti.js";
 import path from "node:path";
 import express from "express";
@@ -61,7 +62,7 @@ export function buildApp() {
     next();
   });
   if (env.nodeEnv !== "test") {
-    app.use(morgan("dev",{skip:req=>req.path==="/login"}));
+    app.use(morgan("dev",{skip:req=>req.path==="/login"||req.path.startsWith("/api/tabellone/")}));
   }
   app.use(express.json({ limit: "1mb" }));
   app.use(sanitizeInput);
@@ -139,6 +140,8 @@ export function buildApp() {
   });
 
   for(const [key,router] of Object.entries({regali:gifts,sanremo:music,frigo:kitchen,valigia:travel}))app.use("/api/"+key+"/extra",...requireProjectAutoRole(key),router);
+  app.get('/api/tabellone/:token',scoreboard);
+  app.use("/api/segnapunti", ...requireProjectAutoRole("segnapunti"), scores);
   app.use("/api/appunti", ...requireProjectAutoRole("appunti"), notesRouter);
   app.use("/api/frigo", ...requireProjectAutoRole('frigo'), frigoRoutes);
   app.use("/api/regali", ...requireProjectAutoRole('regali'), regaliRoutes);

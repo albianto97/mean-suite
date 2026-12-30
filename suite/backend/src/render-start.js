@@ -21,7 +21,7 @@ if(env.RENDER_EXTERNAL_URL){
 }
 if(env.SEED_ADMIN_EMAIL || env.SEED_ADMIN_PASSWORD){
   if(!env.SEED_ADMIN_EMAIL || !env.SEED_ADMIN_PASSWORD) throw Error("Configurazione iniziale admin incompleta");
-  env.SEED_ADMIN_PROJECTS ||= "frigo,regali,spese,pingpong,valigia,sanremo,appunti,tombola";
+  env.SEED_ADMIN_PROJECTS ||= "frigo,regali,spese,pingpong,valigia,sanremo,appunti,tombola,segnapunti";
   const seed=spawnSync(process.execPath,[fileURLToPath(new URL('./seed.js',import.meta.url))],{stdio:['ignore','ignore','pipe']});
   if(seed.status!==0) throw Error("Inizializzazione admin fallita. Verifica Atlas, credenziali iniziali e account esistente.");
   delete env.SEED_ADMIN_EMAIL;

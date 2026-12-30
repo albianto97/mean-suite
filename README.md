@@ -1,6 +1,6 @@
 # ALBI Suite 1.1
 
-Otto app personali e condivise, accessibili dal telefono e dal computer. [Nomi Cose Città](https://albisuite97.vercel.app/nomi-cose-citta) usa lo stesso frontend, backend e database. Chi riceve un invito può entrare senza account. Chi ha già effettuato l’accesso può salvare un soprannome sul profilo ALBI. In partita il soprannome è libero e non certifica l’identità.
+Nove app personali e condivise, accessibili dal telefono e dal computer. [Nomi Cose Città](https://albisuite97.vercel.app/nomi-cose-citta) usa lo stesso frontend, backend e database. Chi riceve un invito può entrare senza account. Chi ha già effettuato l’accesso può salvare un soprannome sul profilo ALBI. In partita il soprannome è libero e non certifica l’identità.
 
 ## Stato e aggiornamenti
 
@@ -18,6 +18,10 @@ La suite mostra il logo ALBI durante l’avvio e controlla che il server e il da
 - **Senza rete** · Puoi consultare la lista Valigia salvata sul dispositivo. I dati delle altre app richiedono una connessione.
 - **Email** · Quando l’invio email è disattivato, **Password dimenticata?** inoltra una richiesta all’amministratore. Con l’invio configurato, il recupero avviene tramite link. Le notifiche interne e la condivisione WhatsApp restano indipendenti.
 - **Google** · Accesso rinviato. Restano disponibili le credenziali ALBI e, dove configurate, le passkey.
+
+## Spese · Modificare un movimento
+
+Da **Dashboard → Ultimi movimenti** o **Movimenti**, espandi la riga e scegli **Modifica**. Correggi i campi e premi **Salva modifiche**. Il salvataggio aggiorna il movimento originale e ricalcola i totali della vista. La modifica è consentita entro 10 giorni dalla data del movimento. Se cambi mese o categoria, i filtri correnti potrebbero nascondere la riga aggiornata.
 
 ## Ping Pong · Come leggere le classifiche
 
@@ -39,7 +43,7 @@ Per pubblicare segui [RENDER.md](RENDER.md). Usa il dominio stabile di Vercel su
 
 ## Idee e priorità future
 
-Aggiornamento del 30 dicembre 2026. Le caselle aperte indicano lavoro da fare o prove da completare. Le idee nelle tabelle sono proposte da valutare. La prossima app proposta è [Segnapunti](#segnapunti).
+Aggiornamento del 30 dicembre 2026. Le caselle aperte indicano lavoro da fare o prove da completare. Le idee nelle tabelle sono proposte da valutare. Per le regole del nuovo modulo consulta [Segnapunti](#segnapunti).
 
 ### Cosa è già disponibile
 
@@ -62,17 +66,29 @@ Aggiornamento del 30 dicembre 2026. Le caselle aperte indicano lavoro da fare o 
 
 ## Segnapunti
 
-**Nuovo modulo proposto.** Al tavolo basta un telefono. Chi tiene il conto sceglie un gioco, inserisce i partecipanti anche senza account, conferma le regole e registra una mano alla volta. Prima di iniziare, una frase riassume come si vince.
+**Home → Giochi → Segnapunti**. Al tavolo basta un telefono. Chi tiene il conto sceglie un gioco, inserisce i partecipanti anche senza account, conferma le regole e registra una mano alla volta. Prima di iniziare, una frase riassume come si vince.
+
+### Come iniziare
+
+1. Scegli un gioco. Per Pedro il valore iniziale proposto è 100 punti come traguardo modificabile.
+2. Imposta da 2 a 24 giocatori e scegli singoli, coppie o squadre. Per una partita a squadre inserisci i componenti in gruppi consecutivi.
+3. Controlla **Come si vince**. In **Voci e regole personali** puoi salvare una variante sul dispositivo.
+4. Tocca **Inserisci punti → Vedi anteprima → Conferma mano**. Per correggere una mano tocca la riga dello storico. Se la correzione anticipa la vittoria, verifica il messaggio prima di scartare le mani successive.
+5. Con **Condividi ed esporta** puoi creare un QR in sola lettura valido 24 ore. Chi ha il link vede nomi e risultati. Revocalo quando non serve più. Il codice separato per il secondo segnapunti dura 4 ore ed è riservato al primo editor autorizzato che lo usa. Non è previsto per l’eliminazione diretta.
+
+Il titolare può continuare una partita già aperta senza rete. Avvio, accesso, secondo segnapunti e tabellone condiviso richiedono la connessione. I dati locali restano nel browser per account. Prima di cambiare dispositivo controlla che appaia **Sincronizzato**. Il pulsante di aggiornamento scarica le modifiche degli altri dispositivi.
+
+Se hai personalizzato `PROJECT_KEYS` includi `segnapunti`. Per eseguire le prove usa Node 24, `node --test e2e/score-engine.test.mjs` dalla cartella del frontend e `node --test test/segnapunti.test.js` dalla cartella del backend.
 
 ### Prima versione
 
-- [ ] **Tavolo** · Numero di giocatori configurabile, nomi, ospiti, coppie o squadre. Ogni modello suggerisce le composizioni ammesse e segnala squadre incomplete.
-- [ ] **Regole** · Scegliere punti iniziali, direzione del conteggio, limite, numero di mani e criterio di vittoria. Salvare una variante con un nome, per esempio «Pedro del venerdì».
-- [ ] **Tabellone** · Totali grandi, punti mancanti, ordine di turno e mazziere a rotazione. Mostrare la classifica senza cambiare l’ordine dei campi mentre si inseriscono i punti.
-- [ ] **Mano** · Inserire punti, bonus e penalità per ciascun giocatore o squadra. Distinguere zero da un campo vuoto. Mostrare i nuovi totali prima della conferma e impedire il doppio salvataggio.
-- [ ] **Correzioni** · Annullare l’ultima mano o modificarne una precedente. Ricalcolare tutte le successive e riaprire la partita se cambia l’esito.
-- [ ] **Fine partita** · Mostrare vincitore, criterio applicato, distacco e riepilogo delle mani. Offrire rivincita con gli stessi partecipanti e azzerare solo i nuovi punteggi.
-- [ ] **Continuità** · Salvare ogni mano sul dispositivo, riprendere dopo la chiusura e sincronizzare lo storico dell’account quando torna la rete.
+- [x] **Tavolo** · Numero di giocatori configurabile, nomi, ospiti, coppie o squadre. Ogni modello suggerisce le composizioni ammesse e segnala squadre incomplete.
+- [x] **Regole** · Scegliere punti iniziali, direzione del conteggio, limite, numero di mani e criterio di vittoria. Salvare una variante con un nome, per esempio «Pedro del venerdì».
+- [x] **Tabellone** · Totali grandi, punti mancanti, ordine di turno e mazziere a rotazione. Mostrare la classifica senza cambiare l’ordine dei campi mentre si inseriscono i punti.
+- [x] **Mano** · Inserire punti, bonus e penalità per ciascun giocatore o squadra. Distinguere zero da un campo vuoto. Mostrare i nuovi totali prima della conferma e impedire il doppio salvataggio.
+- [x] **Correzioni** · Annullare l’ultima mano o modificarne una precedente. Ricalcolare tutte le successive e riaprire la partita se cambia l’esito.
+- [x] **Fine partita** · Mostrare vincitore, criterio applicato, distacco e riepilogo delle mani. Offrire rivincita con gli stessi partecipanti e azzerare solo i nuovi punteggi.
+- [x] **Continuità** · Salvare ogni mano sul dispositivo, riprendere dopo la chiusura e sincronizzare lo storico dell’account quando torna la rete.
 
 ### Come si calcola la vittoria
 
@@ -87,9 +103,9 @@ Il verso del conteggio, la condizione di fine e la scelta del vincitore sono ind
 | Mani fisse | Si giocano 8 mani | Vince il totale più alto o più basso secondo la regola scelta |
 | Partita a manche | Al meglio di 5 | Vince chi conquista 3 manche. I punti della singola manche ripartono da zero |
 
-- [ ] Impostare soglia esatta o superabile, punteggi negativi ammessi, gestione dello sforamento e conclusione immediata o a fine giro.
-- [ ] In caso di parità scegliere vittoria condivisa, mano di spareggio o prosecuzione fino a un distacco minimo. Gestire anche l’eliminazione simultanea degli ultimi giocatori.
-- [ ] Conservare le regole usate in ogni partita, così modificare un modello non cambia i risultati passati.
+- [x] Impostare soglia esatta o superabile, punteggi negativi ammessi, gestione dello sforamento e conclusione immediata o a fine giro.
+- [x] In caso di parità scegliere vittoria condivisa, mano di spareggio o prosecuzione fino a un distacco minimo. Gestire anche l’eliminazione simultanea degli ultimi giocatori.
+- [x] Conservare le regole usate in ogni partita, così modificare un modello non cambia i risultati passati.
 
 ### Modelli di gioco
 
@@ -110,20 +126,22 @@ Le configurazioni sono proposte modificabili. Per Pedro va concordata la variant
 
 ### Prove per la prima versione
 
-- [ ] Con obiettivo 100, due squadre a 92 e 97 segnano 12 e 5. Vince la prima per 104 a 102, indipendentemente da chi viene compilato prima.
-- [ ] Con zero esatto e 12 punti residui, segnare 15 lascia 12. Segnare poi 12 chiude la partita.
-- [ ] Con limite di penalità 100 e totali 102, 74 e 74, lo spareggio coinvolge solo i due giocatori a 74.
-- [ ] Correggere il 12 del primo esempio in 8 assegna la vittoria alla seconda squadra per 102 a 100. Riaprendo l’app il risultato deve restare corretto.
+- [x] Con obiettivo 100, due squadre a 92 e 97 segnano 12 e 5. Vince la prima per 104 a 102, indipendentemente da chi viene compilato prima.
+- [x] Con zero esatto e 12 punti residui, segnare 15 lascia 12. Segnare poi 12 chiude la partita.
+- [x] Con limite di penalità 100 e totali 102, 74 e 74, lo spareggio coinvolge solo i due giocatori a 74.
+- [x] Correggere il 12 del primo esempio in 8 assegna la vittoria alla seconda squadra per 102 a 100. Riaprendo l’app il risultato deve restare corretto.
 - [ ] Due telefoni che sincronizzano la stessa mano devono produrre una sola registrazione. Se i punteggi differiscono, chiedere quale versione conservare.
 
 ### Evoluzioni di Segnapunti
 
-- [ ] Condividere il tabellone in sola lettura tramite QR o televisore e affidare l’inserimento a un secondo segnapunti.
-- [ ] Aggiungere sorteggio equilibrato delle squadre, rotazione dei compagni, timer facoltativo e avviso di turno.
-- [ ] Organizzare tornei a gironi o eliminazione diretta con calendario, pause e assegnazione dei tavoli.
-- [ ] Mostrare andamento mano per mano, rimonte, record, coppie più frequenti e bilancio degli scontri diretti.
-- [ ] Esportare il referto in PDF o CSV e condividere su WhatsApp una scheda con risultato e rivincita.
-- [ ] Creare modelli personalizzati con voci, moltiplicatori e limiti. Provare il calcolo su una mano di esempio prima di salvare.
+- [x] Condividere il tabellone in sola lettura tramite QR o televisore e affidare l’inserimento a un secondo segnapunti.
+- [x] Sorteggio casuale delle squadre, rotazione dei compagni e timer facoltativo con avviso.
+- [ ] Bilanciare i sorteggi in base ai risultati precedenti e avvisare il singolo giocatore del suo turno.
+- [x] Organizzare tornei a gironi o eliminazione diretta con calendario, pause e assegnazione dei tavoli.
+- [x] Andamento mano per mano, distacchi recuperati, record e scontri diretti.
+- [ ] Mostrare le coppie più frequenti e il rendimento per variante.
+- [x] Esportare il referto in PDF o CSV e condividere su WhatsApp il risultato.
+- [x] Creare modelli personalizzati con voci, moltiplicatori e limiti. Provare il calcolo della prima voce prima di salvare.
 
 ## Altri sviluppi della suite
 
@@ -148,7 +166,7 @@ Le configurazioni sono proposte modificabili. Per Pedro va concordata la variant
 - [ ] Diagnostica con esportazione di un rapporto privo di dati personali, utile per segnalare un problema.
 - [ ] Azioni rapide dalla home per inserire una spesa, aggiungere una nota o riprendere una partita.
 
-### Idee per le otto app
+### Idee per le altre otto app
 
 | App | Base già presente | Prossimi passi proposti |
 | --- | --- | --- |
@@ -185,7 +203,9 @@ Le stanze temporanee scadono dopo 24 ore dall’ultimo salvataggio. Le classific
 
 ## Cronologia
 
-- **30 dicembre 2026** · Aggiornate le priorità e proposta la prima versione di Segnapunti. Il modulo è in fase di progettazione.
+- **30 dicembre 2026** · Introdotti Segnapunti e modifica dei movimenti recenti in Spese. Per i tornei sono disponibili gironi da 3 a 10 lati ed eliminazione diretta da 4 o 8.
+
+- **30 dicembre 2026** · Aggiornate le priorità e proposta la prima versione di Segnapunti.
 - **29 dicembre 2026** · Rimossa la pagina Demo, caricati dati di esempio negli account scelti e migliorata la gestione della richiesta di installazione del browser. Verificati build e flussi mobili simulati. Resta la prova su dispositivi fisici.
 - **28 dicembre 2026 · 1.1.0** · Gioco multiplayer integrato. Per la migrazione leggi [RENDER.md](RENDER.md).
 - **28 dicembre 2026 · 1.0.0** · Avvio guidato, stato dei servizi, avviso di aggiornamento e recupero dopo errori di rete. Verifiche locali di isolamento, ruoli e ripristino su database separato. Restano da collaudare i domini pubblici, i dispositivi fisici e il backup persistente.

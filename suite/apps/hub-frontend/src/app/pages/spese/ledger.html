@@ -1,4 +1,5 @@
-<main class="ledger29">
+@if(editing){<app-spese-movement-form [movement]="editing" (closed)="finish($event)"/>}
+<main class="ledger29" [style.display]="editing?'none':null">
   <header><small>{{dashboard?weekday:annual?'Entrate e uscite mese per mese':analysis?date(start)+' – '+date(end):(months[month-1]||'Tutto il')+' '+year}}</small><h1>{{title}}</h1></header>
   @if(dashboard){<h2>{{months[month-1]}} {{year}}</h2>}
   @else if(analysis){
@@ -65,7 +66,7 @@
   <ng-template #rows let-list>
     @for(m of list;track m._id){
       <details><summary><i>{{icon(m.category)}}</i><div><b>{{m.description}}</b><small>{{dashboard?date(m.date):clean(m.category)+(pay(m)?' · '+pay(m):'')}}</small></div><b [class.plus]="income(m)">{{income(m)?'+ ':''}}{{money(cents(m))}}</b></summary>
-        <p>{{m.category}} · {{m.priority}}<br>{{m.notes}}</p>@if(!dashboard&&m.editable){<button class="remove" (click)="remove(m)">Elimina</button>}
+        <p>{{m.category}} · {{m.priority}}<br>{{m.notes}}</p>@if(m.editable){<button class="edit" (click)="edit(m)">✎ Modifica</button>}@else{<small>Modifica disponibile entro 10 giorni dal movimento.</small>}@if(!dashboard&&m.editable){<button class="remove" (click)="remove(m)">Elimina</button>}
       </details>
     }@empty{<p>Nessun movimento registrato.</p>}
   </ng-template>

@@ -11,15 +11,16 @@ import {PingpongMatch} from './modules/projects/pingpong/models/pingpongMatch.mo
 import {ValigiaTrip} from './modules/projects/valigia/models/valigiaTrip.model.js';
 import {Note} from './modules/projects/appunti.js';
 import {mailReady,sendMail} from './delivery.js';
-const keys=['appunti','frigo','spese','valigia','regali','pingpong','sanremo','tombola'];
+const keys=['appunti','frigo','spese','valigia','regali','pingpong','sanremo','tombola','segnapunti'];
 const Pref=mongoose.model('Pulse',new mongoose.Schema({_id:String,order:[String],weekly:Boolean,last:String}));
-const schema=z.object({order:z.array(z.enum(keys)).max(8).refine(a=>new Set(a).size===a.length),weekly:z.boolean()});
+const schema=z.object({order:z.array(z.enum(keys)).max(keys.length).refine(a=>new Set(a).size===a.length),weekly:z.boolean()});
 export async function overview(user,now=new Date()){
  const uid=String(user.sub||user._id),week=7*86400000,from=new Date(+now-week),to=new Date(+now+week);
  const pref=await Pref.findById(uid);
  const available=keys.filter(k=>hasProjectAccess(user,k));
  const order=(pref?.order??keys).filter(k=>available.includes(k));
  const sources={
+  segnapunti:['Segnapunti','Partite salvate',()=>mongoose.model('ScoreSheet').countDocuments({owner:uid})],
   tombola:['Tombola','Numeri estratti nella partita attiva',async()=> (await mongoose.model('TombolaGame').findOne({status:'active'}))?.drawnNumbers.length||0],
   appunti:['Appunti','Scadenze nei prossimi 7 giorni',()=>Note.countDocuments({userId:uid,done:false,due:{$gte:now,$lt:to}})],
   frigo:['Frigo','In scadenza entro 7 giorni',()=>FrigoProductModel().countDocuments(combineScopes(frigoReadableScope(uid),{quantity:{$gt:0},expiryDate:{$gte:new Date(now.toISOString().slice(0,10)),$lte:to}}))],

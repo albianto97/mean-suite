@@ -11,6 +11,7 @@ export class Sections{
    this.links.set(app,links.filter(x=>!x.route.endsWith('/settings')&&!x.route.endsWith('/settings-ui')));
  }
  items(app:string){
+   if(app==='segnapunti')return ['Storico','Statistiche','Tornei'].map(label=>({label,route:label}));
    if(app==='appunti')return ['In agenda','Scaduti','Conclusi','Tutti'].map(label=>({label,route:label}));
    const items=this.links.get(app)||[];
    return app==='tombola'?[...items,{label:'Richiama cartella',route:'cards'},{label:'Tabellone',route:'board'}]:items;

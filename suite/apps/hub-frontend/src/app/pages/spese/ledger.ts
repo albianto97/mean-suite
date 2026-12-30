@@ -1,3 +1,4 @@
+import {SpeseMovementFormComponent} from './spese-movement-form/spese-movement-form.component';
 import {Component,inject,ViewEncapsulation} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {FormsModule} from '@angular/forms';
@@ -24,7 +25,7 @@ function label(key:string){
   const [y,m,d]=key.split('-');
   return d?d+'/'+m+'/'+y.slice(2):m?months[+m-1].slice(0,3)+' '+y.slice(2):y;
 }
-@Component({encapsulation:ViewEncapsulation.ShadowDom,standalone:true,imports:[CommonModule,FormsModule,RouterLink],templateUrl:'./ledger.html',styleUrl:'./ledger.css'})
+@Component({encapsulation:ViewEncapsulation.ShadowDom,standalone:true,imports:[CommonModule,FormsModule,RouterLink,SpeseMovementFormComponent],templateUrl:'./ledger.html',styleUrl:'./ledger.css'})
 export class Ledger {
   private api=inject(SpeseApiService);
   exporter=inject(SpeseExportService);
@@ -118,6 +119,18 @@ export class Ledger {
   }
   toggle(k:string){this.opened.has(k)?this.opened.delete(k):this.opened.add(k)}
   expand(all:boolean){this.opened=new Set(all?this.details.map(d=>d.category):[])}
+  editing?:Move;
+  private scrollY=0;
+  edit(m:Move){
+    this.scrollY=window.scrollY;
+    this.editing=m;
+    window.scrollTo(0,0);
+  }
+  finish(saved:boolean){
+    this.editing=undefined;
+    if(saved)this.load();
+    else requestAnimationFrame(()=>window.scrollTo(0,this.scrollY));
+  }
   remove(m:Move){
     if(m.editable&&confirm('Eliminare questo movimento?'))this.api.deleteMovement(m._id).subscribe({next:()=>this.load(),error:()=>this.error='Eliminazione non riuscita.'});
   }

@@ -76,3 +76,5 @@ input[role=switch]:checked:before{transform:translateX(18px)}
 :host-context(html[data-theme=dark]) .metrics b{color:#fff}
 .metrics b{font-size:clamp(12px,3.55vw,22px)}
 @media(max-width:480px){.metrics b.large{font-size:clamp(11px,3vw,14px);letter-spacing:-.05em}}
+
+.ledger29 .edit{border:1px solid currentColor;border-radius:20px;padding:10px 18px;font-weight:700;margin:4px 12px 12px 0;color:inherit;background:transparent;cursor:pointer}
