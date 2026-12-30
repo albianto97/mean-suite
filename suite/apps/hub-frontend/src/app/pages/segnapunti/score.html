@@ -1,0 +1,152 @@
+<main>
+<header>
+  @if(view!=='home'){<button class="back" aria-label="Home Segnapunti" (click)="home()"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" fill="none"><path d="m15 4-8 8 8 8"/></svg></button>}
+  <div><small>ALBI &nbsp; / &nbsp; GIOCHI</small><h1>{{view==='setup'?'Nuova partita':view==='board'?sheet.rules.title:view==='home'?'Segnapunti':view}}</h1></div>
+  <button class="sync" (click)="db.sync()" [disabled]="!!entry" aria-label="Sincronizza"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6v6h-6M4 18v-6h6M5 8a8 8 0 0 1 15 4M4 12a8 8 0 0 0 15 4"/></svg></button>
+</header>
+<small role="status">{{db.status}} {{db.storageError}}</small>
+@for(c of db.conflicts;track c.content.id){
+  <section><h2>Scegli quale risultato conservare</h2>
+  @for(opt of [c.content,c.current!.content];track $index){
+    <button class="line" (click)="db.resolve(c,$first);home()">{{$first?'Qui':'Server'}} · {{summary(opt)}} · {{opt.hands.length}} mani</button>
+    <details><summary>Confronta le mani</summary>@for(h of replay(opt).history;track $index){<p>{{$index+1}} · {{h.join(' / ')}}</p>}</details>
+  }</section>
+}
+@if(view==='home'){
+  @if(available.length){
+    <button class="hero" (click)="open(available[0])"><small>RIPRENDI · MANO {{available[0].hands.length+1}}</small><strong>{{available[0].rules.title}} ↗</strong>{{summary(available[0]).split(' · ').slice(1).join(' · ')}}</button>
+    @if(available.length>1){<details><summary>Altre partite aperte ({{available.length-1}})</summary>@for(g of available.slice(1);track g.id){<button class="line" (click)="open(g)">{{summary(g)}}</button>}</details>}
+  }@else{<div class="hero"><small>IL TUO TAVOLO</small><strong>A cosa giochiamo?</strong>Scegli il gioco e aggiungi i nomi. Basta un telefono.</div>}
+  <nav>@for(v of ['Storico','Statistiche','Tornei'];track v){@if(sections.show('segnapunti',v)){<button (click)="go(v)">{{v}}</button>}}</nav>
+  <details><summary>Hai un codice segnapunti?</summary><label>Codice del tavolo<input [(ngModel)]="code" autocomplete="off"></label><button (click)="accept()">Entra per segnare</button></details>
+  @if(db.variants.length){<h2>Le mie regole</h2>@for(v of db.variants;track v.title){<button class="line" (click)="setup(v.game,v)">{{v.title}} · {{v.game}} ↗</button>}}
+  <h2>Nuova partita</h2>
+  <div class="games">@for(game of options;track game;let i=$index){
+    <button (click)="setup(game)"><i aria-hidden="true">@if(symbols[i]){<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path [attr.d]="symbols[i]"/></svg>}@else{ {{['','','7','','','','40','1','3','','+'][i]}} }</i><b>{{game}}</b><small>{{game==='Personalizzato'?'Le tue regole':modes[games[game].mode]}}</small></button>
+  }</div>
+}
+@if(view==='setup'){
+  <section><h2>{{r.game}}</h2><p>{{games[r.game].hint}}</p>
+    <div class="grid"><label>Giocatori<input #count type="number" min="2" max="24" [value]="players.length" (change)="resize(+count.value);count.value=''+players.length"></label>
+    <label>Formazione<select [(ngModel)]="size">@for(n of [1,2,3,4,5,6];track n){<option [ngValue]="n">{{n===1?'Singoli':n===2?'Coppie':'Squadre da '+n}}</option>}</select></label></div>
+    <div class="grid">@for(n of players;track $index;let i=$index){<label>{{size===1?'Giocatore '+(i+1):'Squadra '+((i-i%size)/size+1)}}<input [(ngModel)]="players[i]" maxlength="30" [placeholder]="'Nome '+(i+1)"></label>}</div>
+    <nav><button (click)="resize(players.length+size)" [disabled]="players.length+size>24">＋ Aggiungi</button><button (click)="shuffle()">Sorteggia</button></nav>
+  </section>
+  <section><h2>Come si vince</h2><label>Modalità<select [ngModel]="r.mode" (ngModelChange)="change($event)">@for(m of modes|keyvalue;track m.key){<option [value]="m.key">{{m.value}}</option>}</select></label>
+    <div class="grid">
+      @if(r.mode!=='best'){<label>Partenza<input type="number" [(ngModel)]="r.start"></label>}
+      <label>{{r.mode==='fixed'?'Mani':r.mode==='best'?'Manche da vincere':'Limite'}}<input type="number" [(ngModel)]="r.limit"></label>
+      @if(r.mode!=='best'){
+        <label>Conteggio<select [(ngModel)]="r.down"><option [ngValue]="false">Crescente</option><option [ngValue]="true">Decrescente</option></select></label>
+        @if(r.mode!=='lives'){<label>Vince<select [(ngModel)]="r.minimum"><option [ngValue]="false">Più punti</option><option [ngValue]="true">Meno punti</option></select></label>}
+      }
+    </div>
+    <label>Parità<select [(ngModel)]="r.tie"><option value="extra">Spareggio tra primi</option><option value="share">Vittoria condivisa</option>@if(r.mode!=='lives'){<option value="gap">Distacco minimo</option>}</select></label>
+    @if(r.tie==='gap'){<label>Distacco<input type="number" min="1" [(ngModel)]="r.gap"></label>}
+    @if(['low','high','penalty','lives'].includes(r.mode)){<label><input type="checkbox" [(ngModel)]="r.exact"> Limite esatto. Se superato, il totale resta invariato.</label>}
+    @if(['high','low'].includes(r.mode)&&r.tie!=='gap'){<label><input type="checkbox" [(ngModel)]="r.immediate"> Vince subito il primo in ordine di turno</label>}
+    <label><input type="checkbox" [(ngModel)]="r.negative"> Ammetti totali negativi</label>
+    <p class="hint">{{describe(r)}}</p>
+    @if(r.exact&&r.mode!=='fixed'){<small>Se superi la soglia la mano vale zero.</small>}
+    <details [open]="r.game==='Personalizzato'"><summary>Voci e regole personali</summary>
+      <label>Nome variante<input [(ngModel)]="r.title" maxlength="60"></label>
+      @for(f of r.fields;track $index;let i=$index){<div class="fields"><label>Voce<input [(ngModel)]="f.label" maxlength="32"></label><label>Fattore<input type="number" [(ngModel)]="f.weight"></label><button aria-label="Rimuovi voce" [disabled]="r.fields.length===1" (click)="r.fields.splice(i,1)">×</button></div>}
+      <button (click)="r.fields.push({label:'Extra',weight:1})" [disabled]="r.fields.length>=12">＋ Voce</button>
+      <label>Somma prima voce per mano (0 per disattivare)<input type="number" [(ngModel)]="r.checkTotal"></label>
+      <label>Prova la prima voce<input type="number" [(ngModel)]="trial"></label><p>Risultato · {{trialPoints()}}</p>
+      <button (click)="variant()">Salva variante</button>
+    </details>
+  </section>
+  <button class="primary" (click)="create()">Inizia partita →</button>
+  @if(sections.show('segnapunti','Tornei')){<details><summary>Organizza un torneo</summary><p>Girone da 3 a 10 partecipanti o squadre. Eliminazione diretta con 4 o 8.</p><label>Nome torneo<input maxlength="60" [(ngModel)]="event"></label><label>Formula<select [(ngModel)]="knockout"><option [ngValue]="false">Girone unico</option><option [ngValue]="true">Eliminazione diretta</option></select></label>
+    <label>Inizio (facoltativo)<input type="datetime-local" [(ngModel)]="kickoff"></label>
+    <div class="grid"><label>Tavoli<input type="number" [(ngModel)]="tables"></label><label>Minuti a incontro<input type="number" [(ngModel)]="duration"></label><label>Pausa in minuti<input type="number" [(ngModel)]="pause"></label></div>
+    <button (click)="create(true)">Genera incontri</button></details>}
+}
+@if(view==='board'){
+  @let g=sheet;
+  @let s=replay(preview||g);
+  <p>{{describe(g.rules)}}</p>
+  @if(guestRevision){<p>Secondo segnapunti · serve la connessione</p><button [disabled]="submitting" (click)="accept()">Ricarica tavolo</button>}
+  @if(g.event){<small>{{g.event}}</small>}
+  @if(!entry||preview){
+    @if(preview){<h2>Anteprima · mano {{editIndex+1}}</h2>}
+    @if(s.winners.length){<div class="hero"><small>{{preview?'ESITO PREVISTO':'VITTORIA'}}</small><strong>{{winner(preview||g)}} 🏆</strong>{{s.history.length}} mani · {{modes[g.rules.mode]}}</div>}
+    @else if(s.tie){<p class="hint">Spareggio · {{s.active.length}} in gioco</p>}
+    <div class="boards">@for(n of g.names;track $index;let i=$index){
+      <article [class.won]="s.winners.includes(i)"><b>{{n}}</b><strong>{{s.scores[i]}}</strong>
+        <small>{{!s.active.includes(i)?'Fuori':g.rules.mode==='fixed'?'Mani rimaste '+(g.rules.limit-s.history.length):'Distanza '+distance(g.rules.limit,s.scores[i])}}</small>
+      </article>
+    }</div>
+    @if(preview){
+      <button class="primary" (click)="commit()">Conferma mano</button><button (click)="preview=undefined">Correggi</button>
+    }@else{
+      @if(!s.winners.length){
+        <h2>Mano {{g.hands.length+1}}</h2><p>Mazziere · {{dealer}}</p>
+        <button class="primary" [disabled]="g.hands.length>=500" (click)="begin()">＋ Inserisci punti</button>
+        <nav><button (click)="startTimer(timer?0:60)">{{timer?'Ferma · '+timer+' s':'Timer · 60 s'}}</button>@if(g.hands.length){<button [disabled]="locked(g)" (click)="undo()">Annulla ultima</button>}</nav>
+      }@else{@if(!guestRevision){<button class="primary" (click)="open(newSheet(g.members,g.rules))">Rivincita</button>}<button [disabled]="locked(g)" (click)="undo()">Annulla ultima</button>}
+      @if(!guestRevision&&g.members[0].length>1){<button (click)="rotate()">Ruota compagni</button>}
+      @if(g.hands.length>1){
+        <details><summary>Andamento e rimonte</summary>
+          @for(n of g.names;track $index;let k=$index){
+            <p>{{n}} · {{trend(g,k)}}</p>
+            <svg width="100%" height="48" viewBox="0 0 300 48" preserveAspectRatio="none" aria-hidden="true"><polyline [attr.points]="line(g,k)" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>
+          }
+        </details>
+      }
+      <h2>Mani giocate</h2>
+      @for(h of g.hands;track $index;let j=$index){
+        <button class="line" [disabled]="locked(g)" (click)="begin(j)"><b>{{j+1}}.</b> {{s.history[j].join(' · ')}} <span>Modifica</span></button>
+      }@empty{<p>Qui troverai i totali dopo ogni mano.</p>}
+      @if(!guestRevision){
+      @if(!g.knockout){<details><summary>Secondo segnapunti</summary>
+        <p>Comunica il codice in privato. Il primo editor ALBI che lo usa può modificare le mani per 4 ore. Aggiorna il tavolo con il pulsante in alto.</p>
+        <nav><button (click)="delegate()">Crea codice</button><button (click)="stopDelegate()">Revoca codice</button></nav>
+        @if(writerCode){<input aria-label="Codice da condividere" readonly [value]="writerCode" (click)="$any($event.target).select()">}
+      </details>}
+      <details><summary>Condividi ed esporta</summary>
+        <p>Chi riceve il link può leggere nomi e risultati per 24 ore. Un nuovo link sostituisce il precedente.</p>
+        <nav><button (click)="share()">Genera QR</button><button (click)="revoke()">Revoca link</button></nav>
+        @if(invite){<img [src]="invite.qr" alt="QR del tabellone"><a [href]="invite.url" target="_blank" rel="noreferrer">Apri tabellone ↗</a>}
+        <nav><a [href]="whatsapp()" target="_blank" rel="noreferrer">WhatsApp</a><button (click)="csv()">CSV</button><button (click)="pdf()">PDF</button></nav>
+      </details>}
+    }
+  }@else{
+    <h2>{{editIndex < g.hands.length?'Modifica':'Nuova'}} mano {{editIndex+1}}</h2>
+    <p>{{games[g.rules.game].hint}}</p>
+    @if(g.rules.immediate){<p class="hint">Ordine di turno · {{g.names.join(' → ')}}. Se qualcuno chiude, le voci successive non contano.</p>}
+    @for(i of eligible;track i){
+      <section><h2>{{g.names[i]}}</h2>
+        <label><input type="checkbox" [(ngModel)]="entry.out[i]"> Salta questa mano</label>
+        @if(!entry.out[i]){
+          <div class="grid">@for(f of g.rules.fields;track $index;let k=$index){
+            <label>{{f.label}}{{f.weight!==1?' × '+f.weight:''}}<input type="number" inputmode="decimal" placeholder="Punti" [(ngModel)]="entry.values[i][k]"></label>
+          }</div>
+          <details><summary>Bonus e penalità</summary><div class="grid"><label>Bonus<input type="number" [(ngModel)]="entry.bonus[i]"></label><label>Penalità<input type="number" [(ngModel)]="entry.penalty[i]"></label></div></details>
+          <b>Punti mano · {{score(g.rules,entry,i)}}</b>
+        }
+      </section>
+    }
+    <button class="primary" (click)="check()">Vedi anteprima →</button><button (click)="open(g)">Annulla</button>
+  }
+}
+@if(view==='Storico'||view==='Tornei'){
+  @if(view==='Tornei'){<p>Per un nuovo girone scegli un gioco, inserisci i nomi e apri “Organizza un torneo”.</p>}
+  @if(view==='Tornei'){
+    @for(t of tournaments;track t.name){<section><h2>{{t.name}}</h2><p>{{t.finished}} di {{t.total}} incontri conclusi</p>
+    @if(t.advance){<p>Avanzando, i risultati del turno vengono bloccati.</p><button (click)="nextRound(t.name)">Genera turno successivo</button>}
+    @for(row of t.ranking;track row[0]){<p>{{row[0]}} · {{row[1]}} vittorie</p>}</section>}
+  }
+  @for(g of view==='Tornei'?calendar:db.list;track g.id){@if(view==='Storico'||g.event){<button class="line" (click)="open(g)"><small>{{(g.kickoff||g.time)|date:'dd/MM/yy HH:mm'}} · {{g.event}} @if(g.round){ · Turno {{g.round}} · Tavolo {{g.table}} } {{winner(g)?'🏆 '+winner(g):'In corso'}}</small>{{summary(g)}}</button>}}
+}
+@if(view==='Statistiche'){
+  <p>Risultati per gioco e nome nelle partite concluse.</p>
+  <details><summary>Scontri diretti</summary>
+    @for(pair of duels;track pair[0]){<p>{{pair[0]}} · {{pair[1].join(' – ')}}</p>}@empty{<p>Completa una sfida a due.</p>}
+  </details>
+  @for(row of results;track row.name){<section><b>{{row.name}}</b><p>{{row.wins}} vittorie su {{row.played}} · Massimo {{row.record}}</p></section>}@empty{<p>Concludi una partita per vedere le statistiche.</p>}
+}
+@if(error){<p class="alert" role="alert">{{error}}</p>}
+@if(notice){<p role="status">{{notice}}</p>}
+</main>

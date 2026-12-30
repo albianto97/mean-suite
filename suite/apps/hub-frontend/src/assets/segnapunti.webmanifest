@@ -1,0 +1,30 @@
+{
+  "name": "ALBI · Segnapunti",
+  "short_name": "Segnapunti",
+  "id": "/segnapunti",
+  "scope": "/segnapunti",
+  "lang": "it",
+  "start_url": "/segnapunti?launch=segnapunti",
+  "display": "standalone",
+  "background_color": "#15132e",
+  "theme_color": "#352461",
+  "description": "Apri Segnapunti in ALBI",
+  "icons": [
+    {
+      "src": "/assets/albi192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/albi512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/segnapunti.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

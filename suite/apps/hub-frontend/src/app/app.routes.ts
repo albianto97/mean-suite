@@ -8,6 +8,11 @@ import { inject } from '@angular/core';
 import { TokenStore } from './core/auth/token-store.service';
 
 const suiteRoutes: Routes = [
+  {path:'tabellone/:token',loadComponent:()=>import('./pages/segnapunti/board').then(m=>m.PublicBoard)},
+  {path:'segnapunti',canActivate:[authGuard,projectGuard],loadComponent:()=>import('./pages/segnapunti/layout').then(m=>m.ScoreLayout),children:[
+    {path:'settings',data:{projectKey:'segnapunti'},loadComponent:()=>import('./pages/shared/project-settings/project-settings.component').then(m=>m.ProjectSettingsComponent)},
+    {path:'',loadComponent:()=>import('./pages/segnapunti/score').then(m=>m.ScorePage)}
+  ]},
   {
     path: 'tombola',
     canActivate: [authGuard, projectGuard],

@@ -1,7 +1,7 @@
 import http from 'node:http';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 
-const PROJECTS = ['frigo', 'regali', 'spese', 'pingpong', 'valigia', 'sanremo', 'appunti','tombola'];
+const PROJECTS = ['frigo', 'regali', 'spese', 'pingpong', 'valigia', 'sanremo', 'appunti','tombola','segnapunti'];
 const PORT = 8080;
 
 const mongo = await MongoMemoryServer.create({
