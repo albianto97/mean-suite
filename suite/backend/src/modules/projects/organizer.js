@@ -1,3 +1,6 @@
+import {balances} from './balances.js';
+import {randomUUID} from 'node:crypto';
+import {SpeseMovement} from './spese/models/spese-movement.model.js';
 import {Router} from 'express';
 import {z} from 'zod';
 import mongoose from 'mongoose';
@@ -52,6 +55,30 @@ async function update(req,res,filter,set){
  if(!doc)return res.status(409).json({error:'La lista è cambiata o non è disponibile. Aggiorna prima di riprovare.'});
  res.json(view(doc,req.user.sub));
 }
+books.post('/:id/settle',async(req,res)=>{
+ const uid=req.user.sub;
+ if(req.projectKey!=='dividi'||req.projectRole==='viewer'||!hasProjectAccess(req.user,'spese')||
+    (req.user.role!=='admin'&&req.user.projectRoles?.spese==='viewer'))return res.sendStatus(403);
+ const {from,to,amount,revision}=req.body||{};
+ if(!Number.isSafeInteger(revision))return res.sendStatus(400);
+ const doc=await mongoose.connection.transaction(async session=>{
+   const d=await Book.findOne({...scope(req),revision}).session(session);
+   if(!d||d.content.rows.length>=600)return null;
+   const c=d.content;
+   if(!balances(c).pay.some(t=>t.from===from&&t.to===to&&t.amount===amount))return null;
+   const date=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
+   const row={id:randomUUID(),name:('Rimborso a '+to).slice(0,100),person:from,type:'Rimborso',date,amount,
+     weights:c.people.map(n=>Number(n===to)),qty:0,extra:0,notes:'',votes:[],done:false};
+   c.rows.unshift(row);
+   const updated=await Book.findOneAndUpdate({...scope(req),revision},{$set:{content:c},$inc:{revision:1}},{session,returnDocument:'after'});
+   if(!updated)return null;
+   await SpeseMovement.create([{userId:uid,amount,date:new Date(date),description:'Cointestate',
+     notes:'Dividi spese · '+c.name+' · Rimborso a '+to}],{session});
+   return updated;
+ });
+ if(!doc)return res.status(409).json({error:'Saldo cambiato o lista piena. Aggiorna i conti.'});
+ res.json(view(doc,uid));
+});
 books.put('/:id',async(req,res)=>{
  const content=validate(req,res);if(!content)return;
  if(req.projectKey==='serate'){

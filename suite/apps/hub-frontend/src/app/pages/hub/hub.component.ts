@@ -124,11 +124,13 @@ export class HubComponent {
   openEvent(e:CalendarEvent){
     if(e.projectKey==='appunti')return this.router.navigate(['/appunti'],{queryParams:{id:e.sourceId}});
     return this.router.navigateByUrl(e.route||'/calendario')}
-  loadDay(){
+  span=1;
+  loadDay(days=this.span){
+    this.span=days;this.today.set([]);this.dayState.set('Caricamento…');
     this.overview.set(true);
-    const start=new Date(),end=new Date();start.setHours(0,0,0,0);end.setHours(23,59,59,999);
+    const start=new Date(),end=new Date();start.setHours(0,0,0,0);end.setDate(end.getDate()+days-1);end.setHours(23,59,59,999);
     this.calendar.events(start.toISOString(),end.toISOString()).subscribe({
-      next:r=>{this.today.set(r.events);this.dayState.set('Nessuna scadenza per oggi.')},
+      next:r=>{if(days===this.span){this.today.set(r.events);this.dayState.set('Nessuna scadenza nel periodo.')}},
       error:()=>this.dayState.set('Calendario non disponibile.')
     })
   }

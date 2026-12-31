@@ -3,13 +3,13 @@
 <header class="guide-head"><div><small>Agenda personale</small><h1>Calendario</h1></div></header>
 <div class="links-row"><a routerLink="/famiglia">Agenda della famiglia →</a><button (click)="load()">Aggiorna</button></div>
 <div class="links-row"><button *ngFor="let label of filters;index as i" (click)="period=i" [attr.aria-pressed]="period===i">{{label}}</button></div>
-<p class="guide-intro">{{['Da oggi ai prossimi 90 giorni','Solo oggi','Oggi e i prossimi sei giorni','I sette giorni precedenti'][period]}}</p>
+<small>Google Calendar apre una copia da salvare. Le modifiche successive restano separate.</small><p class="guide-intro">{{['Da oggi ai prossimi 90 giorni','Solo oggi','Oggi e i prossimi sei giorni','I sette giorni precedenti'][period]}}</p>
 @if(loading()){<p role="status">Caricamento…</p>}@else{
 @for(day of days; track day.key){
 <h2>{{day.title}}</h2>
 <section class="feed">
 @for(e of day.events;track $index){
-<article class="appointment"><div><small>{{e.projectKey}} @if(['appunti','famiglia'].includes(e.projectKey)){ · {{e.date|date:'HH:mm'}}}</small><h3>{{e.title}}</h3></div>
+<article class="appointment"><div><small>{{e.projectKey}} @if(['appunti','famiglia'].includes(e.projectKey)){ · {{e.date|date:'HH:mm'}}}</small><h3>{{e.title}}</h3><a [href]="google(e)" target="_blank" rel="noopener noreferrer">+ Google Calendar ↗</a></div>
 <a *ngIf="e.route" [routerLink]="destination(e)" [attr.aria-label]="'Apri '+e.title">Apri →</a></article>
 }</section>
 }@empty{<p role="status" class="empty">{{failed?'Calendario non disponibile. Premi Aggiorna per riprovare.':'Nessun impegno in questo periodo.'}}</p>}

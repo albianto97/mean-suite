@@ -18,7 +18,10 @@ export class SanremoDashboardComponent implements OnInit {
   dashboard: any;
   errorMessage = '';
 
+  timer?:ReturnType<typeof setInterval>;
+  ngOnDestroy(){clearInterval(this.timer)}
   ngOnInit(): void {
+    this.timer=setInterval(()=>{if(!document.hidden)this.api.listNights().subscribe(r=>this.nights=r.nights)},30000);
     this.api.listNights().subscribe({
       next: (r) => (this.nights = r.nights),
       error: (err) => (this.errorMessage = err?.error?.message || 'Errore caricamento serate.'),

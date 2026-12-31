@@ -44,7 +44,10 @@
  @case('dividi'){<strong>{{money(totalExpenses)}}</strong>
  @let bal=balances(b.content);
  @for(p of b.content.people;track p;let i=$index){<p>{{p}} · {{money(bal.net[i]/100)}}</p>}
- <h2>Chi deve pagare</h2>@for(t of bal.pay;track $index){<button class="line" (click)="settle(t.from,t.to,t.amount)">{{t.from}} → {{t.to}} · {{money(t.amount)}} · Segna rimborso</button>}@empty{<p>Conti in pari.</p>}}
+ <h2>Chi deve pagare</h2>@for(t of bal.pay;track $index){<p>{{t.from}} → {{t.to}} · {{money(t.amount)}}</p>
+ @if(user.role==='admin'||user.allowedProjects.includes('spese')){
+ <button [disabled]="busy" (click)="paid(t.from,t.to,t.amount)">Ho pagato · Salva in Spese</button>}
+ <button [disabled]="busy" (click)="settle(t.from,t.to,t.amount)">Segna solo nel gruppo</button>}@empty{<p>Conti in pari.</p>}}
  @case('abbonamenti'){<strong>{{money(annual/12)}} / mese</strong>{{money(annual)}} ogni anno}
  @case('garage'){<strong>{{money(total)}}</strong>Spese registrate @if(consumption){ · {{consumption|number:'1.1-2'}} l/100 km tra pieni}}
  @case('fantagruppo'){<h2>Classifica</h2>@for(p of ranking;track p[0]){<p>{{$index+1}}. {{p[0]}} · {{p[1]}} pt</p>}}

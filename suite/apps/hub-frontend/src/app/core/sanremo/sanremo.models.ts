@@ -11,6 +11,7 @@ export interface SanremoArtist {
 }
 
 export interface SanremoNight {
+  mode:string; opensAt:string; closesAt:string;
   _id?: string;
   number: number;
   title: string;

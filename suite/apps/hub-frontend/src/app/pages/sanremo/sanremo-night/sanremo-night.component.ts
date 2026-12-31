@@ -22,20 +22,32 @@ export class SanremoNightComponent implements OnInit {
   savingKey = '';
   errorMessage = '';
 
+  live:any;
+  average(id:string){return this.live.ranking.find((r:any)=>r.artist._id===id)?.avgVote}
+  timer?:ReturnType<typeof setInterval>;
+  ngOnDestroy(){clearInterval(this.timer)}
+  refresh(){
+    const n=this.number;
+    this.api.getNight(n).subscribe({next:r=>{
+      if(this.number!==n)return;
+      this.night=r.night;
+      if(r.night.rankingsVisible)this.api.ranking(n).subscribe(v=>{if(this.number===n)this.live=v});
+      else this.live=null;
+    },error:()=>this.errorMessage='Aggiornamento non disponibile'});
+  }
   ngOnInit(): void {
+    this.timer=setInterval(()=>{if(!document.hidden)this.refresh()},20000);
     this.route.paramMap.subscribe((params) => {
-      this.number = Number(params.get('number') || 1);
+      this.live=null; this.number = Number(params.get('number') || 1);
       this.load();
+      this.refresh();
     });
   }
 
   load(): void {
     this.errorMessage = '';
 
-    this.api.getNight(this.number).subscribe({
-      next: (r) => (this.night = r.night),
-      error: (err) => (this.errorMessage = err?.error?.message || 'Errore caricamento serata.'),
-    });
+    this.values={};this.night=undefined;
 
     this.api.myVotes(this.number).subscribe({
       next: (r) => {
@@ -57,7 +69,7 @@ export class SanremoNightComponent implements OnInit {
 
     this.savingKey = `${artistId}:${category}`;
     this.api.saveVote(this.number, { artistId, category, value }).subscribe({
-      next: () => (this.savingKey = ''),
+      next: () => {this.savingKey = '';this.refresh()},
       error: (err) => {
         this.savingKey = '';
         this.errorMessage = err?.error?.message || 'Errore salvataggio voto.';

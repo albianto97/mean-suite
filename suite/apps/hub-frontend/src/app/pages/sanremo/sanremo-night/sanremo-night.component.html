@@ -8,7 +8,19 @@
   <p>Stato: <b>{{ night.status==='open'?'Votazioni aperte':night.status==='closed'?'Votazioni chiuse':'Votazioni non attive' }}</b></p>
 </section>
 
-<section class="artist" *ngFor="let artist of night?.artists">
+@if(night;as n){
+<section class="panel">
+  @if(n.mode==='auto'){<p>Ora italiana · {{n.opensAt.slice(8,10)}} febbraio {{n.opensAt.slice(11)}} – {{n.closesAt.slice(8,10)}} febbraio {{n.closesAt.slice(11)}}</p>}
+  <b>Scaletta · {{n.artists?.length}} artisti</b>
+  @if(n.rankingsVisible && live){
+    <h2>Podio ALBI in diretta</h2>
+    @for(r of live.ranking.slice(0,3);track r.artist._id){<p>{{r.position}}° {{r.artist.name}} · {{r.avgVote|number:'1.1-2'}} / 10</p>}@empty{<p>Ancora nessun voto.</p>}
+    <details><summary>Il mio confronto con il gruppo</summary>
+      @for(r of live.personalRanking;track r.artist._id){<p>{{r.artist.name}} · io {{r.avgVote|number:'1.1-2'}} · gruppo {{average(r.artist._id)|number:'1.1-2'}}</p>}
+    </details>
+  }
+</section>}
+<section class="artist"  *ngFor="let artist of night?.artists">
   <div>
     <h2>{{ artist.name }}</h2>
     <p>{{ night.number === 3 ? 'Brano in gara · ' : '' }}{{ artist.song }}</p>

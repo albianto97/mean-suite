@@ -4,23 +4,29 @@
 </section>
 
 <section class="panel">
-  <h2>Serate</h2>
+  <h2>Serate · ora italiana</h2><p>Orari di febbraio 2027. Salva gli orari con il pulsante sotto. Le modifiche alla scaletta si salvano subito.</p><p role="status">{{message}}</p>
 
-  <div class="row" *ngFor="let night of nights">
-    <b>{{ night.title }}</b>
+  <div style="display:grid;gap:12px;margin:24px 0" *ngFor="let night of nights">
+    <b>{{ night.title }} · {{night.status==='open'?'Aperta':'Voti chiusi'}}</b>
 
-    <select [(ngModel)]="night.status">
-      <option value="closed">closed</option>
-      <option value="open">open</option>
-      <option value="readonly">readonly</option>
-    </select>
-
+    <label>Votazioni<select [(ngModel)]="night.mode">
+      <option value="auto">Automatiche</option><option value="open">Sempre aperte</option>
+      <option value="closed">Chiuse</option><option value="readonly">Solo lettura</option>
+    </select></label>
+    <label>Apertura <input type="datetime-local" [(ngModel)]="night.opensAt"></label>
+    <label>Chiusura <input type="datetime-local" [(ngModel)]="night.closesAt"></label>
+    <details><summary>Artisti in scaletta</summary>
+      @for(a of artists;track a._id){@if(a.active){
+        <label style="display:flex;gap:12px;padding:10px"><input type="checkbox" [checked]="a.nights.includes(night.number)" [disabled]="saving" (change)="assign(a,night.number,$any($event.target).checked)"> {{a.name}}</label>
+      }}
+    </details>
     <label>
       <input type="checkbox" [(ngModel)]="night.rankingsVisible" />
       classifiche visibili
     </label>
 
-    <button type="button" (click)="saveNight(night)">Salva</button>
+    <button type="button" (click)="saveNight(night)">Salva orari e visibilità</button>
+    <small role="status" *ngIf="lastNight===night.number">{{message}}</small>
   </div>
 </section>
 
