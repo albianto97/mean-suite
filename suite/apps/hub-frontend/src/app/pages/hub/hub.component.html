@@ -80,12 +80,14 @@
   <div class="catalog"  *ngIf="guest || widgetEnabled('projects') || selected">
     <div class="entry" [draggable]="!guest&&category()==='Tutte'" (dragstart)="dragging=p.key" (dragend)="dragging=''" (dragover)="$event.preventDefault()" (drop)="move(dragging,p.key)" *ngFor="let p of visible()" [attr.data-testid]="'project-card-'+p.key" [style.--tint]="p.color" [class.chosen]="p.key===selected">
       <dialog #quick class="quick-app" [attr.aria-label]="p.name">
+          @if(!guest&&p.available){
           <h3>{{p.name}}</h3>
           @if(p.key==='regali'){<a routerLink="/regali/secret-santa">Secret Santa</a>}
           @if(p.key==='spese'){<a routerLink="/spese/movimenti/new">Nuovo movimento</a>}
           <a [routerLink]="p.dashboardRoute">Apri</a>
           <button (click)="toggleFavorite(p,$event);quick.close()">{{preferences().favorites?.includes(p.key)?'Rimuovi dai preferiti':'Aggiungi ai preferiti'}}</button>
           <button (click)="quick.close()">Chiudi</button>
+          }
         </dialog>
         <a class="tile-main" (pointerdown)="hold($event,p,quick)" (pointermove)="cancelHold()" (pointerup)="cancelHold()" (pointercancel)="cancelHold()" (contextmenu)="quick.open&&$event.preventDefault()" (click)="quick.open?$event.preventDefault():null"  [routerLink]="guest?'/login':p.available?p.route:null" [queryParams]="guest?{app:p.key}:null">
         <div class="symbol"><img [src]="'/assets/'+p.key+'.svg'" width="64" height="70" alt=""></div>
