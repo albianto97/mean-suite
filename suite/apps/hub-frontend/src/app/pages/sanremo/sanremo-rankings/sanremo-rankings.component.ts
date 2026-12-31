@@ -25,7 +25,7 @@ export class SanremoRankingsComponent implements OnInit {
   load(): void {
     this.errorMessage = '';
     this.api.ranking(this.night || undefined).subscribe({
-      next: (r) => (this.ranking = r.ranking),
+      next: (r) => (this.ranking = r.ranking.filter(row => row.artist.active).map((row,i) => ({...row,position:i+1}))),
       error: (err) => (this.errorMessage = err?.error?.message || 'Errore caricamento classifiche.'),
     });
   }

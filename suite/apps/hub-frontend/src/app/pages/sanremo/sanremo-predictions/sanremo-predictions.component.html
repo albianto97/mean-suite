@@ -5,7 +5,7 @@
     Vincitore
     <select [(ngModel)]="winner">
       <option [ngValue]="null">Seleziona</option>
-      <option *ngFor="let artist of artists" [ngValue]="artist._id">{{ artist.name }}</option>
+      <option *ngFor="let artist of artists" [ngValue]="artist._id">{{ artist.name }} · {{ artist.song }}</option>
     </select>
   </label>
 
@@ -14,7 +14,7 @@
   <div *ngFor="let index of [0,1,2,3,4]">
     <select [(ngModel)]="top5[index]">
       <option [ngValue]="null">Posizione {{ index + 1 }}</option>
-      <option *ngFor="let artist of artists" [ngValue]="artist._id">{{ artist.name }}</option>
+      <option *ngFor="let artist of artists" [ngValue]="artist._id">{{ artist.name }} · {{ artist.song }}</option>
     </select>
   </div>
 

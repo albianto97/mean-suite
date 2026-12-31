@@ -118,3 +118,8 @@ p {
 :host-context([data-theme='light']) textarea{
   background:#ffffff !important;color:#101827 !important;border-color:rgba(15,23,42,.18) !important;
 }
+
+.festival {margin:1rem 0; padding:1rem; border:1px solid currentColor; border-radius:1.4rem}
+.festival p,.festival a {color:inherit; line-height:1.5}
+.festival article,.festival a {display:block; padding:.75rem 0; border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent); overflow-wrap:anywhere}
+.festival a {font-weight:700}

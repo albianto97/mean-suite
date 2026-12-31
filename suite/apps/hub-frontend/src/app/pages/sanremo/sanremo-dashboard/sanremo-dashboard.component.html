@@ -1,6 +1,6 @@
 <section class="panel">
   <p class="eyebrow">Dashboard</p>
-  <h1>Sanremo</h1>
+  <h1>Sanremo 2027</h1>
   <p>Apri una serata per vedere gli artisti e votare.</p>
 </section>
 
@@ -12,7 +12,7 @@
   <a class="card" *ngFor="let night of nights" [routerLink]="['/sanremo/serate', night.number]">
     <h2>{{ night.title }}</h2>
     <p>Stato: <b>{{ night.status==='open'?'Votazioni aperte':night.status==='closed'?'Votazioni chiuse':'Votazioni non attive' }}</b></p>
-    <p>Categorie: {{ night.categories.join(', ') }}</p>
+    <p>Categorie: <span *ngFor="let c of night.categories; last as last">{{ c==='song'?'Canzone':c==='look'?'Look':'Performance' }}{{last?'':', '}}</span></p>
   </a>
 </section>
 

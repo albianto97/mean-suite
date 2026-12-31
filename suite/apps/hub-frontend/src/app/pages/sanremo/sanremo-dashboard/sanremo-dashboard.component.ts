@@ -25,7 +25,7 @@ export class SanremoDashboardComponent implements OnInit {
     });
 
     this.api.dashboard().subscribe({
-      next: (r) => (this.dashboard = r),
+      next: (r) => (this.dashboard = { ...r, votes: r.votes.filter((v:any) => v.artistId?.active) }),
       error: () => {},
     });
   }
