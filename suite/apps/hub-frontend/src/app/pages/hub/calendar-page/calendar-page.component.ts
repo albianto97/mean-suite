@@ -1,3 +1,4 @@
+import {AreaNav} from '../../../areas';
 import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink,Router } from '@angular/router';
@@ -6,7 +7,7 @@ import { CalendarApiService, CalendarEvent } from '../../../core/calendar/calend
 @Component({
   selector: 'app-calendar-page',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports:[AreaNav,CommonModule, RouterLink],
   templateUrl: './calendar-page.component.html',
   styleUrls: ['./calendar-page.component.css'],
 })

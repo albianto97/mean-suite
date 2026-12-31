@@ -4,6 +4,13 @@
     <albi-colors/>
     <a class="sign" routerLink="/login">Accedi</a>
   </header>
+  @if(area();as a){
+    <div class="area-title">
+      <a routerLink="/" (click)="overview.set(false)">‹ Tutte le app</a>
+      <h1>{{a.name}}</h1>
+      <p>Scegli una sezione{{guest?' per accedere':''}}.</p>
+    </div>
+  }@else{
   <div class="heading"><div class="deck-logo" aria-hidden="true"><img src="/assets/deck.svg" alt="ALBI" width="210" height="82"></div>
     <h1 *ngIf="guest">App e <span>giochi</span></h1><div *ngIf="!guest" class="home-tabs">
       <button [attr.aria-pressed]="!overview()" (click)="overview.set(false)">Le mie app</button>
@@ -14,13 +21,17 @@
     </div>
   </div>
 
-  <albi-install [suite]="true"/>
+  }
+  <albi-install *ngIf="!area()" [suite]="true"/>
+  @if(!guest&&!area()&&!overview()&&favoriteProjects().length&&widgetEnabled('favorites')){
+    <nav class="fast-open" aria-label="Preferiti">@for(p of favoriteProjects();track p.key){<a [routerLink]="p.route">★ {{p.name}}</a>}</nav>
+  }
   <ng-container *ngIf="!guest && !overview()">
     <ng-container *ngFor="let w of widgets()">
       <ng-container *ngIf="w.key==='projects'" [ngTemplateOutlet]="apps"></ng-container>
-      <details class="fold" *ngIf="category()==='Tutte' && w.enabled && ((w.key==='overview' && smartItems().length) || (w.key==='favorites' && favoriteProjects().length))">
-        <summary>{{w.key==='favorites'?'Preferiti':'Avvisi dalle app'}}</summary>
-        <ng-container *ngTemplateOutlet="w.key==='favorites'?pinned:summary"></ng-container>
+      <details class="fold" *ngIf="!area() && category()==='Tutte' && w.enabled && w.key==='overview' && smartItems().length">
+        <summary>Avvisi dalle app</summary>
+        <ng-container *ngTemplateOutlet="summary"></ng-container>
       </details>
     </ng-container>
   </ng-container>
@@ -65,7 +76,7 @@
 </details>
   </section>
   <ng-container *ngIf="!overview()">
-  <a class="feature" *ngIf="category()==='Tutte'||category()==='Giochi'" [href]="gameUrl">
+  <a class="feature" *ngIf="!area()&&(category()==='Tutte'||category()==='Giochi')" [href]="gameUrl">
     <div class="pitch">
       <b>✦ &nbsp; GIOCO ONLINE · 2–20</b>
       <h2>Nomi <span>Cose</span> Città!</h2>
@@ -77,8 +88,16 @@
   </ng-container>
   <ng-container *ngIf="guest" [ngTemplateOutlet]="apps"></ng-container>
   <ng-template #apps>
-  <div class="catalog"  *ngIf="guest || widgetEnabled('projects') || selected">
-    <div class="entry" [draggable]="!guest&&category()==='Tutte'" (dragstart)="dragging=p.key" (dragend)="dragging=''" (dragover)="$event.preventDefault()" (drop)="move(dragging,p.key)" *ngFor="let p of visible()" [attr.data-testid]="'project-card-'+p.key" [style.--tint]="p.color" [class.chosen]="p.key===selected">
+  <div class="catalog" [class.area-cards]="!!area()"  *ngIf="guest || widgetEnabled('projects') || area() || selected">
+    <div class="entry" [draggable]="!area()&&!guest&&category()==='Tutte'" (dragstart)="dragging=p.key" (dragend)="dragging=''" (dragover)="$event.preventDefault()" (drop)="move(dragging,p.key)" *ngFor="let p of visible()" [attr.data-testid]="p.folder?'area-'+p.folder.id:'project-card-'+p.key" [style.--tint]="p.color" [class.chosen]="p.key===selected">
+      @if(p.folder;as group){
+        <a class="tile-main area-main" [routerLink]="['/']" [queryParams]="{area:group.id}">
+          <div class="symbol stack">@for(k of group.keys;track k){<img [src]="'/assets/'+k+'.svg'" alt="">}</div>
+          <div class="copy"><h3>{{group.name}}</h3><p>{{p.description}}</p></div>
+          <span class="arr" aria-hidden="true">→</span>
+          <span class="open-area">{{sectionNames(group).length}} sezioni</span>
+        </a>
+      }@else{
       <dialog #quick class="quick-app" [attr.aria-label]="p.name">
           @if(!guest&&p.available){
           <h3>{{p.name}}</h3>
@@ -107,17 +126,26 @@
         <span class="status-badge">Non disponibile</span>
         <button *ngIf="ready() && !blocked(p.key)" [disabled]="latestRequestStatus(p.key)==='pending'||requesting()[p.key]" (click)="requestAccess(p)">{{requesting()[p.key]?'Invio…':statusLabel(latestRequestStatus(p.key))}}</button>
       </div>
+      }
     </div>
+    @if(area();as group){
+      @if(group.extra){
+        <div class="entry" [attr.data-testid]="'project-card-'+group.extra">
+          <a class="tile-main" [routerLink]="guest?'/login':'/'+group.extra" [queryParams]="guest?{service:group.extra}:null">
+            <div class="symbol service-art" aria-hidden="true">{{group.extra==='famiglia'?'⌂':'31'}}</div>
+            <div class="copy"><h3>{{extraName(group)}}</h3><p>{{group.extra==='famiglia'?'Inviti, agenda e attività condivise.':'Impegni e scadenze di tutte le app.'}}</p></div>
+          </a>
+        </div>
+      }
+    }
   </div>
-  <button *ngIf="!guest && !widgetEnabled('projects') && !selected" (click)="toggleWidget('projects')">Mostra le app</button>
+  @if(area()&&upcoming().length){
+    <section class="area-dates"><h2>Nei prossimi 7 giorni</h2>
+      @for(e of upcoming();track $index){<button (click)="openEvent(e)"><b>{{e.date|date:'dd/MM'}}</b> {{e.title}} →</button>}
+    </section>
+  }
+  <button *ngIf="!guest && !area() && !widgetEnabled('projects') && !selected" (click)="toggleWidget('projects')">Mostra le app</button>
   </ng-template>
-  <ng-template #pinned><section class="card panel quick-home" *ngIf="widgetEnabled('favorites') && favoriteProjects().length">
-  <div><p class="eyebrow">Preferiti</p><h2>Azioni rapide</h2><p class="small">I progetti contrassegnati con la stella restano sempre a portata.</p></div>
-  <div class="quick-actions"><a class="btn" *ngFor="let p of favoriteProjects()" [routerLink]="p.route">Apri {{p.label}}</a></div>
-</section>
-
-
-</ng-template>
   <ng-template #summary><section class="card panel" *ngIf="widgetEnabled('overview')">
   <div>
 

@@ -32,11 +32,14 @@ test('registrazione, permessi amministrativi e flussi principali dei moduli', as
 
   await login(page, user);
   for (const key of ['sanremo', 'regali', 'spese', 'pingpong', 'frigo', 'valigia']) {
+    if(['frigo','spese'].includes(key))await page.getByTestId(key==='frigo'?'area-cucina':'area-finanze').locator('.tile-main').click();
     await expect(page.getByTestId(`project-card-${key}`).getByText('Non disponibile')).toBeVisible();
+    if(['frigo','spese'].includes(key))await page.getByText('‹ Tutte le app').click();
   }
 
   await page.goto('/frigo');
   await expect(page).toHaveURL(/\/$/);
+  await page.getByTestId('area-cucina').locator('.tile-main').click();
   const frigoCard = page.getByTestId('project-card-frigo');
   await frigoCard.getByRole('button', { name: 'Richiedi accesso' }).click();
   await expect(frigoCard.getByRole('button', { name: 'Richiesta inviata' })).toBeDisabled();
@@ -84,7 +87,9 @@ test('registrazione, permessi amministrativi e flussi principali dei moduli', as
   await clearSession(page);
   await login(page, user);
   for (const key of ['sanremo', 'regali', 'spese', 'pingpong', 'frigo', 'valigia']) {
+    if(['frigo','spese'].includes(key))await page.getByTestId(key==='frigo'?'area-cucina':'area-finanze').locator('.tile-main').click();
     await expect(page.getByTestId(`project-card-${key}`).locator('a.tile-main')).toHaveAttribute('href', '/' + key);
+    if(['frigo','spese'].includes(key))await page.getByText('‹ Tutte le app').click();
   }
 
   await page.goto('/frigo');
@@ -142,7 +147,7 @@ test('registrazione, permessi amministrativi e flussi principali dei moduli', as
 test('Logo desktop e schede con movimento ridotto', async ({page})=>{
   await login(page,admin);
   await expect(page.locator('.hub-btn img')).toHaveCSS('width','106px');
-  const tile=page.getByTestId('project-card-spese');
+  const tile=page.getByTestId('area-finanze');
   await tile.hover();
   await expect.poll(()=>tile.evaluate(el=>getComputedStyle(el).transform)).toContain('-6)');
   await page.emulateMedia({reducedMotion:'reduce'});

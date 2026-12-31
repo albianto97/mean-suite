@@ -1,3 +1,4 @@
+import {AreaNav} from '../../../areas';
 import {single} from '../../../launch';
 import {Sections} from '../../../sections';
 import {BackButton} from '../../back';
@@ -11,7 +12,7 @@ import { ThemeService } from '../../../core/preferences/theme.service';
 @Component({
   selector: 'app-topbar',
   standalone: true,
-  imports: [BackButton,CommonModule, MobileMenuComponent],
+  imports:[AreaNav,BackButton,CommonModule, MobileMenuComponent],
   templateUrl: './topbar.component.html',
   styleUrls: ['./topbar.component.css'],
 })

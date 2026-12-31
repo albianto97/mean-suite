@@ -11,6 +11,7 @@ test('navigazione mobile e apertura di un modulo', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Admin utenti' })).toBeVisible();
   await page.getByRole('button', { name: 'Chiudi menu' }).click();
 
+  await page.getByTestId('area-cucina').locator('.tile-main').click();
   await page.getByTestId('project-card-frigo').locator('a.tile-main').click();
   await expect(page).toHaveURL(/\/frigo$/);
   await expect(page.getByText('Prodotti in casa')).toBeVisible();
@@ -20,12 +21,13 @@ test('navigazione mobile e apertura di un modulo', async ({ page }) => {
 
 test('home pubblica, filtri e apertura diretta dopo il login', async ({page})=>{
   await page.goto('/');
-  await expect(page.locator('.entry')).toHaveCount(20);
+  await expect(page.locator('.entry')).toHaveCount(14);
   await expect(page.locator('.feature')).toHaveAttribute('href','/nomi-cose-citta');
   await page.getByRole('button',{name:'Giochi'}).click();
-  await expect(page.locator('.entry')).toHaveCount(6);
+  await expect(page.locator('.entry')).toHaveCount(5);
   await page.getByRole('button',{name:'Casa'}).click();
-  await expect(page.locator('.entry')).toHaveCount(6);
+  await expect(page.locator('.entry')).toHaveCount(3);
+  await page.getByTestId('area-cucina').locator('.tile-main').click();
   await page.getByTestId('project-card-frigo').locator('a').click();
   await expect(page).toHaveURL(/login\?app=frigo/);
   await page.getByPlaceholder('email@...').fill('admin.browser@albi.test');
@@ -165,7 +167,7 @@ test('Accesso e home compatta, menu e preferiti',async({page})=>{
   await page.locator('#pwd').fill('AdminBrowser!123');
   await page.locator('#pwd').press('Enter');
   await button('Le mie app').waitFor();
-  await expect(page.locator('.entry')).toHaveCount(20);
+  await expect(page.locator('.entry')).toHaveCount(14);
   await expect(page.locator('.smart-widgets,.hero-actions,.bottom-nav')).toHaveCount(0);
   await shot('home');
   await button('Apri menu').click();
@@ -181,12 +183,17 @@ test('Accesso e home compatta, menu e preferiti',async({page})=>{
   await page.getByText('La mia settimana').waitFor();
   await shot('week');
   await button('Le mie app').click();
+  await page.getByTestId('area-finanze').locator('.tile-main').click();
   const tile=page.getByTestId('project-card-spese');
   await expect(tile.getByRole('link',{name:'Installa Spese'})).toBeVisible();
   await shot('options');
   await button('Aggiungi ai preferiti Spese').click();
   await expect(page.locator('.entry').first()).toHaveAttribute('data-testid','project-card-spese');
+  await page.getByText('‹ Tutte le app').click();
+  await expect(page.locator('.fast-open a').first()).toHaveAttribute('href','/spese');
+  await page.getByTestId('area-finanze').locator('.tile-main').click();
   await button('Rimuovi dai preferiti Spese').click();
+  await page.getByText('‹ Tutte le app').click();
   await page.setViewportSize({width:1280,height:840});
   await shot('desktop');
 });
@@ -323,7 +330,7 @@ test('NCC · profilo ALBI, invito pubblico, QR, rientro e ritorno alla suite', a
     await guest.reload();
     await expect(guest.locator('#game')).toContainText('Ada');
     await guest.locator('nav a').click();
-    await expect(guest.locator('.entry')).toHaveCount(20);
+    await expect(guest.locator('.entry')).toHaveCount(14);
   } finally { await guest.close(); }
 });
 
@@ -333,6 +340,7 @@ test('Indietro nella suite, tutorial ripetibile e amministrazione a 360 px', asy
   await page.getByPlaceholder('email@...').fill('admin.browser@albi.test');
   await page.locator('input[type="password"]').fill('AdminBrowser!123');
   await page.getByRole('button',{name:'Entra'}).click();
+  await page.getByTestId('area-finanze').locator('.tile-main').click();
   await page.getByTestId('project-card-spese').locator('a.tile-main').click();
   const back=page.locator('albi-back button');
   await expect(page.locator('.bottom-nav')).toHaveCount(0);
@@ -376,6 +384,7 @@ test('Tema condiviso, riapertura di Spese e menu Frigo',async({page,context})=>{
   await page.getByRole('button',{name:'Cambia tema'}).click();
   await page.getByRole('button',{name:'Verde',exact:true}).click();
   await page.getByRole('button',{name:'Chiudi menu'}).click();
+  await page.getByTestId('area-finanze').locator('.tile-main').click();
   await page.getByRole('link',{name:'Installa Spese'}).click();
   await expect(page).toHaveURL(/spese\/dashboard\?install=1/);
   const confirm=page.getByRole('button',{name:'Conferma installazione di Spese'});
@@ -428,6 +437,7 @@ test('Spese installata resta nel modulo e la suite completa resta libera',async(
   await expect(page.getByText('Ultimi movimenti')).toBeVisible();
   const suite=await context.newPage();
   await suite.goto('/?launch=suite');
+  await suite.getByTestId('area-cucina').locator('.tile-main').click();
   await suite.getByTestId('project-card-frigo').locator('.tile-main').click();
   await expect(suite.getByText('Prodotti in casa')).toBeVisible();
 });
