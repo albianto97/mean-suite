@@ -20,7 +20,7 @@
   <nav>@for(v of ['Storico','Statistiche','Tornei'];track v){@if(sections.show('segnapunti',v)){<button (click)="go(v)">{{v}}</button>}}</nav>
   <details><summary>Hai un codice segnapunti?</summary><label>Codice del tavolo<input [(ngModel)]="code" autocomplete="off"></label><button (click)="accept()">Entra per segnare</button></details>
   @if(db.variants.length){<h2>Le mie regole</h2>@for(v of db.variants;track v.title){<button class="line" (click)="setup(v.game,v)">{{v.title}} · {{v.game}} ↗</button>}}
-  <h2>Nuova partita</h2>
+  <h2>Nuova partita</h2><button class="line" (click)="setup('Personalizzato');create()">Partita rapida · 2 giocatori a 100</button>
   <div class="games">@for(game of options;track game;let i=$index){
     <button (click)="setup(game)"><i aria-hidden="true">@if(symbols[i]){<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path [attr.d]="symbols[i]"/></svg>}@else{ {{['','','7','','','','40','1','3','','+'][i]}} }</i><b>{{game}}</b><small>{{game==='Personalizzato'?'Le tue regole':modes[games[game].mode]}}</small></button>
   }</div>
@@ -30,7 +30,7 @@
     <div class="grid"><label>Giocatori<input #count type="number" min="2" max="24" [value]="players.length" (change)="resize(+count.value);count.value=''+players.length"></label>
     <label>Formazione<select [(ngModel)]="size">@for(n of [1,2,3,4,5,6];track n){<option [ngValue]="n">{{n===1?'Singoli':n===2?'Coppie':'Squadre da '+n}}</option>}</select></label></div>
     <div class="grid">@for(n of players;track $index;let i=$index){<label>{{size===1?'Giocatore '+(i+1):'Squadra '+((i-i%size)/size+1)}}<input [(ngModel)]="players[i]" maxlength="30" [placeholder]="'Nome '+(i+1)"></label>}</div>
-    <nav><button (click)="resize(players.length+size)" [disabled]="players.length+size>24">＋ Aggiungi</button><button (click)="shuffle()">Sorteggia</button></nav>
+    <nav><button (click)="resize(players.length+size)" [disabled]="players.length+size>24">＋ Aggiungi</button><button (click)="shuffle()">Sorteggia</button>@if(size>1&&players.length%size===0){<button (click)="balance()">Bilancia per vittorie</button>}</nav>
   </section>
   <section><h2>Come si vince</h2><label>Modalità<select [ngModel]="r.mode" (ngModelChange)="change($event)">@for(m of modes|keyvalue;track m.key){<option [value]="m.key">{{m.value}}</option>}</select></label>
     <div class="grid">
@@ -71,7 +71,8 @@
   @if(g.event){<small>{{g.event}}</small>}
   @if(!entry||preview){
     @if(preview){<h2>Anteprima · mano {{editIndex+1}}</h2>}
-    @if(s.winners.length){<div class="hero"><small>{{preview?'ESITO PREVISTO':'VITTORIA'}}</small><strong>{{winner(preview||g)}} 🏆</strong>{{s.history.length}} mani · {{modes[g.rules.mode]}}</div>}
+    <details><summary>Regole del tavolo</summary>{{games[g.rules.game].hint}} · {{modes[g.rules.mode]}} {{g.rules.limit}}</details>
+    @if(s.winners.length){@if(!preview){<div class="celebrate" aria-hidden="true">🎉 ✨ 🎊 ✨ 🎉</div>}<div class="hero"><small>{{preview?'ESITO PREVISTO':'VITTORIA'}}</small><strong>{{winner(preview||g)}} 🏆</strong>{{s.history.length}} mani · {{modes[g.rules.mode]}}</div>}
     @else if(s.tie){<p class="hint">Spareggio · {{s.active.length}} in gioco</p>}
     <div class="boards">@for(n of g.names;track $index;let i=$index){
       <article [class.won]="s.winners.includes(i)"><b>{{n}}</b><strong>{{s.scores[i]}}</strong>
@@ -142,10 +143,13 @@
 }
 @if(view==='Statistiche'){
   <p>Risultati per gioco e nome nelle partite concluse.</p>
+  <details><summary>Coppie per variante</summary>
+   @for(row of partnerships;track row.name){<p>{{row.name}} · {{row.wins}} vittorie su {{row.played}}</p>}@empty{<p>Completa una partita a coppie.</p>}
+  </details>
   <details><summary>Scontri diretti</summary>
     @for(pair of duels;track pair[0]){<p>{{pair[0]}} · {{pair[1].join(' – ')}}</p>}@empty{<p>Completa una sfida a due.</p>}
   </details>
-  @for(row of results;track row.name){<section><b>{{row.name}}</b><p>{{row.wins}} vittorie su {{row.played}} · Massimo {{row.record}}</p></section>}@empty{<p>Concludi una partita per vedere le statistiche.</p>}
+  @for(row of results;track row.name){<section><b>{{row.name}}</b><p>{{row.wins}} vittorie su {{row.played}} · {{100*row.wins/row.played|number:'1.0-0'}}% · Massimo {{row.record}}</p></section>}@empty{<p>Concludi una partita per vedere le statistiche.</p>}
 }
 @if(error){<p class="alert" role="alert">{{error}}</p>}
 @if(notice){<p role="status">{{notice}}</p>}

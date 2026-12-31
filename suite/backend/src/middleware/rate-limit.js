@@ -10,7 +10,7 @@ export const apiLimiter = rateLimit({
 
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 20,
+  limit: process.env.NODE_ENV === "test" && process.env.ALBI_BROWSER_TESTS === "1" ? 40 : 20,
   skip: req=>req.method==="GET"||["/refresh","/logout"].includes(req.path),
   standardHeaders: "draft-7",
   legacyHeaders: false,

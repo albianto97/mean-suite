@@ -78,3 +78,8 @@ input[role=switch]:checked:before{transform:translateX(18px)}
 @media(max-width:480px){.metrics b.large{font-size:clamp(11px,3vw,14px);letter-spacing:-.05em}}
 
 .ledger29 .edit{border:1px solid currentColor;border-radius:20px;padding:10px 18px;font-weight:700;margin:4px 12px 12px 0;color:inherit;background:transparent;cursor:pointer}
+
+.insights{padding:10px 14px;background:var(--suite-surface);border-radius:18px;margin-top:12px}
+.insights summary{font-weight:bold;justify-content:space-between}
+.insights summary:after{content:'＋'}.insights[open] summary:after{content:'−'}
+.insights small{display:block}.insights p{padding:4px 0}

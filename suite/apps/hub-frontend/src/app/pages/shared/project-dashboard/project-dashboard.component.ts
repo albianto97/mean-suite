@@ -128,6 +128,17 @@ export class ProjectDashboardComponent implements OnInit {
 
   private makeActions(projectKey: ProjectKey): { label: string; route: string; hint: string }[] {
     const map: Record<ProjectKey, { label: string; route: string; hint: string }[]> = {
+      dividi: [{label:'Dividi spese',route:'/dividi',hint:'Chi ha pagato, quote e rimborsi.'}],
+      garage: [{label:'Garage',route:'/garage',hint:'Rifornimenti, costi e scadenze dei veicoli.'}],
+      casa: [{label:'Casa',route:'/casa',hint:'Turni, bollette e manutenzioni.'}],
+      abbonamenti: [{label:'Abbonamenti',route:'/abbonamenti',hint:'Rinnovi, disdette e costo annuo.'}],
+      ricette: [{label:'Ricettario',route:'/ricette',hint:'Ingredienti in frigo e menu della settimana.'}],
+      serate: [{label:'Organizza serata',route:'/serate',hint:'Proponi date, raccogli voti e scegli un gioco.'}],
+      obiettivi: [{label:'Obiettivi',route:'/obiettivi',hint:'Risparmio, abitudini e progressi.'}],
+      prestiti: [{label:'Prestiti',route:'/prestiti',hint:'Libri, oggetti e soldi da restituire.'}],
+      fantagruppo: [{label:'Fantagruppo',route:'/fantagruppo',hint:'Sfide, pronostici e classifica tra amici.'}],
+      dadi: [{label:'Giochi da tavolo',route:'/dadi',hint:'Dadi, squadre casuali, timer e primo turno.'}],
+      lista: [{label:'Lista della spesa',route:'/lista',hint:'Prodotti, prezzi e supermercati a confronto.'}],
       segnapunti: [{label:'Partite',route:'/segnapunti',hint:'Gioca e consulta lo storico'}],
       tombola: [{label:'Partita',route:'/tombola',hint:'Cartelle, estrazioni e tabellone'},{label:'Impostazioni',route:'/tombola/settings',hint:'Preferenze Tombola'}],
       appunti: [{label:'Appunti',route:'/appunti',hint:'Note personali e promemoria'}],

@@ -1,0 +1,88 @@
+<main>
+<header><div><small>ALBI / {{info[1]}}</small><h1>{{info[0]}}</h1></div><img width="58" [src]="'/assets/'+key+'.svg'" alt=""></header>
+<p>{{info[2]}}</p>
+@if(key==='dadi'){
+ <div class="hero" aria-live="polite"><strong>{{result||'Cominciamo?'}}</strong></div>
+ <section><div class="grid"><label>Dadi<input type="number" [(ngModel)]="dice"></label><label>Facce<input type="number" [(ngModel)]="sides"></label></div>
+ <button class="primary" (click)="draw('dice')">Lancia</button></section>
+ <section><label>Nomi separati da virgola<textarea [(ngModel)]="names"></textarea></label>
+ <label>Numero di squadre<input type="number" [(ngModel)]="groups"></label>
+ <nav><button (click)="draw('first')">Chi comincia?</button><button (click)="draw('teams')">Sorteggia squadre</button></nav></section>
+ <section><label>Timer in secondi<input type="number" [(ngModel)]="seconds"></label>
+ <button (click)="interval?stop():start()">{{interval?'Ferma · '+timer+' s':'Avvia timer'}}</button></section>
+}@else if(draft;as r){
+ <section><h2>{{fields[1]}}</h2>
+ <label>Nome<input maxlength="100" [(ngModel)]="r.name"></label>
+ @if(types.length){<label>Tipo<select [(ngModel)]="r.type">@for(t of types;track t){<option>{{t}}</option>}</select></label>}
+ @if(key==='dividi'){<label>Ha pagato<select [(ngModel)]="r.person">@for(p of book!.content.people;track p){<option>{{p}}</option>}</select></label>}
+ @else if(key==='ricette'){<label>Ingredienti separati da virgola<textarea [(ngModel)]="r.person" maxlength="2500"></textarea></label>}
+ @else if(fields[3]){<label>{{fields[3]}}<input [(ngModel)]="r.person" list="people" maxlength="80"></label><datalist id="people">@for(p of book!.content.people;track p){<option [value]="p"></option>}</datalist>}
+ <div class="grid">
+ @if(fields[2]){<label>{{fields[2]}}<input type="number" inputmode="decimal" min="0" [(ngModel)]="r.amount"></label>}
+ @if(fields[4]){<label>{{fields[4]}}<input type="number" min="0" [(ngModel)]="r.qty"></label>}
+ @if(fields[5]&&(key!=='garage'||r.type==='Rifornimento')){<label>{{fields[5]}}<input type="number" min="0" [(ngModel)]="r.extra"></label>}
+ <label>{{key==='abbonamenti'?'Prossimo rinnovo':key==='prestiti'?'Restituzione':'Data'}}<input type="date" [(ngModel)]="r.date"></label></div>
+ @if(key==='dividi'){
+ <h2>Quote</h2><p>Usa 1 per tutti per dividere in parti uguali. 0 esclude una persona, 2 assegna una quota doppia.</p>
+ <div class="grid">@for(p of book!.content.people;track p;let i=$index){<label>{{p}}<input type="number" min="0" [(ngModel)]="r.weights[i]"></label>}</div>}
+ <label>{{key==='ricette'?'Preparazione':'Note'}}<textarea maxlength="2500" [(ngModel)]="r.notes"></textarea></label>
+ <button class="primary" [disabled]="busy" (click)="save()">Salva</button><button (click)="home()">Annulla</button></section>
+}@else if(creating){
+ <section><h2>{{fields[0]}}</h2><label>Nome<input [(ngModel)]="title" maxlength="100" [placeholder]="fields[0]"></label>
+ @if(peopleNeeded){<label>Persone separate da virgola<textarea [(ngModel)]="people" placeholder="Andrea, Lia, Matteo"></textarea></label><p>I nomi servono per i conteggi. Per dare accesso usa Condividi.</p>}
+ <button class="primary" [disabled]="busy" (click)="create()">Crea</button>
+ @if(list.length){<button (click)="home()">Annulla</button>}</section>
+}@else if(book;as b){
+ <div class="fields"><select aria-label="Raccolta" [ngModel]="b" (ngModelChange)="select($event)">@for(x of list;track x.id){<option [ngValue]="x">{{x.content.name}}</option>}</select><button (click)="title=people='';creating=true">＋ Nuova</button></div>
+ <nav><button (click)="load()" [disabled]="busy">Aggiorna</button>@if(!single){<a routerLink="/calendario">Calendario</a>}@if(b.shared){<small>Condivisa · {{b.shared+1}}</small>}</nav>
+ @if(b.mine){<details><summary>Condividi e gestisci</summary><button (click)="exportBook()">Esporta dati JSON</button>
+ <label>Email di un account abilitato<input type="email" [(ngModel)]="email"></label>
+ <nav><button (click)="access()">Condividi</button>@if(b.shared){<button (click)="access(true)">Revoca a tutti</button>}<button (click)="archive()">Archivia</button></nav></details>}
+ @if(sections.show(key,'Riepilogo')){
+ <div class="hero" [style.background]="info[4]"><small>{{b.content.name}}</small>
+ @switch(key){
+ @case('dividi'){<strong>{{money(totalExpenses)}}</strong>
+ @let bal=balances(b.content);
+ @for(p of b.content.people;track p;let i=$index){<p>{{p}} · {{money(bal.net[i]/100)}}</p>}
+ <h2>Chi deve pagare</h2>@for(t of bal.pay;track $index){<button class="line" (click)="settle(t.from,t.to,t.amount)">{{t.from}} → {{t.to}} · {{money(t.amount)}} · Segna rimborso</button>}@empty{<p>Conti in pari.</p>}}
+ @case('abbonamenti'){<strong>{{money(annual/12)}} / mese</strong>{{money(annual)}} ogni anno}
+ @case('garage'){<strong>{{money(total)}}</strong>Spese registrate @if(consumption){ · {{consumption|number:'1.1-2'}} l/100 km tra pieni}}
+ @case('fantagruppo'){<h2>Classifica</h2>@for(p of ranking;track p[0]){<p>{{$index+1}}. {{p[0]}} · {{p[1]}} pt</p>}}
+ @case('serate'){<strong>{{popular?.name||'Proponi una data'}}</strong>@if(popular){Più votata · {{popular!.votes.length}} adesioni}}
+ @case('lista'){<strong>{{money(total)}}</strong>{{active.length}} prodotti da comprare}
+ @case('prestiti'){<strong>{{active.length}} in corso</strong>{{money(total)}} di valore indicato}
+ @case('ricette'){<strong>{{rows.length}} ricette</strong>@if(fridgeReady){Confronto con {{pantry.length}} scorte non scadute.}@else{Inserisci le ricette e scegli le date del menu.}}
+ @default{<strong>{{active.length}} in corso</strong>@if(key==='casa'){Costi aperti · {{money(total)}}}}
+ }</div>}
+ <button class="primary" (click)="edit()">＋ {{fields[1]}}</button>
+ @if(!single&&key==='serate'){<nav><a routerLink="/dividi">Dividi spese</a><a routerLink="/dadi">Giochi</a><a routerLink="/regali/secret-santa">Secret Santa</a></nav>}
+ @if(rows.length){<input type="search" aria-label="Cerca" placeholder="Cerca…" [(ngModel)]="query">}
+ @for(r of filtered;track r.id){
+ <section [class.done]="r.done"><small>{{r.type}} {{r.date|date:'dd/MM/yyyy'}} {{r.done?' · Completato':''}}</small><h2>{{r.name}}</h2>
+ @if(r.person&&key!=='ricette'){<p>{{r.person}}</p>}
+ @if(r.amount&&key!=='obiettivi'&&key!=='fantagruppo'){<b>{{money(r.amount)}} {{key==='lista'?' × '+r.qty:''}}</b>}
+ @if(key==='lista'&&best(r);as cheapest){<p>Miglior prezzo registrato · {{money(cheapest.amount)}} {{cheapest.person}}</p>}
+ @if(key==='obiettivi'){<p>{{r.qty}} / {{r.amount}} {{r.person}}</p><progress [max]="r.amount" [value]="r.qty"></progress>}
+ @if(key==='garage'){<p>{{r.qty}} km @if(r.extra){ · {{r.extra}} litri}</p>}
+ @if(key==='fantagruppo'){<p>{{r.amount}} punti</p>}
+ @if(key==='abbonamenti'&&r.date){<p>Disdetta entro {{cancelBy(r)}}</p>}
+ @if(key==='ricette'){
+ <p>{{r.qty}} porzioni · {{r.person}}</p>
+ @if(fridgeReady){<p>{{missing(r).length?'Mancano '+missing(r).join(', '):'Ingredienti presenti in Frigo'}}</p>
+ @if(missing(r).length&&(user.role==='admin'||user.allowedProjects.includes('lista'))){<button (click)="shopping(r)">Crea lista mancanti</button>}}}
+ @if(r.notes){<p>{{r.notes}}</p>}
+ <nav>
+ @if(key==='serate'){<button (click)="vote(r)">{{r.votes.includes(user.sub)?'Ritira voto':'Ci sono'}} · {{r.votes.length}}</button>}
+ @if(key==='abbonamenti'){<button (click)="next(r)">Rinnovato</button>}
+ @if(key==='casa'&&b.content.people.length){<button (click)="nextPerson(r)">Ruota turno</button>}
+ @if(key==='obiettivi'){<button (click)="increase(r)">＋ 1</button>}
+ @if(!['dividi','garage'].includes(key)){<button (click)="toggle(r)">{{r.done?'Riapri':action}}</button>}
+ @if(r.type!=='Rimborso'){<button (click)="edit(r)">Modifica</button>}
+ <button (click)="remove(r)">Rimuovi</button>
+ </nav></section>
+ }@empty{<p>{{query?'Nessuna corrispondenza.':'Aggiungi la prima voce.'}}</p>}
+}
+@if(busy){<p role="status">Attendi…</p>}
+@if(error){<p class="alert" role="alert">{{error}} <button (click)="load()">Aggiorna</button></p>}
+@if(message){<p role="status" class="hint">{{message}}</p>}
+</main>

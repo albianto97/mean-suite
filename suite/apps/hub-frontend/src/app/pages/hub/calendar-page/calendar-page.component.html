@@ -8,5 +8,5 @@
 <section class="card panel" *ngIf="!loading() && !events().length">Nessun evento nel periodo.</section>
 <section class="card panel event-row" *ngFor="let e of events()">
   <div><strong>{{ e.title }}</strong><div class="small">{{ e.projectKey }} · {{ e.date | date:(['appunti','famiglia'].includes(e.projectKey)?'dd/MM/yyyy HH:mm':'mediumDate') }}</div></div>
-  <a class="btn" *ngIf="e.route" [routerLink]="e.route" [queryParams]="e.projectKey==='appunti'?{id:e.sourceId}:null">Apri</a>
+  <a class="btn" *ngIf="e.route" [routerLink]="destination(e)">Apri</a>
 </section>

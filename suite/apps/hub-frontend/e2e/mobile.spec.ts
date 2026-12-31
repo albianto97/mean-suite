@@ -20,12 +20,12 @@ test('navigazione mobile e apertura di un modulo', async ({ page }) => {
 
 test('home pubblica, filtri e apertura diretta dopo il login', async ({page})=>{
   await page.goto('/');
-  await expect(page.locator('.entry')).toHaveCount(9);
+  await expect(page.locator('.entry')).toHaveCount(20);
   await expect(page.locator('.feature')).toHaveAttribute('href','/nomi-cose-citta');
   await page.getByRole('button',{name:'Giochi'}).click();
-  await expect(page.locator('.entry')).toHaveCount(4);
+  await expect(page.locator('.entry')).toHaveCount(6);
   await page.getByRole('button',{name:'Casa'}).click();
-  await expect(page.locator('.entry')).toHaveCount(3);
+  await expect(page.locator('.entry')).toHaveCount(6);
   await page.getByTestId('project-card-frigo').locator('a').click();
   await expect(page).toHaveURL(/login\?app=frigo/);
   await page.getByPlaceholder('email@...').fill('admin.browser@albi.test');
@@ -165,7 +165,7 @@ test('Accesso e home compatta, menu e preferiti',async({page})=>{
   await page.locator('#pwd').fill('AdminBrowser!123');
   await page.locator('#pwd').press('Enter');
   await button('Le mie app').waitFor();
-  await expect(page.locator('.entry')).toHaveCount(9);
+  await expect(page.locator('.entry')).toHaveCount(20);
   await expect(page.locator('.smart-widgets,.hero-actions,.bottom-nav')).toHaveCount(0);
   await shot('home');
   await button('Apri menu').click();
@@ -323,7 +323,7 @@ test('NCC · profilo ALBI, invito pubblico, QR, rientro e ritorno alla suite', a
     await guest.reload();
     await expect(guest.locator('#game')).toContainText('Ada');
     await guest.locator('nav a').click();
-    await expect(guest.locator('.entry')).toHaveCount(9);
+    await expect(guest.locator('.entry')).toHaveCount(20);
   } finally { await guest.close(); }
 });
 
@@ -489,6 +489,11 @@ test('Spese · correggi senza duplicare il movimento',async({page})=>{
   await page.getByRole('button',{name:'Salva modifiche'}).click();
   await expect(row).toHaveCount(1);
   await expect(row.locator('summary')).toContainText('9,50');
+  await row.locator('summary').click();
+  await row.getByRole('button',{name:'Duplica'}).click();
+  await expect(page.locator('[name=notes]')).toHaveValue('Test correzione');
+  await page.getByRole('button',{name:'Salva movimento'}).click();
+  await expect(row).toHaveCount(2);
 });
 
 test('Segnapunti · zero esatto e recupero dopo assenza di rete',async({page,context})=>{
@@ -511,4 +516,44 @@ test('Segnapunti · zero esatto e recupero dopo assenza di rete',async({page,con
   await expect(page.getByText('Sincronizzato',{exact:true})).toBeVisible();
   await page.reload();await click('Riprendi');
   await expect(page.locator('.boards strong')).toHaveText(['12','8']);
+});
+
+test('Secret Santa · scambi in serata e carte personalizzate',async({page})=>{
+ await page.setViewportSize({width:360,height:800});
+ await page.goto('/login?app=regali');
+ await page.getByPlaceholder('email@...').fill('admin.browser@albi.test');
+ await page.locator('#pwd').fill('AdminBrowser!123');
+ await page.getByRole('button',{name:'Entra'}).click();
+ await page.locator('.santa-banner').click();
+ await page.getByText('In serata',{exact:true}).click();
+ await page.getByLabel(/Nomi al tavolo/).fill('Mia, Luca, Vale');
+ await page.getByLabel(/Usa le 24/).uncheck();
+ await page.getByLabel(/Le vostre frasi/).fill('Scambia con il vicino');
+ await page.getByText('Pesca la prima carta').click();
+ await expect(page.getByText('Scambia con il vicino')).toBeVisible();
+ for(let i=0;i<2;i++)await page.getByRole('button',{name:/Prossimo turno/}).click();
+ await page.getByText('Concludi la serata').click();
+ await expect(page.getByText('Ora aprite i regali!')).toBeVisible();
+ expect(await page.evaluate(()=>document.body.scrollWidth)).toBeLessThanOrEqual(360);
+});
+test('Dividi spese · ripartizione, salvataggio e rimborso',async({page})=>{
+ await page.setViewportSize({width:360,height:800});
+ await page.goto('/login?app=dividi');
+ await page.getByPlaceholder('email@...').fill('admin.browser@albi.test');
+ await page.locator('#pwd').fill('AdminBrowser!123');
+ await page.getByRole('button',{name:'Entra'}).click();
+ await page.getByPlaceholder('Viaggio o gruppo').fill('Cena di prova');
+ await page.getByLabel(/Persone separate/).fill('Mia, Luca, Vale');
+ await page.getByText('Crea',{exact:true}).click();
+ await page.getByText('＋ Spesa',{exact:true}).click();
+ await page.getByLabel('Nome',{exact:true}).fill('Pizze');
+ await page.getByLabel('Importo €').fill('30');
+ await page.getByText('Salva',{exact:true}).click();
+ await expect(page.getByText(/Segna rimborso/)).toHaveCount(2);
+ await page.reload();
+ await expect(page.getByText(/Segna rimborso/)).toHaveCount(2);
+ page.once('dialog',d=>d.accept());
+ await page.getByText(/Segna rimborso/).first().click();
+ await expect(page.getByText(/Segna rimborso/)).toHaveCount(1);
+ expect(await page.evaluate(()=>document.body.scrollWidth)).toBeLessThanOrEqual(360);
 });

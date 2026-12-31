@@ -1,7 +1,7 @@
 import http from 'node:http';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 
-const PROJECTS = ['frigo', 'regali', 'spese', 'pingpong', 'valigia', 'sanremo', 'appunti','tombola','segnapunti'];
+const PROJECTS = ['frigo', 'regali', 'spese', 'pingpong', 'valigia', 'sanremo', 'appunti','tombola','segnapunti','dividi','garage','casa','abbonamenti','ricette','serate','obiettivi','prestiti','fantagruppo','dadi','lista'];
 const PORT = 8080;
 
 const mongo = await MongoMemoryServer.create({
@@ -10,6 +10,7 @@ const mongo = await MongoMemoryServer.create({
 });
 
 process.env.NODE_ENV = 'test';
+process.env.ALBI_BROWSER_TESTS = '1';
 process.env.PORT = String(PORT);
 process.env.MONGO_URI = mongo.getUri('albi_hub_browser_e2e');
 process.env.JWT_ACCESS_SECRET = 'browser-e2e-access-secret-long-enough';

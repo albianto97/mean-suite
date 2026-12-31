@@ -1,3 +1,7 @@
+import {HttpClient} from '@angular/common/http';
+import {firstValueFrom} from 'rxjs';
+import {environment} from '../../../environments/environment';
+import {UserStore} from '../../core/auth/user-store.service';
 import {SpeseMovementFormComponent} from './spese-movement-form/spese-movement-form.component';
 import {Component,inject,ViewEncapsulation} from '@angular/core';
 import {CommonModule} from '@angular/common';
@@ -60,7 +64,8 @@ export class Ledger {
   constructor(){this.load()}
   load(){
     const seq=++this.seq;
-    this.error='';
+    this.error='';this.checkedRows.clear();this.photo='';
+    if(this.dashboard)this.http.get<{budgets:Ledger["budgets"]}>(this.base+'/budgets?year='+this.year).subscribe({next:r=>{this.budgets=r.budgets;this.report(this.monthList)},error:()=>this.status='Budget non disponibili'});
     if(this.analysis&&(this.start.length!==10||this.end.length!==10||this.start<'1900-01-01'||Date.parse(this.end)-Date.parse(this.start)>3660*86400000||this.start>this.end)){
       this.error='Verifica le date. Seleziona al massimo dieci anni dal 1900 in poi.';this.busy=false;return;
     }
@@ -85,7 +90,7 @@ export class Ledger {
     const list=this.data.filter(m=>(!this.dashboard||m.date.startsWith(month))&&(!this.priority||m.priority===this.priority));
     this.recent=this.data.slice(0,10);
     const inc=total(list.filter(income)),out=total(list)-inc;
-    this.amount=[inc,out,inc-out];
+    this.amount=[inc,out,inc-out];if(this.dashboard)this.report(list);
     const byDay=new Map<string,Move[]>(),cats=new Map<string,number>(),groups=new Map<string,number[]>();
     const unit=this.annual?'Mesi':this.unit;
     if(this.annual||this.analysis){
@@ -121,7 +126,71 @@ export class Ledger {
   expand(all:boolean){this.opened=new Set(all?this.details.map(d=>d.category):[])}
   editing?:Move;
   private scrollY=0;
-  edit(m:Move){
+  duplicate=false;
+  private http=inject(HttpClient);
+  private base=environment.apiBaseUrl+'/api/spese';
+  private pref='ledger.labels.'+inject(UserStore).get()?.sub;
+  labels:Record<string,string>=JSON.parse(localStorage.getItem(this.pref)||'{}');
+  personalize(category:string){
+    const value=prompt('Icona e categoria su questo dispositivo. Lascia vuoto per ripristinare.',this.labels[category]||category);
+    if(value===null)return;
+    this.labels[category]=value.trim().slice(0,45);
+    localStorage.setItem(this.pref,JSON.stringify(this.labels));
+  }
+  checkedRows=new Set<Move>();processing=false;status='';photo='';method='Carta';
+  async bulk(remove=false){
+    if(this.processing||!this.checkedRows.size||!confirm((remove?'Eliminare':'Aggiornare il pagamento per')+' '+this.checkedRows.size+' movimenti?'))return;
+    this.processing=true;
+    let ok=0;
+    for(const m of [...this.checkedRows]){
+      try{
+        if(remove)await firstValueFrom(this.api.deleteMovement(m._id));
+        else await firstValueFrom(this.api.updateMovement(m._id,{notes:'Pagamento: '+this.method+'\n'+(m.notes||'').replace(/^Pagamento: (Carta|Contanti|Conto)(?:\r?\n|$)/,'')}));
+        ok++;
+      }catch{}
+    }
+    this.status=ok+' su '+this.checkedRows.size+' completati.';
+    this.processing=false;this.load()
+  }
+  async receipt(m:Move){
+    try{this.photo=(await firstValueFrom(this.http.get<{receipt:string}>(this.base+'/movements/'+m._id+'/receipt'))).receipt}
+    catch{this.error='Impossibile aprire lo scontrino.'}
+  }
+  monthList:Move[]=[];forecast=0;daily:number[]=[];stats:[string,number][]=[];yearsNet:[string,number][]=[];
+  budgets:{category:string,month:number|null,limitAmount:number}[]=[];
+  warnings:string[]=[];
+  report(list:Move[]){
+    this.monthList=list;
+    const days=new Date(this.year,this.month,0).getDate();
+    const daily=Array<number>(days).fill(0),values=new Map<string,number>(),years=new Map<string,number>();
+    for(const m of list){
+      const n=cents(m)*(income(m)?1:-1);
+      daily[+m.date.slice(8,10)-1]+=n;
+      values.set(m.description,(values.get(m.description)||0)+n);
+    }
+    for(const m of this.data)if(+m.date.slice(5,7)===this.month){
+      const y=m.date.slice(0,4);years.set(y,(years.get(y)||0)+cents(m)*(income(m)?1:-1))
+    }
+    const elapsed=+today.slice(8);
+    this.forecast=Math.round(daily.slice(0,elapsed).reduce((a,b)=>a+b,0)*days/elapsed);
+    this.daily=daily;this.stats=[...values].sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));this.yearsNet=[...years].sort();
+    this.warnings=[];
+    for(const b of this.budgets){
+      if((b.month&&b.month!==this.month)||!b.limitAmount)continue;
+      const used=total((b.month?list:this.data).filter(m=>!income(m)&&+m.date.slice(0,4)===this.year&&m.category===b.category));
+      if(used>=80*b.limitAmount)this.warnings.push(b.category+' · '+Math.round(used/b.limitAmount)+'% del budget '+(b.month?'mensile':'annuale'));
+    }
+  }
+  async pdf(){
+    const {jsPDF}=await import('jspdf'),{autoTable}=await import('jspdf-autotable');
+    const doc=new jsPDF();
+    doc.text('ALBI | '+months[this.month-1]+' '+this.year,14,18);
+    doc.setFontSize(11);doc.text('Risparmio '+(this.amount[2]/100).toFixed(2)+' EUR',14,26);
+    autoTable(doc,{startY:32,head:[['Data','Descrizione','EUR']],body:this.monthList.map(m=>[this.date(m.date),m.description,(m.amount*(income(m)?1:-1)).toFixed(2)])});
+    doc.save('ALBI-'+this.year+'-'+this.month+'.pdf')
+  }
+  edit(m:Move,copy=false){
+    this.duplicate=copy;
     this.scrollY=window.scrollY;
     this.editing=m;
     window.scrollTo(0,0);

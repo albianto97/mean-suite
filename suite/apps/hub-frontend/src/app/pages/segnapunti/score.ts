@@ -89,6 +89,19 @@ export class ScorePage implements OnDestroy{
   get available(){return this.db.list.filter(g=>!replay(g).winners.length)}
   get completed(){return this.db.list.filter(g=>replay(g).winners.length)}
   get sides(){return this.players.length/this.size}
+  get partnerships(){
+    const table=new Map<string,{name:string,wins:number,played:number}>();
+    for(const g of this.completed){
+      const winners=replay(g).winners;
+      g.members.forEach((side,i)=>{
+        if(side.length!==2)return;
+        const name=g.rules.title+' · '+[...side].sort().join(' + ');
+        const row=table.get(name)||{name,wins:0,played:0};
+        row.played++;row.wins+=Number(winners.includes(i));table.set(name,row);
+      })
+    }
+    return [...table.values()].sort((a,b)=>b.played-a.played||b.wins-a.wins)
+  }
   get results(){
     const table=new Map<string,{name:string,wins:number,played:number,record:number}>();
     for(const g of this.completed){
@@ -141,6 +154,23 @@ export class ScorePage implements OnDestroy{
   resize(n:number){
     if(!Number.isInteger(n)||n<2||n>24)return;
     this.players=Array.from({length:n},(_,i)=>this.players[i]||'');
+  }
+  balance(){
+    const teams=this.sides;
+    if(!Number.isInteger(teams)||teams<2)return;
+    const stats=new Map<string,number[]>();
+    for(const g of this.completed.filter(g=>g.rules.game===this.r.game)){
+      const winners=replay(g).winners;
+      g.members.forEach((side,i)=>side.forEach(n=>{
+        const row=stats.get(n)||[1,2];row[0]+=Number(winners.includes(i));row[1]++;stats.set(n,row)
+      }))
+    }
+    const rate=(name:string)=>{const [w,n]=stats.get(name.trim())||[1,2];return w/n};
+    this.shuffle();
+    [...this.players].sort((a,b)=>rate(b)-rate(a)).forEach((name,i)=>{
+      const round=Math.floor(i/teams),team=round%2?teams-1-i%teams:i%teams;
+      this.players[team*this.size+round]=name;
+    })
   }
   shuffle(){
     for(let i=this.players.length-1;i>0;i--){

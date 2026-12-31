@@ -34,6 +34,27 @@ router.post('/',async(req,res)=>{
     log:[{kind:'Apertura',net:parsed.data.cash,amount:parsed.data.cash,by:req.user.email,at:new Date()}]});
   res.status(201).json(view(doc,req.user));
 });
+router.post('/transfer',async(req,res)=>{
+  const id=z.string().regex(/^[a-f0-9]{24}$/);
+  const version=z.number().int().nonnegative();
+  const input=z.object({from:id,to:id,amount:money.positive(),first:version,second:version}).safeParse(req.body);
+  if(!input.success||input.data.from===input.data.to)return res.sendStatus(400);
+  const {from,to,amount,first,second}=input.data;
+  const ok=await Wallet.db.transaction(async session=>{
+    const pick=(_id,__v)=>Wallet.findOne({_id,__v,owner:req.user.sub}).session(session);
+    const a=await pick(from,first),b=await pick(to,second);
+    if(!a||!b||a.cash<amount||b.cash+amount>1e11)return false;
+    const at=new Date();
+    for(const doc of [a,b]){
+      doc.cash+=doc===a?-amount:amount;
+      const net=doc.cash+doc.positions.reduce((s,p)=>s+p.value,0);
+      doc.log.push({kind:doc===a?'Giroconto in uscita':'Giroconto in entrata',label:'Giroconto',amount,net,by:req.user.email,at});
+      await doc.save({session});
+    }
+    return true;
+  });
+  res.sendStatus(ok?204:409);
+});
 router.post('/:id',async(req,res)=>{
   const fail=(message,status=400)=>res.status(status).json({message});
   if(!mongoose.isObjectIdOrHexString(req.params.id))return fail('Conto non valido.');

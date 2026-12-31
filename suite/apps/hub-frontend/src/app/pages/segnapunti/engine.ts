@@ -24,6 +24,11 @@ export const games:Record<string,Model>={
   'UNO':{mode:'fixed',limit:8,hint:'Vince chi accumula meno penalità nelle mani previste.'},
   'Tressette':{mode:'high',limit:21,hint:'Inserisci i terzi come numero di carte. Si arrotonda per difetto a fine mano.',fields:{Assi:1,Terzi:1,'Ultima presa':1,Dichiarazioni:1}},
   'Freccette':{mode:'low',limit:0,start:301,hint:'Scegli 301 o 501. Per chiudere serve lo zero esatto.'},
+  'Ramino':{mode:'penalty',limit:101,hint:'Somma i punti delle carte rimaste. Vince il totale minore al limite concordato.'},
+  'Pinnacola':{mode:'high',limit:1500,hint:'Inserisci i totali positivi e il valore da sottrarre.',fields:{Calate:1,Bonus:1,Residui:-1}},
+  'Machiavelli':{mode:'penalty',limit:100,hint:'Assegna le penalità concordate per le carte rimaste.'},
+  'Yatzy':{mode:'fixed',limit:15,hint:'Segna il risultato di ogni turno, bonus inclusi.'},
+  'Risiko':{mode:'fixed',limit:1,hint:'Annota i punti finali secondo gli accordi del tavolo.'},
   'Personalizzato':{mode:'high',limit:100,hint:'Crea le voci e assegna un moltiplicatore a ciascuna.'}
 };
 export function preset(game:string):Rules{

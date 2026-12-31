@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { RouterLink,Router } from '@angular/router';
 import { CalendarApiService, CalendarEvent } from '../../../core/calendar/calendar-api.service';
 
 @Component({
@@ -13,6 +13,12 @@ import { CalendarApiService, CalendarEvent } from '../../../core/calendar/calend
 export class CalendarPageComponent {
   private api = inject(CalendarApiService);
   events = signal<CalendarEvent[]>([]);
+  router=inject(Router);
+  destination(e:CalendarEvent){
+    const target=this.router.parseUrl(e.route||'/calendario');
+    if(e.projectKey==='appunti')target.queryParams['id']=e.sourceId;
+    return target
+  }
   loading = signal(false);
 
   ngOnInit() { this.load(); }
