@@ -8,7 +8,7 @@ import { SanremoRankingSnapshot } from '../../../core/sanremo/sanremo-advanced.m
 @Component({ standalone: true, imports: [CommonModule, FormsModule, SanremoRankingTableComponent], templateUrl: './sanremo-rankings-advanced.component.html', styleUrls: ['./sanremo-rankings-advanced.component.css'] })
 export class SanremoRankingsAdvancedComponent implements OnInit {
   private api = inject(SanremoAdvancedApiService);
-  editionYear = new Date().getFullYear();
+  editionYear = 2027;
   snapshot: SanremoRankingSnapshot | null = null;
   ngOnInit() { this.load(); }
   load() { this.api.latestRanking(this.editionYear, 'final').subscribe(r => this.snapshot = r.snapshot); }

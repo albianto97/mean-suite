@@ -7,5 +7,5 @@ import { SanremoBadgeListComponent } from '../components/badge-list/sanremo-badg
 export class SanremoDashboardAdvancedComponent implements OnInit {
   private api = inject(SanremoAdvancedApiService);
   data: any;
-  ngOnInit() { this.api.dashboard(new Date().getFullYear()).subscribe(r => this.data = r); }
+  ngOnInit() { this.api.dashboard(2027).subscribe(r => this.data = r); }
 }

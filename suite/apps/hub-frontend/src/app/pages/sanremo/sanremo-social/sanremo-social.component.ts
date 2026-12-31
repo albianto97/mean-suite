@@ -22,10 +22,10 @@ export class SanremoSocialComponent implements OnInit{
   selectedEditionId='';
   selectedType='';
 
-  artists=computed<any[]>(()=>{
+  artists(): any[] {
     const edition=this.editions().find(e=>e._id===this.selectedEditionId) || this.editions()[0];
     return Array.isArray(edition?.artists) ? edition.artists : [];
-  });
+  }
 
   filteredActivity=computed(()=>this.activity().filter(a=>!this.selectedType || a.type===this.selectedType));
 
@@ -39,8 +39,7 @@ export class SanremoSocialComponent implements OnInit{
     const saved=this.prefs.getFilter('sanremo','social',{editionId:'',type:''});
     this.selectedEditionId=saved.editionId || '';
     this.selectedType=saved.type || '';
-    this.api.editions().subscribe(r=>this.editions.set(r.editions));
-    this.load();
+    this.api.editions().subscribe(r=>{this.editions.set(r.editions); if (!this.selectedEditionId) this.selectedEditionId=r.editions.find(e=>e.year===2027)?._id || ""; this.load();});
     this.rt.joinProject('sanremo');
     this.rt.on('sanremo:activity', (a:SanremoActivity)=>this.activity.update(x=>[a,...x]));
   }
@@ -58,6 +57,6 @@ export class SanremoSocialComponent implements OnInit{
 
   react(artist:any, reaction:'like'|'wow'|'fire'|'meh'){
     const targetId=String(artist._id || artist.id || artist.name || artist.artist || 'artist');
-    this.api.react({editionId:this.selectedEditionId || undefined, targetType:'artist', targetId, reaction}).subscribe(()=>this.load());
+    this.api.react({editionId:this.selectedEditionId || this.editions()[0]?._id, targetType:'artist', targetId, reaction}).subscribe(()=>this.load());
   }
 }

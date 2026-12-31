@@ -4,14 +4,14 @@
 
 <section class="panel" *ngIf="night">
   <p class="eyebrow">Serata {{ night.number }}</p>
-  <h1>{{ night.title }}</h1><p *ngIf="night.status==='open'">Dai un voto da 1 a 10 e premi Salva accanto a ogni categoria.</p>
+  <h1>{{ night.title }}</h1><p *ngIf="night.number===3">Vota la cover. Il titolo sotto ogni nome indica il brano originale in gara.</p><p *ngIf="night.status==='open'">Dai un voto da 1 a 10 e premi Salva accanto a ogni categoria.</p>
   <p>Stato: <b>{{ night.status==='open'?'Votazioni aperte':night.status==='closed'?'Votazioni chiuse':'Votazioni non attive' }}</b></p>
 </section>
 
 <section class="artist" *ngFor="let artist of night?.artists">
   <div>
     <h2>{{ artist.name }}</h2>
-    <p>{{ artist.song }}</p>
+    <p>{{ night.number === 3 ? 'Brano in gara · ' : '' }}{{ artist.song }}</p>
   </div>
 
   <div class="votes">

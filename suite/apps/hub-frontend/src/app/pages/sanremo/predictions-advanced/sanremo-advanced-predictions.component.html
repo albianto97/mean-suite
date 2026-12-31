@@ -1,8 +1,18 @@
 <section class="page">
   <h1>Previsioni Sanremo</h1>
   <label>Anno <input type="number" [(ngModel)]="editionYear" (change)="load()"></label>
+  <ng-container *ngIf="editionYear===2027; else archive">
+    <label *ngFor="let n of [0,1,2,3,4]">{{n+1}}° posto
+      <select [ngModel]="prediction.top5[n] || (n===0 ? prediction.winnerArtistId : '') || ''" (ngModelChange)="prediction.top5[n]=$event; saved=false">
+        <option value="">Scegli artista</option>
+        <option *ngFor="let a of artists" [value]="a._id" [disabled]="prediction.top5.includes(a._id) && prediction.top5[n]!==a._id">{{a.name}}</option>
+      </select>
+    </label>
+  </ng-container>
+  <ng-template #archive>
   <label>ID vincitore previsto <input [(ngModel)]="prediction.winnerArtistId"></label>
   <label>Top 5 prevista, ID separati da virgola <input [ngModel]="prediction.top5.join(',')" (ngModelChange)="updateTop5($event)"></label>
-  <button (click)="save()">Salva previsione</button>
+  </ng-template>
+  <button [disabled]="editionYear===2027 && prediction.top5.filter(valid).length!==5" (click)="save()">Salva previsione</button>
   <p *ngIf="saved">Previsione salvata.</p>
 </section>

@@ -1,3 +1,5 @@
+import { SanremoApiService } from '../../../core/sanremo/sanremo-api.service';
+import { SanremoArtist } from '../../../core/sanremo/sanremo.models';
 import { CommonModule } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -7,11 +9,16 @@ import { SanremoPrediction } from '../../../core/sanremo/sanremo-advanced.models
 @Component({ standalone: true, imports: [CommonModule, FormsModule], templateUrl: './sanremo-advanced-predictions.component.html', styleUrls: ['./sanremo-advanced-predictions.component.css'] })
 export class SanremoAdvancedPredictionsComponent implements OnInit {
   private api = inject(SanremoAdvancedApiService);
-  editionYear = new Date().getFullYear();
+  editionYear = 2027;
   prediction: SanremoPrediction = { editionYear: this.editionYear, top5: [] };
   saved = false;
-  ngOnInit() { this.load(); }
-  load() { this.api.myPrediction(this.editionYear).subscribe(r => { if (r.prediction) this.prediction = r.prediction; }); }
+  artists: SanremoArtist[] = [];
+  private catalog = inject(SanremoApiService);
+  ngOnInit() {
+    this.catalog.listArtists().subscribe(r => this.artists = r.artists.filter(a => a.active));
+    this.load();
+  }
+  load() { this.saved=false; this.prediction={editionYear:this.editionYear,top5:[]}; this.api.myPrediction(this.editionYear).subscribe(r => { if (r.prediction) this.prediction = r.prediction; }); }
   updateTop5(value: string): void {
     this.prediction.top5 = String(value)
       .split(',')
@@ -19,7 +26,9 @@ export class SanremoAdvancedPredictionsComponent implements OnInit {
       .filter(Boolean);
   }
 
+  readonly valid = Boolean;
   save() {
+    if (this.editionYear===2027) this.prediction.winnerArtistId=this.prediction.top5[0];
     this.prediction.editionYear = this.editionYear;
     this.api.savePrediction(this.prediction).subscribe(r => {
       this.prediction = r.prediction;

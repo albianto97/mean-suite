@@ -6,7 +6,7 @@ import { SanremoAdvancedApiService } from '../../../core/sanremo/sanremo-advance
 @Component({ standalone: true, imports: [CommonModule, FormsModule], templateUrl: './sanremo-admin-rankings.component.html', styleUrls: ['./sanremo-admin-rankings.component.css'] })
 export class SanremoAdminRankingsComponent {
   private api = inject(SanremoAdvancedApiService);
-  editionYear = new Date().getFullYear();
+  editionYear = 2027;
   message = '';
   downloading = false;
 
