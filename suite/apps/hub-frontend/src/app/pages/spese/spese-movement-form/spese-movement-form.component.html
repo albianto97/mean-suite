@@ -1,5 +1,5 @@
 <main class="sheet">
-<header><h1>{{movement?'Modifica movimento':'Nuovo movimento'}}</h1>@if(movement){<button type="button" aria-label="Annulla modifica" [disabled]="saving" (click)="closed.emit(false)">×</button>}@else{<a routerLink="/spese" aria-label="Chiudi">×</a>}</header>
+<header><h1>{{movement&&!duplicate?'Modifica movimento':'Nuovo movimento'}}</h1>@if(movement){<button type="button" aria-label="Annulla modifica" [disabled]="saving" (click)="closed.emit(false)">×</button>}@else{<a routerLink="/spese" aria-label="Chiudi">×</a>}</header>
 <form (ngSubmit)="save()">
 <nav>@for(k of ['Uscita','Entrata'];track k){<button type="button" [attr.aria-pressed]="kind===k" (click)="changeKind(k)">{{k}}</button>}</nav>
 <label class="amount">Importo in euro<input type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="€ 0,00" name="amount" required [(ngModel)]="form.amount"></label>
@@ -19,6 +19,9 @@
 <h3>Pagamento</h3><div class="payments">@for(p of ['Carta','Contanti','Conto'];track p){<button type="button" (click)="payment=payment===p?'':p" [attr.aria-pressed]="payment===p">{{p}}</button>}</div>
 <textarea aria-label="Note" placeholder="Note (facoltative)" rows="2" name="notes" [(ngModel)]="form.notes"></textarea>
 <p role="alert" *ngIf="error">{{error}}</p>
-<button type="submit" class="primary" [disabled]="saving">{{saving?'Salvataggio…':movement?'Salva modifiche':'Salva movimento'}}</button>
+<button type="submit" class="primary" [disabled]="saving">{{saving?'Salvataggio…':movement&&!duplicate?'Salva modifiche':'Salva movimento'}}</button>
+<label>Foto scontrino<input type="file" accept="image/*" [disabled]="saving" (change)="photo(photoInput)" #photoInput></label>
+@if(receipt||(!duplicate&&$any(movement)?.hasReceipt&&receipt!==null)){<button type="button" (click)="receipt=null">Rimuovi scontrino</button>}
+@if(receipt){<img style="max-width:100%" [src]="receipt" alt="Anteprima scontrino">}
 </form>
 </main>

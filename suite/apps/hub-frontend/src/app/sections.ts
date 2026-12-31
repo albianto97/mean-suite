@@ -1,3 +1,4 @@
+import {keys} from './pages/tools/data';
 import {Injectable,inject,signal} from '@angular/core';
 import {UserStore} from './core/auth/user-store.service';
 type Item={route:string,label:string};
@@ -11,6 +12,7 @@ export class Sections{
    this.links.set(app,links.filter(x=>!x.route.endsWith('/settings')&&!x.route.endsWith('/settings-ui')));
  }
  items(app:string){
+   if(keys.some(k=>k===app))return [{route:'Riepilogo',label:'Riepilogo'}];
    if(app==='segnapunti')return ['Storico','Statistiche','Tornei'].map(label=>({label,route:label}));
    if(app==='appunti')return ['In agenda','Scaduti','Conclusi','Tutti'].map(label=>({label,route:label}));
    const items=this.links.get(app)||[];

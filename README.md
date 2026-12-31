@@ -1,6 +1,32 @@
 # ALBI Suite 1.1
 
-Nove app personali e condivise, accessibili dal telefono e dal computer. [Nomi Cose Città](https://albisuite97.vercel.app/nomi-cose-citta) usa lo stesso frontend, backend e database. Chi riceve un invito può entrare senza account. Chi ha già effettuato l’accesso può salvare un soprannome sul profilo ALBI. In partita il soprannome è libero e non certifica l’identità.
+Venti app personali e condivise, accessibili dal telefono e dal computer. [Nomi Cose Città](https://albisuite97.vercel.app/nomi-cose-citta) usa lo stesso frontend, backend e database. Chi riceve un invito può entrare senza account. Chi ha già effettuato l’accesso può salvare un soprannome sul profilo ALBI. In partita il soprannome è libero e non certifica l’identità.
+
+## Secret Santa
+
+Apri **Regali → Secret Santa** dalla pagina Eventi, dalle liste o dal menu.
+
+- **Sorteggio privato**. Scegli almeno due account abilitati a Regali. Includi il tuo solo se partecipi. Puoi salvare un gruppo sul dispositivo, indicare data e budget ed escludere coppie in entrambe le direzioni. Con due partecipanti lo scambio è necessariamente reciproco. Se i vincoli impediscono un sorteggio completo, il server rifiuta la richiesta.
+- Alla conferma ciascuno riceve un avviso interno. Il server conserva gli abbinamenti e comunica a ogni partecipante solo il proprio destinatario. Anche chi organizza vede soltanto il suo. Il nome si nasconde quando la pagina perde visibilità. La lista mostra fino a cinque desideri disponibili e il collegamento alla lista completa. Restano valide le normali autorizzazioni di Regali, compresi i limiti dell’amministratore sulle prenotazioni.
+- **Chiudi per tutti** elimina gli abbinamenti. Per cambiare i partecipanti dopo la conferma occorre un nuovo sorteggio.
+- **In serata**. Distribuite i pacchi chiusi, scegliete le frasi ALBI o aggiungetene di vostre, una per riga. Con i nomi si giocano da uno a cinque giri in ordine casuale. Senza nomi si usa un mazzo intero. Saltate gli scambi impossibili. I nomi al tavolo restano nella pagina e non richiedono account.
+
+## Organizzazione quotidiana
+
+**Riepilogo → ALBI Oggi** raccoglie le scadenze di oggi e apre le relative app. Il Calendario globale include anche i nuovi registri e i sorteggi datati. In Riepilogo puoi riordinare le app e scegliere foto e nome locali. I preferiti restano in alto. Su touch tieni premuta una scheda per le azioni rapide. Dal login sono disponibili anche tema di sistema e colore personale.
+
+- **Dividi spese** calcola quote e rimborsi in centesimi. **Organizza serata** raccoglie proposte e voti. **Fantagruppo** somma risultati, bonus e penalità. **Giochi da tavolo** offre dadi, timer e sorteggi.
+- **Garage**, **Casa**, **Prestiti** e **Abbonamenti** raccolgono costi, scadenze e registri. **Obiettivi** segue i progressi. **Ricettario** confronta gli ingredienti con Frigo e può creare una **Lista della spesa**.
+- I registri nascono privati. Il titolare può invitare account già abilitati allo stesso modulo, revocare la condivisione ed esportare il registro in JSON. Se qualcuno modifica contemporaneamente lo stesso registro, ricaricalo prima di riprovare. I nomi scritti nei campi di gioco o nelle quote non concedono accesso.
+- Se il server usa una lista personalizzata in `PROJECT_KEYS`, aggiungi le chiavi desiderate tra `dividi,garage,casa,abbonamenti,ricette,serate,obiettivi,prestiti,fantagruppo,dadi,lista`. I permessi degli utenti esistenti non vengono riscritti.
+
+## Spese e Segnapunti · 31 dicembre
+
+La dashboard di Spese comprende stima lineare di fine mese, confronto dello stesso mese negli anni, saldo giornaliero, totali per descrizione, avvisi dall’80% del budget ed esportazione mensile PDF. Dalla riga puoi duplicare un movimento con data odierna e senza foto, personalizzare localmente l’etichetta della categoria o consultare lo scontrino. La selezione multipla cambia il pagamento o elimina le righe modificabili e indica quanti interventi sono riusciti. I giroconti sono registrazioni tra due conti di proprietà dello stesso utente e richiedono MongoDB con transazioni, come Atlas.
+
+Segnapunti aggiunge partita rapida, percentuali, coppie per variante, bilanciamento secondo i risultati e modelli manuali per Ramino, Pinnacola, Machiavelli, Yatzy e Risiko. I nomi al tavolo non certificano l’identità di un account.
+
+Restano da completare il blocco indipendente dei moduli con PIN o biometria, le classifiche collegate ad account verificati, la sincronizzazione delle preferenze locali, il ripristino dai file esportati e la verifica su dispositivi fisici. Esegui `node --test test/santa.test.js` in suite/backend per controllare sorteggi, isolamento dei registri, giroconti, foto e calendario su un database temporaneo.
 
 ## Stato e aggiornamenti
 
@@ -43,7 +69,7 @@ Per pubblicare segui [RENDER.md](RENDER.md). Usa il dominio stabile di Vercel su
 
 ## Idee e priorità future
 
-Aggiornamento del 30 dicembre 2026. Le caselle aperte indicano lavoro da fare o prove da completare. Le idee nelle tabelle sono proposte da valutare. Per le regole del nuovo modulo consulta [Segnapunti](#segnapunti).
+Aggiornamento del 31 dicembre 2026. Le caselle aperte indicano lavoro da fare o prove da completare. Le idee nelle tabelle sono proposte da valutare. Per le regole del nuovo modulo consulta [Segnapunti](#segnapunti).
 
 ### Cosa è già disponibile
 
@@ -136,10 +162,11 @@ Le configurazioni sono proposte modificabili. Per Pedro va concordata la variant
 
 - [x] Condividere il tabellone in sola lettura tramite QR o televisore e affidare l’inserimento a un secondo segnapunti.
 - [x] Sorteggio casuale delle squadre, rotazione dei compagni e timer facoltativo con avviso.
-- [ ] Bilanciare i sorteggi in base ai risultati precedenti e avvisare il singolo giocatore del suo turno.
+- [x] Bilanciare le squadre in base ai risultati precedenti.
+- [ ] Avvisare il singolo giocatore del suo turno.
 - [x] Organizzare tornei a gironi o eliminazione diretta con calendario, pause e assegnazione dei tavoli.
 - [x] Andamento mano per mano, distacchi recuperati, record e scontri diretti.
-- [ ] Mostrare le coppie più frequenti e il rendimento per variante.
+- [x] Mostrare le coppie più frequenti e il rendimento per variante.
 - [x] Esportare il referto in PDF o CSV e condividere su WhatsApp il risultato.
 - [x] Creare modelli personalizzati con voci, moltiplicatori e limiti. Provare il calcolo della prima voce prima di salvare.
 

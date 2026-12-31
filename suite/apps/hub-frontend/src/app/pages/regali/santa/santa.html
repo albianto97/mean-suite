@@ -1,0 +1,58 @@
+<main>
+<header><div><small>ALBI &nbsp; / &nbsp; REGALI</small><h1>Secret Santa</h1></div><a routerLink="/regali/liste">Regali</a></header>
+<nav><button [class.on]="mode!=='party'" (click)="switch('private')">Sorteggio privato</button><button [class.on]="mode==='party'" (click)="switch('party')">In serata</button></nav>
+@if(mode==='private'){
+ <div class="festive"><small>UN REGALO A TESTA</small><strong>Chi troverai sotto l’albero?</strong><p>Solo tu puoi scoprire a chi fare il regalo. La lista dei desideri è già collegata.</p></div>
+ <button class="primary" (click)="switch('create')">＋ Nuovo sorteggio</button>
+ <h2>I tuoi sorteggi</h2>
+ @for(d of draws;track d.id){
+  <section><h2>{{d.title}}</h2><p>{{d.count}} persone @if(d.day){ · {{d.day|date:'dd/MM/yyyy'}}} @if(d.budget){ · {{d.budget/100|number:'1.0-2'}} € a testa}</p>
+  @if(d.playing){
+    @if(opened===d.id&&recipient){
+      <div class="envelope"><small>IL TUO REGALO VA A</small><strong>{{recipient.email}}</strong><button (click)="hide()">Nascondi nome</button></div>
+      @for(p of products.slice(0,5);track p._id){<p>{{p.name}} @if(p.price){ · {{p.price}} € @if(d.budget&&p.price*100>d.budget){ · oltre budget}}</p>}
+      @if(!busy&&!products.length){<p>Nessun desiderio disponibile per ora.</p>}
+      <a class="line" [routerLink]="['/regali/liste',recipient.id]">Apri la lista dei desideri →</a>
+    }@else{<button class="line" [disabled]="busy" (click)="reveal(d)">Scopri a chi fare il regalo</button>}
+  }@else{<p>Organizzi senza partecipare al sorteggio.</p>}
+  @if(d.organizer){<details><summary>Gestisci</summary><button (click)="close(d)">Chiudi per tutti</button></details>}
+  </section>
+ }@empty{<p>Qui troverai anche i sorteggi a cui ti invitano.</p>}
+}
+@if(mode==='create'){
+ <section><h2>Organizza lo scambio</h2><label>Occasione<input [(ngModel)]="title" maxlength="70"></label>
+ <div class="grid"><label>Budget a testa (€)<input type="number" min="0" [(ngModel)]="budget"></label><label>Data facoltativa<input type="date" [(ngModel)]="day"></label></div>
+ <h2>Partecipanti · {{chosen.length}}</h2><p>Se vuoi partecipare seleziona anche il tuo nome. Con due persone lo scambio è reciproco.</p>
+ <details><summary>Gruppi salvati sul dispositivo</summary>
+ @for(g of groups;track g.name){<nav><button (click)="useGroup(g.ids)">{{g.name}} · {{g.ids.length}}</button><button (click)="removeGroup(g.name)">Elimina gruppo</button></nav>}
+ <button (click)="saveGroup()" [disabled]="chosen.length<2">Salva la selezione</button>
+ </details>
+ @for(u of users;track u._id){<label><input type="checkbox" [checked]="chosen.includes(u._id)" (change)="toggle(u._id)"> {{u.email}} {{u.isMe?'(tu)':''}}</label>}
+ <details><summary>Evita abbinamenti</summary><p>Le due persone non potranno regalarsi nulla a vicenda.</p>
+ <div class="grid"><select aria-label="Prima persona" [(ngModel)]="a"><option value="">Persona</option>@for(id of chosen;track id){<option [value]="id">{{name(id)}}</option>}</select>
+ <select aria-label="Seconda persona" [(ngModel)]="b"><option value="">Persona</option>@for(id of chosen;track id){<option [value]="id">{{name(id)}}</option>}</select></div>
+ <button (click)="exclude()" [disabled]="!a||!b||a===b">Escludi coppia</button>
+ @for(pair of exclusions;track $index){<button class="line" (click)="exclusions.splice($index,1)">{{name(pair[0])}} ↔ {{name(pair[1])}} ×</button>}</details></section>
+ <button class="primary" [disabled]="busy||chosen.length<2||!title.trim()||budget<0" (click)="create()">Sorteggia in segreto</button>
+}
+@if(mode==='party'){
+ @if(step<0){
+ <div class="festive"><small>UN TELEFONO PER TUTTI</small><strong>Gira il pacco!</strong>Ognuno prende un regalo chiuso. Leggete la carta ad alta voce e fate lo scambio. Alla fine aprite i pacchi.</div>
+ <label>Nomi al tavolo, anche senza account<textarea [(ngModel)]="guests" placeholder="Andrea, Lia, Luca…"></textarea></label>
+ <p>Senza nomi scegliete voi chi pesca e giocate un mazzo intero.</p>
+ @if(guests.trim()){<label>Giri<select [(ngModel)]="rounds">@for(n of [1,2,3,4,5];track n){<option [ngValue]="n">{{n}}</option>}</select></label>}
+ <label><input type="checkbox" [(ngModel)]="include"> Usa le 24 carte ALBI</label>
+ <label>Le vostre frasi, una per riga<textarea [(ngModel)]="custom" placeholder="Scambia con chi ha portato il dolce"></textarea></label>
+ <button class="primary" (click)="start()">Pesca la prima carta</button>
+ }@else if(done){
+ <div class="festive"><strong>Ora aprite i regali!</strong>{{played.length}} turni completati.</div><button (click)="start()">Gioca ancora</button> <button (click)="step=-1">Cambia regole</button>
+ }@else{
+ <div class="festive big" aria-live="polite"><small>TURNO {{step+1}} / {{order.length}}</small><h2>{{order[step]}}</h2><strong>{{deck[step]}}</strong></div>
+ <progress [value]="step+1" [max]="order.length"></progress>
+ <button class="primary" (click)="advance()">{{step+1===order.length?'Concludi la serata':'Prossimo turno →'}}</button>
+ <nav><button (click)="skip()">Salta carta</button><button (click)="step=-1">Esci dal gioco</button></nav>
+ <details><summary>Scambi già fatti</summary>@for(v of played;track $index){<p>{{v}}</p>}</details><p>Se una frase non va bene per il gruppo, saltatela liberamente.</p>
+ }
+}
+@if(error){<p role="alert" class="alert">{{error}}</p>}
+</main>

@@ -96,3 +96,11 @@
 .portal .entry .download-app:hover{outline:2px solid var(--suite-action)}
 .portal:not(.public) .entry:has(.download-app) .tile-main{position:static}
 .portal .entry:has(.download-app) .tile-main::after{content:'';position:absolute;inset:0;z-index:1;border-radius:22px}
+
+.day-panel{background:var(--suite-surface);color:var(--suite-text);padding:18px;border-radius:22px;margin-bottom:14px;overflow-wrap:anywhere}
+.day-panel a{color:var(--suite-action)}.day-panel summary,.day-panel label{display:block;margin:16px 0;cursor:pointer}
+.day-panel button,.day-panel input{background:var(--suite-inset);color:inherit;border:0;border-radius:14px;padding:12px;max-width:100%;margin:4px;cursor:pointer}
+.day-panel [draggable]{cursor:grab}
+
+.quick-app{border:0;border-radius:22px;background:var(--suite-surface);color:var(--suite-text);padding:24px;width:min(90%,340px)}
+.quick-app::backdrop{background:#0008}.quick-app :is(a,button){display:block;font:600 16px system-ui;background:var(--suite-inset);color:inherit;border:0;border-radius:14px;padding:14px;margin-top:8px;width:100%;text-align:left}

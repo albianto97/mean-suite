@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { makeProjectModel } from "../../projectModelFactory.js";
 
 const schemaDef = {
+  receipt:{type:String,select:false},hasReceipt:Boolean,
   userId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",

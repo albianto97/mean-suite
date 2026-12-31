@@ -1,6 +1,8 @@
 <main class="studio">
 <header><small>SPESE / PATRIMONIO</small><h1>Conti e investimenti</h1>
 <p>Ogni conto ha un registro separato dal bilancio personale.</p></header>
+@if(list.length){<p>Totale conti visibili · <b>{{euro(wealth)}}</b> (cointestati per intero)</p>}
+@if(w?.mine&&list.length>1){<details class="sheet"><summary>Giroconto da {{w?.name}}</summary><form (ngSubmit)="transfer()" ngNativeValidate><label>Altro conto di tua proprietà<select required name="transferTo" [(ngModel)]="transferTo"><option value="">Scegli conto</option>@for(other of list;track other._id){@if(other.mine&&w!==other){<option [value]="other._id">{{other.name}}</option>}}</select></label><label>Importo in euro<input type="number" step=".01" required min=".01" name="transferAmount" [(ngModel)]="transferAmount"></label><button [disabled]="busy||transferTo===w?._id">Trasferisci</button></form></details>}
 <div class="rail"><button *ngFor="let item of list" [class.chosen]="w===item" (click)="select(item)" [disabled]="busy">{{item.name}}</button>
 <button (click)="select()" [disabled]="busy">+ Nuovo conto</button><button (click)="load()" [disabled]="busy">Aggiorna</button></div>
 <p role="status" *ngIf="note">{{note}}</p>

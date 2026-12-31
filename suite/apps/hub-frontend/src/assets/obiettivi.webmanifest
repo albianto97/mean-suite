@@ -1,0 +1,30 @@
+{
+  "name": "ALBI · Obiettivi",
+  "short_name": "Obiettivi",
+  "id": "/obiettivi",
+  "scope": "/obiettivi",
+  "lang": "it",
+  "start_url": "/obiettivi?launch=obiettivi",
+  "display": "standalone",
+  "background_color": "#15132e",
+  "theme_color": "#352461",
+  "description": "Apri Obiettivi in ALBI",
+  "icons": [
+    {
+      "src": "/assets/albi192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/albi512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/obiettivi.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

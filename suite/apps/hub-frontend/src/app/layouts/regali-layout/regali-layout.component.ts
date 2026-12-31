@@ -22,6 +22,7 @@ export class RegaliLayoutComponent implements OnInit, OnDestroy {
 
   links = computed<MobileMenuLink[]>(() => {
     const baseLinks: MobileMenuLink[] = [
+      { label: 'Secret Santa', route: '/regali/secret-santa' },
       { label: 'Eventi', route: '/regali/eventi' },
       { label: 'Mia lista', route: '/regali/mia-lista' },
       { label: 'Lista di altri', route: '/regali/liste' },

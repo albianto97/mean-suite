@@ -42,6 +42,7 @@ const movementCreateSchema = z.object({
   description: z.string().min(1),
   amount: z.number(),
   date: z.string().min(1),
+  receipt:z.string().max(600000).regex(/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/).nullable().optional(),
   notes: z.string().optional().default(""),
 });
 
@@ -49,6 +50,7 @@ const movementUpdateSchema = z.object({
   description: z.string().min(1).optional(),
   amount: z.number().optional(),
   date: z.string().min(1).optional(),
+  receipt:z.string().max(600000).regex(/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/).nullable().optional(),
   notes: z.string().optional(),
 });
 
@@ -94,9 +96,10 @@ router.post("/movements", async (req, res, next) => {
       description: normalizedDescription,
       amount: body.amount,
       date: new Date(body.date),
-      notes: body.notes,
+      notes: body.notes, receipt:body.receipt,hasReceipt:!!body.receipt,
     });
     const payload = attachLegend(movement.toObject(), legendMap);
+    delete payload.receipt;
 
     req.app.get("io")?.to(`user:${req.user.sub}`).emit("spese:movement-created", { movement: payload });
     if ((payload.priority || '').includes('Primarie') || (payload.priority || '').includes('Secondarie') || payload.priority==='Contestate 🔵') {
@@ -113,7 +116,12 @@ router.post("/movements", async (req, res, next) => {
   }
 });
 
-router.patch("/movements/:id", async (req, res, next) => {
+router.get('/movements/:id/receipt',async(req,res)=>{
+  const m=await SpeseMovementModel().findOne({_id:req.params.id,userId:req.user.sub}).select('+receipt').lean();
+  if(!m?.receipt)return res.sendStatus(404);
+  res.set('Cache-Control','private, no-store').json({receipt:m.receipt});
+});
+router.patch("/movements/:id" , async (req, res, next) => {
   try {
     const body = movementUpdateSchema.parse(req.body);
     const Movement = SpeseMovementModel();
@@ -132,10 +140,12 @@ router.patch("/movements/:id", async (req, res, next) => {
     if (body.amount !== undefined) existing.amount = body.amount;
     if (body.date !== undefined) existing.date = new Date(body.date);
     if (body.notes !== undefined) existing.notes = body.notes;
+    if(body.receipt!==undefined){existing.receipt=body.receipt;existing.hasReceipt=!!body.receipt}
     await existing.save();
 
     const legendMap = await getLegendMap();
     const payload = attachLegend(existing.toObject(), legendMap);
+    delete payload.receipt;
     req.app.get("io")?.to(`user:${req.user.sub}`).emit("spese:movement-updated", { movement: payload });
     res.json({ movement: payload });
   } catch (e) {

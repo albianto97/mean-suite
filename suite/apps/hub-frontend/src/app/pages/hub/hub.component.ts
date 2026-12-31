@@ -1,3 +1,5 @@
+import {CalendarApiService,CalendarEvent} from '../../core/calendar/calendar-api.service';
+import {Router} from '@angular/router';
 import {SocketService} from '../../core/socket/socket.service';
 import {standalone} from '../../launch';
 import {Install} from '../../install';
@@ -42,13 +44,60 @@ export class HubComponent {
   readonly guest = !this.auth.isLoggedIn();
   readonly theme = inject(ThemeService);
   readonly gameUrl = GAME_URL;
-  readonly categories = ['Tutte','Casa','Viaggi','Giochi','Personale'];
+  readonly categories = ['Tutte','Casa','Viaggi','Giochi','Personale','Gruppi'];
   readonly category = signal('Tutte');
   readonly overview = signal(false);
   readonly selected = inject(ActivatedRoute).snapshot.queryParamMap.get('app');
   projects = PROJECTS;
+  private router=inject(Router);
+  private calendar=inject(CalendarApiService);
+  private pref='albi.home.'+this.auth.user()?.sub;
+  profile=JSON.parse(localStorage.getItem(this.pref)||'{}');
+  order=signal<string[]>(this.profile.order||[]);
+  today=signal<CalendarEvent[]>([]);dayState=signal('Caricamento…');
+  dragging='';profileError='';
+  rank=(key:string)=>this.order().includes(key)?this.order().indexOf(key):999;
+  saveProfile(){
+    try{localStorage.setItem(this.pref,JSON.stringify(this.profile));this.profileError=''}
+    catch{this.profileError='Preferenze non salvate. Verifica lo spazio disponibile.'}
+  }
+  async avatar(input:HTMLInputElement){
+    const file=input.files?.[0];if(!file)return;
+    try{
+      if(file.size>12000000)throw Error();
+      const img=await createImageBitmap(file),size=Math.min(img.width,img.height);
+      const c=document.createElement('canvas');c.width=c.height=160;
+      c.getContext('2d')!.drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,160,160);
+      img.close();this.profile.image=c.toDataURL('image/jpeg',.8);this.saveProfile()
+    }catch{this.profileError='Scegli una foto più piccola.'}finally{input.value=''}
+  }
+  move(key:string,target:string){
+    const keys:string[]=this.visible().map(p=>p.key),idx=keys.indexOf(target);
+    if(idx<0||!keys.includes(key)||key===target)return;
+    keys.splice(keys.indexOf(key),1);keys.splice(idx,0,key);
+    this.order.set(keys);this.profile.order=keys;this.saveProfile();this.dragging=''
+  }
+  private held?:number;
+  cancelHold(){window.clearTimeout(this.held)}
+  hold(event:PointerEvent,p:ProjectConfig,dialog:HTMLDialogElement){
+    this.cancelHold();
+    if(event.pointerType!=='touch'||!this.hasAccessForHold(p))return;
+    this.held=window.setTimeout(()=>dialog.showModal(),550);
+  }
+  hasAccessForHold(p:ProjectConfig){return !this.guest&&(this.isAdmin()||this.user()?.allowedProjects?.includes(p.key))}
+  openEvent(e:CalendarEvent){
+    if(e.projectKey==='appunti')return this.router.navigate(['/appunti'],{queryParams:{id:e.sourceId}});
+    return this.router.navigateByUrl(e.route||'/calendario')}
+  loadDay(){
+    this.overview.set(true);
+    const start=new Date(),end=new Date();start.setHours(0,0,0,0);end.setHours(23,59,59,999);
+    this.calendar.events(start.toISOString(),end.toISOString()).subscribe({
+      next:r=>{this.today.set(r.events);this.dayState.set('Nessuna scadenza per oggi.')},
+      error:()=>this.dayState.set('Calendario non disponibile.')
+    })
+  }
   readonly visible = computed(()=>this.projectCards().filter(p=>this.category()==='Tutte'||p.group===this.category())
-    .sort((a,b)=>Number(b.key===this.selected)-Number(a.key===this.selected) || Number((this.preferences().favorites||[]).includes(b.key))-Number((this.preferences().favorites||[]).includes(a.key)) || a.name.localeCompare(b.name,'it')));
+    .sort((a,b)=>Number(b.key===this.selected)-Number(a.key===this.selected) || Number((this.preferences().favorites||[]).includes(b.key))-Number((this.preferences().favorites||[]).includes(a.key)) || this.rank(a.key)-this.rank(b.key) || a.name.localeCompare(b.name,'it')));
   user = this.auth.user;
   isAdmin = this.auth.isAdmin;
 
@@ -62,7 +111,7 @@ export class HubComponent {
     const retry = this.requests().find(r=>r.projectKey===key)?.retryAt;
     return !!retry && Date.parse(retry)>this.now();
   }
-  ngOnDestroy(){
+  ngOnDestroy(){this.cancelHold();
     clearInterval(this.timer);
     this.socket.off('access-request:reviewed',this.refresh);
     window.removeEventListener('focus',this.refresh);

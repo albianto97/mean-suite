@@ -1,4 +1,4 @@
-export type ProjectKey = 'segnapunti' | 'sanremo' | 'regali' | 'spese' | 'pingpong' | 'frigo' | 'valigia' | 'appunti' | 'tombola';
+export type ProjectKey = 'segnapunti' | 'lista' | 'dadi' | 'fantagruppo' | 'prestiti' | 'obiettivi' | 'serate' | 'ricette' | 'abbonamenti' | 'casa' | 'garage' | 'dividi' | 'sanremo' | 'regali' | 'spese' | 'pingpong' | 'frigo' | 'valigia' | 'appunti' | 'tombola';
 
 export type ProjectConfig = {
   key: ProjectKey;
@@ -9,6 +9,17 @@ export type ProjectConfig = {
 };
 
 export const PROJECTS: ProjectConfig[] = [
+  {key:'dividi',label:'Dividi spese',route:'/dividi',dashboardRoute:'/dividi',theme:'green'},
+  {key:'garage',label:'Garage',route:'/garage',dashboardRoute:'/garage',theme:'green'},
+  {key:'casa',label:'Casa',route:'/casa',dashboardRoute:'/casa',theme:'green'},
+  {key:'abbonamenti',label:'Abbonamenti',route:'/abbonamenti',dashboardRoute:'/abbonamenti',theme:'green'},
+  {key:'ricette',label:'Ricettario',route:'/ricette',dashboardRoute:'/ricette',theme:'green'},
+  {key:'serate',label:'Organizza serata',route:'/serate',dashboardRoute:'/serate',theme:'green'},
+  {key:'obiettivi',label:'Obiettivi',route:'/obiettivi',dashboardRoute:'/obiettivi',theme:'green'},
+  {key:'prestiti',label:'Prestiti',route:'/prestiti',dashboardRoute:'/prestiti',theme:'green'},
+  {key:'fantagruppo',label:'Fantagruppo',route:'/fantagruppo',dashboardRoute:'/fantagruppo',theme:'green'},
+  {key:'dadi',label:'Giochi da tavolo',route:'/dadi',dashboardRoute:'/dadi',theme:'green'},
+  {key:'lista',label:'Lista della spesa',route:'/lista',dashboardRoute:'/lista',theme:'green'},
   {key:'segnapunti',label:'Segnapunti',route:'/segnapunti',dashboardRoute:'/segnapunti',theme:'green'},
   {key:'tombola',label:'Tombola',route:'/tombola',dashboardRoute:'/tombola',theme:'orange'},
   { key:'appunti',label:'Appunti',route:'/appunti',dashboardRoute:'/appunti',theme:'yellow' },

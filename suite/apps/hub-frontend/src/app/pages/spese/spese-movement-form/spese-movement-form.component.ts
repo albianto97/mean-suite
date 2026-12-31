@@ -19,6 +19,24 @@ export class SpeseMovementFormComponent implements OnInit {
   private api = inject(SpeseApiService);
   private router = inject(Router);
 
+  @Input() duplicate=false;
+  receipt?:string|null;
+  async photo(input:HTMLInputElement){
+    const file=input.files?.[0];if(!file)return;
+    this.saving=true;this.error='';
+    try{
+      if(file.size>16000000)throw Error();
+      const img=await createImageBitmap(file);
+      const canvas=document.createElement('canvas'),scale=Math.min(1,1450/Math.max(img.width,img.height));
+      canvas.width=img.width*scale;canvas.height=img.height*scale;
+      canvas.getContext('2d')!.drawImage(img,0,0,canvas.width,canvas.height);img.close();
+      for(const q of [.8,.6,.4]){
+        const data=canvas.toDataURL('image/jpeg',q);
+        if(data.length<600000&&data.startsWith('data:image/jpeg')){this.receipt=data;return}
+      }
+      throw Error();
+    }catch{this.error='Foto non allegata. Prova con un’immagine più piccola.'}finally{input.value='';this.saving=false}
+  }
   @Input() movement?: SpeseMovement;
   @Output() closed=new EventEmitter<boolean>();
   category = '';
@@ -44,7 +62,7 @@ export class SpeseMovementFormComponent implements OnInit {
           const prefix=/^Pagamento: (Carta|Contanti|Conto)(?:\r?\n|$)/;
           this.payment=notes.match(prefix)?.[1]||'';
           this.kind=m.priority.startsWith('Guadagno')?'Entrata':'Uscita';
-          this.form={description:m.description,amount:m.amount,date:m.date.slice(0,10),notes:notes.replace(prefix,'')};
+          this.form={description:m.description,amount:m.amount,date:this.duplicate?new Date().toLocaleDateString("sv-SE"):m.date.slice(0,10),notes:notes.replace(prefix,'')};
           this.selectDescription(m.legend?.description||m.description);
         }
 
@@ -71,12 +89,12 @@ export class SpeseMovementFormComponent implements OnInit {
     }
     const notes=[this.payment?'Pagamento: '+this.payment:'',this.form.notes].filter(Boolean).join('\n');
     this.saving=true;
-    const editing=this.movement;
-    const payload={...this.form,amount,notes};
+    const editing=this.duplicate?undefined:this.movement;
+    const payload={...this.form,amount,notes,receipt:this.receipt};
     if(editing && payload.date===editing.date.slice(0,10))payload.date=editing.date;
     const request=editing?this.api.updateMovement(editing._id,payload):this.api.createMovement(payload);
     request.subscribe({
-      next: () => editing?this.closed.emit(true):this.router.navigateByUrl('/spese/movimenti'),
+      next: () => this.movement?this.closed.emit(true):this.router.navigateByUrl('/spese/movimenti'),
       error: e=>{this.saving=false;this.error=e.error?.error||'Errore salvataggio'},
     });
   }

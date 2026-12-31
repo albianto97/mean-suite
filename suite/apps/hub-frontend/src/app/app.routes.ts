@@ -1,3 +1,4 @@
+import {keys} from './pages/tools/data';
 import {single} from './launch';
 import { Routes } from '@angular/router';
 import { adminGuard } from './core/auth/admin.guard';
@@ -8,6 +9,10 @@ import { inject } from '@angular/core';
 import { TokenStore } from './core/auth/token-store.service';
 
 const suiteRoutes: Routes = [
+  ...keys.map(key=>({path:key,canActivate:[authGuard,projectGuard],data:{key},loadComponent:()=>import('./pages/tools/layout').then(m=>m.ToolLayout),children:[
+    {path:'settings',data:{projectKey:key},loadComponent:()=>import('./pages/shared/project-settings/project-settings.component').then(m=>m.ProjectSettingsComponent)},
+    {path:'',data:{key},loadComponent:()=>import('./pages/tools/book').then(m=>m.BookPage)}
+  ]})),
   {path:'tabellone/:token',loadComponent:()=>import('./pages/segnapunti/board').then(m=>m.PublicBoard)},
   {path:'segnapunti',canActivate:[authGuard,projectGuard],loadComponent:()=>import('./pages/segnapunti/layout').then(m=>m.ScoreLayout),children:[
     {path:'settings',data:{projectKey:'segnapunti'},loadComponent:()=>import('./pages/shared/project-settings/project-settings.component').then(m=>m.ProjectSettingsComponent)},
@@ -143,6 +148,7 @@ const suiteRoutes: Routes = [
     canActivate: [authGuard, projectGuard],
     loadComponent: () => import('./layouts/regali-layout/regali-layout.component').then(m => m.RegaliLayoutComponent),
     children: [
+      {path:'secret-santa',loadComponent:()=>import('./pages/regali/santa/santa').then(m=>m.SantaPage)},
       {path:'extra', data:{key:'regali'},loadComponent:()=>import('./pages/extra/extra').then(m=>m.ExtraPage)},
       { path: '', redirectTo: 'eventi', pathMatch: 'full' },
       { path: 'eventi', loadComponent: () => import('./pages/regali/regali-events/regali-events.component').then(m => m.RegaliEventsComponent) },

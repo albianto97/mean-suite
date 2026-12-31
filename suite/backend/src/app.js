@@ -1,3 +1,5 @@
+import {books,tools} from './modules/projects/organizer.js';
+import santa from './modules/projects/regali/santa.js';
 import mongoose from 'mongoose';
 import tombola from './modules/projects/tombola/routes/tombola.routes.js';
 import family from './family.js';
@@ -129,6 +131,7 @@ export function buildApp() {
   app.use('/api/trash', trashRouter);
 
   app.use('/api/frigo/advanced', ...requireProjectAutoRole('frigo'), frigoAdvancedRouter);
+  app.use('/api/regali/santa', ...requireProjectAutoRole('regali'), santa);
   app.use('/api/regali/advanced', ...requireProjectAutoRole('regali'), regaliAdvancedRouter);
   app.use('/api/pingpong/advanced', ...requireProjectAutoRole('pingpong'), pingpongAdvancedRouter);
   app.use('/api/spese/advanced', ...requireProjectAutoRole('spese'), speseAdvancedRouter);
@@ -141,6 +144,7 @@ export function buildApp() {
 
   for(const [key,router] of Object.entries({regali:gifts,sanremo:music,frigo:kitchen,valigia:travel}))app.use("/api/"+key+"/extra",...requireProjectAutoRole(key),router);
   app.get('/api/tabellone/:token',scoreboard);
+  for(const key of tools)app.use('/api/'+key,...requireProjectAutoRole(key),books);
   app.use("/api/segnapunti", ...requireProjectAutoRole("segnapunti"), scores);
   app.use("/api/appunti", ...requireProjectAutoRole("appunti"), notesRouter);
   app.use("/api/frigo", ...requireProjectAutoRole('frigo'), frigoRoutes);

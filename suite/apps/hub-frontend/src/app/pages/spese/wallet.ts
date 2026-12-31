@@ -11,6 +11,17 @@ type Wallet={goals:{_id:string,name:string,target:number}[],_id:string,name:stri
 export class WalletPage{
  private http=inject(HttpClient);
  private base=environment.apiBaseUrl+'/api/spese/wallets';
+ transferTo=''; transferAmount=0;
+ get wealth(){return this.list.reduce((sum,w)=>sum+w.cash+w.positions.reduce((n,p)=>n+p.value,0),0)}
+ transfer(){
+   const a=this.w,b=this.list.find(w=>w._id===this.transferTo);
+   if(!a||!b||a===b||this.busy||!confirm('Trasferire '+this.euro(this.cents(this.transferAmount)??0)+' da '+a.name+' a '+b.name+'?'))return;
+   this.busy=true;
+   this.http.post(this.base+'/transfer',{from:a._id,to:b._id,amount:this.cents(this.transferAmount),first:a.version,second:b.version}).subscribe({
+     next:()=>{this.busy=false;this.transferTo='';this.transferAmount=0;this.load()},
+     error:()=>{this.busy=false;this.error='Giroconto non confermato. Aggiorna i saldi prima di riprovare.'}
+   })
+ }
  list:Wallet[]=[]; w?:Wallet; busy=false; error=''; note='';
  name=''; initial:number|null=0; amount:number|null=null; label=''; email=''; kind='Uscita';
  euro=(n:number)=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(n/100);

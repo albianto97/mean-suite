@@ -1,4 +1,4 @@
-@if(editing){<app-spese-movement-form [movement]="editing" (closed)="finish($event)"/>}
+@if(editing){<app-spese-movement-form [movement]="editing" [duplicate]="duplicate" (closed)="finish($event)"/>}
 <main class="ledger29" [style.display]="editing?'none':null">
   <header><small>{{dashboard?weekday:annual?'Entrate e uscite mese per mese':analysis?date(start)+' – '+date(end):(months[month-1]||'Tutto il')+' '+year}}</small><h1>{{title}}</h1></header>
   @if(dashboard){<h2>{{months[month-1]}} {{year}}</h2>}
@@ -18,7 +18,19 @@
     <div class="metrics">@for(k of ['Entrate','Uscite','Risparmio'];track k;let i=$index){
       <div>@if(dashboard){<i aria-hidden="true">{{['↗︎','↙︎','▣'][i]}}</i>}<small>{{k}}</small><b [class.large]="money(amount[i]).length>11">{{money(amount[i])}}</b></div>
     }</div>
+    @if(status){<p role="status">{{status}}</p>}
+    @if(photo){<button class="edit" (click)="photo=''">Chiudi scontrino</button><img style="width:100%" [src]="photo" alt="Scontrino">}
+    @if(checkedRows.size){<section><b>Selezionati {{checkedRows.size}}</b><select [(ngModel)]="method" aria-label="Metodo di pagamento"><option>Carta</option><option>Contanti</option><option>Conto</option></select><button class="edit" [disabled]="processing" (click)="bulk()">Cambia pagamento</button><button class="remove" [disabled]="processing" (click)="bulk(true)">Elimina selezione</button></section>}
     @if(dashboard){
+      @for(w of warnings;track $index){<p>⚠ {{w}}</p>}
+      <details class="insights"><summary>Andamento del mese e PDF</summary>
+      <p>Risparmio previsto a fine mese <b>{{money(forecast)}}</b> · media giornaliera fino a oggi</p>
+      <button class="edit" (click)="pdf()">Scarica PDF mensile</button>
+      <h3>{{months[month-1]}} negli anni · risparmio</h3>
+      @for(v of yearsNet;track v[0]){<p>{{v[0]}} · {{money(v[1])}}</p>}
+      <h3>Saldo per giorno</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px">@for(n of daily;track $index){<span>{{$index+1}}<small>{{money(n)}}</small></span>}</div>
+      <h3>Totale per descrizione</h3>@for(v of stats;track v[0]){<p>{{v[0]}} · {{money(v[1])}}</p>}
+      </details>
       <h2>Ultimi movimenti <a routerLink="/spese/movimenti">Vedi tutti</a></h2>
       <section><ng-container *ngTemplateOutlet="rows;context:{$implicit:recent}"/></section>
     }@else if(!analysis){
@@ -65,8 +77,11 @@
   @if(dashboard||page==='movimenti'){<a class="float" routerLink="/spese/movimenti/new">＋ Nuovo movimento</a>}
   <ng-template #rows let-list>
     @for(m of list;track m._id){
-      <details><summary><i>{{icon(m.category)}}</i><div><b>{{m.description}}</b><small>{{dashboard?date(m.date):clean(m.category)+(pay(m)?' · '+pay(m):'')}}</small></div><b [class.plus]="income(m)">{{income(m)?'+ ':''}}{{money(cents(m))}}</b></summary>
-        <p>{{m.category}} · {{m.priority}}<br>{{m.notes}}</p>@if(m.editable){<button class="edit" (click)="edit(m)">✎ Modifica</button>}@else{<small>Modifica disponibile entro 10 giorni dal movimento.</small>}@if(!dashboard&&m.editable){<button class="remove" (click)="remove(m)">Elimina</button>}
+      <details><summary><i>{{icon(labels[m.category]||m.category)}}</i><div><b>{{m.description}}</b><small>{{dashboard?date(m.date):clean(labels[m.category]||m.category)+(pay(m)?' · '+pay(m):'')}}</small></div><b [class.plus]="income(m)">{{income(m)?'+ ':''}}{{money(cents(m))}}</b></summary>
+        <p>{{labels[m.category]||m.category}} · {{m.priority}}<br>{{m.notes}}</p><button class="edit" (click)="edit(m,true)">Duplica</button><button class="edit" (click)="personalize(m.category)">Icona e categoria</button>
+        @if(m.hasReceipt){<button class="edit" (click)="receipt(m)">Vedi scontrino</button>}
+        @if(!dashboard&&m.editable){<label><input type="checkbox" [checked]="checkedRows.has(m)" [disabled]="processing" (change)="checkedRows.has(m)?checkedRows.delete(m):checkedRows.add(m)"> Seleziona</label>}
+        @if(m.editable){<button class="edit" (click)="edit(m)">✎ Modifica</button>}@else{<small>Modifica disponibile entro 10 giorni dal movimento.</small>}@if(!dashboard&&m.editable){<button class="remove" (click)="remove(m)">Elimina</button>}
       </details>
     }@empty{<p>Nessun movimento registrato.</p>}
   </ng-template>

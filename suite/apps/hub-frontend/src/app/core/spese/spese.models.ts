@@ -10,6 +10,7 @@ export type SpeseLegend = {
 };
 
 export type SpeseMovement = {
+  hasReceipt?:boolean;
   _id: string;
   description: string;
   amount: number;
