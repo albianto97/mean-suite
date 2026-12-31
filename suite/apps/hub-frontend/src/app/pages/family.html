@@ -38,7 +38,10 @@
 <ng-container *ngIf="tab==='pingpong';else form">
 <article *ngFor="let p of f.ranks">{{p.type==='single'?'Singolo':'Doppio'}} · {{p.name}} <b>{{p.rating}}</b> · {{p.wins}} vinte su {{p.played}}</article><p *ngIf="!f.ranks.length">Nessuna partita tra i componenti.</p></ng-container>
 <ng-template #form>
-<label>Titolo<input [(ngModel)]="title" maxlength="85"></label>
+<label *ngIf="tab==='agenda'">Turno domestico
+<select [(ngModel)]="assigned"><option value="">Appuntamento per tutti</option>
+@for(m of f.people;track m.uid){@if(m.apps.includes('agenda')){<option [value]="m.uid">{{m.name}}</option>}}</select></label>
+<label>{{tab==='frigo'?'Prodotto e quantità':'Titolo'}}<input [(ngModel)]="title" maxlength="85"></label>
 <label>{{tab==='sanremo'?'Artisti separati da virgole':'Dettagli'}}<textarea [(ngModel)]="detail" maxlength="1500"></textarea></label>
 <label *ngIf="tab!=='sanremo'">Data e ora {{tab==='agenda'?'':'(facoltative)'}}<input type="datetime-local" [(ngModel)]="date"></label>
 <ng-container *ngIf="tab==='spese'"><label>Importo in euro<input type="number" step=".01" [(ngModel)]="amount"></label><label class="tick"><input type="checkbox" [(ngModel)]="goal">Obiettivo di risparmio</label></ng-container>
@@ -46,10 +49,11 @@
 <button class="chosen" [disabled]="busy||!title.trim()||(tab==='agenda'&&!date)" (click)="add()">Aggiungi</button>
 </ng-template></section>
 <section class="sheet" *ngIf="rows.length">
-<article *ngFor="let r of rows"><b>{{r.title}}</b><small>{{who(r.by)}} · {{r.date|date:'dd/MM/yy HH:mm'}} {{r.hidden?' · Nascosto a '+who(r.hidden):''}}</small><p>{{r.detail}}</p>
+<article *ngFor="let r of rows"><b [style.textDecoration]="r.done&&tab!=='spese'?'line-through':''">{{r.title}}</b>
+<strong *ngIf="r.assigned"> · Turno di {{who(r.assigned)}}</strong><small>{{who(r.by)}} · {{r.date|date:'dd/MM/yy HH:mm'}} {{r.hidden?' · Nascosto a '+who(r.hidden):''}}</small><p>{{r.detail}}</p>
 <div *ngIf="tab==='spese'">{{r.done?'Obiettivo':''}} {{money(r.value)}}<progress *ngIf="r.done" [value]="balance" [max]="r.value"></progress></div>
 <div *ngIf="tab==='sanremo'"><p *ngFor="let v of r.votes">{{who(v.uid)}} · {{v.pick}} {{v.pick===r.result?'✓':''}}</p>
 <b *ngIf="r.result">Vincitore · {{r.result}}</b><div *ngIf="!r.result"><select [(ngModel)]="pick[r._id]"><option *ngFor="let a of r.artists">{{a}}</option></select>
 <button (click)="run('vote',{id:r._id,pick:pick[r._id]})">Vota</button><button *ngIf="f.me===r.by" (click)="run('finish',{id:r._id,pick:pick[r._id]},true)">Conferma vincitore</button></div></div>
-<div class="actions"><button *ngIf="['agenda','frigo','valigia','regali'].includes(tab)" (click)="run('check',{id:r._id,done:!r.done})">{{r.done?'✓ Riapri':'Completa'}}</button><button *ngIf="f.own||r.by===f.me" (click)="run('delete',{id:r._id},true)">Elimina</button></div></article></section>
+<div class="actions"><button *ngIf="['agenda','frigo','valigia','regali'].includes(tab)" (click)="run('check',{id:r._id,done:!r.done})">{{r.done?'✓ Riapri':tab==='frigo'?'Acquistato':'Completa'}}</button><button *ngIf="f.own||r.by===f.me" (click)="run('delete',{id:r._id},true)">Elimina</button></div></article></section>
 </ng-container></ng-container></ng-container></main>

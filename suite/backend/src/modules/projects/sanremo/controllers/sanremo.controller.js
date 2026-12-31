@@ -1,3 +1,4 @@
+import {scheduled,settings} from '../schedule.js';
 import { SanremoArtist, SanremoNight, SanremoBasicPrediction } from '../models/sanremo.model.js';
 import { buildRanking, getDashboard, getMyVotes, getNightWithArtists, seedSanremoNights, upsertPrediction, upsertVote } from '../services/sanremo.service.js';
 
@@ -8,12 +9,14 @@ export async function initNights(req, res, next) {
 }
 
 export async function listNights(req, res, next) {
-  try { res.json({ nights: await SanremoNight.find().sort({ number: 1 }).lean() }); } catch (e) { next(e); }
+  try { res.json({ nights: (await SanremoNight.find().sort({ number: 1 }).lean()).map(n=>scheduled(n)) }); } catch (e) { next(e); }
 }
 
 export async function updateNight(req, res, next) {
   try {
-    const night = await SanremoNight.findOneAndUpdate({ number: Number(req.params.number) }, { $set: req.body }, { returnDocument:'after', runValidators: true, upsert: true }).lean();
+    const patch=settings(req.body);
+    if(!patch)return res.status(400).json({message:'Verifica gli orari di febbraio 2027.'});
+    const night = scheduled(await SanremoNight.findOneAndUpdate({ number: Number(req.params.number) }, { $set: patch }, { returnDocument:'after', runValidators: true }).lean());
     req.app.get('io')?.to('project:sanremo').emit('sanremo:night-updated', { night });
     res.json({ night });
   } catch (e) { next(e); }
@@ -58,7 +61,7 @@ export async function getNight(req, res, next) {
 
 export async function saveVote(req, res, next) {
   try {
-    const vote = await upsertVote({ userId: userIdOf(req), ...req.body, night: Number(req.params.number) });
+    const vote = await upsertVote({ ...req.body, userId: userIdOf(req), night: Number(req.params.number) });
     req.app.get('io')?.to('project:sanremo').emit('sanremo:vote-updated', { night: Number(req.params.number) });
     res.json({ vote });
   } catch (e) { next(e); }

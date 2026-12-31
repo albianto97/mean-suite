@@ -11,7 +11,9 @@ import {PingpongMatch} from './modules/projects/pingpong/models/pingpongMatch.mo
 import {ValigiaTrip} from './modules/projects/valigia/models/valigiaTrip.model.js';
 import {Note} from './modules/projects/appunti.js';
 import {mailReady,sendMail} from './delivery.js';
-const keys=['appunti','frigo','spese','valigia','regali','pingpong','sanremo','tombola','segnapunti'];
+import {balances} from './modules/projects/balances.js';
+const books={dividi:'Dividi spese',casa:'Casa',garage:'Garage',abbonamenti:'Abbonamenti',ricette:'Ricettario',serate:'Organizza serata',obiettivi:'Obiettivi',prestiti:'Prestiti',fantagruppo:'Fantagruppo',lista:'Lista della spesa'};
+const keys=[...Object.keys(books),'appunti','frigo','spese','valigia','regali','pingpong','sanremo','tombola','segnapunti'];
 const Pref=mongoose.model('Pulse',new mongoose.Schema({_id:String,order:[String],weekly:Boolean,last:String}));
 const schema=z.object({order:z.array(z.enum(keys)).max(keys.length).refine(a=>new Set(a).size===a.length),weekly:z.boolean()});
 export async function overview(user,now=new Date()){
@@ -30,6 +32,11 @@ export async function overview(user,now=new Date()){
   pingpong:['Ping Pong','Partite del gruppo in 7 giorni',()=>PingpongMatch.countDocuments({createdAt:{$gte:from,$lte:now}})],
   sanremo:['Sanremo','Leghe private ancora aperte',()=>mongoose.model('League').countDocuments({members:uid,result:{$size:0}})]
  };
+ const docs=await mongoose.model('AlbiBook').find({members:uid,archived:false,app:{$in:available.filter(k=>books[k])}}).select('app content').lean();
+ for(const [k,name] of Object.entries(books)){
+   const mine=docs.filter(d=>d.app===k);
+   sources[k]=[name,k==='dividi'?'Rimborsi da saldare':'Voci attive',()=>mine.reduce((sum,d)=>sum+(k==='dividi'?balances(d.content).pay.length:d.content.rows.filter(r=>!r.done).length),0)];
+ }
  const cards=await Promise.all(available.map(async key=>{
   const [name,label,count]=sources[key];return {key,name,label,value:await count()};
  }));

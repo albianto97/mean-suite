@@ -1,3 +1,4 @@
+import {scheduled} from '../schedule.js';
 import mongoose from 'mongoose';
 import { SanremoArtist, SanremoNight, SanremoVote, SanremoBasicPrediction } from '../models/sanremo.model.js';
 
@@ -18,13 +19,13 @@ export async function getNightWithArtists(number) {
   const night = await SanremoNight.findOne({ number }).lean();
   if (!night) return null;
   const artists = await SanremoArtist.find({ active: true, nights: number }).sort({ order: 1, name: 1 }).lean();
-  return { ...night, artists };
+  return { ...scheduled(night), artists };
 }
 
 export async function upsertVote({ userId, artistId, night, category, value }) {
   const nightDoc = await SanremoNight.findOne({ number: night }).lean();
   if (!nightDoc) throw Object.assign(new Error('Serata non trovata'), { status: 404 });
-  if (nightDoc.status !== 'open') throw Object.assign(new Error('Votazioni chiuse per questa serata'), { status: 403 });
+  if (scheduled(nightDoc).status !== 'open') throw Object.assign(new Error('Votazioni chiuse per questa serata'), { status: 403 });
   if (!nightDoc.categories.includes(category)) throw Object.assign(new Error('Categoria non valida per questa serata'), { status: 400 });
   const artist = await SanremoArtist.findOne({ _id: artistId, active: true, nights: night }).lean();
   if (!artist) throw Object.assign(new Error('Cantante non valido per questa serata'), { status: 400 });
@@ -43,8 +44,12 @@ export async function getMyVotes(userId, night) {
 }
 
 export async function buildRanking({ night = null, personalUserId = null } = {}) {
-  const match = {};
-  if (night) match.night = Number(night);
+  const show=await SanremoNight.find({rankingsVisible:true}).distinct('number');
+  const selected=night?[Number(night)].filter(n=>show.includes(n)):show.filter(n=>n!==3);
+  const match = {night:{$in:selected}};
+  if(!selected.length)return {ranking:[],personalRanking:[]};
+  const validArtists=await SanremoArtist.find({active:true,nights:{$in:selected}}).select('nights').lean();
+  match.$or=selected.map(n=>({night:n,artistId:{$in:validArtists.filter(a=>a.nights.includes(n)).map(a=>a._id)}}));
 
   const rows = await SanremoVote.aggregate([
     { $match: match },
@@ -57,6 +62,7 @@ export async function buildRanking({ night = null, personalUserId = null } = {})
     { $sort: { avgVote: -1, totalVote: -1, voteCount: -1 }},
     { $lookup: { from: 'sanremo_artists', localField: '_id', foreignField: '_id', as: 'artist' }},
     { $unwind: '$artist' },
+    { $match:{'artist.active':true} },
   ]);
 
   let personal = [];
@@ -68,6 +74,7 @@ export async function buildRanking({ night = null, personalUserId = null } = {})
       { $sort: { avgVote: -1, totalVote: -1 } },
       { $lookup: { from: 'sanremo_artists', localField: '_id', foreignField: '_id', as: 'artist' }},
       { $unwind: '$artist' },
+    { $match:{'artist.active':true} },
     ]);
   }
 

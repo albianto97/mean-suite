@@ -39,6 +39,12 @@ const ready=()=>!!(env.VAPID_PUBLIC_KEY&&env.VAPID_PRIVATE_KEY&&env.VAPID_SUBJEC
 export const devices=Router();
 devices.use(requireAuth);
 devices.get('/',(req,res)=>res.json({key:ready()?env.VAPID_PUBLIC_KEY:null}));
+devices.post('/test',async(req,res)=>{
+ if(!ready()||!await Device.exists({userId:req.user.sub}))return res.sendStatus(409);
+ const {notifyUser}=await import('./modules/shared/notifications/notifications.service.js');
+ await notifyUser(req.user.sub,{type:'warning',title:'Prova notifiche',message:'Avviso di prova richiesto dal tuo account.'});
+ res.json({ok:true});
+});
 devices.post('/',async(req,res)=>{
  if(!ready())return res.sendStatus(503);
  const {endpoint,keys}=req.body;

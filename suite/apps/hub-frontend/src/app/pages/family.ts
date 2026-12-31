@@ -21,9 +21,9 @@ small{display:block;margin:6px 0}progress{width:100%}.notice{position:sticky;top
 export class Family{
  http=inject(HttpClient);router=inject(Router);auth=inject(AuthService);url=environment.apiBaseUrl+'/api/family';
  d=signal<any>(null);busy=false;error='';name='';email='';selection:Record<string,boolean>={agenda:true};share:any;preview:any;
- tab='agenda';title='';detail='';date='';amount:number|null=null;hidden='';goal=false;pick:Record<string,string>={};
- labels:Record<string,string>={agenda:'Agenda',frigo:'Frigo',spese:'Spese',regali:'Regali',valigia:'Valigia',pingpong:'Ping Pong',sanremo:'Sanremo',appunti:'Appunti'};
- hints:Record<string,string>={agenda:'Appuntamenti visibili anche in Calendario.',spese:'Conto comune separato. Inserisci entrate positive e uscite negative. Gli obiettivi usano lo stesso saldo.',frigo:'Scorte e lista della spesa. Spunta gli articoli acquistati.',valigia:'Usa il nome del viaggio nel titolo di ogni articolo da preparare.',regali:'Per una sorpresa seleziona chi non deve vederla.',appunti:'Scrivi solo quello che vuoi condividere. Le note personali rimangono private.',pingpong:'Elo delle partite tra componenti attuali, inclusi i risultati precedenti.',sanremo:'Crea una lega e vota il vincitore. I voti degli altri restano nascosti fino alla chiusura.'};
+ assigned='';tab='agenda';title='';detail='';date='';amount:number|null=null;hidden='';goal=false;pick:Record<string,string>={};
+ labels:Record<string,string>={agenda:'Agenda',frigo:'Frigo e lista della spesa',spese:'Spese',regali:'Regali',valigia:'Valigia',pingpong:'Ping Pong',sanremo:'Sanremo',appunti:'Appunti'};
+ hints:Record<string,string>={agenda:'Appuntamenti visibili anche in Calendario.',spese:'Conto comune separato. Inserisci entrate positive e uscite negative. Gli obiettivi usano lo stesso saldo.',frigo:'Lista comune. Aggiungi un prodotto e spuntalo dopo l’acquisto.',valigia:'Usa il nome del viaggio nel titolo di ogni articolo da preparare.',regali:'Per una sorpresa seleziona chi non deve vederla.',appunti:'Scrivi solo quello che vuoi condividere. Le note personali rimangono private.',pingpong:'Elo delle partite tra componenti attuali, inclusi i risultati precedenti.',sanremo:'Crea una lega e vota il vincitore. I voti degli altri restano nascosti fino alla chiusura.'};
  get token(){return sessionStorage.getItem('familyInvite')}
  constructor(){
   const t=new URLSearchParams(location.hash.slice(1)).get('invito');
@@ -34,7 +34,7 @@ export class Family{
  fail=(e:any)=>{this.error=e.error?.error||e.userMessage||'Aggiorna e riprova';this.busy=false}
  load(){this.busy=true;this.http.get<any>(this.url).subscribe({next:r=>{
  this.busy=false;if(!r.allowed?.includes(this.tab))this.select(r.allowed?.[0]||'agenda');this.d.set(r)},error:this.fail})}
- select(k:string){this.tab=k;this.title=this.detail=this.date=this.hidden='';this.goal=false;this.amount=null}
+ select(k:string){this.assigned='';this.tab=k;this.title=this.detail=this.date=this.hidden='';this.goal=false;this.amount=null}
  cancel(){sessionStorage.removeItem('familyInvite');this.preview=null;this.error='';this.load()}
  run(path:string,body:any={},ask=false){
  if(this.busy||ask&&!confirm('Confermi questa operazione?'))return;
@@ -49,8 +49,12 @@ export class Family{
  this.load()},error:this.fail})
  }
  invite(){this.run('invite',{email:this.email,apps:this.d().allowed.filter((k:string)=>this.selection[k])})}
- add(){this.run('add',{app:this.tab,title:this.title,detail:this.detail,date:this.date?new Date(this.date).toISOString():null,value:Math.round((this.amount||0)*100),goal:this.goal,hidden:this.hidden})}
- get rows(){return this.d().rows.filter((r:any)=>r.app===this.tab).reverse()}
+ add(){this.run('add',{app:this.tab,assigned:this.assigned,title:this.title,detail:this.detail,date:this.date?new Date(this.date).toISOString():null,value:Math.round((this.amount||0)*100),goal:this.goal,hidden:this.hidden})}
+ get rows(){
+ const rows=this.d().rows.filter((r:any)=>r.app===this.tab).reverse();
+ if(this.tab==='agenda'||this.tab==='frigo')rows.sort((a:any,b:any)=>Number(a.done)-Number(b.done)||(a.date||'z').localeCompare(b.date||'z'));
+ return rows
+}
  get balance(){return this.rows.reduce((a:number,r:any)=>a+(r.done?0:r.value),0)}
  money(n:number){return (n/100).toLocaleString('it-IT',{style:'currency',currency:'EUR'})}
  who(uid:string){return this.d().people.find((m:any)=>m.uid===uid)?.name||'Ex componente'}

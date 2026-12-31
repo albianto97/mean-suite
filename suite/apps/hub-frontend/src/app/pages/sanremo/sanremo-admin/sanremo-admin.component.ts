@@ -39,8 +39,19 @@ export class SanremoAdminComponent implements OnInit {
     this.api.initNights().subscribe(() => this.load());
   }
 
+  lastNight=0;
+  saving=false;
+  message='';
+  assign(a:SanremoArtist,n:number,on:boolean){
+    const nights=on?[...a.nights,n].sort():a.nights.filter(x=>x!==n);
+    this.lastNight=n;this.saving=true;
+    this.api.updateArtist(a._id,{nights}).subscribe({
+      next:()=>{a.nights=nights;this.message='Scaletta salvata';this.saving=false},
+      error:()=>{this.message='Modifica non salvata';this.saving=false;this.load()}
+    });
+  }
   saveNight(night: SanremoNight): void {
-    this.api.updateNight(night.number, night).subscribe(() => this.load());
+    this.lastNight=night.number;this.api.updateNight(night.number, night).subscribe({next:r=>{Object.assign(night,r.night);this.message='Orari salvati'},error:()=>this.message='Controlla le date e gli orari di febbraio 2027.'});
   }
 
   createArtist(): void {

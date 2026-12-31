@@ -1,3 +1,4 @@
+import {notifyUser} from './modules/shared/notifications/notifications.service.js';
 import mongoose from 'mongoose';
 import {Router} from 'express';
 import {z} from 'zod';
@@ -13,7 +14,7 @@ const keys=['agenda','spese','frigo','valigia','regali','pingpong','sanremo','ap
 const access=u=>keys.filter(k=>k==='agenda'||u.role==='admin'||u.allowedProjects.includes(k));
 const schema=new mongoose.Schema({name:String,owner:String,members:[{uid:String,apps:[String]}],
  invites:[{digest:String,email:String,apps:[String],until:Date}],
- rows:[{by:String,app:String,title:String,detail:String,date:Date,value:Number,done:Boolean,hidden:String,artists:[String],votes:[{uid:String,pick:String}],result:String}]},{optimisticConcurrency:true});
+ rows:[{assigned:String,by:String,app:String,title:String,detail:String,date:Date,value:Number,done:Boolean,hidden:String,artists:[String],votes:[{uid:String,pick:String}],result:String}]},{optimisticConcurrency:true});
 schema.index({'members.uid':1},{unique:true});
 const Family=mongoose.model('Family',schema);
 const digest=t=>createHash('sha256').update(t).digest('hex');
@@ -84,13 +85,15 @@ router.post('/:action',async(req,res,next)=>{
  const f=await Family.findOne({'members.uid':uid});
  if(!f)return res.sendStatus(403);
  const own=f.owner===uid,allowed=scopes(f,u);
- let out={ok:true};
+ let out={ok:true},recipient,notice;
  if(action==='invite'&&own){
   const email=z.string().email().parse(b.email).toLowerCase(),list=[...new Set(apps.parse(b.apps))];
-  if(!list.every(k=>allowed.includes(k))||!await User.exists({email})||email===u.email.toLowerCase())return fail(res,'Indica un altro account ALBI registrato.');
+  recipient=(await User.findOne({email}).select('_id'))?.id;
+  if(!list.every(k=>allowed.includes(k))||!recipient||email===u.email.toLowerCase())return fail(res,'Indica un altro account ALBI registrato.');
   f.invites=f.invites.filter(i=>i.until>new Date()&&i.email!==email);
   const t=randomBytes(32).toString('base64url');
   const link=new URL('/famiglia',process.env.PUBLIC_URL||'http://localhost:8080');link.hash='invito='+t;
+  notice='Hai ricevuto un invito. Apri Famiglia per rispondere.';
   f.invites.push({email,apps:list,digest:digest(t),until:new Date(Date.now()+48*3600000)});
   out={link:link.href,qr:await QRCode.toDataURL(link.href,{width:256})};
  }else if(action==='cancel'&&own){f.invites.id(id.parse(b.id))?.deleteOne()}
@@ -108,6 +111,10 @@ router.post('/:action',async(req,res,next)=>{
  if(action==='add'){
   const row={app,by:uid,title:name.parse(b.title),detail:z.string().max(1500).parse(b.detail||''),done:false};
   if(b.date||app==='agenda')row.date=new Date(z.string().datetime().parse(b.date));
+  if(app==='agenda'&&b.assigned){
+   if(!f.members.some(m=>m.uid===b.assigned&&m.apps.includes('agenda')))return fail(res);
+   row.assigned=b.assigned;recipient=row.assigned;notice='Hai un nuovo turno in Famiglia.';
+  }
   if(app==='spese'&&b.goal){row.done=true;row.value=z.number().int().positive().max(1e10).parse(b.value)}else if(app==='spese')row.value=z.number().int().min(-1e10).max(1e10).refine(n=>n!==0).parse(b.value);
   if(app==='regali'&&b.hidden){if(!f.members.some(m=>m.uid===b.hidden&&m.uid!==uid))return fail(res);row.hidden=b.hidden}
   if(app==='sanremo')row.artists=z.array(name).min(2).max(50).parse([...new Set(row.detail.split(',').map(s=>s.trim()).filter(Boolean))]);
@@ -121,7 +128,9 @@ router.post('/:action',async(req,res,next)=>{
  }else if(action==='finish'&&app==='sanremo'&&r.by===uid&&!r.result&&r.artists.includes(b.pick))r.result=b.pick;
  else return res.sendStatus(403);
  }
- await f.save();res.json(out);
+ await f.save();
+ if(recipient&&recipient!==uid)await notifyUser(recipient,{type:'warning',title:'Famiglia',message:notice,meta:{route:'/famiglia'}}).catch(()=>console.warn('Avviso famiglia non inviato'));
+ res.json(out);
  }catch(e){
  if(e.code===11000)return fail(res,'Puoi far parte di un solo nucleo per volta.');
  if(e.name==='VersionError')return fail(res,'Dati cambiati, aggiorna e riprova.');

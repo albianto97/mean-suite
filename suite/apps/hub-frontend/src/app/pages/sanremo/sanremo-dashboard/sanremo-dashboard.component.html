@@ -11,6 +11,7 @@
 <section class="grid" *ngIf="nights.length">
   <a class="card" *ngFor="let night of nights" [routerLink]="['/sanremo/serate', night.number]">
     <h2>{{ night.title }}</h2>
+    <p *ngIf="night.mode==='auto'">Ora italiana · {{night.opensAt.slice(8,10)}} feb {{night.opensAt.slice(11)}} → {{night.closesAt.slice(8,10)}} feb {{night.closesAt.slice(11)}}</p>
     <p>Stato: <b>{{ night.status==='open'?'Votazioni aperte':night.status==='closed'?'Votazioni chiuse':'Votazioni non attive' }}</b></p>
     <p>Categorie: <span *ngFor="let c of night.categories; last as last">{{ c==='song'?'Canzone':c==='look'?'Look':'Performance' }}{{last?'':', '}}</span></p>
   </a>

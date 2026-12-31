@@ -15,6 +15,14 @@ export class CalendarPageComponent {
   private api = inject(CalendarApiService);
   events = signal<CalendarEvent[]>([]);
   router=inject(Router);
+  google(e:CalendarEvent){
+    const start=new Date(e.date);
+    const timed=['appunti','famiglia'].includes(e.projectKey);
+    const stamp=(d:Date)=>timed?d.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z':d.toLocaleDateString('sv-SE').replace(/-/g,'');
+    const end=new Date(start);
+    if(timed)end.setMinutes(end.getMinutes()+60);else end.setDate(end.getDate()+1);
+    return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:e.title,dates:stamp(start)+'/'+stamp(end)});
+  }
   destination(e:CalendarEvent){
     const target=this.router.parseUrl(e.route||'/calendario');
     if(e.projectKey==='appunti')target.queryParams['id']=e.sourceId;

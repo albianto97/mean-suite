@@ -124,7 +124,8 @@ export class BookPage implements OnDestroy{
    this.replace(r);
  }
  replace(r:Row){return this.change([r,...this.rows.filter(x=>x.id!==r.id)])}
- remove(r:Row){if(confirm('Rimuovere “'+r.name+'”?'))void this.change(this.rows.filter(x=>x.id!==r.id))}
+ remove(r:Row){if(r.type==='Rimborso'&&!confirm('Questa operazione cambia solo il saldo del gruppo. Eventuali movimenti personali vanno corretti in Spese. Continuare?'))return;
+ if(confirm('Rimuovere “'+r.name+'”?'))void this.change(this.rows.filter(x=>x.id!==r.id))}
  access(revoke=false){
    const b=this.book!;
    if(!confirm(revoke?'Revocare tutti gli accessi a questa raccolta?':'Condividere tutte le voci e le note con '+this.email+'? Potrà modificarle se abilitato.'))return;
@@ -141,9 +142,17 @@ export class BookPage implements OnDestroy{
     this.list=this.list.filter(x=>x!==b);this.book=this.list[0];this.home();
    });
  }
+ paid(from:string,to:string,amount:number){
+   const b=this.book!;
+   if(!confirm('Sei '+from+' e hai già pagato '+money(amount)+' a '+to+'? Il saldo verrà aggiornato e verrà salvata una sola uscita nelle tue Spese.'))return;
+   return this.run(async()=>{
+     Object.assign(b,await firstValueFrom(this.http.post<Book>(this.url+'/'+b.id+'/settle',{from,to,amount,revision:b.revision})));
+     this.message='Saldo aggiornato e uscita salvata in Spese · Cointestate.';
+   });
+ }
  settle(from:string,to:string,amount:number){
    const people=this.book!.content.people;
-   if(!confirm('Confermi che '+from+' ha già restituito '+money(amount)+' a '+to+'?'))return;
+   if(!confirm('Aggiorna solo il gruppo, senza registrare movimenti personali. Confermi che '+from+' ha già restituito '+money(amount)+' a '+to+'?'))return;
    void this.replace({id:crypto.randomUUID(),name:'Rimborso a '+to,person:from,type:'Rimborso',date:today(),amount,weights:people.map(p=>Number(p===to)),qty:0,extra:0,notes:'',votes:[],done:false});
  }
  vote(r:Row){

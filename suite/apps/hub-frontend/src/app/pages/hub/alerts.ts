@@ -7,11 +7,18 @@ import {environment} from '../../../environments/environment';
 @Component({selector:'albi-alerts',standalone:true,imports:[Install,CommonModule],template:`
 <div class="studio"><div class="sheet"><h2>Avvisi sul dispositivo</h2>
 <p>{{status}}</p><button [disabled]="busy" (click)="toggle()">{{active?'Disattiva su questo dispositivo':'Attiva notifiche push'}}</button>
+<button *ngIf="active" [disabled]="busy" (click)="test()">Invia una prova</button>
 <albi-install></albi-install></div></div>`,styles:['.studio{padding:10px 0}details{margin-top:14px}']})
 export class Alerts {
  private api=inject(HttpClient); private url=environment.apiBaseUrl+'/api/devices';
  status='Ricevi promemoria anche a scheda chiusa. Usa un dispositivo personale.';active=false;busy=false;
  async ngOnInit(){if('serviceWorker' in navigator&&'PushManager' in window)this.active=!!await (await navigator.serviceWorker.getRegistration('/'))?.pushManager.getSubscription()}
+ async test(){
+   this.busy=true;
+   try{await firstValueFrom(this.api.post(this.url+'/test',{}));this.status='Prova richiesta. Controlla gli avvisi del dispositivo.'}
+   catch{this.status='Disattiva e riattiva le notifiche su questo dispositivo.'}
+   finally{this.busy=false}
+ }
  async toggle(){
   this.busy=true;
   try{
