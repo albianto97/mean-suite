@@ -22,6 +22,10 @@ import { Colors, ThemeService } from '../../core/preferences/theme.service';
 export class LoginComponent {
   readonly single=single;
   private route=inject(ActivatedRoute);
+  private get service(){
+    const key=this.route.snapshot.queryParamMap.get('service');
+    return !single&&(key==='famiglia'||key==='calendario')?'/'+key:null
+  }
   readonly destination = single||getProjectByKey(this.route.snapshot.queryParamMap.get('app'));
   private auth = inject(AuthService);
   private router = inject(Router);
@@ -38,7 +42,7 @@ export class LoginComponent {
   http=inject(HttpClient);cd=inject(ChangeDetectorRef);
   options:any={};challenge='';code='';
   constructor(){
-    if(this.auth.isLoggedIn() && !this.resetToken && !new URLSearchParams(location.search).has("state")){void this.router.navigateByUrl(this.destination?.route||"/",{replaceUrl:true});return}
+    if(this.auth.isLoggedIn() && !this.resetToken && !new URLSearchParams(location.search).has("state")){void this.router.navigateByUrl(this.destination?.route||this.service||"/",{replaceUrl:true});return}
     const q=new URLSearchParams(location.search),state=q.get('state'),code=q.get('code');
     if(this.resetToken||state)history.replaceState(null,'',location.pathname);
     this.http.get(this.api+'secure/options').subscribe(r=>{this.options=r;this.cd.markForCheck()});
@@ -84,6 +88,7 @@ export class LoginComponent {
       if(r.linked){this.router.navigateByUrl('/sicurezza');return}
       if(r.challenge){this.challenge=r.challenge;return}
       this.auth.accept(r);if(sessionStorage.getItem("familyInvite")){this.router.navigateByUrl("/famiglia");return}
+      if(this.service&&!this.destination){this.router.navigateByUrl(this.service);return}
       const app=this.destination,user=this.auth.getUser();
       if(app&&(user?.role==='admin'||user?.allowedProjects.includes(app.key)))this.router.navigateByUrl(app.route);
       else this.router.navigate(['/'],{queryParams:app?{app:app.key}:{}});

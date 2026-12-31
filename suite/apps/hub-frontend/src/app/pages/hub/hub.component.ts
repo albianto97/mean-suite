@@ -1,10 +1,12 @@
+import {areas,areaOf,extraName,sectionNames} from '../../areas';
+import {toSignal} from '@angular/core/rxjs-interop';
 import {CalendarApiService,CalendarEvent} from '../../core/calendar/calendar-api.service';
 import {Router} from '@angular/router';
 import {SocketService} from '../../core/socket/socket.service';
 import {standalone} from '../../launch';
 import {Install} from '../../install';
 import {Pulse} from './pulse';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, effect, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { catalog, GAME_URL } from '../../core/projects/catalog';
 import { Colors, ThemeService } from '../../core/preferences/theme.service';
@@ -47,7 +49,39 @@ export class HubComponent {
   readonly categories = ['Tutte','Casa','Viaggi','Giochi','Personale','Gruppi'];
   readonly category = signal('Tutte');
   readonly overview = signal(false);
-  readonly selected = inject(ActivatedRoute).snapshot.queryParamMap.get('app');
+  private params=toSignal(inject(ActivatedRoute).queryParamMap,{requireSync:true});
+  get selected(){return this.params().get('app')}
+  area=computed(()=>areas.find(a=>a.id===this.params().get('area'))||areaOf(this.selected||''));
+  extraName=extraName;sectionNames=sectionNames;
+  upcoming=signal<CalendarEvent[]>([]);
+  private areaChange=effect(cleanup=>{
+    const a=this.area();
+    this.upcoming.set([]);
+    this.overview.set(false);
+    window.scrollTo(0,0);
+    if(!a||this.guest||!this.widgetEnabled('overview'))return;
+    const start=new Date(),end=new Date();start.setHours(0,0,0,0);end.setDate(end.getDate()+6);end.setHours(23,59,59,999);
+    const sub=this.calendar.events(start.toISOString(),end.toISOString()).subscribe({
+      next:r=>this.upcoming.set(r.events.filter(e=>a.keys.some(k=>k===e.projectKey)||a.extra===e.projectKey)),
+      error:()=>this.upcoming.set([])
+    });
+    cleanup(()=>sub.unsubscribe());
+  });
+  favoriteIn(keys:string[]){return keys.some(k=>this.preferences().favorites?.includes(k))}
+  homeCards=computed(()=>this.projectCards().flatMap(p=>{
+    const folder=areaOf(p.key);
+    if(folder&&folder.keys[0]!==p.key)return [];
+    return [{...p,folder,name:folder?.name||p.name,group:folder?.group||p.group,
+      description:folder?sectionNames(folder).join(' · '):p.description}];
+  }).filter(p=>this.category()==='Tutte'||p.group===this.category())
+    .sort((a,b)=>Number(this.favoriteIn(b.folder?.keys||[b.key]))-Number(this.favoriteIn(a.folder?.keys||[a.key]))||this.rank(a.key)-this.rank(b.key)||a.name.localeCompare(b.name,'it')));
+  visible=computed(()=>{
+    const area=this.area();
+    if(!area)return this.homeCards();
+    return this.projectCards().filter(p=>area.keys.includes(p.key))
+      .sort((a,b)=>Number(b.key===this.selected)-Number(a.key===this.selected)||Number(this.favoriteIn([b.key]))-Number(this.favoriteIn([a.key]))||area.keys.indexOf(a.key)-area.keys.indexOf(b.key))
+      .map(p=>({...p,folder:undefined}));
+  });
   projects = PROJECTS;
   private router=inject(Router);
   private calendar=inject(CalendarApiService);
@@ -72,7 +106,7 @@ export class HubComponent {
     }catch{this.profileError='Scegli una foto più piccola.'}finally{input.value=''}
   }
   move(key:string,target:string){
-    const keys:string[]=this.visible().map(p=>p.key),idx=keys.indexOf(target);
+    const keys:string[]=this.homeCards().map(p=>p.key),idx=keys.indexOf(target);
     if(idx<0||!keys.includes(key)||key===target)return;
     keys.splice(keys.indexOf(key),1);keys.splice(idx,0,key);
     this.order.set(keys);this.profile.order=keys;this.saveProfile();this.dragging=''
@@ -96,8 +130,6 @@ export class HubComponent {
       error:()=>this.dayState.set('Calendario non disponibile.')
     })
   }
-  readonly visible = computed(()=>this.projectCards().filter(p=>this.category()==='Tutte'||p.group===this.category())
-    .sort((a,b)=>Number(b.key===this.selected)-Number(a.key===this.selected) || Number((this.preferences().favorites||[]).includes(b.key))-Number((this.preferences().favorites||[]).includes(a.key)) || this.rank(a.key)-this.rank(b.key) || a.name.localeCompare(b.name,'it')));
   user = this.auth.user;
   isAdmin = this.auth.isAdmin;
 

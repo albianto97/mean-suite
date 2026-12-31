@@ -104,3 +104,25 @@
 
 .quick-app{border:0;border-radius:22px;background:var(--suite-surface);color:var(--suite-text);padding:24px;width:min(90%,340px)}
 .quick-app::backdrop{background:#0008}.quick-app :is(a,button){display:block;font:600 16px system-ui;background:var(--suite-inset);color:inherit;border:0;border-radius:14px;padding:14px;margin-top:8px;width:100%;text-align:left}
+.area-title{margin:18px 0 22px;text-align:left;color:var(--suite-text)}
+.area-title h1{margin:15px 0 5px;font:800 clamp(30px,5vw,43px)/1.13 system-ui;letter-spacing:-.04em}
+.area-title p{margin:0}
+.area-title a,.fast-open a{display:inline-flex;align-items:center;padding:11px 15px;border-radius:20px;text-decoration:none;background:var(--suite-surface);color:var(--suite-text);font-weight:700}
+.fast-open{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.portal .entry .area-main{grid-template-rows:auto 1fr auto}
+.portal .entry .stack{display:flex;align-items:center;min-height:60px}
+.portal .entry .stack img{width:clamp(35px,10.4vw,51px);height:auto}
+.stack img+img{margin-left:-13px;transform:rotate(11deg)}
+.portal .entry .open-area{grid-column:1/-1;width:fit-content;padding:6px 12px;border-radius:18px;background:var(--tint);color:#17192f!important;font-size:13px;font-weight:750}
+.portal .entry .area-main .arr{align-self:center;display:block;position:static}
+.service-art{display:grid;place-items:center;background:#ffd477;color:#191936;font:800 25px system-ui;width:54px;height:54px;border-radius:15px;transform:rotate(-6deg)}
+.portal .entry .open-area{-webkit-text-fill-color:#17192f!important}
+.portal .area-title h1{color:var(--suite-text)!important;-webkit-text-fill-color:var(--suite-text)!important}
+.portal .entry .area-main .copy p,.portal .area-cards .entry .copy p{display:block;color:var(--suite-soft)!important;-webkit-text-fill-color:var(--suite-soft)!important}
+.portal .entry .area-main .copy p{font-size:13px}
+.portal .area-cards{grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));max-width:900px}
+.portal .area-title,.portal .area-dates{max-width:900px;margin-inline:auto}
+.portal .area-dates{padding:18px;border-radius:20px;background:var(--suite-surface);color:var(--suite-text);margin-block:18px}
+.portal .area-dates button{display:flex;gap:12px;padding:12px 0;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--suite-inset);color:inherit;cursor:pointer;font:inherit;overflow-wrap:anywhere}
+.portal .area-dates b{flex-shrink:0}
+.portal .area-dates h2{margin:0 0 10px;color:inherit!important;font-size:19px}

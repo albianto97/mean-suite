@@ -1,6 +1,17 @@
 # ALBI Suite 1.1
 
-Venti app personali e condivise, accessibili dal telefono e dal computer. [Nomi Cose Città](https://albisuite97.vercel.app/nomi-cose-citta) usa lo stesso frontend, backend e database. Chi riceve un invito può entrare senza account. Chi ha già effettuato l’accesso può salvare un soprannome sul profilo ALBI. In partita il soprannome è libero e non certifica l’identità.
+Dal telefono e dal computer trovi 14 schede nella home, sei gruppi e otto app indipendenti. [Nomi Cose Città](https://albisuite97.vercel.app/nomi-cose-citta) usa lo stesso frontend, backend e database. Chi riceve un invito può entrare senza account. Chi ha già effettuato l’accesso può salvare un soprannome sul profilo ALBI. In partita il soprannome è libero e non certifica l’identità.
+
+## [Guida passo passo](./ALBI-Guida.pdf)
+
+Apri un gruppo per scegliere la sezione e vedere gli appuntamenti dei prossimi sette giorni. Con la stella puoi salvare una sezione nei Preferiti e aprirla direttamente. Ogni sezione conserva dati, permessi, link e installazione individuale.
+
+- [Cucina](https://albisuite97.vercel.app/?area=cucina) · Frigo, Ricettario e Lista della spesa
+- [Finanze](https://albisuite97.vercel.app/?area=finanze) · Spese, Abbonamenti e Obiettivi
+- [Casa e Famiglia](https://albisuite97.vercel.app/?area=casa-famiglia) · Casa e Famiglia
+- [Sala giochi](https://albisuite97.vercel.app/?area=sala-giochi) · Segnapunti e Giochi da tavolo
+- [Agenda](https://albisuite97.vercel.app/?area=agenda) · Appunti e Calendario
+- [Conti tra amici](https://albisuite97.vercel.app/?area=conti-amici) · Dividi spese e Prestiti
 
 ## Secret Santa
 
