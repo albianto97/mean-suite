@@ -4,8 +4,18 @@
 <div *ngIf="preview"><b>{{preview.name}}</b><p>{{preview.apps.join(' · ')}}</p><p>I componenti vedranno il tuo nome utente e ciò che aggiungi qui. Le app richiedono anche l’abilitazione ALBI.</p>
 <button class="chosen" (click)="run('join',{token,confirm:true})">Accetta invito</button></div><button (click)="cancel()">Ignora</button></section>
 <ng-container *ngIf="d() as f">
+<section class="sheet" *ngFor="let i of f.received">
+  <small>Invito ricevuto · Scade il {{i.until | date:'dd/MM HH:mm'}}</small>
+  <h2>{{i.name}}</h2>
+  <p>Sezioni condivise · {{i.apps.join(' · ')}}</p>
+  <p>I componenti vedranno il tuo nome utente e ciò che aggiungi in famiglia. I tuoi dati personali restano separati.</p>
+  <div class="actions">
+    <button class="chosen" [disabled]="busy" (click)="run('join',{id:i.id,confirm:true})">Accetta invito</button>
+    <button [disabled]="busy" (click)="run('decline',{id:i.id},true)">Rifiuta</button>
+  </div>
+</section>
 <header><small>Famiglia</small><h1>{{f.name||'Crea la tua famiglia'}}</h1></header>
-<section class="sheet" *ngIf="!f.name"><p>Condividi solo quello che inserisci qui. Le partite di Ping Pong tra membri alimentano la classifica di famiglia.</p><label>Nome della famiglia<input [(ngModel)]="name" placeholder="Es. Casa Rossi"></label><button class="chosen" [disabled]="busy||!name.trim()" (click)="run('create',{name})">Crea famiglia</button></section>
+<section class="sheet" *ngIf="!f.name"><button (click)="load()" [disabled]="busy">Aggiorna inviti</button><p>Condividi solo quello che inserisci qui. Le partite di Ping Pong tra membri alimentano la classifica di famiglia.</p><label>Nome della famiglia<input [(ngModel)]="name" placeholder="Es. Casa Rossi"></label><button class="chosen" [disabled]="busy||!name.trim()" (click)="run('create',{name})">Crea famiglia</button></section>
 <ng-container *ngIf="f.name">
 <div class="actions"><span class="badge">{{f.people.length}} {{f.people.length===1?'persona':'persone'}}</span><button (click)="load()">Aggiorna</button></div>
 <details class="sheet"><summary>Componenti e inviti</summary>
@@ -13,7 +23,7 @@
 <button *ngIf="m.uid!==f.owner&&(f.own||m.uid===f.me)" (click)="run('remove',{uid:m.uid},true)">{{f.own?'Rimuovi':'Lascia famiglia'}}</button></article>
 <ng-container *ngIf="f.own">
 <label>Email dell’account ALBI<input type="email" [(ngModel)]="email"></label>
-<p>Seleziona una o più app. Un nuovo invito annulla il precedente per la stessa email e aggiunge gli accessi scelti a quelli già concessi.</p>
+<p>L’invito apparirà nella home e nella sezione Famiglia del destinatario per 48 ore. Seleziona una o più app. Un nuovo invito annulla il precedente per la stessa email e aggiunge gli accessi scelti a quelli già concessi.</p>
 <div class="grid"><label *ngFor="let k of f.allowed"><input type="checkbox" [(ngModel)]="selection[k]">{{labels[k]}}</label></div>
 <button class="chosen" [disabled]="busy||!email" (click)="invite()">Genera invito</button>
 <section *ngIf="share"><img [src]="share.qr" alt="QR dell’invito"><div class="actions"><button (click)="copy()">Copia link</button><a class="wa" target="_blank" rel="noreferrer" [href]="share.wa">WhatsApp ↗</a></div>

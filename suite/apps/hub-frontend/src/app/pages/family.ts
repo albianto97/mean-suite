@@ -31,7 +31,7 @@ export class Family{
   if(!this.auth.isLoggedIn()){this.router.navigateByUrl('/login');return}
   if(this.token)this.run('join',{token:this.token});else this.load()
  }
- fail=(e:any)=>{this.error=e.userMessage||'Aggiorna e riprova';this.busy=false}
+ fail=(e:any)=>{this.error=e.error?.error||e.userMessage||'Aggiorna e riprova';this.busy=false}
  load(){this.busy=true;this.http.get<any>(this.url).subscribe({next:r=>{
  this.busy=false;if(!r.allowed?.includes(this.tab))this.select(r.allowed?.[0]||'agenda');this.d.set(r)},error:this.fail})}
  select(k:string){this.tab=k;this.title=this.detail=this.date=this.hidden='';this.goal=false;this.amount=null}
@@ -42,7 +42,7 @@ export class Family{
  this.http.post<any>(this.url+'/'+path,body).subscribe({next:r=>{
  this.busy=false;
  if(path==='join'&&!body.confirm){this.preview=r;return}
- if(path==='join'){this.cancel();return}
+ if(path==='join'){this.cancel();this.error='Invito accettato';return}
  if(path==='invite'){this.share={...r,wa:'https://wa.me/?text='+encodeURIComponent('Ti invito nella famiglia ALBI. Accedi con il tuo account entro 48 ore. '+r.link)};this.email=''}
  if(['cancel','close','remove'].includes(path))this.share=null;
  if(path==='add')this.select(this.tab);

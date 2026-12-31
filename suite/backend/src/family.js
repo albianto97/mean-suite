@@ -31,9 +31,18 @@ export async function eventsFor(user,from,to){
 const router=Router();
 export default router;
 router.use(requireAuth,(req,res,next)=>{res.set('Cache-Control','no-store');next()});
+async function incoming(user){
+ const email=user.email.toLowerCase(),now=new Date();
+ const families=await Family.find({invites:{$elemMatch:{email,until:{$gt:now}}}})
+  .select('name invites._id invites.email invites.apps invites.until');
+ return families.flatMap(f=>f.invites.filter(i=>i.email===email&&i.until>now)
+  .map(i=>({id:i.id,name:f.name,apps:i.apps,until:i.until})));
+}
+router.get('/invites',async(req,res)=>res.json({received:await incoming(req.user)}));
 router.get('/',async(req,res)=>{
+ const received=await incoming(req.user);
  const uid=req.user.sub,f=await Family.findOne({'members.uid':uid});
- if(!f)return res.json({available:access(req.user)});
+ if(!f)return res.json({received,available:access(req.user)});
  const own=uid===f.owner,allowed=scopes(f,req.user);
  const users=await User.find({_id:{$in:f.members.map(m=>m.uid)}}).select('email allowedProjects role');
  const people=f.members.map(m=>({uid:m.uid,name:users.find(u=>u.id===m.uid)?.email.split('@')[0]||'Ex utente',apps:m.apps}));
@@ -50,7 +59,7 @@ router.get('/',async(req,res)=>{
    ranks.push(...replay(games,type==='single'?1200:1000).map(r=>({...r,name:names.get(r.id),type})));
   }
  }
- res.json({name:f.name,me:uid,owner:f.owner,own,people,allowed,rows,ranks,invites:own?f.invites.filter(i=>i.until>new Date()).map(i=>({id:i.id,email:i.email,until:i.until})):[]});
+ res.json({received,name:f.name,me:uid,owner:f.owner,own,people,allowed,rows,ranks,invites:own?f.invites.filter(i=>i.until>new Date()).map(i=>({id:i.id,email:i.email,until:i.until})):[]});
 });
 router.post('/:action',async(req,res,next)=>{
  const u=req.user,uid=u.sub,b=req.body||{},action=req.params.action;
@@ -58,12 +67,16 @@ router.post('/:action',async(req,res,next)=>{
  if(action==='create'){
   await Family.create({owner:uid,name:name.parse(b.name),members:[{uid,apps:keys}]});return res.json({ok:true});
  }
- if(action==='join'){
-  const hash=digest(z.string().length(43).parse(b.token));
-  const f=await Family.findOne({'invites.digest':hash});
-  const i=f?.invites.find(i=>i.digest===hash&&i.until>new Date()&&i.email===u.email.toLowerCase());
+ if(action==='join'||action==='decline'){
+  const byId=action==='decline'||b.id!==undefined;
+  const key=byId?id.parse(b.id):digest(z.string().length(43).parse(b.token));
+  const f=await Family.findOne({invites:{$elemMatch:{
+   [byId?'_id':'digest']:key,email:u.email.toLowerCase(),until:{$gt:new Date()}
+  }}});
+  const i=f?.invites.find(i=>(byId?i.id:i.digest)===key&&i.until>new Date()&&i.email===u.email.toLowerCase());
   if(!i)return fail(res,'Invito scaduto, revocato o destinato a un altro account.');
-  if(!b.confirm)return res.json({name:f.name,apps:i.apps});
+  if(action==='decline'){i.deleteOne();await f.save();return res.json({ok:true})}
+  if(b.confirm!==true)return res.json({name:f.name,apps:i.apps});
   const m=f.members.find(x=>x.uid===uid);
   if(m)m.apps=[...new Set([...m.apps,...i.apps])];else f.members.push({uid,apps:i.apps});
   i.deleteOne();await f.save();return res.json({ok:true});

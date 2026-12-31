@@ -4,6 +4,11 @@
     <albi-colors/>
     <a class="sign" routerLink="/login">Accedi</a>
   </header>
+  @if(!guest && (!area() || area()?.id==='casa-famiglia')){
+    @for(invite of received();track invite.id){
+      <a class="family-request" routerLink="/famiglia">Invito in famiglia · {{invite.name}} <b>Rispondi →</b></a>
+    }
+  }
   @if(area();as a){
     <div class="area-title">
       <a routerLink="/" (click)="overview.set(false)">‹ Tutte le app</a>

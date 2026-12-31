@@ -1,3 +1,5 @@
+import {HttpClient} from '@angular/common/http';
+import {environment} from '../../../environments/environment';
 import {areas,areaOf,extraName,sectionNames} from '../../areas';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {CalendarApiService,CalendarEvent} from '../../core/calendar/calendar-api.service';
@@ -134,7 +136,13 @@ export class HubComponent {
   isAdmin = this.auth.isAdmin;
 
   private socket = inject(SocketService);
-  private refresh = () => this.loadRequests();
+  private readonly familyHttp=inject(HttpClient);
+  readonly received=signal<{id:string;name:string}[]>([]);
+  private refresh = () => {
+    this.loadRequests();
+    this.familyHttp.get<{received:{id:string;name:string}[]}>(environment.apiBaseUrl+'/api/family/invites')
+      .subscribe({next:r=>this.received.set(r.received),error:()=>this.received.set([])});
+  };
   private timer?: ReturnType<typeof setInterval>;
   private revision = 0;
   ready = signal(false);
@@ -176,7 +184,7 @@ export class HubComponent {
 
   ngOnInit() {
     if(this.guest)return;
-    this.loadRequests();
+    this.refresh();
     this.socket.on('access-request:reviewed',this.refresh);
     window.addEventListener('focus',this.refresh);
     this.timer=setInterval(()=>this.now.set(Date.now()),15000);
