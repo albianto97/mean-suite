@@ -1,27 +1,19 @@
-<div class="studio shortcut"><a href="/regali/extra">Regali di gruppo e compleanni →</a></div>
-
-<section class="gift-page">
-  <a href="/regali/secret-santa" class="santa-banner"><strong>Secret Santa</strong><span>Sorteggio privato o scambi in serata →</span></a>
-  <header class="hero">
-    <div>
-      <img class="module-art" src="/assets/regali.svg" alt="" width="68" height="75">
-      <span class="eyebrow">Regali</span>
-      <h1>Eventi</h1>
-      <p>Gli eventi sono visibili agli altri fino a 1 giorno dopo la data. Dopo restano visibili solo a chi li ha creati.</p>
-    </div>
-  </header>
-
+<section class="gift-page"><div class="guide-head"><img src="/assets/regali.svg" alt="" width="58"><div><small>Regali</small><h1>Eventi</h1></div></div><p class="guide-intro">Gli altri vedono il tuo evento fino al giorno successivo. Poi resta visibile solo a te.</p>
+<div class="launch-grid">
+<a class="santa-banner" href="/regali/secret-santa"><strong>Secret Santa →</strong><span>Sorteggio privato o scambi in serata</span></a>
+<a href="/regali/liste"><strong>Liste dei desideri →</strong><span>Cerca un regalo per qualcuno</span></a>
+</div><div class="links-row"><a *ngIf="!isAdmin()" href="/regali/mia-lista">Mia lista</a><a href="/regali/extra">Regali di gruppo e compleanni →</a></div>
   <section class="grid-2">
     <form class="panel form-panel" *ngIf="!isAdmin()" (ngSubmit)="createEvent()">
       <h2>Nuovo evento</h2>
       <input name="eventName" [(ngModel)]="draft.name" placeholder="Nome evento, es. compleanno" required>
-      <input name="eventDate" type="date" [(ngModel)]="draft.date" required>
+      <label>Data dell’evento<input name="eventDate" type="date" [(ngModel)]="draft.date" required></label>
       <textarea name="eventNotes" [(ngModel)]="draft.notes" placeholder="Note evento"></textarea>
       <button class="primary" type="submit" [disabled]="!draft.name || !draft.date">Crea evento</button>
     </form>
 
     <article class="panel" [class.full]="isAdmin()">
-      <h2>Tutti gli eventi visibili</h2>
+      <h2>Eventi in calendario</h2>
       <div class="empty" *ngIf="!events().length">Nessun evento visibile.</div>
       <div class="event-list">
         <div class="event-card" *ngFor="let event of events()">

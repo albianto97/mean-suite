@@ -21,9 +21,27 @@ export class CalendarPageComponent {
   }
   loading = signal(false);
 
+  period=0; failed=false;
+  filters=['Prossimi','Oggi','7 giorni','Passati'];
+  get days(){
+    const today=new Date();today.setHours(0,0,0,0);
+    const end=new Date(today);end.setDate(end.getDate()+7);
+    const groups=new Map<number,{key:number,title:string,events:CalendarEvent[]}>();
+    for(const e of this.events()){
+      const d=new Date(e.date);d.setHours(0,0,0,0);
+      if(this.period===3?d>=today:d<today||this.period===1&&+d!==+today||this.period===2&&d>=end)continue;
+      const title=(+d===+today?'Oggi · ':'')+d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+      if(!groups.has(+d))groups.set(+d,{key:+d,title,events:[]});
+      groups.get(+d)!.events.push(e)
+    }
+    return [...groups.values()].sort((a,b)=>this.period===3?b.key-a.key:a.key-b.key)
+  }
   ngOnInit() { this.load(); }
   load() {
     this.loading.set(true);
-    this.api.events().subscribe({ next: r => { this.events.set(r.events || []); this.loading.set(false); }, error: () => this.loading.set(false) });
+    this.failed=false;
+    const start=new Date(),end=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-7);
+    end.setDate(end.getDate()+90);end.setHours(23,59,59,999);
+    this.api.events(start.toISOString(),end.toISOString()).subscribe({ next: r => { this.events.set(r.events || []); this.loading.set(false); }, error: () => {this.failed=true;this.events.set([]);this.loading.set(false)} });
   }
 }

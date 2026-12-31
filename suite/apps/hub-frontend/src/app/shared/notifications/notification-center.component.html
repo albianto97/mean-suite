@@ -7,17 +7,17 @@
       <header>
         <div>
           <h2>Notifiche</h2>
-          <p>Avvisi di sistema, richieste accesso, messaggi e comunicazioni admin.</p>
+          <p>{{unreadCount()}} da leggere</p>
         </div>
         <button class="close" type="button" (click)="toggle()" aria-label="Chiudi notifiche">×</button>
       </header>
 
-      <form *ngIf="isAdmin()" class="broadcast" (ngSubmit)="sendBroadcast()">
+      <details class="more-options" *ngIf="isAdmin()"><summary>Scrivi a tutti</summary><form class="broadcast" (ngSubmit)="sendBroadcast()">
         <strong>Notifica a tutti</strong>
         <input [(ngModel)]="broadcastTitle" name="broadcastTitle" maxlength="120" placeholder="Titolo" />
         <textarea [(ngModel)]="broadcastMessage" name="broadcastMessage" maxlength="1000" rows="3" placeholder="Messaggio per tutti gli utenti..."></textarea>
         <button type="submit">Invia notifica</button>
-      </form>
+      </form></details>
 
       <div class="actions">
         <a href="/notifiche">Centro notifiche →</a>
@@ -28,7 +28,7 @@
         <article *ngFor="let n of notifications()" [class.unread]="!n.read">
           <button class="delete" type="button" (click)="deleteNotification(n._id)" aria-label="Elimina notifica">×</button>
           <strong>{{ n.title }}</strong>
-          <p>{{ n.message }}</p>
+          <p>{{ n.message }}</p><a *ngIf="n.meta?.route==='/regali/secret-santa'" href="/regali/secret-santa">Apri Secret Santa</a>
           <small>{{ n.createdAt | date:'short' }}</small>
         </article>
         <p *ngIf="!notifications().length" class="empty">Nessuna notifica.</p>

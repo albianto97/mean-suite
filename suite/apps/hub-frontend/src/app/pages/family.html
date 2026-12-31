@@ -1,13 +1,13 @@
-<main class="studio"><nav><albi-back/><a routerLink="/calendario">Calendario ↗</a></nav>
+<main class="studio family-space"><nav><albi-back/><a routerLink="/calendario">Calendario ↗</a></nav>
 <p class="notice" role="status" *ngIf="error">{{error}}</p>
 <section class="sheet" *ngIf="token"><h2>Invito in famiglia</h2>
 <div *ngIf="preview"><b>{{preview.name}}</b><p>{{preview.apps.join(' · ')}}</p><p>I componenti vedranno il tuo nome utente e ciò che aggiungi qui. Le app richiedono anche l’abilitazione ALBI.</p>
 <button class="chosen" (click)="run('join',{token,confirm:true})">Accetta invito</button></div><button (click)="cancel()">Ignora</button></section>
 <ng-container *ngIf="d() as f">
-<header><small>ALBI / FAMIGLIA</small><h1>{{f.name||'Crea la tua famiglia'}}</h1></header>
-<section class="sheet" *ngIf="!f.name"><p>Condividi solo quello che inserisci qui. Le partite di Ping Pong tra membri alimentano la classifica di famiglia.</p><label>Nome del nucleo<input [(ngModel)]="name" placeholder="Es. Casa Rossi"></label><button class="chosen" [disabled]="busy||!name.trim()" (click)="run('create',{name})">Crea famiglia</button></section>
+<header><small>Famiglia</small><h1>{{f.name||'Crea la tua famiglia'}}</h1></header>
+<section class="sheet" *ngIf="!f.name"><p>Condividi solo quello che inserisci qui. Le partite di Ping Pong tra membri alimentano la classifica di famiglia.</p><label>Nome della famiglia<input [(ngModel)]="name" placeholder="Es. Casa Rossi"></label><button class="chosen" [disabled]="busy||!name.trim()" (click)="run('create',{name})">Crea famiglia</button></section>
 <ng-container *ngIf="f.name">
-<div class="actions"><span>{{f.people.length}} componenti</span><button (click)="load()">Aggiorna</button></div>
+<div class="actions"><span class="badge">{{f.people.length}} {{f.people.length===1?'persona':'persone'}}</span><button (click)="load()">Aggiorna</button></div>
 <details class="sheet"><summary>Componenti e inviti</summary>
 <article *ngFor="let m of f.people"><b>{{m.name}} {{m.uid===f.owner?'· Gestore':''}}</b><small>{{m.apps.join(' · ')}}</small>
 <button *ngIf="m.uid!==f.owner&&(f.own||m.uid===f.me)" (click)="run('remove',{uid:m.uid},true)">{{f.own?'Rimuovi':'Lascia famiglia'}}</button></article>
@@ -19,9 +19,9 @@
 <section *ngIf="share"><img [src]="share.qr" alt="QR dell’invito"><div class="actions"><button (click)="copy()">Copia link</button><a class="wa" target="_blank" rel="noreferrer" [href]="share.wa">WhatsApp ↗</a></div>
 <p *ngIf="share.link.startsWith('http:')">Prova locale. Apri il link in un altro profilo sullo stesso PC.</p></section>
 <article *ngFor="let i of f.invites">{{i.email}} · {{i.until|date:'dd/MM HH:mm'}} <button (click)="run('cancel',{id:i.id})">Revoca invito</button></article>
-<p>La chiusura cancella tutti i dati del nucleo.</p><button (click)="run('close',{},true)">Elimina famiglia</button>
+<details class="more-options"><summary>Chiudi la famiglia</summary><p>La chiusura cancella tutti i dati del nucleo.</p><button class="danger" (click)="run('close',{},true)">Elimina famiglia</button></details>
 </ng-container></details>
-<div class="tabs"><button *ngFor="let k of f.allowed" [class.chosen]="tab===k" (click)="select(k)">{{labels[k]}}</button></div>
+<h2>Spazi condivisi</h2><p>Scegli dove scrivere. I dati personali delle singole app restano separati.</p><div class="tabs"><button *ngFor="let k of f.allowed" [attr.aria-pressed]="tab===k" [class.chosen]="tab===k" (click)="select(k)">{{labels[k]}}</button></div>
 <p *ngIf="!f.allowed.length">Chiedi all’amministratore l’abilitazione alle app dell’invito.</p>
 <ng-container *ngIf="f.allowed.includes(tab)">
 <section class="sheet"><h2>{{labels[tab]}} <span *ngIf="tab==='spese'">· {{money(balance)}}</span></h2><p>{{hints[tab]}}</p>

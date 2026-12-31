@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 
 export type AppNotification = {
-  meta?:{noteId?:string};
+  meta?:{noteId?:string,route?:string};
   _id: string;
   title: string;
   message: string;
