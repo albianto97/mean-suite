@@ -1,9 +1,9 @@
 <section class="panel">
-  <p class="eyebrow">Wizard</p>
+  <p class="eyebrow">Passaggio {{step+1}} di 4</p>
   <h1>Nuovo viaggio</h1>
-  <div class="steps"><span *ngFor="let s of [0,1,2,3]; let i=index" [class.active]="i===step">{{ i+1 }}</span></div>
+  <div class="steps"><span *ngFor="let s of [0,1,2,3]; let i=index" [class.active]="i===step" [attr.aria-current]="i===step?'step':null">{{ i+1 }}</span></div>
 
-  <form [formGroup]="form" (ngSubmit)="save()">
+  <h2>{{['Date e destinazione','Clima e stagione','Trasporto e bagaglio','Attività e preferenze'][step]}}</h2><form [formGroup]="form" (ngSubmit)="save()">
     <div *ngIf="step===0" class="form-grid">
       <label>Nome viaggio<input formControlName="title" placeholder="Weekend in montagna"></label>
       <label>Città destinazione<input formControlName="destinationCity" placeholder="Es. Londra"></label>
@@ -39,7 +39,7 @@
       <button type="button" (click)="step=step-1" [disabled]="step===0">Indietro</button>
       <button type="button" (click)="preview()">Anteprima</button>
       <button type="button" (click)="step=step+1" [disabled]="step===3">Avanti</button>
-      <button type="submit" [disabled]="form.invalid">Salva viaggio</button>
+      <button class="primary" type="submit" [disabled]="form.invalid">Salva viaggio</button>
     </div>
   </form>
 </section>

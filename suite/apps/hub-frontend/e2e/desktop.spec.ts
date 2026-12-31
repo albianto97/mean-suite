@@ -91,6 +91,7 @@ test('registrazione, permessi amministrativi e flussi principali dei moduli', as
   await expect(page.getByText('Prodotti in casa')).toBeVisible();
   await page.getByRole('button', { name: 'Nuovo prodotto' }).click();
   await page.getByPlaceholder('Es. Latte intero, Mozzarella, Pasta').fill('Latte browser E2E');
+  await page.getByText('Categoria, descrizione e note', {exact:true}).click();
   await page.getByPlaceholder('Es. Confezione da 1 litro, marca X').fill('Prodotto creato dalla UI');
   await page.getByPlaceholder('Es. 2').fill('2');
   await page.getByPlaceholder('Es. 1').fill('1');

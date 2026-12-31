@@ -1,22 +1,5 @@
-<div class="studio shortcut"><a href="/frigo/extra">Scansiona · Consumi e ricette →</a></div>
-<div class="page-stack">
-    <div class="card panel list-card">
-        <div class="list-header">
-            <div>
-                <img class="module-art" src="/assets/frigo.svg" alt="" width="68" height="75">
-      <div class="h1">Prodotti in casa</div>
-                <div class="small">
-                    Gestisci tutto quello che hai in frigo, freezer e dispensa. Cerca, filtra e aggiorna rapidamente.
-                </div>
-            </div>
-
-            <div class="list-header-actions">
-                <button class="btn primary" (click)="openCreateModal()">
-                    Nuovo prodotto
-                </button>
-            </div>
-        </div>
-
+<div class="page-stack"><div class="card panel list-card"><div class="guide-head"><img src="/assets/frigo.svg" alt="" width="58"><div><small>Frigo</small><h1>Prodotti in casa</h1></div></div><p class="guide-intro">Controlla cosa sta per scadere e metti in lista ciò che manca.</p>
+<div class="links-row"><button class="btn primary" (click)="openCreateModal()">Nuovo prodotto</button><a href="/frigo/shopping-list">Da ricomprare</a><a href="/frigo/extra">Scansiona · Consumi e ricette →</a></div>
         <div class="small" *ngIf="!loaded()">Caricamento...</div>
 
         <div class="hr"></div>
@@ -27,49 +10,49 @@
             </div>
         </div>
 
-        <div class="filters">
+        <div class="find-food">
             <input
-                    class="filter-input"
+                    class="filter-input" aria-label="Cerca prodotti"
                     [ngModel]="search()"
                     (ngModelChange)="setSearch($event)"
-                    placeholder="Cerca per nome, descrizione, categoria..."
+                    placeholder="Cerca un prodotto"
             />
 
-            <select class="filter-select" [ngModel]="selectedCategory()" (ngModelChange)="setCategory($event)">
+            <details class="more-options"><summary>Filtra e ordina @if(selectedCategory()!=='all'||selectedStatus()!=='all'||selectedLocation()!=='all'||selectedShopping()!=='all'){ · filtri attivi}</summary><div class="food-grid"><select class="filter-select" aria-label="Categoria" [ngModel]="selectedCategory()" (ngModelChange)="setCategory($event)">
                 <option value="all">Tutte le categorie</option>
                 <option *ngFor="let c of categories()" [value]="c">{{ c }}</option>
             </select>
 
-            <select class="filter-select" [ngModel]="selectedStatus()" (ngModelChange)="setStatus($event)">
+            <select class="filter-select" aria-label="Scadenza" [ngModel]="selectedStatus()" (ngModelChange)="setStatus($event)">
                 <option value="all">Tutti gli stati</option>
-                <option value="ok">OK</option>
+                <option value="ok">Non in scadenza</option>
                 <option value="expiring">In scadenza</option>
                 <option value="expired">Scaduti</option>
             </select>
 
-            <select class="filter-select" [ngModel]="selectedShopping()" (ngModelChange)="setShopping($event)">
-                <option value="all">Tutti</option>
+            <select class="filter-select" aria-label="Lista spesa" [ngModel]="selectedShopping()" (ngModelChange)="setShopping($event)">
+                <option value="all">In lista e fuori lista</option>
                 <option value="only-shopping">Solo lista spesa</option>
                 <option value="not-shopping">Escludi lista spesa</option>
             </select>
 
-            <select class="filter-select" [ngModel]="selectedLocation()" (ngModelChange)="setLocation($event)">
+            <select class="filter-select" aria-label="Dove si trova" [ngModel]="selectedLocation()" (ngModelChange)="setLocation($event)">
                 <option value="all">Tutti i luoghi</option>
                 <option value="frigo">Frigo</option>
                 <option value="freezer">Freezer</option>
                 <option value="dispensa">Dispensa</option>
             </select>
 
-            <select class="filter-select" [ngModel]="selectedSort()" (ngModelChange)="setSort($event)">
-                <option value="expiry-asc">Scadenza ↑</option>
-                <option value="expiry-desc">Scadenza ↓</option>
+            <select class="filter-select" aria-label="Ordina per" [ngModel]="selectedSort()" (ngModelChange)="setSort($event)">
+                <option value="expiry-asc">Prima le scadenze vicine</option>
+                <option value="expiry-desc">Prima le scadenze lontane</option>
                 <option value="name-asc">Nome A-Z</option>
                 <option value="name-desc">Nome Z-A</option>
                 <option value="category-asc">Categoria</option>
                 <option value="location-asc">Luogo</option>
             </select>
 
-            <button class="btn" (click)="resetFilters()">Reset filtri</button>
+            <button class="btn" (click)="resetFilters()">Azzera filtri</button></div></details>
         </div>
 
         <div class="hr"></div>
@@ -129,12 +112,12 @@
         </div>
 
         <div class="small empty-state" *ngIf="loaded() && !products().length">
-            Nessun prodotto trovato con i filtri correnti.
+            {{search()||selectedCategory()!=='all'||selectedStatus()!=='all'||selectedLocation()!=='all'||selectedShopping()!=='all'?'Nessun risultato. Prova a cambiare i filtri.':'Aggiungi il primo prodotto per controllare le scadenze.'}}
         </div>
     </div>
 
     <div class="modal-backdrop" *ngIf="showFormModal()" (click)="closeFormModal()">
-        <div class="modal-shell" (click)="$event.stopPropagation()">
+        <div role="dialog" aria-modal="true" aria-label="Scheda prodotto" class="modal-shell" (click)="$event.stopPropagation()">
             <div class="card panel form-modal-card">
                 <div class="modal-header">
                     <div>
@@ -152,96 +135,62 @@
                 <div class="hr"></div>
 
                 <div class="form-grid">
-                    <div class="field-block field-block-full">
-                        <label class="field-label">Nome prodotto</label>
-                        <input [(ngModel)]="form.name" placeholder="Es. Latte intero, Mozzarella, Pasta" />
-                        <div class="field-help">
-                            È il nome con cui riconosci il prodotto nell’elenco. Meglio breve e chiaro.
-                        </div>
+<p class="small">Nome e scadenza sono obbligatori.</p>
+<div class="field-block field-block-full">
+                        <label class="field-label" for="food-name">Nome prodotto</label>
+                        <input id="food-name" [(ngModel)]="form.name" placeholder="Es. Latte intero, Mozzarella, Pasta" />
+
                     </div>
+<div class="field-block">
+                            <label class="field-label" for="food-expiryDate">Data di scadenza</label>
+                            <input id="food-expiryDate" [(ngModel)]="form.expiryDate" type="date" />
 
-                    <div class="field-block field-block-full">
-                        <label class="field-label">Descrizione</label>
-                        <input [(ngModel)]="form.description" placeholder="Es. Confezione da 1 litro, marca X" />
-                        <div class="field-help">
-                            Serve per aggiungere dettagli utili, ad esempio marca, formato o note rapide sul prodotto.
                         </div>
-                    </div>
-
-                    <div class="row-2">
-                        <div class="field-block">
-                            <label class="field-label">Quantità attuale</label>
-                            <input [(ngModel)]="form.quantity" type="number" placeholder="Es. 2" />
-                            <div class="field-help">
-                                Indica quanto prodotto hai attualmente disponibile.
-                            </div>
-                        </div>
-
-                        <div class="field-block">
-                            <label class="field-label">Quantità minima</label>
-                            <input [(ngModel)]="form.minQuantity" type="number" placeholder="Es. 1" />
-                            <div class="field-help">
-                                Quando la quantità attuale scende a questo valore, il prodotto risulta in scorta bassa.
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row-2">
-                        <div class="field-block">
-                            <label class="field-label">Unità di misura</label>
-                            <input [(ngModel)]="form.unit" placeholder="Es. pz, kg, l, confezioni" />
-                            <div class="field-help">
-                                Specifica come leggere la quantità: pezzi, chilogrammi, litri, confezioni, ecc.
-                            </div>
-                        </div>
-
-                        <div class="field-block">
-                            <label class="field-label">Categoria</label>
-                            <input [(ngModel)]="form.category" placeholder="Es. Latticini, Verdure, Bevande" />
-                            <div class="field-help">
-                                Utile per organizzare meglio i prodotti e filtrare più velocemente.
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row-2">
-                        <div class="field-block">
-                            <label class="field-label">Luogo</label>
-                            <select [(ngModel)]="form.location">
+<div class="field-block">
+                            <label class="field-label" for="food-location">Luogo</label>
+                            <select id="food-location" [(ngModel)]="form.location">
                                 <option value="frigo">Frigo</option>
                                 <option value="freezer">Freezer</option>
                                 <option value="dispensa">Dispensa</option>
                             </select>
-                            <div class="field-help">
-                                Indica dove si trova fisicamente il prodotto in casa.
-                            </div>
-                        </div>
 
-                        <div class="field-block">
-                            <label class="field-label">Data di scadenza</label>
-                            <input [(ngModel)]="form.expiryDate" type="date" />
-                            <div class="field-help">
-                                Serve a controllare i prodotti in scadenza o già scaduti.
-                            </div>
                         </div>
+<div class="field-block">
+                            <label class="field-label" for="food-quantity">Quantità attuale</label>
+                            <input id="food-quantity" [(ngModel)]="form.quantity" type="number" placeholder="Es. 2" />
+
+                        </div>
+<div class="field-block">
+                            <label class="field-label" for="food-unit">Unità di misura</label>
+                            <input id="food-unit" [(ngModel)]="form.unit" placeholder="Es. pz, kg, l, confezioni" />
+
+                        </div>
+<div class="field-block">
+                            <label class="field-label" for="food-minQuantity">Avvisami quando restano</label>
+                            <input id="food-minQuantity" [(ngModel)]="form.minQuantity" type="number" placeholder="Es. 1" />
+
+                        </div>
+<details class="more-options"><summary>Categoria, descrizione e note</summary>
+<div class="field-block">
+                            <label class="field-label" for="food-category">Categoria</label>
+                            <input id="food-category" [(ngModel)]="form.category" placeholder="Es. Latticini, Verdure, Bevande" />
+
+                        </div>
+<div class="field-block field-block-full">
+                        <label class="field-label" for="food-description">Descrizione</label>
+                        <input id="food-description" [(ngModel)]="form.description" placeholder="Es. Confezione da 1 litro, marca X" />
+
                     </div>
+<div class="field-block field-block-full">
+                        <label class="field-label" for="food-notes">Note</label>
+                        <textarea id="food-notes" [(ngModel)]="form.notes" placeholder="Es. Da consumare prima, aperto ieri, usare per la cena..."></textarea>
 
-                    <div class="field-block field-block-full">
-                        <label class="field-label">Note</label>
-                        <textarea [(ngModel)]="form.notes" placeholder="Es. Da consumare prima, aperto ieri, usare per la cena..."></textarea>
-                        <div class="field-help">
-                            Campo libero per annotazioni aggiuntive che possono essere utili in seguito.
-                        </div>
-                    </div>
-
-                    <label class="check-row">
+                    </div></details><label class="check-row">
                         <input [(ngModel)]="form.inShoppingList" type="checkbox" />
                         <span>Metti in lista della spesa</span>
                     </label>
 
-                    <div class="field-help checkbox-help">
-                        Attivalo se vuoi segnare subito questo prodotto tra quelli da comprare o ricomprare.
-                    </div>
+
 
                     <div class="form-actions">
                         <button class="btn primary" (click)="submit()">

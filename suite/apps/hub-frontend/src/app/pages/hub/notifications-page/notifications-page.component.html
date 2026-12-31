@@ -1,3 +1,18 @@
-<section class="notifications-page card panel"><div class="head"><div><p class="badge">Centro notifiche</p><h1>Notifiche</h1><p class="small">Pagina dedicata per avvisi, messaggi, scadenze e comunicazioni amministrative.</p></div><div class="toolbar"><button class="btn" (click)="scan()">Controlla avvisi</button><button class="btn" (click)="markAll()">Segna tutte lette</button></div></div>
-<form *ngIf="auth.isAdmin()" class="broadcast" (ngSubmit)="broadcast()"><strong>Notifica globale admin</strong><input [(ngModel)]="title" name="title" placeholder="Titolo"><textarea [(ngModel)]="message" name="message" placeholder="Messaggio"></textarea><button class="btn primary" [disabled]="!title || !message">Invia</button></form>
-<div class="list"><article *ngFor="let n of notifications()" [class.unread]="!n.read"><div><strong>{{n.title}}</strong><p>{{n.message}}</p><a class="btn" *ngIf="n.projectKey==='appunti'" href="/appunti?id={{n.meta?.noteId}}">Apri Appunti</a><small>{{n.projectKey || 'hub'}} · {{n.createdAt | date:'short'}}</small></div><button class="btn" (click)="remove(n._id)">Elimina</button></article><p class="empty" *ngIf="!notifications().length">Nessuna notifica.</p></div></section><albi-alerts></albi-alerts>
+<main class="inbox-space">
+<header class="guide-head"><div><small>Centro notifiche</small><h1>Notifiche</h1></div></header>
+<div class="links-row"><button [attr.aria-pressed]="!onlyNew" (click)="onlyNew=false">Tutte · {{notifications().length}}</button><button [attr.aria-pressed]="onlyNew" (click)="onlyNew=true">Da leggere · {{unread}}</button></div>
+<section class="feed">
+@for(n of shown;track n._id){
+<article [class.unread]="!n.read"><div class="meta"><small>{{n.projectKey || 'Suite'}} · {{n.createdAt|date:'dd/MM/yyyy · HH:mm'}}</small>@if(!n.read){<b class="badge">Nuova</b>}</div>
+<h2>{{n.title}}</h2><p>{{n.message}}</p>
+<div class="links-row">
+<a *ngIf="n.projectKey==='appunti'" href="/appunti?id={{n.meta?.noteId}}">Apri Appunti</a>
+<a *ngIf="n.meta?.route==='/regali/secret-santa'" href="/regali/secret-santa">Apri Secret Santa</a>
+<button class="danger" (click)="remove(n._id)">Elimina</button></div></article>
+}@empty{<p class="empty" role="status">{{state || (onlyNew?'Hai letto tutte le notifiche.':'Nessuna notifica.')}}</p>}
+</section>
+<div class="links-row"><button (click)="scan()">Controlla avvisi</button><button [disabled]="!unread" (click)="markAll()">Segna tutte lette</button></div>
+<details class="more-options" *ngIf="auth.isAdmin()"><summary>Invia un avviso a tutti</summary>
+<form class="broadcast" (ngSubmit)="broadcast()"><label>Titolo<input [(ngModel)]="title" name="title" maxlength="120"></label><label>Messaggio<textarea [(ngModel)]="message" name="message" maxlength="1000"></textarea></label><button class="primary" [disabled]="!title.trim() || !message.trim()">Invia a tutti</button></form></details>
+<albi-alerts></albi-alerts>
+</main>
