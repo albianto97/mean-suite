@@ -22,6 +22,8 @@ export class SanremoNightComponent implements OnInit {
   savingKey = '';
   errorMessage = '';
 
+  artistKey=(_:number,a:{_id:string})=>a._id;
+  focusArtist(id:string){document.getElementById(id)?.scrollIntoView({block:'center',behavior:'smooth'})}
   live:any;
   average(id:string){return this.live.ranking.find((r:any)=>r.artist._id===id)?.avgVote}
   timer?:ReturnType<typeof setInterval>;

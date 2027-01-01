@@ -12,7 +12,7 @@ export async function snapshot(db,dir,secret){
  const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',key(secret),iv);
  const tables=[];
  for(const {name} of await db.listCollections({type:'collection'}).toArray()){
-  if(name.startsWith('system.')||['push_devices','access_sessions','ncc_rooms'].includes(name))continue;
+  if(name.startsWith('vault.')||name==='calendarconsents'||name.startsWith('system.')||['push_devices','access_sessions','ncc_rooms'].includes(name))continue;
   const c=db.collection(name);
   const rows=await c.find({}).toArray();
   if(name==='users')for(const r of rows){delete r.resetHash;delete r.resetUntil}
@@ -43,4 +43,22 @@ export async function restore(db,path,secret){
   total+=rows.length;
  }
  return total;
+}
+
+export async function daily(db,secret){
+ const {mkdtemp,rm}=await import('node:fs/promises');
+ const {tmpdir}=await import('node:os');
+ const {pipeline}=await import('node:stream/promises');
+ const {createReadStream}=await import('node:fs');
+ const vault=new mongoose.mongo.GridFSBucket(db,{bucketName:'vault'});
+ const day=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
+ const filename='albi-'+day+'.enc';
+ if(await db.collection('vault.files').findOne({filename}))return;
+ const dir=await mkdtemp(join(tmpdir(),'albi-'));
+ try{
+   const path=await snapshot(db,dir,secret);
+   await pipeline(createReadStream(path),vault.openUploadStream(filename));
+   const files=await vault.find({}).sort({uploadDate:-1}).skip(7).toArray();
+   for(const file of files)await vault.delete(file._id);
+ }finally{await rm(dir,{recursive:true,force:true})}
 }

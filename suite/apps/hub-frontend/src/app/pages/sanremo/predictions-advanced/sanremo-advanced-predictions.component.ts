@@ -26,14 +26,15 @@ export class SanremoAdvancedPredictionsComponent implements OnInit {
       .filter(Boolean);
   }
 
+  feedback='';
   readonly valid = Boolean;
   save() {
     if (this.editionYear===2027) this.prediction.winnerArtistId=this.prediction.top5[0];
     this.prediction.editionYear = this.editionYear;
-    this.api.savePrediction(this.prediction).subscribe(r => {
+    this.api.savePrediction(this.prediction).subscribe({next:r => {
       this.prediction = r.prediction;
-      this.saved = true;
-    });
+      this.saved = true;this.feedback='';
+    },error:e=>this.feedback=e.error?.message||'Controlla la selezione.'});
   }
 }
 

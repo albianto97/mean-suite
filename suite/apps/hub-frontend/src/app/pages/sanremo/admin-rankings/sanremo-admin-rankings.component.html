@@ -11,5 +11,14 @@
   </button>
 
   <p *ngIf="message">{{ message }}</p>
-  <p>Per creare snapshot automatici collega la chiusura serata alla route backend <code>/admin/rankings/snapshot</code>.</p>
+  @if(editionYear===2027){
+    <h2>Risultato ufficiale · 2027</h2>
+    <p>50 punti per il vincitore e 10 per ciascun artista nella top 5, incluso il primo.</p>
+    @for(id of ids;track $index;let i=$index){
+      <label>{{i+1}}° posto<select [(ngModel)]="ids[i]"><option value="">Scegli artista</option>
+       @for(a of cast;track a._id){<option [value]="a._id">{{a.name}}</option>}
+      </select></label>
+    }
+    <button (click)="publish()">Pubblica e calcola i punti</button>
+  }
 </section>

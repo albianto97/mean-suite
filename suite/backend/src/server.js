@@ -1,7 +1,7 @@
 import { startGame } from "./game/index.js";
 import {weekly} from './pulse.js';
 import {birthdays} from "./modules/projects/extras.js";
-import {snapshot} from "./backup.js";
+import {daily,snapshot} from "./backup.js";
 import mongoose from "mongoose";
 import {deliverDue} from "./modules/projects/appunti.js";
 import {installCategories} from "./modules/projects/spese/defaults.js";
@@ -20,6 +20,11 @@ async function main() {
   await connectDb();
   await ensureAppIndexes();
   await installCategories();
+  if(process.env.BACKUP_KEY&&process.env.ALBI_DAILY==='true'){
+    const saveDaily=()=>daily(mongoose.connection.db,process.env.BACKUP_KEY).catch(e=>console.warn('Backup giornaliero non riuscito',e.name));
+    cron.schedule('0 3 * * *',saveDaily,{timezone:'Europe/Rome',noOverlap:true});
+    void saveDaily();
+  }
   if(process.env.BACKUP_DIR){
     const save=()=>snapshot(mongoose.connection.db,process.env.BACKUP_DIR,process.env.BACKUP_KEY).then(()=>console.log("Backup completato")).catch(e=>console.error("Backup fallito",e.message));
     cron.schedule("0 3 * * *",save,{timezone:"Europe/Rome",noOverlap:true});

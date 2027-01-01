@@ -24,6 +24,10 @@ export class Family{
  assigned='';tab='agenda';title='';detail='';date='';amount:number|null=null;hidden='';goal=false;pick:Record<string,string>={};
  labels:Record<string,string>={agenda:'Agenda',frigo:'Frigo e lista della spesa',spese:'Spese',regali:'Regali',valigia:'Valigia',pingpong:'Ping Pong',sanremo:'Sanremo',appunti:'Appunti'};
  hints:Record<string,string>={agenda:'Appuntamenti visibili anche in Calendario.',spese:'Conto comune separato. Inserisci entrate positive e uscite negative. Gli obiettivi usano lo stesso saldo.',frigo:'Lista comune. Aggiungi un prodotto e spuntalo dopo l’acquisto.',valigia:'Usa il nome del viaggio nel titolo di ogni articolo da preparare.',regali:'Per una sorpresa seleziona chi non deve vederla.',appunti:'Scrivi solo quello che vuoi condividere. Le note personali rimangono private.',pingpong:'Elo delle partite tra componenti attuali, inclusi i risultati precedenti.',sanremo:'Crea una lega e vota il vincitore. I voti degli altri restano nascosti fino alla chiusura.'};
+ group=new URLSearchParams(location.search).get('gruppo')||'';
+ switchGroup(id:string){
+  this.group=id;this.share=null;this.email=this.error=this.name='';this.selection={agenda:true};this.select('agenda');this.d.set(null);this.load()
+ }
  get token(){return sessionStorage.getItem('familyInvite')}
  constructor(){
   const t=new URLSearchParams(location.hash.slice(1)).get('invito');
@@ -32,15 +36,16 @@ export class Family{
   if(this.token)this.run('join',{token:this.token});else this.load()
  }
  fail=(e:any)=>{this.error=e.error?.error||e.userMessage||'Aggiorna e riprova';this.busy=false}
- load(){this.busy=true;this.http.get<any>(this.url).subscribe({next:r=>{
- this.busy=false;if(!r.allowed?.includes(this.tab))this.select(r.allowed?.[0]||'agenda');this.d.set(r)},error:this.fail})}
+ load(){this.busy=true;this.http.get<any>(this.url,{params:{group:this.group}}).subscribe({next:r=>{
+ this.busy=false;if(!r.allowed?.includes(this.tab))this.select(r.allowed?.[0]||'agenda');this.group=r.group||"";this.d.set(r)},error:this.fail})}
  select(k:string){this.assigned='';this.tab=k;this.title=this.detail=this.date=this.hidden='';this.goal=false;this.amount=null}
  cancel(){sessionStorage.removeItem('familyInvite');this.preview=null;this.error='';this.load()}
  run(path:string,body:any={},ask=false){
  if(this.busy||ask&&!confirm('Confermi questa operazione?'))return;
  this.busy=true;this.error='';
- this.http.post<any>(this.url+'/'+path,body).subscribe({next:r=>{
+ this.http.post<any>(this.url+'/'+path,{...body,group:this.group}).subscribe({next:r=>{
  this.busy=false;
+ if(r.group){this.group=r.group;this.name='';this.share=null;this.select('agenda')}
  if(path==='join'&&!body.confirm){this.preview=r;return}
  if(path==='join'){this.cancel();this.error='Invito accettato';return}
  if(path==='invite'){this.share={...r,wa:'https://wa.me/?text='+encodeURIComponent('Ti invito nella famiglia ALBI. Accedi con il tuo account entro 48 ore. '+r.link)};this.email=''}

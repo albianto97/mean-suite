@@ -14,6 +14,13 @@ const INDEXES = [
 ];
 
 export async function ensureAppIndexes() {
+  // The old constraint prevented one account from joining multiple groups.
+  const groups=mongoose.connection.collection('families');
+  const indexes=await groups.listIndexes().toArray().catch(e=>{if(e.code===26)return [];throw e});
+  for(const idx of indexes)if(idx.unique&&idx.key['members.uid']===1&&Object.keys(idx.key).length===1){
+    await groups.createIndex({'members.uid':1,owner:1});
+    await groups.dropIndex(idx.name);
+  }
   for (const { collection, spec, options = {} } of INDEXES) {
     try {
       await mongoose.connection.collection(collection).createIndex(spec, { background: true, ...options });

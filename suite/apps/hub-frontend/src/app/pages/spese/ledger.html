@@ -1,7 +1,18 @@
 @if(editing){<app-spese-movement-form [movement]="editing" [duplicate]="duplicate" (closed)="finish($event)"/>}
 <main class="ledger29" [style.display]="editing?'none':null">
   <header><small>{{dashboard?weekday:annual?'Entrate e uscite mese per mese':analysis?date(start)+' – '+date(end):(months[month-1]||'Tutto il')+' '+year}}</small><h1>{{title}}</h1></header>
-  @if(dashboard){<h2>{{months[month-1]}} {{year}}</h2>}
+  @if(dashboard&&!busy&&!error){
+ <details><summary>Confronti e previsione di fine mese</summary>
+ <p>Uscite del mese precedente {{money(previous)}} · differenza {{money(amount[1]-previous)}}</p>
+ <p>Stesso mese dell’anno scorso {{money(yearAgo)}} · differenza {{money(amount[1]-yearAgo)}}</p>
+ <p>Risparmio stimato {{money(projected)}}. Proiezione delle uscite giornaliere finora registrate, con le entrate già inserite.</p>
+ <h3>Possibili ricorrenze</h3>@for(r of repeats;track r){<p>{{r}}</p>}@empty{<p>Nessun andamento ripetuto rilevato negli ultimi tre mesi.</p>}
+ </details>
+ <details><summary>Simula i risparmi</summary>
+ <div class="fields"><label>Capitale iniziale €<input type="number" [(ngModel)]="starting"></label><label>Versamento mensile €<input type="number" [(ngModel)]="monthlySaving"></label>
+ <label>Mesi (1–600)<input type="number" min="1" max="600" [(ngModel)]="monthsAhead"></label><label>Rendimento annuo ipotetico %<input type="number" min="-100" [(ngModel)]="rate"></label></div>
+ <p>{{rate>=-100&&monthsAhead>=1&&monthsAhead<=600?money(capital):'Verifica i valori'}} · versamenti a fine mese, senza imposte o costi.</p></details>}
+ @if(dashboard){<h2>{{months[month-1]}} {{year}}</h2>}
   @else if(analysis){
     <nav>@for(u of ['Giorni','Settimane','Mesi','Anni'];track u){<button [attr.aria-pressed]="unit===u" (click)="unit=u;rebuild()">{{u}}</button>}</nav>
     <div class="quick">@for(p of ['Questo mese','3 mesi','6 mesi','Anno'];track p;let i=$index){<button (click)="period([1,3,6,0][i])">{{p}}</button>}</div>

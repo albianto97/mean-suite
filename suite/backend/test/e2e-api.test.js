@@ -505,6 +505,64 @@ test('collaudo end-to-end: tre profili, otto moduli e isolamento dati', async (t
   await post('valigia/extra/sync',sync,409,'b');
   assert.ok((await post('valigia/extra/sync',sync)).trip.items.every(x=>x.checked));
   await post('valigia/extra/sync',sync,409);
+  const groupA=await post('family/create',{name:'Amici'});
+  const groupB=await post('family/create',{name:'Casa'});
+  await post('family/add',{group:groupA.group,app:'agenda',date:new Date().toISOString(),title:'Solo amici'});
+  assert.equal((await api('family?group='+groupA.group)).body.rows.length,1);
+  assert.equal((await api('family?group='+groupB.group)).body.rows.length,0);
+  assert.equal((await api('family?group='+groupA.group,'b')).body.rows,undefined);
+  await post('family/add',{app:'agenda',title:'Ambiguo'},400);
+  const plan={id:trip._id,updatedAt:(await api('valigia/trips/'+trip._id)).body.trip.updatedAt,book:'',budget:100,stops:[{date:'2026-09-20',title:'Treno',notes:''}]};
+  await post('valigia/extra/plan',plan,409,'b');
+  assert.equal((await post('valigia/extra/plan',plan)).trip.plan.budget,100);
+  await post('valigia/extra/plan',plan,409);
+  const offline={offlineId:crypto.randomUUID(),owner:accounts.a.id,title:'Offline',body:'Una sola copia'};
+  const a1=await post('appunti',offline,201);
+  assert.equal((await post('appunti',offline,201))._id,a1._id);
+  await post('appunti',offline,403,'b');
+  assert.equal((await api('appunti/'+a1._id,'a','DELETE')).status,204);
+  const deleted=(await api('trash')).body.items.find(i=>i.title==='Offline');
+  assert.ok(deleted&&!deleted.snapshot);
+  await post('trash/'+deleted._id+'/restore',{},404,'b');
+  await post('trash/'+deleted._id+'/restore',{});
+  assert.equal((await api('appunti')).body.find(n=>n._id===a1._id).body,offline.body);
+  {
+   const {OAuth2Client}=await import('google-auth-library');
+   const scope='https://www.googleapis.com/auth/calendar.app.created';
+   const old={...process.env};
+   Object.assign(process.env,{PUBLIC_URL:'https://example.test',ALBI_GOOGLE_ENABLED:'true',GOOGLE_CLIENT_ID:'test',GOOGLE_CLIENT_SECRET:'fixture',MFA_KEY:'a'.repeat(64)});
+   const start=await post('google-calendar/connect',{});
+   const url=new URL(start.url);
+   assert.equal(url.searchParams.get('redirect_uri'),'https://example.test/calendario');
+   assert.ok(url.searchParams.get('scope').includes(scope));
+   const hooks=[
+     t.mock.method(OAuth2Client.prototype,'getToken',async()=>({tokens:{id_token:'test',scope,refresh_token:'token'}})),
+     t.mock.method(OAuth2Client.prototype,'verifyIdToken',async()=>({getPayload:()=>({email_verified:true,email:accounts.a.email,sub:'one'})})),
+     t.mock.method(OAuth2Client.prototype,'request',async o=>{
+       if(o.url.endsWith('/calendars'))return {data:{id:'albi-calendar'}};
+       assert.ok(o.url.includes('albi-calendar/events'));
+       if(o.method==='PATCH'||o.method==='DELETE')assert.equal(o.headers['If-Match'],'"rev"');
+       return {data:{items:[{id:'one',summary:'Prova',etag:'"rev"',start:{dateTime:'2027-01-02T10:00:00Z'},end:{dateTime:'2027-01-02T11:00:00Z'}}]}};
+     })
+   ];
+   const cb={state:url.searchParams.get('state'),code:'test'};
+   await post('google-calendar/callback',cb,400,'b');
+   await post('google-calendar/callback',cb);
+   await post('google-calendar/callback',cb,400);
+   const times={start:'2027-01-02T10:00:00Z',end:'2027-01-02T11:00:00Z'};
+   await post('google-calendar/save',{...times,title:'Prova'});
+   const window={from:times.start,to:times.end};
+   await post('google-calendar/list',window,409,'b');
+   const [event]=(await post('google-calendar/list',window)).events;
+   assert.equal(event.title,'Prova');
+   const item={id:event.sourceId,etag:event.etag};
+   await post('google-calendar/save',{...times,...item,title:'Nuovo'});
+   await post('google-calendar/remove',item);
+   await post('google-calendar/disconnect',{});
+   await post('google-calendar/list',window,409);
+   hooks.forEach(x=>x.mock.restore());
+   for(const k of ['PUBLIC_URL','ALBI_GOOGLE_ENABLED','GOOGLE_CLIENT_ID','GOOGLE_CLIENT_SECRET','MFA_KEY'])if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k];
+  }
   const recurring=await post('appunti',{title:'Prova ricorrente',repeat:'daily',due:'2026-03-03T08:30:00.000Z',tasks:[{text:'Fatto',checked:true}],files:[{name:'a.txt',data:'data:text/plain;base64,YQ=='}]},201);
   await deliverDue(new Date('2026-03-03T08:31:00Z'));
   const {Note,nextDue}=await import('../src/modules/projects/appunti.js');
@@ -548,6 +606,21 @@ test('collaudo end-to-end: tre profili, otto moduli e isolamento dati', async (t
   }), 200, 'revoca Frigo a B');
   expectStatus(await request(baseUrl, '/api/frigo/products', { token: accounts.b.token }), 403, 'revoca immediata con token esistente');
 
+  {
+   const ids=[artist._id];
+   for(let n=0;n<4;n++)ids.push((await post('sanremo/admin/artists',{name:'Band '+n,nights:[1]},201,'admin')).artist._id);
+   const slot=(await api('sanremo/nights/1')).body.night;
+   const update={...slot,sequence:[...ids].reverse(),onStage:ids[1]};
+   expectStatus(await api('sanremo/admin/nights/1','admin','PATCH',update),200,'diretta');
+   const live=(await api('sanremo/nights/1')).body.night;
+   assert.equal(live.artists[0]._id,ids[4]);
+   assert.equal(live.onStage,ids[1]);
+   const forecast={editionYear:2027,top5:ids,winnerArtistId:ids[0]};
+   await post('sanremo/advanced/predictions',forecast);
+   await post('sanremo/advanced/admin/rankings/snapshot',{editionYear:2027,type:'final',ranking:ids.map(artistId=>({artistId}))},201,'admin');
+   assert.equal((await api('sanremo/advanced/predictions/me?editionYear=2027')).body.prediction.score,100);
+   await post('sanremo/advanced/predictions',forecast,409);
+  }
   // Recupero password amministrato e cambio obbligatorio.
   expectStatus(await request(baseUrl, '/api/auth/request-password-reset', {
     method: 'POST', body: { email: accounts.a.email },
@@ -581,12 +654,15 @@ test('collaudo end-to-end: tre profili, otto moduli e isolamento dati', async (t
   await post('auth/complete-reset',reset);
   await post('auth/complete-reset',reset,400);
   assert.equal((await request(baseUrl,'/api/auth/me',{token:finalLogin.accessToken})).status,401);
-  const {snapshot,restore}=await import('../src/backup.js');
+  const {snapshot,restore,daily}=await import('../src/backup.js');
   const fs=await import('node:fs/promises');
   const tmp=await fs.mkdtemp((await import('node:os')).tmpdir()+'/albi-check-');
   const secret=(await import('node:crypto')).randomBytes(32).toString('hex');
   await mongoose.connection.db.collection('push_devices').insertOne({endpoint:'https://example.test/test'});
   await mongoose.connection.db.collection('users').updateOne({email:accounts.a.email},{$set:{resetHash:'test-only',resetUntil:new Date()}});
+  await daily(mongoose.connection.db,secret);
+  await daily(mongoose.connection.db,secret);
+  assert.equal(await mongoose.connection.db.collection('vault.files').countDocuments(),1);
   const file=await snapshot(mongoose.connection.db,tmp,secret);
   const copy=mongoose.connection.client.db('check_restore');
   await assert.rejects(restore(copy,file,'a'.repeat(64)));
@@ -595,6 +671,7 @@ test('collaudo end-to-end: tre profili, otto moduli e isolamento dati', async (t
   assert.equal(await copy.collection('users').countDocuments({$or:[{resetHash:{$exists:true}},{resetUntil:{$exists:true}}]}),0);
   assert.equal((await copy.listCollections().toArray()).some(x=>['access_sessions','push_devices'].includes(x.name)),false);
   assert.ok((await copy.collection('users').indexes()).some(i=>i.key.email && i.unique));
+  assert.equal(await copy.collection('vault.files').countDocuments(),0);
   const corrupted=await fs.readFile(file);
   corrupted[corrupted.length-1]^=1;
   await fs.writeFile(file+'.bad',corrupted);

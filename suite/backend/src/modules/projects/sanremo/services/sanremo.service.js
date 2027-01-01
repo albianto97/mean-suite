@@ -19,6 +19,8 @@ export async function getNightWithArtists(number) {
   const night = await SanremoNight.findOne({ number }).lean();
   if (!night) return null;
   const artists = await SanremoArtist.find({ active: true, nights: number }).sort({ order: 1, name: 1 }).lean();
+  const positions=new Map((night.sequence||[]).map((id,i)=>[id,i]));
+  artists.sort((a,b)=>(positions.get(String(a._id))??999)-(positions.get(String(b._id))??999));
   return { ...scheduled(night), artists };
 }
 

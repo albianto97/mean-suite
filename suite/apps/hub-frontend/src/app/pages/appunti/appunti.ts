@@ -1,3 +1,5 @@
+import {UserStore} from '../../core/auth/user-store.service';
+import {firstValueFrom} from 'rxjs';
 import {Sections} from '../../sections';
 import {Component,inject,OnDestroy} from '@angular/core';
 import {CommonModule} from '@angular/common';
@@ -19,8 +21,30 @@ export class AppuntiPage implements OnDestroy{
  available='Notification' in window&&window.isSecureContext;
  native=this.available&&Notification.permission==='granted'&&sessionStorage.getItem('notes-alerts')==='on';
  timer=setInterval(()=>this.now=Date.now(),15000);
- ngOnDestroy(){clearInterval(this.timer)}
- constructor(){this.load()}
+ owner=inject(UserStore).get()!.sub;
+ offline=localStorage.getItem('albi-notes-offline')===this.owner;
+ drafts=()=>Object.keys(localStorage).filter(k=>k.startsWith('albi-draft:'+this.owner+':'));
+ syncing=false;
+ sync=async()=>{
+   if(this.syncing||!navigator.onLine)return;
+   this.syncing=true;let changed=false;
+   try{
+     for(const k of this.drafts()){
+       const item=JSON.parse(localStorage.getItem(k)||'null');
+       if(!item)continue;
+       await firstValueFrom(this.http.post(this.base,{...item,owner:this.owner}));
+       localStorage.removeItem(k);changed=true;
+     }
+   }catch{this.error='Bozze non sincronizzate. Riprova quando torni online.'}
+   finally{this.syncing=false;if(changed)this.load()}
+ }
+ toggleOffline(){
+   if(this.offline)localStorage.removeItem('albi-notes-offline');
+   else if(confirm('Solo su un dispositivo personale. Le nuove bozze saranno leggibili in memoria locale fino alla sincronizzazione.'))localStorage.setItem('albi-notes-offline',this.owner);
+   this.offline=localStorage.getItem('albi-notes-offline')===this.owner;
+ }
+ ngOnDestroy(){clearInterval(this.timer);window.removeEventListener('online',this.sync)}
+ constructor(){this.load();void this.sync();window.addEventListener('online',this.sync)}
  get open(){return this.notes.filter(n=>!n.done)}
  late(n:Note){return !n.done&&!!n.due&&Date.parse(n.due)<=this.now}
  get overdue(){return this.open.filter(n=>this.late(n)).length}

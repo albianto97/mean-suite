@@ -8,6 +8,11 @@ import {firstValueFrom} from 'rxjs';
 import {environment} from '../../environments/environment';
 @Component({standalone:true,imports:[BackButton,StatusComponent,CommonModule,FormsModule],template:`
 <main class="studio"><albi-back/><h1>Sicurezza e dispositivi</h1><albi-status></albi-status>
+<details class="sheet"><summary>Cestino · {{trash.length}} elementi</summary>
+<p>Recupera entro 30 giorni appunti, movimenti, voci di legenda, prodotti ed eventi. Condivisioni del frigo e prenotazioni dei regali vanno ricreate.</p>
+@for(i of trash;track i._id){<article><b>{{i.title}}</b><p>{{i.projectKey}} · fino al {{i.expiresAt|date:'dd/MM/yyyy'}}</p>
+<button (click)="recover(i._id)">Ripristina</button><button (click)="recover(i._id,true)">Elimina definitivamente</button></article>}
+@if(last){<p>Backup cifrato più recente · {{last|date:'dd/MM/yyyy HH:mm'}}</p>}</details>
 <p role="status" aria-live="polite">{{msg()}}</p>
 <section class="sheet" *ngIf="codes.length"><h2>Conserva i codici di recupero</h2>
 <p>Salvali adesso in un posto sicuro. Ciascuno funziona una volta al posto del codice dell’app.</p>
@@ -30,7 +35,7 @@ import {environment} from '../../environments/environment';
 <h3>Passkey</h3><p>Usa il PIN, il volto o l’impronta del dispositivo. Se hai attivato la 2FA ti servirà anche il codice.</p>
 <button [disabled]="busy()" (click)="run('add')">Aggiungi passkey</button>
 <div *ngFor="let k of d.keys" class="line"><span>{{k.created|date:'dd/MM/yy HH:mm'}} · {{k._id.slice(-6)}}</span><button [disabled]="busy()" (click)="run('remove',k._id)">Rimuovi</button></div>
-<ng-container *ngIf="d.googleReady || d.google"><h3>Google</h3><p>{{d.google?'Account collegato':d.googleReady?'Inserisci la password ALBI qui sopra, poi collega Google con lo stesso indirizzo email. Dai prossimi accessi potrai usare Accedi con Google.':'Configurazione Google mancante sul server.'}}</p>
+<ng-container><h3>Google</h3><p>{{d.google?'Account collegato':d.googleReady?'Inserisci la password ALBI qui sopra, poi collega Google con lo stesso indirizzo email. Dai prossimi accessi potrai usare Accedi con Google.':'Accesso Google in attesa di configurazione. Puoi usare una passkey.'}}</p>
 <button [disabled]="busy()||(!d.googleReady&&!d.google)" (click)="run(d.google?'unlink':'link')">{{d.google?'Scollega Google':'Collega Google'}}</button></ng-container>
 </section></ng-template>
 <section class="sheet" *ngIf="d.admin as admin">
@@ -59,7 +64,13 @@ export class Security{
   }catch(e:any){this.mailResult.set(e.error?.error||'Invio non riuscito. Riprova tra un minuto.')}
   finally{this.busy.set(false)}
  }
- constructor(){this.load()}
+ trash:any[]=[];last='';bin=environment.apiBaseUrl+'/api/trash';
+ constructor(){this.load();this.listTrash()}
+ listTrash(){this.http.get<any>(this.bin).subscribe(r=>{this.trash=r.items;this.last=r.last})}
+ recover(id:string,remove=false){
+  if(remove&&!confirm('Eliminare definitivamente?'))return;
+  (remove?this.http.delete(this.bin+'/'+id):this.http.post(this.bin+'/'+id+'/restore',{})).subscribe({next:()=>{this.listTrash();this.msg.set(remove?'Eliminato':'Ripristinato')},error:()=>this.msg.set('Operazione non riuscita. Controlla permessi o duplicati.')})
+ }
  load(){this.http.get(this.url).subscribe({
   next:d=>this.data.set(d),
   error:e=>this.msg.set(e.userMessage||'Impossibile caricare le sessioni. Riprova tra poco.')

@@ -18,6 +18,18 @@ import { UserStore } from '../../../core/auth/user-store.service';
   styleUrls: ['./valigia-detail.component.css'],
 })
 export class ValigiaDetailComponent implements OnInit, OnDestroy {
+  plan:any; lists:any[]=[];planDate='';planStatus='';
+  get linked(){return this.lists.find(l=>l.id===this.plan?.book)}
+  get spent(){return this.linked?.content.rows.reduce((v:number,r:any)=>v+(r.type==='Rimborso'?0:Math.round(r.amount*100)),0)/100||0}
+  get daysLeft(){return this.trip?.answers.startDate?Math.round((Date.parse(this.trip.answers.startDate.slice(0,10))-Date.parse(new Date().toLocaleDateString('sv-SE')))/86400000):null}
+  savePlan(){
+    if(!this.trip||this.saving)return;
+    this.saving=true;
+    this.http.post<any>(environment.apiBaseUrl+'/api/valigia/extra/plan',{...this.plan,id:this.trip._id,updatedAt:this.planDate}).subscribe({
+      next:r=>{this.saving=false;this.plan=null;this.applyTrip(r.trip);this.planStatus='Itinerario salvato'},
+      error:e=>{this.saving=false;this.planStatus=e.error?.message||'Verifica accesso e aggiornamenti del viaggio.'}
+    })
+  }
   onlyMissing=false;
   limit=10;emptyWeight=0;
   get kg(){return this.allItems.reduce((sum,i)=>sum+(i.weightGrams||0)*i.qty/1000,Number(this.emptyWeight||0))}
@@ -115,6 +127,12 @@ export class ValigiaDetailComponent implements OnInit, OnDestroy {
 
   private applyTrip(trip?: ValigiaTrip): void {
     if (!trip?._id) return;
+    if(!this.plan||this.trip?._id!==trip._id){
+      this.plan=structuredClone((trip as any).plan||{stops:[],budget:0,book:''});
+      this.planDate=trip.updatedAt||'';
+      const me=this.userStore.user();
+      if(me?.role==='admin'||me?.allowedProjects.includes('dividi'))this.http.get<any[]>(environment.apiBaseUrl+'/api/dividi').subscribe(r=>this.lists=r);
+    }else if(JSON.stringify(this.plan)===JSON.stringify((trip as any).plan||{stops:[],budget:0,book:''}))this.planDate=trip.updatedAt||'';
     this.trip = trip;
     this.refreshGroupedItems();
   }

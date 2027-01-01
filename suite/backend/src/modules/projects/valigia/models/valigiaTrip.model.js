@@ -61,6 +61,7 @@ const SharedWithSchema = new mongoose.Schema(
 const ValigiaTripSchema = new mongoose.Schema(
   {
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    plan:mongoose.Schema.Types.Mixed,
     answers: { type: TripAnswersSchema, required: true },
     items: { type: [PackingItemSchema], default: [] },
     notes: { type: String, default: '' },

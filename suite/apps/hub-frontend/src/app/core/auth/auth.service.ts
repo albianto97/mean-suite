@@ -84,6 +84,7 @@ export class AuthService {
     }
 
     logout() {
+        localStorage.removeItem('albi-notes-offline');
         return this.http
             .post(`${environment.apiBaseUrl}/api/auth/logout`, {}, { withCredentials: true })
             .pipe(

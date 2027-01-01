@@ -53,6 +53,30 @@ export class Ledger {
   clean=(s:string)=>s.replace(/^[^\p{L}\d]+/u,'');
   pay=(m:Move)=>m.notes?.match(/Pagamento: (.*)/)?.[1];
   date=(day:string)=>day.slice(0,10).split('-').reverse().join('/');
+  monthsAhead=12;monthlySaving=100;starting=0;rate=0;
+  previous=0;yearAgo=0;projected=0;repeats:string[]=[];
+  get capital(){
+    const growth=Math.pow(1+Number(this.rate||0)/100,1/12);
+    let balance=Number(this.starting||0);
+    for(let i=0;i<Math.min(600,Math.max(0,Math.floor(this.monthsAhead)));i++)balance=balance*growth+Number(this.monthlySaving||0);
+    return Math.round(balance*100);
+  }
+  insights(){
+    const cost=(offset:number)=>{const month=iso(new Date(Date.UTC(this.year,this.month-1-offset,1))).slice(0,7);return total(this.data.filter(m=>m.date.startsWith(month)&&!income(m)))};
+    this.previous=cost(1);this.yearAgo=cost(12);
+    const day=+this.today.slice(-2),days=new Date(this.year,this.month,0).getDate();
+    const actual=this.data.filter(m=>m.date.startsWith(this.today.slice(0,7))&&m.date.slice(0,10)<=this.today&&!income(m));
+    this.projected=this.amount[0]-Math.round(total(actual)*days/day);
+    const latest=new Map<string,Move[]>();
+    for(const m of this.data.filter(m=>!income(m)).sort((a,b)=>b.date.localeCompare(a.date))){
+      const a=latest.get(m.description)||[];
+      if(a.length<3&&!a.some(x=>x.date.slice(0,7)===m.date.slice(0,7)))a.push(m);
+      latest.set(m.description,a);
+    }
+    this.repeats=[];
+    for(const [name,a] of latest)if(a.length===3&&a.every((m,i)=>m.date.startsWith(iso(new Date(Date.UTC(this.year,this.month-1-i,1))).slice(0,7)))&&Math.abs(cents(a[1])-cents(a[2]))<=1)
+      this.repeats.push(name+' · '+this.money(cents(a[0]))+(a[0].amount>a[1].amount?' · aumento '+this.money(cents(a[0])-cents(a[1])):''));
+  }
   amount=[0,0,0]; recent:Move[]=[];
   days:{day:string,items:Move[],net:number}[]=[];
   bars:{name:string,values:number[]}[]=[];
@@ -90,7 +114,7 @@ export class Ledger {
     const list=this.data.filter(m=>(!this.dashboard||m.date.startsWith(month))&&(!this.priority||m.priority===this.priority));
     this.recent=this.data.slice(0,10);
     const inc=total(list.filter(income)),out=total(list)-inc;
-    this.amount=[inc,out,inc-out];if(this.dashboard)this.report(list);
+    this.amount=[inc,out,inc-out];if(this.dashboard){this.report(list);this.insights()}
     const byDay=new Map<string,Move[]>(),cats=new Map<string,number>(),groups=new Map<string,number[]>();
     const unit=this.annual?'Mesi':this.unit;
     if(this.annual||this.analysis){

@@ -4,7 +4,7 @@
 </section>
 
 <section class="panel">
-  <h2>Serate · ora italiana</h2><p>Orari di febbraio 2027. Salva gli orari con il pulsante sotto. Le modifiche alla scaletta si salvano subito.</p><p role="status">{{message}}</p>
+  <h2>Serate · ora italiana</h2><p>Orari di febbraio 2027. Salva gli orari con il pulsante sotto. Le spunte si salvano subito. Per ordine, artista sul palco e orari premi Salva serata.</p><p role="status">{{message}}</p>
 
   <div style="display:grid;gap:12px;margin:24px 0" *ngFor="let night of nights">
     <b>{{ night.title }} · {{night.status==='open'?'Aperta':'Voti chiusi'}}</b>
@@ -20,12 +20,23 @@
         <label style="display:flex;gap:12px;padding:10px"><input type="checkbox" [checked]="a.nights.includes(night.number)" [disabled]="saving" (change)="assign(a,night.number,$any($event.target).checked)"> {{a.name}}</label>
       }}
     </details>
+    <details><summary>Ordine di uscita e diretta</summary>
+      @for(a of lineup(night);track a._id;let i=$index){
+        <p>{{i+1}}. {{a.name}}
+          <button [disabled]="$first" (click)="move(night,i,i-1)" aria-label="Anticipa">↑</button>
+          <button [disabled]="$last" (click)="move(night,i,i+1)" aria-label="Posticipa">↓</button>
+        </p>
+      }
+    </details>
+    <label>Sul palco<select [(ngModel)]="night.onStage"><option value="">Pausa</option>
+      @for(a of lineup(night);track a._id){<option [value]="a._id">{{a.name}}</option>}
+    </select></label>
     <label>
       <input type="checkbox" [(ngModel)]="night.rankingsVisible" />
       classifiche visibili
     </label>
 
-    <button type="button" (click)="saveNight(night)">Salva orari e visibilità</button>
+    <button type="button" (click)="saveNight(night)">Salva serata e diretta</button>
     <small role="status" *ngIf="lastNight===night.number">{{message}}</small>
   </div>
 </section>

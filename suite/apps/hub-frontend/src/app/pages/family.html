@@ -14,6 +14,9 @@
     <button [disabled]="busy" (click)="run('decline',{id:i.id},true)">Rifiuta</button>
   </div>
 </section>
+@if(f.groups?.length){
+<section class="sheet"><label>Gruppo attivo<select [disabled]="busy" [ngModel]="group" (ngModelChange)="switchGroup($event)">@for(g of f.groups;track g.id){<option [value]="g.id">{{g.name}}</option>}</select></label>
+<details><summary>Crea un altro gruppo</summary><input maxlength="85" placeholder="Amici, coinquilini…" [(ngModel)]="name"><button [disabled]="busy||!name.trim()" (click)="run('create',{name})">Crea gruppo</button></details></section>}
 <header><small>Famiglia</small><h1>{{f.name||'Crea la tua famiglia'}}</h1></header>
 <section class="sheet" *ngIf="!f.name"><button (click)="load()" [disabled]="busy">Aggiorna inviti</button><p>Condividi solo quello che inserisci qui. Le partite di Ping Pong tra membri alimentano la classifica di famiglia.</p><label>Nome della famiglia<input [(ngModel)]="name" placeholder="Es. Casa Rossi"></label><button class="chosen" [disabled]="busy||!name.trim()" (click)="run('create',{name})">Crea famiglia</button></section>
 <ng-container *ngIf="f.name">

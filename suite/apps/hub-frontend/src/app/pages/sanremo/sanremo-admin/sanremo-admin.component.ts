@@ -50,8 +50,18 @@ export class SanremoAdminComponent implements OnInit {
       error:()=>{this.message='Modifica non salvata';this.saving=false;this.load()}
     });
   }
+  lineup(n:SanremoNight){
+    const order=new Map((n.sequence||[]).map((id,i)=>[id,i]));
+    return this.artists.filter(a=>a.active&&a.nights.includes(n.number)).sort((a,b)=>(order.get(a._id)??999)-(order.get(b._id)??999));
+  }
+  move(n:SanremoNight,i:number,j:number){
+    const ids=this.lineup(n).map(a=>a._id);
+    [ids[i],ids[j]]=[ids[j],ids[i]];n.sequence=ids;
+  }
   saveNight(night: SanremoNight): void {
-    this.lastNight=night.number;this.api.updateNight(night.number, night).subscribe({next:r=>{Object.assign(night,r.night);this.message='Orari salvati'},error:()=>this.message='Controlla le date e gli orari di febbraio 2027.'});
+    night.sequence=this.lineup(night).map(a=>a._id);
+    if(!night.sequence.includes(night.onStage||''))night.onStage='';
+    this.lastNight=night.number;this.api.updateNight(night.number, night).subscribe({next:r=>{Object.assign(night,r.night);this.message='Serata salvata'},error:()=>this.message='Controlla le date e gli orari di febbraio 2027.'});
   }
 
   createArtist(): void {
