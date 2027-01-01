@@ -19,8 +19,10 @@ test('Segnapunti · isolamento, revisioni, delega e revoca',async t=>{
       method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body)});
     return {status:response.status,data:await response.json().catch(()=>null)};
   };
+  const emails=[];
   async function login(){
     const data={email:randomUUID()+'@example.org',password:randomUUID()+'Aa2!'};
+    emails.push(data.email);
     const reg=await call('auth/register','','POST',data);
     await User.updateOne({_id:reg.data.id},{$set:{allowedProjects:['segnapunti']}});
     const result=await call('auth/login','','POST',data);
@@ -45,7 +47,17 @@ test('Segnapunti · isolamento, revisioni, delega e revoca',async t=>{
   const submit=revision=>call('segnapunti/guest/'+id,other,'PUT',{revision,hands});
   assert.equal((await submit(1)).data.revision,2);
   assert.equal((await submit(1)).status,409);
+  const ask=()=>call(path+'/confirm-player',owner,'POST',{email:emails[1],revision:2,seat:0});
+  assert.equal((await ask()).status,200);
+  assert.equal((await ask()).status,409);
+  const pending=(await call('segnapunti/confirmations',other)).data.pending[0];
+  const answer=token=>call('segnapunti/confirmations/'+pending.id,token,'POST',{accept:true});
+  assert.equal((await answer(third)).status,404);
+  assert.equal((await answer(other)).status,200);
+  assert.equal((await call('segnapunti/confirmations',owner)).data.confirmed.length,1);
   assert.equal((await call(path+'/delegate',owner,'DELETE')).status,204);
   assert.equal((await submit(2)).status,403);
   assert.deepEqual((await call('segnapunti',owner)).data[0].content.hands,hands);
+  assert.equal((await save(2,content)).status,200);
+  assert.equal((await call('segnapunti/confirmations',owner)).data.confirmed.length,0);
 });

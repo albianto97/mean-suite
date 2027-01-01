@@ -1447,3 +1447,61 @@ html.albi-big body{zoom:1.13}
 html.albi-private :is(.fast-open,.personal .day-panel h2,.inbox-space article,.family-request,.smart-item,.toast-wrap,.notify-panel){filter:blur(7px);user-select:none}
 html.albi-private :is(.fast-open,.personal .day-panel h2,.inbox-space article,.family-request,.smart-item,.toast-wrap,.notify-panel):focus-within{filter:none}
 @media(prefers-reduced-motion:reduce){html body *,html body *::after,html body *::before{transition-duration:0.01ms!important;animation-duration:0.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+/* Testate delle app e controlli condivisi */
+html[data-theme][data-palette] body app-root .albi-title.albi-title{
+ --wash:#98baff;display:flex!important;align-items:center;justify-content:space-between;gap:14px;
+ margin:0 0 16px;padding:clamp(16px,3vw,26px)!important;
+ background:linear-gradient(112deg,var(--suite-surface) 24%,color-mix(in srgb,var(--wash) 25%,var(--suite-surface)))!important;
+ border:1px solid color-mix(in srgb,var(--suite-text) 10%,transparent)!important;
+ border-radius:24px!important;text-align:left;overflow-wrap:anywhere;box-sizing:border-box;width:100%;
+ &.mint{--wash:#59dfad}
+ &.rose{--wash:#ff89ad}
+ &.sun{--wash:#ffc346}
+ &.plum{--wash:#b58aff}
+ &>div{min-width:0;flex:1}
+ &>img,&>svg{order:2;display:block;position:static;flex:none;width:clamp(48px,14vw,84px)!important;height:auto!important;max-height:92px;object-fit:contain;transform:rotate(5deg);margin:0!important}
+ & :is(h1,p,small){color:var(--suite-text)!important;margin:0!important;text-wrap:pretty}
+ & small{font:700 .72rem/1.5 system-ui;letter-spacing:.1em;text-transform:uppercase}
+ & h1{font-size:clamp(1.55rem,4vw,2.4rem)!important;letter-spacing:-.04em;line-height:1.13!important;margin-top:5px!important}
+ & p{font-size:.95rem;line-height:1.4;margin-top:10px!important}
+}
+html[data-theme][data-palette] body app-root :is(.family-space,.agenda-space,.studio,.tombola-page,.content-container,.friend-row,.gift-page,.access,.admin-page){
+ & :is(input:not([type=checkbox],[type=radio],[type=color],[type=range],[type=file],[type=hidden]),textarea,select){max-width:100%;min-width:0;font-size:1rem;box-sizing:border-box}
+ & :is(button,a,input,select,summary,textarea):focus-visible{outline:3px solid var(--suite-action)!important;outline-offset:3px}
+ & :is(.friend-form,.actions,.profile-edit){gap:8px;flex-wrap:wrap}
+ & :is(.day-caption,.card-head){display:flex;align-items:center;justify-content:space-between;gap:10px}
+ & .day-caption small{padding:4px 12px;border-radius:20px;background:var(--suite-inset);color:var(--suite-text)}
+ & .appointment{border-inline-start:4px solid var(--suite-action)!important;padding-left:14px!important}
+ & .progress[role=progressbar]{background:var(--suite-inset)!important;height:10px;border-radius:10px;overflow:hidden}
+ & .progress[role=progressbar]>span{background:var(--suite-action)!important;display:block;height:100%}
+ & summary{cursor:pointer;line-height:1.4;padding-block:8px}
+}
+html[data-theme][data-palette] body app-root .family-space>nav button[aria-pressed=true]{background:var(--suite-text)!important;color:var(--suite-canvas)!important}
+@media (prefers-reduced-motion:reduce){html body app-root *{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+html[data-theme][data-palette] body app-root {
+ & .racket{max-width:880px;margin:12px auto 80px;padding:0 12px;color:var(--suite-text)}
+ & .racket :is(.play,.standings,.ratings){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+ & .racket :is(.play,.standings) a{font:700 1rem/1.3 system-ui;text-decoration:none;padding:14px 8px;text-align:center;border-radius:16px;background:var(--suite-surface)!important;color:var(--suite-text)!important}
+ & .racket .play a{background:var(--suite-text)!important;color:var(--suite-canvas)!important}
+ & .racket .ratings .stat{min-width:0;grid-column:auto!important;padding:16px!important;background:var(--suite-surface)!important;border-radius:20px!important;box-shadow:none!important;border:0!important}
+ & .racket .ratings .stat .value{color:var(--suite-action)!important;font-size:1.75rem}
+ & .racket .ratings .stat .small{color:var(--suite-text)!important}
+ & .racket .grid .span-8{grid-column:1/-1}
+ & .racket summary{font-weight:650;cursor:pointer;padding:8px}
+ & .racket input{background:var(--suite-surface)!important;color:var(--suite-text)!important}
+ & .agenda-space .links-row.periods{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ & .agenda-space .links-row.periods button{min-width:0!important;padding:9px 2px!important;font-size:.85rem!important;min-height:44px}
+ & .family-space .people-tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+ & .family-space .agenda-jump{display:inline-flex;margin:0 0 14px}
+ & .friend-form input{flex:1;min-width:120px;padding:12px;border-radius:14px;background:var(--suite-inset)!important;color:var(--suite-text)!important;border:1px solid color-mix(in srgb,var(--suite-text) 25%,transparent)}
+ & .gift-page .inline-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ & .gift-page .form-panel label{display:grid;gap:6px;font-weight:650;min-width:0}
+ & .tombola-page:not(.fullscreen-mode)>.hero{background:none!important;color:var(--suite-text)!important;padding:0!important;border:0!important;box-shadow:none!important;align-items:center}
+ & .tombola-page .hero-actions{display:flex;gap:8px;flex-wrap:wrap}
+ & .tombola-page .hero-actions button{flex:auto;min-height:44px;border-radius:14px;background:var(--suite-surface)!important;color:var(--suite-text)!important}
+ & .tombola-page .hero-actions button:first-child{background:var(--suite-text)!important;color:var(--suite-canvas)!important}
+ & .tombola-page .stats-grid .stat-card{border-radius:20px!important;box-shadow:none!important;background:var(--suite-surface)!important}
+ & .tombola-page .stats-grid .stat-card *{color:var(--suite-text)!important}
+}
+@media(min-width:740px){html[data-theme][data-palette] body app-root .racket :is(.standings,.ratings){grid-template-columns:repeat(4,minmax(0,1fr))}}

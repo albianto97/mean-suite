@@ -86,3 +86,10 @@
 .section-choice input:checked{background:#0860ce!important}
 .section-choice input:checked:before{transform:translateX(18px);background:white}
 summary{padding:18px 0;cursor:pointer}
+
+:host section.settings-page{max-width:740px;padding:clamp(12px,3vw,26px)}
+.settings-page h2{font-size:1.12rem;margin:20px 0 6px;letter-spacing:-.025em}
+.settings-page h2+p{margin:0 0 12px;color:var(--suite-soft)}
+.settings-page .section-choice{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:6px 12px;background:var(--suite-inset);color:var(--suite-text);border-radius:15px;margin-bottom:6px;border:0}
+.settings-page .section-choice input{flex:none}
+.settings-page details{margin-top:14px}

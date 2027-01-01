@@ -1,10 +1,10 @@
 <section class="tombola-page" [class.fullscreen-mode]="fullscreen()">
   <header class="hero">
-    <div>
+    <div class="albi-title rose">
       <img class="module-art" src="/assets/tombola.svg" alt="" width="68" height="75">
-      <span class="eyebrow">ALBI · Giochi</span>
+      <div><small>ALBI · Giochi</small>
       <h1>Tombola</h1>
-      <p>Cartelle riutilizzabili, partita persistente, tabellone e verifica cartella tramite codice progressivo.</p>
+      <p>Estrai i numeri e controlla le cartelle con il loro codice.</p></div>
     </div>
     <div class="hero-actions">
       <button class="secondary" type="button" (click)="generateCards()" *ngIf="!cardsCount()||auth.isAdmin()" [disabled]="loading()||!!game()">{{cardsCount()?"Ricrea":"Genera"}} 500 cartelle</button>

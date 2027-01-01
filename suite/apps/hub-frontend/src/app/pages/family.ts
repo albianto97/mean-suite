@@ -1,3 +1,4 @@
+import {FriendsPageComponent} from './hub/friends-page/friends-page.component';
 import {AreaNav} from '../areas';
 import {BackButton} from '../ui/back';
 import {Component,inject,signal} from '@angular/core';
@@ -7,7 +8,7 @@ import {FormsModule} from '@angular/forms';
 import {HttpClient} from '@angular/common/http';
 import {environment} from '../../environments/environment';
 import {AuthService} from '../core/auth/auth.service';
-@Component({standalone:true,imports:[AreaNav,BackButton,CommonModule,FormsModule,RouterLink],templateUrl:'./family.html',styles:[`
+@Component({standalone:true,imports:[FriendsPageComponent,AreaNav,BackButton,CommonModule,FormsModule,RouterLink],templateUrl:'./family.html',styles:[`
 main.studio{max-width:760px;padding:20px 16px 140px;margin:auto;overflow-wrap:anywhere}
 nav,.tabs,.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}nav{justify-content:space-between}
 .tabs button,button,a{min-height:44px;padding:11px 14px;border-radius:14px;display:inline-flex;align-items:center;text-decoration:none}
@@ -19,6 +20,7 @@ summary{font-weight:bold;cursor:pointer;padding:8px 0}article{padding:15px 0;bor
 small{display:block;margin:6px 0}progress{width:100%}.notice{position:sticky;top:6px;background:#ffeac4;color:#442822;padding:12px;border-radius:12px;z-index:6}
 `]})
 export class Family{
+ friendsOpen=false;
  http=inject(HttpClient);router=inject(Router);auth=inject(AuthService);url=environment.apiBaseUrl+'/api/family';
  d=signal<any>(null);busy=false;error='';name='';email='';selection:Record<string,boolean>={agenda:true};share:any;preview:any;
  assigned='';tab='agenda';title='';detail='';date='';amount:number|null=null;hidden='';goal=false;pick:Record<string,string>={};

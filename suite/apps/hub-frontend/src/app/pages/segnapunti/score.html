@@ -1,6 +1,6 @@
 <main>
-<header>
-  @if(view!=='home'){<button class="back" aria-label="Home Segnapunti" (click)="home()"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" fill="none"><path d="m15 4-8 8 8 8"/></svg></button>}
+<header>@if(view==='home'){<img class="score-art" src="/assets/segnapunti.svg" alt="">}
+  @if(view!=='home'){<button class="back" aria-label="Home Segnapunti" (click)="home()"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" fill="none"><path d="M3 11 12 3l9 8v10h-6v-7H9v7H3z"/></svg></button>}
   <div><small>ALBI &nbsp; / &nbsp; GIOCHI</small><h1>{{view==='setup'?'Nuova partita':view==='board'?sheet.rules.title:view==='home'?'Segnapunti':view}}</h1></div>
   <button class="sync" (click)="db.sync()" [disabled]="!!entry" aria-label="Sincronizza"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6v6h-6M4 18v-6h6M5 8a8 8 0 0 1 15 4M4 12a8 8 0 0 0 15 4"/></svg></button>
 </header>
@@ -12,7 +12,17 @@
     <details><summary>Confronta le mani</summary>@for(h of replay(opt).history;track $index){<p>{{$index+1}} · {{h.join(' / ')}}</p>}</details>
   }</section>
 }
+<small role="status">{{verification}}</small>
 @if(view==='home'){
+ @for(r of pending;track r.id){
+ <section><small>Conferma risultato · {{r.content.rules.title}}</small>
+ <h2>Hai giocato come {{r.content.names[r.seat]}}?</h2>
+ @for(n of r.content.names;track $index){<p>{{n}} · {{replay(r.content).scores[$index]}}</p>}
+ <p>Confermando associ il tuo account a questo risultato nella classifica di chi ha creato la partita.</p>
+ <button (click)="answerPlayer(r.id,true)">Confermo</button><button (click)="answerPlayer(r.id,false)">Rifiuta</button></section>}
+ <details><summary>Classifica per account</summary><p>Solo risultati individuali confermati delle tue partite sincronizzate. Una modifica richiede nuove conferme.</p>
+ <button (click)="refreshResults()">Aggiorna conferme</button>
+ @for(row of verified;track $index){<p>{{$index+1}}. {{row.name}} · {{row.wins}} vittorie su {{row.count}}</p>}@empty{<p>Nessun risultato confermato.</p>}</details>
   @if(available.length){
     <button class="hero" (click)="open(available[0])"><small>RIPRENDI · MANO {{available[0].hands.length+1}}</small><strong>{{available[0].rules.title}} ↗</strong>{{summary(available[0]).split(' · ').slice(1).join(' · ')}}</button>
     @if(available.length>1){<details><summary>Altre partite aperte ({{available.length-1}})</summary>@for(g of available.slice(1);track g.id){<button class="line" (click)="open(g)">{{summary(g)}}</button>}</details>}
@@ -75,6 +85,9 @@
     <details><summary>Regole del tavolo</summary>{{games[g.rules.game].hint}} · {{modes[g.rules.mode]}} {{g.rules.limit}}</details>
     @if(s.winners.length){@if(!preview){<div class="celebrate" aria-hidden="true">🎉 ✨ 🎊 ✨ 🎉</div>}<div class="hero"><small>{{preview?'ESITO PREVISTO':'VITTORIA'}}</small><strong>{{winner(preview||g)}} 🏆</strong>{{s.history.length}} mani · {{modes[g.rules.mode]}}</div>}
     @else if(s.tie){<p class="hint">Spareggio · {{s.active.length}} in gioco</p>}
+    @if(s.winners.length&&!preview&&!guestRevision&&individual(g)){
+      <details><summary>Conferma con un account</summary><label>Email del giocatore<input type="email" [(ngModel)]="address"></label>
+      @for(n of g.names;track $index){<button [disabled]="!address.trim()" (click)="invitePlayer(g,$index)">Chiedi conferma per {{n}}</button>}</details>}
     <button (click)="big.showModal()">Tabellone grande</button>
     <dialog #big class="giant"><button autofocus (click)="big.close()">Chiudi tabellone</button><h2>{{g.rules.title}}</h2>
       <div class="boards">@for(n of g.names;track $index;let i=$index){<article [class.won]="s.winners.includes(i)"><b>{{n}}</b><strong>{{s.scores[i]}}</strong></article>}</div>

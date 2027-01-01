@@ -5,9 +5,11 @@
 </header>
 <p role="alert" *ngIf="error">{{error}}</p>
 <section class="box queue">
-  <h2>Da gestire <b>{{pendingRequests.length+pendingPasswordResetRequests.length}}</b></h2>
+  <h2>Da gestire <b>{{pendingRequests.length+pendingPasswordResetRequests.length+removals.length}}</b></h2>
   @if(requestsLoading){<p>Controllo richieste…</p>}
-  @else if(!pendingRequests.length&&!pendingPasswordResetRequests.length&&!error){<p>Nessuna richiesta in attesa.</p>}
+  @else if(!pendingRequests.length&&!pendingPasswordResetRequests.length&&!removals.length&&!removalFailed&&!error){<p>Nessuna richiesta in attesa.</p>}
+  @if(removalFailed){<p>Richieste di cancellazione non disponibili.</p>}
+  @for(r of removals;track r.email){<div class="request-row"><div><strong>{{r.email}}</strong><p>Cancellazione account richiesta il {{r.requested|date:'dd/MM/yyyy'}}. Verifica prima i dati condivisi.</p></div></div>}
   @for(r of pendingRequests;track r._id){
     <div class="request-row"><div><strong>{{r.email}}</strong><p>Accesso a {{getProjectLabel(r.projectKey)}}</p></div>
     <div class="choices"><button (click)="reviewRequest(r,'rejected')">Rifiuta</button><button class="mint" (click)="reviewRequest(r,'approved')">Approva</button></div></div>

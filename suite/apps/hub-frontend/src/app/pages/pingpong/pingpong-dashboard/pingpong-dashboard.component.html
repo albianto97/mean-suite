@@ -1,15 +1,9 @@
-<div class="studio shortcut"><a href="/pingpong/extra">Ponderata, media punti e stagioni →</a></div>
-<div class="studio shortcut"><a routerLink="/pingpong/matches/double/new">+ Doppio 2vs2</a><a routerLink="/pingpong/rankings/advanced">Classifiche →</a></div>
-<div class="grid">
-  <div class="card panel hero">
-    <div class="small">Profilo atleta</div>
-    <div class="h1">{{ me()?.username || 'Giocatore' }}</div>
-    <div class="profile-edit">
-      <input [(ngModel)]="username" placeholder="Username pubblico" />
-      <button class="btn primary" (click)="saveUsername()">Salva</button>
-    </div>
-  </div>
-
+<div class="racket">
+<header class="albi-title sun"><img src="/assets/pingpong.svg" alt=""><div><small>Ping pong · Atleta</small><h1>{{ me()?.username || 'Giocatore' }}</h1></div></header>
+<nav class="play"><a routerLink="/pingpong/matches/new">＋ Singolo</a><a routerLink="/pingpong/matches/double/new">＋ Doppio</a></nav>
+<details><summary>Modifica nome pubblico</summary>
+<div class="profile-edit"><input [(ngModel)]="username" aria-label="Nome pubblico" placeholder="Nome pubblico"><button class="btn primary" (click)="saveUsername()">Salva</button></div>
+</details><div class="ratings">
   <div class="card panel stat">
     <div class="small">ELO singolo</div>
     <div class="value">{{ me()?.singleRating || 1200 }}</div>
@@ -28,19 +22,8 @@
   </div>
 </div>
 
-<div style="height:14px"></div>
-
+<nav class="standings"><a routerLink="/pingpong/ranking">Classifica Elo</a><a routerLink="/pingpong/tournaments">Tornei</a><a routerLink="/pingpong/rankings/advanced">Statistiche</a><a href="/pingpong/extra">Stagioni</a></nav>
 <div class="grid">
-  <div class="card panel block">
-    <div class="h1">Azioni rapide</div>
-    <div class="hr"></div>
-    <div class="actions">
-      <a class="btn primary" routerLink="/pingpong/matches/new">Inserisci partita</a>
-      <a class="btn" routerLink="/pingpong/ranking">Classifica Elo</a>
-      <a class="btn" routerLink="/pingpong/tournaments">Tornei</a>
-    </div>
-  </div>
-
   <div class="card panel block span-8">
     <div class="h1">Ultime partite</div>
     <div class="hr"></div>
@@ -52,4 +35,6 @@
     </div>
     <ng-template #empty><div class="small">Nessuna partita registrata.</div></ng-template>
   </div>
+</div>
+
 </div>

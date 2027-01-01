@@ -1,12 +1,12 @@
 <div class="grid">
   <div class="card panel hero">
-    <img class="module-art" src="/assets/pingpong.svg" alt="" width="68" height="75">
-      <div class="small">Profilo atleta</div>
-    <div class="h1">{{ me()?.username || 'Giocatore' }}</div>
+    <header class="albi-title sun"><img class="module-art" src="/assets/pingpong.svg" alt="" width="68" height="75">
+      <div><small>Ping pong · Profilo atleta</small>
+    <h1>{{ me()?.username || 'Giocatore' }}</h1></div></header><details><summary>Modifica nome pubblico</summary>
     <div class="profile-edit">
       <input [(ngModel)]="username" placeholder="Username pubblico" />
       <button class="btn primary" (click)="saveUsername()">Salva</button>
-    </div>
+    </div></details>
   </div>
 
   <div class="card panel stat">

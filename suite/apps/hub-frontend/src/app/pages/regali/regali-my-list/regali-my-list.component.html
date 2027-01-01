@@ -1,14 +1,14 @@
 
 <section class="gift-page">
-  <header class="hero"><div><span class="eyebrow">Regali</span><h1>Mia lista</h1><p>Qui inserisci i prodotti che vorresti ricevere. Tu vedi sempre la quantità originale, senza informazioni sulle prenotazioni degli altri.</p></div></header>
+  <header class="albi-title rose"><img src="/assets/regali.svg" alt=""><div><span class="eyebrow">Regali</span><h1>Mia lista</h1><p>Aggiungi i tuoi desideri. Le prenotazioni restano una sorpresa.</p></div></header>
   <section class="grid-2" *ngIf="!isAdmin(); else adminOnly">
     <albi-voice hint="Es. Maglia da calcio 70 euro. Per la tua lista personale." (result)="dictate($event)"/>
     <form class="panel form-panel" (ngSubmit)="createProduct()">
-      <h2>Aggiungi prodotto desiderato</h2>
-      <input name="name" [(ngModel)]="draftProduct.name" placeholder="Nome prodotto, es. gioco lego" required>
-      <input name="url" [(ngModel)]="draftProduct.url" placeholder="Link prodotto opzionale">
-      <div class="inline-fields"><input name="quantity" type="number" min="1" [(ngModel)]="draftProduct.quantity" placeholder="Quantità"><input name="price" type="number" min="0" step="0.01" [(ngModel)]="draftProduct.price" placeholder="Prezzo indicativo"></div>
-      <textarea name="description" [(ngModel)]="draftProduct.description" placeholder="Descrizione / note prodotto"></textarea>
+      <h2>Nuovo desiderio</h2>
+      <label>Nome<input name="name" [(ngModel)]="draftProduct.name" placeholder="Nome prodotto, es. libro" required></label>
+      <input aria-label="Link facoltativo" name="url" [(ngModel)]="draftProduct.url" placeholder="Link prodotto opzionale">
+      <div class="inline-fields"><label>Quantità<input name="quantity" type="number" min="1" [(ngModel)]="draftProduct.quantity" placeholder="Quantità"></label><label>Prezzo (€)<input name="price" type="number" min="0" step="0.01" [(ngModel)]="draftProduct.price" placeholder="Prezzo indicativo"></label></div>
+      <textarea aria-label="Note facoltative" name="description" [(ngModel)]="draftProduct.description" placeholder="Descrizione / note prodotto"></textarea>
       <button class="primary" type="submit" [disabled]="!draftProduct.name">Aggiungi prodotto</button>
     </form>
     <article class="panel"><h2>I miei prodotti</h2><div class="empty" *ngIf="!products().length">Non hai ancora inserito prodotti.</div><div class="product-grid"><article class="product-card" *ngFor="let product of products()"><div class="product-main"><h3>{{ product.name }}</h3><p *ngIf="product.description">{{ product.description }}</p><a *ngIf="product.url" [href]="product.url" target="_blank" rel="noopener">Apri link</a></div><div class="badge-row"><span class="badge stock">Quantità {{ product.quantity || 1 }}</span><span class="badge" *ngIf="product.price">{{ product.price | currency:'EUR' }}</span></div><div class="actions"><button class="danger small-btn" type="button" (click)="deleteProduct(product)">Elimina prodotto</button></div></article></div></article>

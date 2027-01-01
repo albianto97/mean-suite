@@ -1,4 +1,4 @@
-<div class="guide-head"><img src="/assets/valigia.svg" alt="" width="58"><div><small>I miei viaggi</small><h1>Viaggi e valigia</h1></div></div><p class="guide-intro">Indica dove vai e cosa farai. Riceverai una lista di oggetti da spuntare mentre prepari il bagaglio.</p><div class="links-row"><a class="primary" routerLink="/valigia/new">+ Nuovo viaggio</a></div><section class="panel error" *ngIf="errorMessage">{{ errorMessage }}</section>
+<div class="albi-title sun"><img src="/assets/valigia.svg" alt="" width="58"><div><small>I miei viaggi</small><h1>Viaggi e valigia</h1></div></div><p class="guide-intro">Indica dove vai e cosa farai. Riceverai una lista di oggetti da spuntare mentre prepari il bagaglio.</p><div class="links-row"><a class="primary" routerLink="/valigia/new">+ Nuovo viaggio</a></div><section class="panel error" *ngIf="errorMessage">{{ errorMessage }}</section>
 <section class="panel" *ngIf="loading">Caricamento valigie...</section>
 
 <section class="grid" *ngIf="!loading && trips.length; else empty">

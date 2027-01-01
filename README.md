@@ -2,10 +2,20 @@
 
 Dal telefono e dal computer trovi 14 schede nella home, sei gruppi e otto app indipendenti. [Nomi Cose Città](https://albisuite97.vercel.app/nomi-cose-citta) usa lo stesso frontend, backend e database. Chi riceve un invito può entrare senza account. Chi ha già effettuato l’accesso può salvare un soprannome sul profilo ALBI. In partita il soprannome è libero e non certifica l’identità.
 
+## Interfaccia, voce e conferme · 1 gennaio 2027
+
+Le pagine principali condividono testate, azioni e colori coordinati. In **Famiglia** puoi aprire **Amici** direttamente. In Calendario apri **Google Calendar e nuovi eventi** per gestire il collegamento. In Ping pong scegli subito Singolo o Doppio.
+
+- **Voce** → **Importa un vocale** accetta file decodificabili dal browser fino a 8 MB e 30 secondi. Il primo utilizzo scarica il modello multilingue Whisper Tiny (Xenova, quantizzato) da Hugging Face, che riceve le richieste di download. Il browser elabora il file sul dispositivo usando Transformers.js e WebAssembly. Questa funzione richiede memoria disponibile. Il microfono dal vivo usa il riconoscimento del browser e può appoggiarsi a un servizio remoto. Controlla sempre la trascrizione.
+- Dalla home prova “Ho speso ventitré euro e cinquanta poi ricordami domani alle diciotto di chiamare Luca”. Scegli una richiesta e apri la relativa bozza. Le altre restano in memoria per dieci minuti se rientri nella home senza ricaricare la pagina. Ogni salvataggio richiede conferma.
+- **Notifiche** → **Avvisi per app, orari e compleanni** permette di silenziare singole app. Gli avvisi rimangono nel centro. In **Serate**, confermare la condivisione dà accesso in modifica e avvisa il destinatario. Il voto “Ci sono” resta separato.
+- **Segnapunti** → apri una partita individuale conclusa e sincronizzata → **Conferma con un account**. Inserisci l’email, seleziona il giocatore e verifica prima di condividere nomi, regole e punteggi. Il destinatario può confermare o rifiutare nella home di Segnapunti. In **Classifica per account** aggiorna le conferme. Sono valide solo per la versione confermata della partita. L’associazione dell’account non certifica l’identità anagrafica o l’esito di una gara.
+- **Profilo** → **Privacy** esporta anche preferenze, raccolte di proprietà, partite, budget, ricorrenze, prodotti del frigo, viaggi, desideri, eventi regalo, profilo sportivo, pronostici e tombole, entro i permessi attuali. L’archivio è parziale e va conservato in modo sicuro. **Gestione account** permette di richiedere o ritirare la cancellazione. L’amministratore vede la coda in **Utenti e accessi**. La rimozione è manuale e la richiesta lascia attivo l’account.
+
 ## Home e acquisti collegati · 1 gennaio 2027
 
 - Le scorciatoie illustrate della home si scelgono in **Personalizza home**. L’occhio oscura le anteprime. In Notifiche i filtri vengono prima delle preferenze.
-- Nelle raccolte il pulsante principale è sotto il selettore. Apri **Altre azioni** per aggiornare i dati o andare al calendario.
+- Nelle raccolte il pulsante principale è sotto il selettore. Apri **Strumenti della raccolta** per aggiornare i dati o andare al calendario.
 - In Lista della spesa spunta gli acquisti e indica i prezzi. **Bozza acquisti** somma le righe con prezzo ancora da collegare. Scegli la descrizione in Spese e conferma. Per acquistare di nuovo lo stesso prodotto usa una nuova riga.
 - Il controllo dei duplicati vale per account e per origine. Copre le nuove bozze da Lista, Casa, Garage, prenotazioni Regali e Abbonamenti (per mese della scadenza). Una voce già salvata blocca anche un secondo carrello che la include. Aggiorna la raccolta prima di riprovare. Le bozze annullate restano disponibili alla fonte.
 - Controlla manualmente le registrazioni precedenti e quelle inserite a mano. Il collegamento impedisce il doppio inserimento, senza sincronizzare le modifiche successive agli importi.
@@ -25,15 +35,15 @@ Consulta le tre schede **Novità** dalla copertina della [guida PDF](./ALBI-Guid
 | Altri strumenti | In Viaggi calcola il carburante dai pieni del Garage. Negli obiettivi di risparmio puoi aggiungere il saldo mensile positivo a una bozza. Serate propone il nome del gruppo spese. In Segnapunti puoi scegliere soprannomi ricavati dagli indirizzi degli amici confermati e aprire il tabellone grande. In Appunti puoi duplicare e rinviare di 10 minuti, un’ora o un giorno. |
 | Ricerca | Cerca per testo, importo o data dei movimenti. **Chiedi all’assistente** riconosce anche mesi, lista della spesa, bollo, assicurazione, rinnovi e saldi tra partecipanti. Questi ultimi sono nomi di gruppo, senza associazione certa all’account. |
 | Notifiche | Nel Centro notifiche scegli ore di silenzio, riepilogo delle 20 e gruppi autorizzati a vedere il compleanno. Disattivati inizialmente. Gli avvisi silenziati restano nel centro. Il riepilogo usa solo il calendario interno e richiede un server in esecuzione tra le 20 e le 21 italiane. Non importa gli eventi esterni di Google. |
-| Privacy | Oscura dati limita la visibilità di alcune anteprime e importi, senza proteggere l’accesso. L’esportazione JSON personale include profilo, movimenti e appunti senza allegati. L’annullamento vale per l’ultima modifica delle righe di una raccolta nella schermata attuale, esclusi i rimborsi di Dividi spese. |
+| Privacy | Oscura dati limita la visibilità di alcune anteprime e importi, senza proteggere l’accesso. Per il contenuto dell’esportazione JSON vedi le novità in alto. L’annullamento vale per l’ultima modifica delle righe di una raccolta nella schermata attuale, esclusi i rimborsi di Dividi spese. |
 
 ### Da completare per il piano 3.0
 
 - Completare il restyling modulo per modulo, comprese foto, assegnazioni di Casa, budget per destinatario, cronologie e classifiche. Verificare su dispositivi fisici tutti i temi, i contrasti, le installazioni e il microfono.
 - Consolidare le schermate oltre ai collegamenti comuni, comprese Famiglia e Amici, Conti tra amici e il centro avvisi. Migliorare il riconoscimento delle app già installate.
-- Completare le automazioni con registro anti-duplicati fra moduli, selezione sicura dei partecipanti alle serate, assegnazioni familiari, inviti da voce, risultati legati a identità verificate e desideri associati ai compleanni.
-- Estendere la voce a dialoghi complessi, dettatura di più campi e messaggi audio importati solo dopo una scelta esplicita sul servizio di trascrizione. Ampliare le domande dell’assistente e i filtri per persona.
-- Completare esportazione e cancellazione per tutti i moduli, blocco locale, annullamento generale, testi ingranditi su tutti i browser e preferenze di notifica per singola app. Collaudare push e OAuth reali.
+- Completare le automazioni con registro anti-duplicati fra moduli, selezione sicura dei partecipanti alle serate, assegnazioni familiari, inviti da voce, conferme per le squadre e per gli altri giochi e desideri associati ai compleanni.
+- Estendere la voce a dialoghi liberi e controllare la trascrizione su telefoni con poca memoria. Ampliare le domande dell’assistente e i filtri per persona.
+- Completare esportazione e cancellazione per tutti i moduli, blocco locale, annullamento generale, testi ingranditi su tutti i browser e preferenze per tipo di avviso. Collaudare push e OAuth reali.
 
 In **Spese → Dashboard → Confronti e previsione di fine mese** confronta le uscite con il mese scorso o lo stesso mese di un anno fa. Il confronto usa i giorni comuni fino a oggi. Attiva **Mesi interi** per includere anche le uscite future registrate. Le categorie sono ordinate per differenza assoluta.
 

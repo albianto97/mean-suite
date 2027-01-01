@@ -6,7 +6,8 @@ import {CommonModule} from '@angular/common';
 import {Sections} from '../../sections';
 import {fixtures,games,modes,Mode,Rules,Sheet,Hand,points,replay,preset} from './engine';
 import {FriendsApiService} from '../../core/friends/friends-api.service';
-import {Scores} from './scores';
+import {HttpClient} from '@angular/common/http';
+import {Scores,endpoint} from './scores';
 
 @Component({standalone:true,imports:[Voice,FormsModule,CommonModule],providers:[Scores],
  encapsulation:ViewEncapsulation.ShadowDom,templateUrl:'./score.html',styleUrl:'./score.css'})
@@ -152,7 +153,45 @@ export class ScorePage implements OnDestroy{
     }
     return [...table.values()].sort((a,b)=>b.wins-a.wins);
   }
-  constructor(){void this.db.sync()}
+  private http=inject(HttpClient);
+ pending:{id:string,seat:number,content:Sheet}[]=[];
+ confirmed:{id:string,revision:number,seat:number,player:string}[]=[];
+ address='';verification='';
+ refreshResults(){
+   this.http.get<{pending:ScorePage['pending'],confirmed:ScorePage['confirmed']}>(endpoint+'/confirmations').subscribe({
+     next:r=>{this.confirmed=r.confirmed;this.pending=r.pending},
+     error:()=>this.verification='Conferme non disponibili offline.'
+   })
+ }
+ invitePlayer(g:Sheet,seat:number){
+   const e=this.db.entries[g.id];
+   if(!e||e.dirty||e.current){this.verification='Sincronizza prima il risultato.';return}
+   if(!confirm('Condividere nomi, regole e punteggi con '+this.address+' per confermare '+g.names[seat]+'?'))return;
+   this.http.post(endpoint+'/'+g.id+'/confirm-player',{seat,revision:e.revision,email:this.address.trim()}).subscribe({
+     next:()=>{this.address='';this.verification='Richiesta disponibile nella home di Segnapunti.'},
+     error:()=>this.verification='Verifica email, abilitazione e richieste già inviate.'
+   })
+ }
+ answerPlayer(id:string,accept:boolean){
+   this.http.post(endpoint+'/confirmations/'+id,{accept}).subscribe({
+     next:()=>{this.verification='Risposta registrata.';this.refreshResults()},
+     error:()=>this.verification='Impossibile registrare la risposta.'
+   })
+ }
+ individual(g:Sheet){return g.members.every(m=>m.length<=1)}
+ get verified(){
+   const table=new Map<string,{name:string,wins:number,count:number}>();
+   for(const c of this.confirmed){
+     const e=this.db.entries[c.id];
+     if(!e||e.dirty||e.current||e.revision!==c.revision)continue;
+     const winners=replay(e.content).winners;
+     if(!winners.length)continue;
+     const row=table.get(c.player)||{name:e.content.names[c.seat],wins:0,count:0};
+     row.count++;row.wins+=Number(winners.includes(c.seat));table.set(c.player,row)
+   }
+   return [...table.values()].sort((a,b)=>b.wins-a.wins||b.count-a.count)
+ }
+ constructor(){void this.db.sync();this.refreshResults()}
   @HostListener('window:online') online(){void this.db.sync(false)}
   ngOnDestroy(){clearInterval(this.interval)}
   startTimer(seconds:number){

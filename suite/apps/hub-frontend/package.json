@@ -15,6 +15,7 @@
     "@angular/forms": "^20.3.30",
     "@angular/platform-browser": "^20.3.30",
     "@angular/router": "^20.3.30",
+    "@huggingface/transformers": "3.8.1",
     "@simplewebauthn/browser": "^14.2.0",
     "@vercel/analytics": "^2.0.1",
     "@zxing/browser": "^0.2.1",

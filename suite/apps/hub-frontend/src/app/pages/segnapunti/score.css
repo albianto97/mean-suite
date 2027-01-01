@@ -45,3 +45,9 @@ img{display:block;width:min(100%,240px);margin:20px auto}
 
 .celebrate{text-align:center;font-size:26px}@media(prefers-reduced-motion:no-preference){.celebrate{animation:win .65s ease-out}@keyframes win{from{transform:translateY(25px) scale(.5);opacity:0}}}
 .giant{box-sizing:border-box;position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:var(--suite-canvas);color:var(--suite-text);border:0;padding:24px}.giant .boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}.giant .boards strong{font-size:clamp(60px,10vw,140px)}.giant .boards b{font-size:clamp(24px,4vw,48px);overflow-wrap:anywhere}
+
+header .score-art{width:50px;height:54px;margin:0;object-fit:contain}
+main>header{gap:12px;padding:8px 0}
+main .games button{border-radius:20px;padding:16px;min-height:110px}
+main .games button:focus-visible,main summary:focus-visible{outline:3px solid var(--suite-action);outline-offset:3px}
+main .boards article{border-radius:20px}

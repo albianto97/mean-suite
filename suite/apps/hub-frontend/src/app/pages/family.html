@@ -1,4 +1,4 @@
-<main class="studio family-space"><nav><albi-back/><a routerLink="/amici">Amici</a><a routerLink="/calendario">Calendario ↗</a></nav><albi-area current="famiglia"/>
+<main class="studio family-space"><nav class="people-tabs"><albi-back/><button [attr.aria-pressed]="!friendsOpen" (click)="friendsOpen=false">Famiglia</button><button [attr.aria-pressed]="friendsOpen" (click)="friendsOpen=true">Amici</button></nav>@if(friendsOpen){<app-friends-page/>}@else{<albi-area current="famiglia"/><a class="agenda-jump" routerLink="/calendario">Apri calendario ↗</a>
 <p class="notice" role="status" *ngIf="error">{{error}}</p>
 <section class="sheet" *ngIf="token"><h2>Invito in famiglia</h2>
 <div *ngIf="preview"><b>{{preview.name}}</b><p>{{preview.apps.join(' · ')}}</p><p>I componenti vedranno il tuo nome utente e ciò che aggiungi qui. Le app richiedono anche l’abilitazione ALBI.</p>
@@ -17,7 +17,7 @@
 @if(f.groups?.length){
 <section class="sheet"><label>Gruppo attivo<select [disabled]="busy" [ngModel]="group" (ngModelChange)="switchGroup($event)">@for(g of f.groups;track g.id){<option [value]="g.id">{{g.name}}</option>}</select></label>
 <details><summary>Crea un altro gruppo</summary><input maxlength="85" placeholder="Amici, coinquilini…" [(ngModel)]="name"><button [disabled]="busy||!name.trim()" (click)="run('create',{name})">Crea gruppo</button></details></section>}
-<header><small>Famiglia</small><h1>{{f.name||'Crea la tua famiglia'}}</h1></header>
+<header class="albi-title mint"><img src="/assets/casa.svg" alt=""><div><small>Famiglia</small><h1>{{f.name||'Crea la tua famiglia'}}</h1></div></header>
 <section class="sheet" *ngIf="!f.name"><button (click)="load()" [disabled]="busy">Aggiorna inviti</button><p>Condividi solo quello che inserisci qui. Le partite di Ping Pong tra membri alimentano la classifica di famiglia.</p><label>Nome della famiglia<input [(ngModel)]="name" placeholder="Es. Casa Rossi"></label><button class="chosen" [disabled]="busy||!name.trim()" (click)="run('create',{name})">Crea famiglia</button></section>
 <ng-container *ngIf="f.name">
 <div class="actions"><span class="badge">{{f.people.length}} {{f.people.length===1?'persona':'persone'}}</span><button (click)="load()">Aggiorna</button></div>
@@ -59,4 +59,4 @@
 <b *ngIf="r.result">Vincitore · {{r.result}}</b><div *ngIf="!r.result"><select [(ngModel)]="pick[r._id]"><option *ngFor="let a of r.artists">{{a}}</option></select>
 <button (click)="run('vote',{id:r._id,pick:pick[r._id]})">Vota</button><button *ngIf="f.me===r.by" (click)="run('finish',{id:r._id,pick:pick[r._id]},true)">Conferma vincitore</button></div></div>
 <div class="actions"><button *ngIf="['agenda','frigo','valigia','regali'].includes(tab)" (click)="run('check',{id:r._id,done:!r.done})">{{r.done?'✓ Riapri':tab==='frigo'?'Acquistato':'Completa'}}</button><button *ngIf="f.own||r.by===f.me" (click)="run('delete',{id:r._id},true)">Elimina</button></div></article></section>
-</ng-container></ng-container></ng-container></main>
+</ng-container></ng-container></ng-container>}</main>

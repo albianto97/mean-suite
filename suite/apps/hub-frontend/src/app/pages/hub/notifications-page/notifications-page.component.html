@@ -14,6 +14,8 @@
 @for(n of shown;track n._id){
 <article [class.unread]="!n.read"><div class="meta"><small>{{source(n) | titlecase}} · {{n.createdAt|date:'dd/MM/yyyy · HH:mm'}}</small>@if(!n.read){<b class="badge">Nuova</b>}</div>
 <h2>{{n.title}}</h2><p>{{n.message}}</p>
+@if(party(n);as route){<a [href]="route">Apri la serata →</a>}
+@if(n.projectKey==='segnapunti'&&n.meta?.route==='/segnapunti'){<a href="/segnapunti">Verifica il risultato →</a>}
 <div class="links-row">
 <a *ngIf="n.meta?.route==='/profilo'" href="/profilo">Il mio profilo</a>
 <a *ngIf="n.meta?.route==='/calendario'" href="/calendario">Apri Calendario</a>

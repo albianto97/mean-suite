@@ -63,7 +63,18 @@ template:`
 @for(t of s.trophies;track t){<span>🏆 {{t}}</span>}@empty{<small>Qui troverai i traguardi raggiunti nei giochi.</small>}
 }@else if(failed()){Gruppi e risultati non disponibili. <button (click)="load()">Riprova</button>}@else{Caricamento…}
 </section>
-<section><h2>Privacy</h2><small>Scarica il profilo, gli appunti e i movimenti personali in formato JSON, senza allegati. Conserva la copia in un luogo sicuro.</small><button (click)="download()">Esporta dati personali</button><small role="status">{{exportStatus()}}</small></section>
+<section><h2>Privacy</h2><small>Esporta profilo, preferenze, appunti, movimenti, budget, ricorrenze, prodotti del frigo, viaggi, desideri, eventi regalo, profilo sportivo, pronostici, tombole, raccolte e partite di tua proprietà in JSON. Sono esclusi gli allegati e i moduli non elencati. Conserva la copia in un luogo sicuro.</small><button (click)="download()">Esporta dati personali</button><small role="status">{{exportStatus()}}</small></section>
+<section><h2>Gestione account</h2>
+@if(store.user()?.role==='admin'){
+ <p>Richieste di cancellazione da gestire manualmente</p>
+ @for(r of removals;track r.email){<p>{{r.email}} · {{r.requested.slice(0,10)}}</p>}@empty{<small>Nessuna richiesta in attesa.</small>}
+}@else if(requested){
+ <p>Richiesta inoltrata. Il tuo account è ancora attivo.</p><button (click)="remove(true)">Ritira richiesta</button>
+}@else{
+ <details><summary>Richiedi cancellazione</summary><p>L’amministratore dovrà esaminare la richiesta. L’account resta attivo fino alla cancellazione manuale. Scrivi ELIMINA per procedere.</p>
+ <input aria-label="Conferma richiesta" [(ngModel)]="phrase" [ngModelOptions]="{standalone:true}"><button [disabled]="phrase!=='ELIMINA'" (click)="remove(false)">Invia richiesta</button></details>
+}
+<small role="status">{{removalError}}</small></section>
 <section><h2>Account</h2><a class="row" routerLink="/activity">Cronologia attività →</a><a class="row" routerLink="/amici">Amici →</a><a class="row" routerLink="/notifiche">Avvisi, orari e compleanni →</a>
 <a class="row" routerLink="/sicurezza">Sicurezza e dispositivi collegati →</a></section>
 </div></div>
@@ -99,7 +110,20 @@ export class Profile{
  conflict=signal(false);
  status=signal('');
  private http=inject(HttpClient);
- constructor(){this.load()}
+ phrase='';requested='';removalError='';removals:{email:string,requested:string}[]=[];
+ get removalUrl(){return this.store.url.replace(/profile$/,'wellbeing/removal')}
+ checkRemoval(){
+   this.http.get<{requested?:string,queue:Profile['removals']}>(this.removalUrl).subscribe({
+     next:r=>{this.removalError='';this.requested=r.requested||'';this.removals=r.queue},
+     error:()=>this.removalError='Stato della richiesta non disponibile.'
+   })
+ }
+ remove(cancel:boolean){
+   this.http.post(this.removalUrl,{cancel,confirm:this.phrase}).subscribe({
+     next:()=>{this.phrase='';this.checkRemoval()},error:()=>this.removalError='Operazione non riuscita.'
+   })
+ }
+ constructor(){this.load();this.checkRemoval()}
  load(){
    this.failed.set(false);
    this.http.get<Summary>(this.store.url+'/summary').subscribe({next:s=>this.summary.set(s),error:()=>this.failed.set(true)})

@@ -219,10 +219,10 @@ export class BookPage implements OnDestroy{
  if(confirm('Rimuovere “'+r.name+'”?'))void this.change(this.rows.filter(x=>x.id!==r.id))}
  access(revoke=false){
    const b=this.book!;
-   if(!confirm(revoke?'Revocare tutti gli accessi a questa raccolta?':'Condividere tutte le voci e le note con '+this.email+'? Potrà modificarle se abilitato.'))return;
+   if(!confirm(revoke?'Revocare tutti gli accessi a questa raccolta?':(this.key==='serate'?'Inviare un avviso in Serate e condividere tutte le voci':'Condividere tutte le voci')+' e le note con '+this.email+'? Potrà modificarle se abilitato.'))return;
    return this.run(async()=>{
-     Object.assign(b,await firstValueFrom(this.http.post<Book>(this.url+'/'+b.id+'/access',{email:this.email.trim(),revoke,revision:b.revision})));
-     this.email='';this.message='Accessi aggiornati.';
+     Object.assign(b,{notice:undefined},await firstValueFrom(this.http.post<Book>(this.url+'/'+b.id+'/access',{email:this.email.trim(),revoke,revision:b.revision})));
+     this.email='';this.message=(b as Book & {notice?:string}).notice||(this.key==='serate'&&!revoke?'Accesso concesso e avviso inviato.':'Accessi aggiornati.');;
    });
  }
  archive(){

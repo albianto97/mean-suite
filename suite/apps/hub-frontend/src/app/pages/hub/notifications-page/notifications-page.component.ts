@@ -11,6 +11,10 @@ export class NotificationsPageComponent implements OnInit{onlyNew=false;state='C
   query=''; app=''; start=''; end='';
   get filtered(){return !!(this.query.trim()||this.app||this.start||this.end)}
   get reversed(){return !!(this.start&&this.end&&this.start>this.end)}
+  party(n:AppNotification){
+    const path=n.meta?.route||'';
+    return n.projectKey==='serate'&&/^\/serate\?lista=[a-f0-9]{24}$/.test(path)?path:''
+  }
   source(n:AppNotification){
     return n.projectKey|| (n.meta?.route==='/famiglia'?'famiglia':n.meta?.route==='/regali/secret-santa'?'regali':n.meta?.route==='/profilo'?'profilo':'Suite')
   }

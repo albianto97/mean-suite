@@ -35,7 +35,7 @@
 }@else if(book;as b){
  <div class="fields"><select aria-label="Raccolta" [ngModel]="b" (ngModelChange)="select($event)">@for(x of list;track x.id){<option [ngValue]="x">{{x.content.name}}</option>}</select><button (click)="title=people='';creating=true">＋ Nuova</button></div>
  <button class="primary" (click)="edit()">＋ {{fields[1]}}</button>
- <details class="manage"><summary>Altre azioni</summary><nav><button (click)="load()" [disabled]="busy">Aggiorna</button>@if(!single){<a routerLink="/calendario">Calendario</a>}@if(b.shared){<small>Condivisa · {{b.shared+1}}</small>}</nav>
+ <details class="manage"><summary>Strumenti della raccolta</summary><nav><button (click)="load()" [disabled]="busy">Aggiorna</button>@if(!single){<a routerLink="/calendario">Calendario</a>}@if(b.shared){<small>Condivisa · {{b.shared+1}}</small>}</nav>
  </details>
  @if(undoData?.book===b.id&&undoData?.revision===b.revision){<button [disabled]="busy" (click)="undo()">↶ Annulla ultima modifica</button>}
  @if(b.mine){<details><summary>Condividi e gestisci</summary><button (click)="exportBook()">Esporta dati JSON</button>
