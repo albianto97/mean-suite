@@ -3,8 +3,29 @@
   <header><small>{{dashboard?weekday:annual?'Entrate e uscite mese per mese':analysis?date(start)+' – '+date(end):(months[month-1]||'Tutto il')+' '+year}}</small><h1>{{title}}</h1></header>
   @if(dashboard&&!busy&&!error){
  <details><summary>Confronti e previsione di fine mese</summary>
- <p>Uscite del mese precedente {{money(previous)}} · differenza {{money(amount[1]-previous)}}</p>
- <p>Stesso mese dell’anno scorso {{money(yearAgo)}} · differenza {{money(amount[1]-yearAgo)}}</p>
+ <div class="compare">
+ <h3>Uscite a confronto</h3>
+ <div class="switches">
+ <button [attr.aria-pressed]="offset===1" (click)="compare(1)">Mese scorso</button>
+ <button [attr.aria-pressed]="offset===12" (click)="compare(12)">Un anno fa</button>
+ </div>
+ <label><input type="checkbox" [ngModel]="full" (ngModelChange)="compare(offset,$event)"> Mesi interi, incluse le uscite future registrate</label>
+ @for(p of comparison.periods;track p.until;let i=$index){
+ <div class="pair"><span>{{full?'Mese del':p.until.endsWith('-01')?'':'Dal 1° al'}} {{date(p.until)}}</span><b>{{money(p.total)}}</b></div>
+ <div class="rail"><div [style.width.%]="100*p.total/comparison.max" [class.old]="i===1"></div></div>
+ @if(!p.count){<small>Nessuna uscita registrata nel periodo.</small>}
+ }
+ @if(comparison.periods[1].count && comparison.periods[0].count){
+ <p><b>{{comparison.delta===0?'Stessa spesa':money(comparison.delta>0?comparison.delta:-comparison.delta)+(comparison.delta>0?' in più':' in meno')}}</b></p>
+ <h3>Differenza per categoria</h3>
+ @for(r of comparison.rows.slice(0,showAllCosts?comparison.rows.length:4);track r.name){
+ <div class="pair"><strong>{{labels[r.name]||r.name}}</strong><b>{{r.delta>0?'+ ':''}}{{money(r.delta)}}</b></div>
+ <small>Prima {{money(r.previous)}} · Ora {{money(r.current)}}</small>
+ }
+ @if(comparison.rows.length>4){<button (click)="showAllCosts=!showAllCosts">{{showAllCosts?'Mostra meno':'Tutte le categorie'}}</button>}
+ }
+ </div>
+ <h3>Previsione di fine mese</h3>
  <p>Risparmio stimato {{money(projected)}}. Proiezione delle uscite giornaliere finora registrate, con le entrate già inserite.</p>
  <h3>Possibili ricorrenze</h3>@for(r of repeats;track r){<p>{{r}}</p>}@empty{<p>Nessun andamento ripetuto rilevato negli ultimi tre mesi.</p>}
  </details>
