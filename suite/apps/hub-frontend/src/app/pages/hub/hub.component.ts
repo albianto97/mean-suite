@@ -1,3 +1,4 @@
+import {AppAlerts} from './app-alerts';
 import {ProfileStore} from '../../profile-store';
 import {HttpClient} from '@angular/common/http';
 import {environment} from '../../../environments/environment';
@@ -27,7 +28,7 @@ type HubWidget = { key: string; label: string; enabled: boolean; order: number }
 @Component({
   selector: 'app-hub',
   standalone: true,
-  imports: [Colors,Install,Pulse,CommonModule, RouterLink],
+  imports: [AppAlerts,Colors,Install,Pulse,CommonModule, RouterLink],
   templateUrl: './hub.component.html',
   styleUrls: ['./hub.component.css', './portal.css'],
 })
@@ -151,7 +152,16 @@ export class HubComponent {
   }
   requests = signal<AccessRequest[]>([]);
   smartItems = signal<SmartDashboardItem[]>([]);
-  smartStats = signal<Record<string, any>>({});
+  smartLoading=signal(false);smartError=signal(false);
+  urgent=computed(()=>this.smartItems().filter(n=>n.severity==='danger').length);
+  refreshAlerts(){
+    if(this.smartLoading())return;
+    this.smartLoading.set(true);this.smartError.set(false);
+    this.smartDashboard.summary().subscribe({
+      next:r=>{this.smartItems.set(r.items||[]);this.smartLoading.set(false)},
+      error:()=>{this.smartLoading.set(false);this.smartError.set(true)}
+    })
+  }
   requesting = signal<Record<string, boolean>>({});
   preferences = signal<HubPreferences>({});
   private defaultWidgets: HubWidget[] = [
@@ -182,7 +192,7 @@ export class HubComponent {
     window.addEventListener('focus',this.refresh);
     this.timer=setInterval(()=>this.now.set(Date.now()),15000);
     this.hubApi.preferences().subscribe(r => this.preferences.set(r.preferences || {}));
-    this.smartDashboard.summary().subscribe(r => { this.smartItems.set(r.items || []); this.smartStats.set(r.stats || {}); });
+    this.refreshAlerts();
   }
 
   favoriteProjects() { const fav = new Set(this.preferences().favorites || []); return this.projectCards().filter(p => p.available && fav.has(p.key)); }
