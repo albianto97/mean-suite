@@ -83,3 +83,13 @@ input[role=switch]:checked:before{transform:translateX(18px)}
 .insights summary{font-weight:bold;justify-content:space-between}
 .insights summary:after{content:'＋'}.insights[open] summary:after{content:'−'}
 .insights small{display:block}.insights p{padding:4px 0}
+.compare .switches,.compare .pair{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0 5px}
+.compare .switches button{flex:1;min-height:44px}
+.compare button[aria-pressed=true]{background:var(--ink);color:var(--suite-surface)}
+.compare label{display:flex;align-items:center;gap:9px;margin:12px 0}
+.compare input[type=checkbox]{width:20px;height:20px;flex:none}
+.compare .pair{overflow-wrap:anywhere}
+.compare .rail{height:10px;border-radius:20px;background:var(--suite-inset);overflow:hidden;margin:6px 0}
+.compare .rail div{height:100%;border-radius:20px;background:var(--suite-action)}
+.compare .rail .old{background:var(--suite-soft)}
+.compare small{display:block;margin-bottom:12px}

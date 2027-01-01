@@ -1,3 +1,4 @@
+import {compareExpenses} from './compare';
 import {HttpClient} from '@angular/common/http';
 import {firstValueFrom} from 'rxjs';
 import {environment} from '../../../environments/environment';
@@ -54,7 +55,13 @@ export class Ledger {
   pay=(m:Move)=>m.notes?.match(/Pagamento: (.*)/)?.[1];
   date=(day:string)=>day.slice(0,10).split('-').reverse().join('/');
   monthsAhead=12;monthlySaving=100;starting=0;rate=0;
-  previous=0;yearAgo=0;projected=0;repeats:string[]=[];
+  offset=1;full=false;showAllCosts=false;
+  comparison=compareExpenses([],today,1,false);
+  compare(offset=this.offset,full=this.full){
+    this.offset=offset;this.full=full;
+    this.comparison=compareExpenses(this.data,this.today,offset,full);
+  }
+  projected=0;repeats:string[]=[];
   get capital(){
     const growth=Math.pow(1+Number(this.rate||0)/100,1/12);
     let balance=Number(this.starting||0);
@@ -62,8 +69,7 @@ export class Ledger {
     return Math.round(balance*100);
   }
   insights(){
-    const cost=(offset:number)=>{const month=iso(new Date(Date.UTC(this.year,this.month-1-offset,1))).slice(0,7);return total(this.data.filter(m=>m.date.startsWith(month)&&!income(m)))};
-    this.previous=cost(1);this.yearAgo=cost(12);
+    this.compare();
     const day=+this.today.slice(-2),days=new Date(this.year,this.month,0).getDate();
     const actual=this.data.filter(m=>m.date.startsWith(this.today.slice(0,7))&&m.date.slice(0,10)<=this.today&&!income(m));
     this.projected=this.amount[0]-Math.round(total(actual)*days/day);

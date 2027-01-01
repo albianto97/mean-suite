@@ -2,6 +2,8 @@
 
 Dal telefono e dal computer trovi 14 schede nella home, sei gruppi e otto app indipendenti. [Nomi Cose Città](https://albisuite97.vercel.app/nomi-cose-citta) usa lo stesso frontend, backend e database. Chi riceve un invito può entrare senza account. Chi ha già effettuato l’accesso può salvare un soprannome sul profilo ALBI. In partita il soprannome è libero e non certifica l’identità.
 
+In **Spese → Dashboard → Confronti e previsione di fine mese** confronta le uscite con il mese scorso o lo stesso mese di un anno fa. Il confronto usa i giorni comuni fino a oggi. Attiva **Mesi interi** per includere anche le uscite future registrate. Le categorie sono ordinate per differenza assoluta.
+
 In **ALBI Oggi**, usa **La mia settimana** per distinguere le scadenze dei prossimi sette giorni dalle attività degli ultimi sette e dagli altri conteggi. Puoi nascondere gli zeri temporaneamente. **Personalizza** salva le app e il loro ordine. In **Avvisi dalle app**, scegli una singola app o **Da controllare** per vedere solo urgenze e avvertimenti.
 
 Nel **Centro notifiche**, apri **Cerca e filtra** per combinare parole, app e date locali incluse. La ricerca riguarda gli avvisi caricati. Azzera i filtri per tornare alla lista e poter segnare tutti gli avvisi come letti.
