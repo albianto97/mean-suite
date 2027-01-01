@@ -2,7 +2,16 @@
 <section class="panel error" *ngIf="errorMessage">{{ errorMessage }}</section>
 
 <section class="panel" *ngIf="!loading && trip as currentTrip">
-  <details class="plan" *ngIf="plan"><summary>Itinerario e spese · {{daysLeft===null?'Data da definire':daysLeft===0?'Si parte oggi':daysLeft!>0?'Mancano '+daysLeft+' giorni':'Partenza passata'}}</summary>
+  <details class="plan"><summary>Quanto costa il carburante?</summary>
+  <label>Percorso totale in km<input type="number" min="0" [(ngModel)]="km"></label>
+  <label>Prezzo al litro in euro<input type="number" min="0" step="0.001" [(ngModel)]="fuelPrice"></label>
+  <label>Litri ogni 100 km<input type="number" min="0" step="0.01" [(ngModel)]="litres"></label>
+  @if(garageAllowed){<button (click)="readGarage()">Usa i consumi del Garage</button>
+    @for(car of garage;track car.id){<button (click)="fillFuel(car)">{{car.content.name}}</button>}}
+  <p>{{fuelMessage}}</p>
+  @if(km>0&&litres>0&&fuelPrice>0){<strong>Carburante stimato · € {{km*litres*fuelPrice/100|number:'1.2-2'}}</strong>}
+  </details>
+  <details class="plan"  *ngIf="plan"><summary>Itinerario e spese · {{daysLeft===null?'Data da definire':daysLeft===0?'Si parte oggi':daysLeft!>0?'Mancano '+daysLeft+' giorni':'Partenza passata'}}</summary>
     <p>Le tappe e il budget sono visibili a chi condivide la valigia. L’accesso ai conti si gestisce in Dividi spese.</p>
     @for(stop of plan.stops;track stop;let i=$index){
       <fieldset><label>Data<input type="date" [(ngModel)]="stop.date"></label><label>Tappa o prenotazione<input maxlength="150" [(ngModel)]="stop.title"></label><label>Dettagli<textarea maxlength="600" [(ngModel)]="stop.notes"></textarea></label>

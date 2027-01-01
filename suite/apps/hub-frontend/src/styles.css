@@ -1443,3 +1443,7 @@ html[data-theme][data-palette] body app-root app-regali-layout .content-containe
 html[data-theme][data-palette] body app-root app-regali-layout .content-container .gift-page .event-card small{display:block;margin:4px 0}
 html[data-theme][data-palette] body app-root app-frigo-layout .content-container .modal-shell .form-actions{position:sticky;bottom:0;background:var(--suite-surface)!important;padding:10px 0;z-index:1}
 body:has(app-topbar .portrait) app-toast-host .toast-wrap{top:calc(78px + env(safe-area-inset-top,0px))}
+html.albi-big body{zoom:1.13}
+html.albi-private :is(.fast-open,.personal .day-panel h2,.inbox-space article,.family-request,.smart-item,.toast-wrap,.notify-panel){filter:blur(7px);user-select:none}
+html.albi-private :is(.fast-open,.personal .day-panel h2,.inbox-space article,.family-request,.smart-item,.toast-wrap,.notify-panel):focus-within{filter:none}
+@media(prefers-reduced-motion:reduce){html body *,html body *::after,html body *::before{transition-duration:0.01ms!important;animation-duration:0.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}

@@ -13,8 +13,9 @@
 <label><input type="search"  placeholder="Cerca nel titolo, testo o etichetta" aria-label="Cerca appunti" [(ngModel)]="q"></label>
 <div class="rail"><button *ngFor="let f of ['Aperti','In agenda','Scaduti','Conclusi','Tutti']" [style.display]="sections.show('appunti',f)?null:'none'" (click)="filter=f"  [class.chosen]="filter===f">{{f}}</button></div>
 <p role="status" *ngIf="!busy&&!visible.length">{{notes.length?'Nessun appunto con questi filtri.':'Qui puoi annotare idee e impegni. Aggiungi una scadenza per ricevere un avviso.'}}</p>
-<div class="cards">
-<article class="sheet" *ngFor="let n of visible" [class.late]="late(n)">
+<button [attr.aria-pressed]="compact" (click)="compact=!compact">{{compact?'Vista a schede':'Vista elenco'}}</button>
+<div class="cards" [class.linear]="compact">
+<article class="sheet" [class.pinned]="n.pinned" [class.finished]="n.done" *ngFor="let n of visible" [class.late]="late(n)">
 <small>{{n.pinned?'★ IN ALTO · ':''}}{{n.tag||'Personale'}}</small>
 <h2>{{n.title}}</h2><p class="note-text">{{n.body}}</p>
 <p *ngIf="n.tasks?.length">Attività · {{checked(n)}} / {{n.tasks.length}}</p>
@@ -22,7 +23,7 @@
 <small *ngIf="n.repeat && n.repeat!=='none'">RICORRENTE</small>
 <div class="due"  *ngIf="n.due">{{n.done?'Concluso':late(n)?'Scaduto':'Scade'}} · {{n.due|date:'dd/MM/yyyy HH:mm'}}</div>
 <div class="tools"><button (click)="edit(n)" [disabled]="busy">Modifica</button><button [disabled]="busy" (click)="toggle(n)">{{n.done?'Riapri':'Completa'}}</button>
-<button *ngIf="late(n)" [disabled]="busy" (click)="later(n)">Tra 1 ora</button></div>
+<button [disabled]="busy" (click)="copy(n)">Duplica</button></div><details *ngIf="late(n)"><summary>Rinvia</summary><div class="tools"><button (click)="later(n,10)">10 minuti</button><button (click)="later(n)">1 ora</button><button (click)="later(n,1440)">Domani</button></div></details>
 </article></div>
 <details><summary>Come ricevo gli avvisi?</summary>
 <p>ALBI registra un avviso nel Centro notifiche anche quando esci. Il server verifica le scadenze ogni 30 secondi e recupera quelle arretrate al riavvio.</p>
@@ -30,6 +31,7 @@
 <button *ngIf="available" (click)="alerts()">{{native?'Disattiva avvisi di sistema':'Attiva avvisi di sistema'}}</button></details>
 </ng-container>
 <ng-template #form>
+@if(!draft._id){<albi-voice hint="Ricordami domani alle 18 di chiamare Matteo. Senza orario uso le 9. Sostituisce titolo, testo e data." (result)="dictate($event)"/>}
 <h1>{{draft._id?'Modifica appunto':'Nuovo appunto'}}</h1>
 <form class="sheet" (ngSubmit)="save()" ngNativeValidate>
 <label>Titolo<input name="title" maxlength="120" required [(ngModel)]="draft.title" placeholder="Es. Rinnovo abbonamento"></label>

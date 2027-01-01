@@ -1,3 +1,6 @@
+import {Voice,Drafts} from '../../voice';
+import {parseItalian,groceries} from '../../italian';
+import {Ease} from '../../ease';
 import {AppAlerts} from './app-alerts';
 import {ProfileStore} from '../../profile-store';
 import {HttpClient} from '@angular/common/http';
@@ -28,11 +31,22 @@ type HubWidget = { key: string; label: string; enabled: boolean; order: number }
 @Component({
   selector: 'app-hub',
   standalone: true,
-  imports: [AppAlerts,Colors,Install,Pulse,CommonModule, RouterLink],
+  imports:[Voice,AppAlerts,Colors,Install,Pulse,CommonModule, RouterLink],
   templateUrl: './hub.component.html',
   styleUrls: ['./hub.component.css', './portal.css'],
 })
 export class HubComponent {
+  ease=inject(Ease);drafts=inject(Drafts);
+  shortcuts=[{key:'spese',label:'Spesa'},{key:'appunti',label:'Nota'},{key:'lista',label:'Lista'},{key:'frigo',label:'Frigo'},{key:'garage',label:'Garage'},{key:'casa',label:'Casa'},{key:'abbonamenti',label:'Rinnovo'}];
+  availableActions(){return this.shortcuts.filter(a=>this.projectCards().some(p=>p.key===a.key&&p.available))}
+  recent(){return this.ease.state().recent.map(k=>this.projectCards().find(p=>p.key===k&&p.available&&!this.ease.state().hidden.includes(areaOf(k)?.keys[0]||k))).filter(p=>!!p)}
+  spoken='';target='';
+  prepare(text:string){
+    this.spoken=text;
+    const key=/lista|latte|pane|compra /i.test(text)?'lista':/frigo|scad[eo]/i.test(text)?'frigo':/ricorda|appunto|nota /i.test(text)?'appunti':/euro|€|speso/i.test(text)?'spese':'';
+    this.target=this.availableActions().some(a=>a.key===key)?key:''
+  }
+
   private auth = inject(AuthService);
   private accessRequests = inject(AccessRequestsService);
   private toast = inject(ToastService);
@@ -81,7 +95,7 @@ export class HubComponent {
     .sort((a,b)=>Number(this.favoriteIn(b.folder?.keys||[b.key]))-Number(this.favoriteIn(a.folder?.keys||[a.key]))||this.rank(a.key)-this.rank(b.key)||a.name.localeCompare(b.name,'it')));
   visible=computed(()=>{
     const area=this.area();
-    if(!area)return this.homeCards();
+    if(!area)return this.homeCards().filter(p=>this.guest||!this.ease.state().hidden.includes(p.key));
     return this.projectCards().filter(p=>area.keys.includes(p.key))
       .sort((a,b)=>Number(b.key===this.selected)-Number(a.key===this.selected)||Number(this.favoriteIn([b.key]))-Number(this.favoriteIn([a.key]))||area.keys.indexOf(a.key)-area.keys.indexOf(b.key))
       .map(p=>({...p,folder:undefined}));
@@ -195,7 +209,7 @@ export class HubComponent {
     this.refreshAlerts();
   }
 
-  favoriteProjects() { const fav = new Set(this.preferences().favorites || []); return this.projectCards().filter(p => p.available && fav.has(p.key)); }
+  favoriteProjects() { const fav = new Set(this.preferences().favorites || []); return this.projectCards().filter(p => p.available && fav.has(p.key) && !this.ease.state().hidden.includes(areaOf(p.key)?.keys[0]||p.key)); }
 
   toggleFavorite(project: ProjectConfig, event?: Event) {
     event?.preventDefault(); event?.stopPropagation();

@@ -1,3 +1,6 @@
+import {single} from '../../../launch';
+import {Voice,Drafts} from '../../../voice';
+import {parseItalian,groceries} from '../../../italian';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -27,11 +30,21 @@ type FrigoForm = {
 @Component({
   selector: 'app-frigo-home',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports:[Voice,CommonModule, FormsModule],
   templateUrl: './frigo-home.component.html',
   styleUrls: ['./frigo-home.component.css'],
 })
 export class FrigoHomeComponent implements OnInit {
+  drafts=inject(Drafts);
+  single=single;
+  dictate(text:string){
+    const p=parseItalian(text),food=groceries(p.text);
+    if(food.length!==1){this.form.notes=text;this.form.name='';return}
+    const item=food[0];this.form.name=item.name;this.form.quantity=item.qty;
+    this.form.expiryDate=p.dated?p.date:'';
+    this.form.unit=item.type;this.form.notes=text;
+  }
+
   private frigo = inject(FrigoService);
   private store = inject(FrigoStore);
   private toast = inject(ToastService);
@@ -58,6 +71,8 @@ export class FrigoHomeComponent implements OnInit {
   currentUser = this.auth.user;
 
   ngOnInit() {
+    const text=this.drafts.take('frigo');
+    if(text!==undefined){this.openCreateModal();if(text)this.dictate(text)}
     if (!this.loaded()) {
       this.load();
     }

@@ -2,7 +2,7 @@ import {Component,inject,ViewEncapsulation} from '@angular/core';
 import {SpeseLayoutComponent} from '../../layouts/spese-layout/spese-layout.component';
 @Component({encapsulation:ViewEncapsulation.ShadowDom,standalone:true,styleUrl:'./ledger.css',template:`
 <main class="ledger29"><header><small>Su questo dispositivo</small><h1>Impostazioni</h1></header>
-<h2>Sezioni del menu</h2><section>
+<nav><a href="/spese/legenda">Categorie e legenda</a> · <a href="/spese/preferenze">Preferenze del progetto</a></nav><h2>Sezioni del menu</h2><section>
 @for(item of layout.options;track item.route;let i=$index){
   <div class="cat"><button [disabled]="$first" [attr.aria-label]="'Sposta su '+item.label" (click)="layout.move(i,-1)">↑</button>
   <button [disabled]="$last" [attr.aria-label]="'Sposta giù '+item.label" (click)="layout.move(i,1)">↓</button>

@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Input, Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -16,6 +16,7 @@ type AssistantResponse = { answer: string; cards: AssistantCard[]; suggestions: 
   styleUrls: ['./assistant.component.css']})
 export class AssistantComponent {
   private http = inject(HttpClient);
+  @Input() set prompt(value:string){if(value)this.useSuggestion(value)}
   question = '';
   loading = signal(false);
   response = signal<AssistantResponse | null>(null);

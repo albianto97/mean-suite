@@ -21,13 +21,9 @@ export class HubLayoutComponent {
     {label:'Il mio profilo',route:'/profilo'},
     { label: 'Chat', route: '/chat' },
     { label: 'Centro notifiche', route: '/notifiche' },
-    { label: 'Assistente', route: '/assistant' },
     { label: 'Calendario', route: '/calendario' },
-    { label: 'Amici', route: '/amici' },
-    { label: 'Famiglia', route: '/famiglia' },
-    { label: 'Sicurezza e dispositivi', route: '/sicurezza' },
-    { label: 'Attività', route: '/activity' },
-    { label: 'Guida iniziale', route: '/onboarding' },
+    { label: 'Persone e gruppi', route: '/famiglia' },
+    { label: 'Aiuto', route: '/onboarding' },
     { label: 'Admin dashboard', route: '/admin/dashboard' },
   ];
 }

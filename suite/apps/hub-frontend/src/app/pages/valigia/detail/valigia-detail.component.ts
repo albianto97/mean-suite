@@ -1,3 +1,5 @@
+import {single} from '../../../launch';
+import {Book} from '../../tools/data';
 import {HttpClient} from '@angular/common/http';
 import {environment} from '../../../../environments/environment';
 import { CommonModule } from '@angular/common';
@@ -60,6 +62,22 @@ export class ValigiaDetailComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly sockets = inject(SocketService);
+  km=0;fuelPrice=0;litres=0;garage:Book[]=[];fuelMessage='';
+  get garageAllowed(){const u=this.userStore.user();return !single&&(u?.role==='admin'||u?.allowedProjects.includes('garage'))}
+  readGarage(){
+    this.fuelMessage='';
+    this.fuelApi.get<Book[]>(environment.apiBaseUrl+'/api/garage').subscribe({
+     next:books=>{this.garage=books;if(!books.length)this.fuelMessage='Nessun veicolo. Puoi inserire il consumo a mano.'},
+     error:()=>this.fuelMessage='Garage non disponibile.'
+    })
+  }
+  fillFuel(book:Book){
+    const fills=book.content.rows.filter(r=>r.type==='Rifornimento'&&r.qty>0&&r.extra>0).sort((a,b)=>a.qty-b.qty);
+    const distance=fills.length>=2?fills.at(-1)!.qty-fills[0].qty:0;
+    this.litres=distance?Math.round(fills.slice(1).reduce((s,r)=>s+r.extra,0)*10000/distance)/100:0;
+    this.fuelMessage=distance?'Stima dai rifornimenti registrati. Verifica che siano pieni completi.':'Servono due pieni con chilometraggi diversi.'
+  }
+  private fuelApi=inject(HttpClient);
   private readonly userStore = inject(UserStore);
   private readonly destroy$ = new Subject<void>();
 

@@ -1,3 +1,4 @@
+import {familyBirthdays} from '../../../wellbeing.js';
 import {organizerEvents} from '../../projects/organizer.js';
 import {eventsFor} from '../../../family.js';
 import {Note} from '../../projects/appunti.js';
@@ -32,6 +33,15 @@ router.get('/events', async (req, res, next) => {
     const selectedRange = range(req);
     if (!selectedRange) return res.status(400).json({ error: 'Intervallo date non valido' });
     const { from, to } = selectedRange;
+    const events=await collectEvents(req.user,from,to);
+    res.json({ events });
+  } catch (e) { next(e); }
+});
+
+export default router;
+
+export async function collectEvents(user,from,to){
+    const req={user};
     const events = await eventsFor(req.user,from,to);
     events.push(...await organizerEvents(req.user,from,to));
     if(hasProject(req,'appunti')){
@@ -56,9 +66,7 @@ router.get('/events', async (req, res, next) => {
       const tournaments = await PingpongTournament.find({ startDate: { $gte: from, $lte: to } }).lean();
       events.push(...tournaments.map(t => ({ projectKey: 'pingpong', title: t.name, date: t.startDate, route: '/pingpong/tournaments', sourceId: String(t._id) })));
     }
+    events.push(...await familyBirthdays(user,from,to));
     events.sort((a, b) => new Date(a.date) - new Date(b.date));
-    res.json({ events });
-  } catch (e) { next(e); }
-});
-
-export default router;
+    return events;
+}

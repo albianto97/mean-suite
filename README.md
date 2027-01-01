@@ -2,6 +2,31 @@
 
 Dal telefono e dal computer trovi 14 schede nella home, sei gruppi e otto app indipendenti. [Nomi Cose Città](https://albisuite97.vercel.app/nomi-cose-citta) usa lo stesso frontend, backend e database. Chi riceve un invito può entrare senza account. Chi ha già effettuato l’accesso può salvare un soprannome sul profilo ALBI. In partita il soprannome è libero e non certifica l’identità.
 
+## ALBI 3.0 · Primo rilascio del 1° gennaio 2027
+
+Consulta le tre schede **Novità** dalla copertina della [guida PDF](./ALBI-Guida.pdf), pagine 33–35. Per le voci di menu spostate fanno fede queste schede.
+
+| Area | Come usarla |
+|---|---|
+| Home | Apri **Personalizza home**. Scegli azioni, schede visibili, interfaccia ingrandita e modalità essenziale. Le scelte e i quattro moduli recenti restano sul dispositivo per account. I preferiti restano accessibili direttamente. Il banner del gioco resta in Giochi e nella pagina pubblica. |
+| Navigazione | Il profilo raccoglie attività, contatti e sicurezza. **Persone e gruppi** porta a Famiglia e Amici. In Spese trovi **Statistiche** con anno e anomalie, **Budget** con opzioni avanzate e **Impostazioni** con legenda. Gli indirizzi precedenti restano utilizzabili. |
+| Azioni e voce | Dalla home scegli **ALBI Voce**, detta o scrivi e scegli la destinazione. Controlla ogni campo prima di salvare. Nella ricerca puoi riusare il testo come domanda o bozza. Il testo confermato nella ricerca viene inviato alla ricerca ALBI. Le bozze tra schermate sono temporanee. |
+| Dettatura | Prova “Ieri 23 euro e 50 di benzina con carta”, “Ricordami domani alle 18 di chiamare Matteo”, “Due litri di latte, pane e sei uova”, “Quattro yogurt che scadono il 15 gennaio”. Usa virgole tra giocatori, ad esempio “Matteo 35, Nicole meno 10”. Segnapunti compila la prima voce per nome esatto. Nel calendario Google collegato puoi dettare il titolo e la data di un nuovo evento. |
+| Limiti della voce | Riconoscimento in italiano del browser, con eventuale trattamento remoto da parte del fornitore. ALBI non conserva l’audio. Le regole riconoscono solo alcuni formati. Specifica euro, giorno e ora, controlla unità, destinazione e visibilità della raccolta. Per quantità complesse usa cifre e separa gli articoli con virgole. Rimane la tastiera. |
+| Collegamenti | Usa **Altre azioni** nelle raccolte. Lista e Frigo si passano prodotti. Il Ricettario evidenzia corrispondenze esatte con ingredienti in scadenza. Da Lista, Garage, Casa, Regali acquistati e Abbonamenti puoi preparare movimenti. Il totale della lista include tutti gli acquisti spuntati. Ricontrolla i doppioni. Per un abbonamento mensile verifica il giorno della ricorrenza (1–28). |
+| Altri strumenti | In Viaggi calcola il carburante dai pieni del Garage. Negli obiettivi di risparmio puoi aggiungere il saldo mensile positivo a una bozza. Serate propone il nome del gruppo spese. In Segnapunti puoi scegliere soprannomi ricavati dagli indirizzi degli amici confermati e aprire il tabellone grande. In Appunti puoi duplicare e rinviare di 10 minuti, un’ora o un giorno. |
+| Ricerca | Cerca per testo, importo o data dei movimenti. **Chiedi all’assistente** riconosce anche mesi, lista della spesa, bollo, assicurazione, rinnovi e saldi tra partecipanti. Questi ultimi sono nomi di gruppo, senza associazione certa all’account. |
+| Notifiche | Nel Centro notifiche scegli ore di silenzio, riepilogo delle 20 e gruppi autorizzati a vedere il compleanno. Disattivati inizialmente. Gli avvisi silenziati restano nel centro. Il riepilogo usa solo il calendario interno e richiede un server in esecuzione tra le 20 e le 21 italiane. Non importa gli eventi esterni di Google. |
+| Privacy | Oscura dati limita la visibilità di alcune anteprime e importi, senza proteggere l’accesso. L’esportazione JSON personale include profilo, movimenti e appunti senza allegati. L’annullamento vale per l’ultima modifica delle righe di una raccolta nella schermata attuale, esclusi i rimborsi di Dividi spese. |
+
+### Da completare per il piano 3.0
+
+- Completare il restyling modulo per modulo, comprese foto, assegnazioni di Casa, budget per destinatario, cronologie e classifiche. Verificare su dispositivi fisici tutti i temi, i contrasti, le installazioni e il microfono.
+- Consolidare le schermate oltre ai collegamenti comuni, comprese Famiglia e Amici, Conti tra amici e il centro avvisi. Migliorare il riconoscimento delle app già installate.
+- Completare le automazioni con registro anti-duplicati fra moduli, selezione sicura dei partecipanti alle serate, assegnazioni familiari, inviti da voce, risultati legati a identità verificate e desideri associati ai compleanni.
+- Estendere la voce a dialoghi complessi, dettatura di più campi e messaggi audio importati solo dopo una scelta esplicita sul servizio di trascrizione. Ampliare le domande dell’assistente e i filtri per persona.
+- Completare esportazione e cancellazione per tutti i moduli, blocco locale, annullamento generale, testi ingranditi su tutti i browser e preferenze di notifica per singola app. Collaudare push e OAuth reali.
+
 In **Spese → Dashboard → Confronti e previsione di fine mese** confronta le uscite con il mese scorso o lo stesso mese di un anno fa. Il confronto usa i giorni comuni fino a oggi. Attiva **Mesi interi** per includere anche le uscite future registrate. Le categorie sono ordinate per differenza assoluta.
 
 In **ALBI Oggi**, usa **La mia settimana** per distinguere le scadenze dei prossimi sette giorni dalle attività degli ultimi sette e dagli altri conteggi. Puoi nascondere gli zeri temporaneamente. **Personalizza** salva le app e il loro ordine. In **Avvisi dalle app**, scegli una singola app o **Da controllare** per vedere solo urgenze e avvertimenti.
@@ -12,7 +37,7 @@ Nel **Centro notifiche**, apri **Cerca e filtra** per combinare parole, app e da
 
 Dalla home tocca la foto o le iniziali accanto alla campanella. In [Il mio profilo](https://albisuite97.vercel.app/profilo) puoi aggiornare foto, nome, cognome, soprannome e tema. Premi **Salva profilo** per ritrovarli al prossimo accesso su altri dispositivi. Al primo accesso, se manca un profilo online, ALBI importa foto e soprannome da ALBI Oggi. L’ordine delle app resta sul dispositivo.
 
-La data di nascita è facoltativa e privata. Gli auguri sono personali e disattivabili. Il server controlla i compleanni all’avvio, ogni ora e al salvataggio, secondo il fuso Europe/Rome. Il profilo mostra anche i gruppi, i risultati disponibili di Ping Pong, Segnapunti e Sanremo e i collegamenti a notifiche, sicurezza e sessioni.
+La data completa è privata. Puoi condividere giorno, mese e soprannome o nome nei gruppi scelti. Gli auguri sono personali e disattivabili. Il server controlla i compleanni all’avvio, ogni ora e al salvataggio, secondo il fuso Europe/Rome. Il profilo mostra anche i gruppi, i risultati disponibili di Ping Pong, Segnapunti e Sanremo e i collegamenti a notifiche, sicurezza e sessioni.
 
 ## ALBI 2.0 · Aggiornamento del 1° gennaio 2027
 

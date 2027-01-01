@@ -14,6 +14,7 @@ import { SanremoNight } from '../../../core/sanremo/sanremo.models';
 export class SanremoDashboardComponent implements OnInit {
   private readonly api = inject(SanremoApiService);
 
+  get live(){return this.nights.filter(n=>n.status==='open')}
   nights: SanremoNight[] = [];
   dashboard: any;
   errorMessage = '';

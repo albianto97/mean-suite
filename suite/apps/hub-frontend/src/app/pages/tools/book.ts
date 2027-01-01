@@ -1,3 +1,5 @@
+import {Voice,Drafts} from '../../voice';
+import {parseItalian,groceries} from '../../italian';
 import {Component,ViewEncapsulation,inject,OnDestroy} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {CommonModule} from '@angular/common';
@@ -30,9 +32,57 @@ function mix(list:string[]){
  for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
  return list;
 }
-@Component({standalone:true,imports:[FormsModule,CommonModule,RouterLink],encapsulation:ViewEncapsulation.ShadowDom,
+@Component({standalone:true,imports:[Voice,FormsModule,CommonModule,RouterLink],encapsulation:ViewEncapsulation.ShadowDom,
  templateUrl:'./book.html',styleUrls:['../segnapunti/score.css','./book.css']})
 export class BookPage implements OnDestroy{
+  drafts=inject(Drafts);
+  market=false;
+  pendingText='';
+  get suggestions(){
+    const next=new Date();next.setDate(next.getDate()+5);
+    const expiring=this.pantry.filter(p=>p.expiryDate.slice(0,10)<=next.toLocaleDateString('sv-SE'));
+    return this.active.map(r=>({r,foods:expiring.filter(p=>split(r.person).some(ingredient=>norm(ingredient)===norm(p.name)))}))
+     .filter(v=>v.foods.length).sort((a,b)=>this.missing(a.r).length-this.missing(b.r).length||b.foods.length-a.foods.length).slice(0,3)
+  }
+  recurring(r:Row){this.drafts.open('spese',JSON.stringify({name:r.name,date:r.date,amount:r.amount}),'/spese/ricorrenti')}
+  savingPreview:number|null=null;
+  loadSavings(){
+   const d=new Date();
+   this.http.get<{movements:{amount:number;priority:string}[]}>(environment.apiBaseUrl+'/api/spese/movements',{params:{year:d.getFullYear(),month:d.getMonth()+1}}).subscribe({
+    next:r=>this.savingPreview=r.movements.reduce((v,m)=>v+(m.priority.startsWith('Guadagno')?1:-1)*Math.round(m.amount*100),0)/100,
+    error:()=>this.error='Risparmio non disponibile.'
+   })
+  }
+  useSavings(r:Row){
+   if(!this.savingPreview||this.savingPreview<0)return;
+   this.edit(r);this.draft!.qty=Math.round((r.qty+this.savingPreview)*100)/100
+  }
+  buy(r:Row){return this.replace({...r,done:true})}
+  batch:ReturnType<typeof groceries>=[];
+  canUse(k:string){return !this.single&&(this.user.role==='admin'||this.user.allowedProjects.includes(k))}
+  dictate(raw:string){
+    if(this.key==='lista'){this.market=false;this.batch=groceries(raw);return}
+    const p=parseItalian(raw);
+    this.edit();const r=this.draft!;
+    r.name=(p.text||raw).slice(0,100);r.amount=p.amount||0;r.date=p.date;r.notes=raw.slice(0,300);
+    if(this.key==='garage'){
+      r.qty=Number(raw.match(/(\d+)\s*(?:km|chilometri)/i)?.[1]||0);
+      r.extra=Number(raw.match(/(\d+(?:[.,]\d+)?)\s*litri/i)?.[1]?.replace(',','.')||0)
+    }
+  }
+  async addBatch(){
+    if(!this.batch.length||this.busy)return;
+    const additions:Row[]=[];
+    for(const item of this.batch){
+      if(!item.name.trim()||item.name.length>100||!Number.isFinite(item.qty)||item.qty<=0){this.error='Verifica quantità e nomi dei prodotti.';return}
+      if(!this.active.some(r=>r.name.trim().toLowerCase()===item.name.trim().toLowerCase())&&!additions.some(r=>r.name.toLowerCase()===item.name.trim().toLowerCase()))
+        additions.push({...item,name:item.name.trim(),id:crypto.randomUUID(),date:'',person:'',amount:0,extra:0,done:false,notes:'',weights:this.book!.content.people.map(()=>1),votes:[]})
+    }
+    if(!additions.length){this.error='Prodotti già presenti nella lista.';return}
+    await this.change([...additions,...this.rows]);
+    if(!this.error){this.message=additions.length+' prodotti aggiunti · '+(this.batch.length-additions.length)+' duplicati ignorati';this.batch=[]}
+  }
+
  private route=inject(ActivatedRoute);
  private http=inject(HttpClient);
  user=inject(UserStore).get()!;
@@ -61,6 +111,7 @@ export class BookPage implements OnDestroy{
    for(const r of this.rows)if(r.type!=='Pronostico'||r.done)stats.set(r.person,(stats.get(r.person)||0)+r.amount*(r.type==='Penalità'?-1:1));
    return [...stats].sort((a,b)=>b[1]-a[1]);
  }
+ get cartCost(){return this.rows.filter(r=>r.done).reduce((sum,r)=>sum+Math.round(r.amount*r.qty*100),0)/100}
  get total(){return this.active.reduce((v,r)=>v+r.amount*(this.key==='lista'?r.qty:1),0)}
  get consumption(){
    const petrol=this.rows.filter(r=>r.type==='Rifornimento'&&r.qty>0).sort((a,b)=>a.qty-b.qty);
@@ -76,7 +127,7 @@ export class BookPage implements OnDestroy{
     },error:()=>this.message='Frigo non raggiungibile.'});
  }
  home(){this.draft=undefined;this.creating=!this.list.length;this.error=this.query=this.message='';window.scrollTo(0,0)}
- select(book:Book){this.book=book;this.home()}
+ select(book:Book){this.market=false;this.savingPreview=null;if(this.book)this.batch=[];this.book=book;this.home()}
  async run(fn:()=>Promise<void>){
    if(this.busy)return;
    this.busy=true;this.error=this.message='';
@@ -86,6 +137,12 @@ export class BookPage implements OnDestroy{
  load(){return this.run(async()=>{
    this.list=await firstValueFrom(this.http.get<Book[]>(this.url));
    this.book=this.list.find(b=>b.id===(this.book?.id||this.route.snapshot.queryParamMap.get('lista')))||this.list[0];this.home();
+   const text=this.drafts.take(this.key);
+   if(text!==undefined){
+     if(this.key==='dividi'&&text){this.creating=true;this.title=text.slice(0,100);this.people='';return}
+     if(!this.book){this.creating=true;this.pendingText=text;return}
+     if(text)this.dictate(text);else this.edit()
+   }
  })}
  create(){
    const people=split(this.people);
@@ -94,12 +151,21 @@ export class BookPage implements OnDestroy{
      const content:Content={name:this.title.trim(),people,rows:[]};
      const b=await firstValueFrom(this.http.post<Book>(this.url,{content}));
      this.list.push(b);this.select(b);this.title=this.people='';
+     if(this.pendingText){const raw=this.pendingText;this.pendingText='';this.dictate(raw)}
    });
  }
- change(rows:Row[]){
+ undoData?:{book:string;revision:number;rows:Row[]};
+ undo(){
+   const previous=this.undoData;
+   if(!previous||previous.book!==this.book?.id||this.book.revision!==previous.revision||this.busy)return;
+   return void this.change(previous.rows,true)
+ }
+ duplicateRow(r:Row){this.edit({...r,id:crypto.randomUUID(),done:false,votes:[]})}
+ change(rows:Row[],undoing=false){
    const b=this.book!;
    return this.run(async()=>{
     const result=await firstValueFrom(this.http.put<Book>(this.url+'/'+b.id,{revision:b.revision,content:{...b.content,rows}}));
+    this.undoData=undoing||this.key==='dividi'?undefined:{book:b.id,revision:result.revision,rows:structuredClone(b.content.rows)};
     Object.assign(b,result);this.draft=undefined;this.message='Salvato';this.query='';
    });
  }

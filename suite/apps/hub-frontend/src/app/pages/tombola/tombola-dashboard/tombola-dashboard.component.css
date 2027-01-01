@@ -213,3 +213,4 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .ticket-row{gap:2px}.ticket-cell{font-size:14px;padding:0;min-height:29px}
 .fullscreen-stage{overflow:auto;display:block}.fullscreen-board{grid-template-columns:repeat(10,minmax(0,1fr));gap:2px}.fullscreen-board button{font-size:14px;min-height:30px}
 }
+.fullscreen-board button.drawn{outline:2px solid currentColor;font-weight:900}.fullscreen-board button:not(.drawn){font-weight:550}@media(min-width:1000px){.fullscreen-board button{font-size:clamp(21px,3.8vh,52px)}}

@@ -37,7 +37,7 @@ template:`
 </div>
 <label>Soprannome<input name="nickname" maxlength="32" [(ngModel)]="p.nickname" placeholder="Come vuoi essere chiamato?"></label>
 <label>Data di nascita<input name="birth" type="date" min="1900-01-01" [max]="today" [(ngModel)]="p.birth"></label>
-<small>Solo tu puoi vedere la tua data di nascita.</small>
+<small>La data completa è privata. Puoi condividere giorno e mese dal Centro notifiche.</small>
 <label class="check"><input type="checkbox" name="greetings" [(ngModel)]="p.greetings"> Ricevi gli auguri il giorno del compleanno</label>
 <h2>Aspetto</h2><albi-colors/>
 <small>Salva il profilo per ritrovare questo tema quando accedi da un altro dispositivo.</small>
@@ -63,7 +63,8 @@ template:`
 @for(t of s.trophies;track t){<span>🏆 {{t}}</span>}@empty{<small>Qui troverai i traguardi raggiunti nei giochi.</small>}
 }@else if(failed()){Gruppi e risultati non disponibili. <button (click)="load()">Riprova</button>}@else{Caricamento…}
 </section>
-<section><h2>Account</h2><a class="row" routerLink="/notifiche">Notifiche e avvisi →</a>
+<section><h2>Privacy</h2><small>Scarica il profilo, gli appunti e i movimenti personali in formato JSON, senza allegati. Conserva la copia in un luogo sicuro.</small><button (click)="download()">Esporta dati personali</button><small role="status">{{exportStatus()}}</small></section>
+<section><h2>Account</h2><a class="row" routerLink="/activity">Cronologia attività →</a><a class="row" routerLink="/amici">Amici →</a><a class="row" routerLink="/notifiche">Avvisi, orari e compleanni →</a>
 <a class="row" routerLink="/sicurezza">Sicurezza e dispositivi collegati →</a></section>
 </div></div>
 }@else{Caricamento del profilo…}
@@ -87,6 +88,8 @@ button{display:inline-block;width:auto;margin:2px 6px 4px 0;font-size:.9rem;padd
 @media(min-width:740px){.grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
 `]})
 export class Profile{
+ exportStatus=signal("");
+ download(){this.http.get(this.store.url.replace(/profile$/,"wellbeing/export"),{responseType:"blob"}).subscribe({next:b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ALBI-personale.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);this.exportStatus.set("Download avviato.")},error:()=>this.exportStatus.set("Esportazione non riuscita.")})}
  store=inject(ProfileStore);
  draft=computed(()=>{const p=this.store.profile();return p?{...p}:null});
  today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});

@@ -1,5 +1,6 @@
 <main class="inbox-space">
 <header class="guide-head"><div><small>Centro notifiche</small><h1>Notifiche</h1></div></header>
+<albi-preferences/>
 <div class="links-row"><button [attr.aria-pressed]="!onlyNew" (click)="onlyNew=false">Tutte · {{notifications().length}}</button><button [attr.aria-pressed]="onlyNew" (click)="onlyNew=true">Da leggere · {{unread}}</button></div>
 <details class="more-options">
 <summary>Cerca e filtra {{filtered?'· Filtri attivi':''}}</summary>
@@ -16,6 +17,7 @@
 <h2>{{n.title}}</h2><p>{{n.message}}</p>
 <div class="links-row">
 <a *ngIf="n.meta?.route==='/profilo'" href="/profilo">Il mio profilo</a>
+<a *ngIf="n.meta?.route==='/calendario'" href="/calendario">Apri Calendario</a>
 <a *ngIf="n.meta?.route==='/famiglia'" href="/famiglia">Apri Famiglia</a>
 <a *ngIf="n.projectKey==='appunti'" href="/appunti?id={{n.meta?.noteId}}">Apri Appunti</a>
 <a *ngIf="n.meta?.route==='/regali/secret-santa'" href="/regali/secret-santa">Apri Secret Santa</a>

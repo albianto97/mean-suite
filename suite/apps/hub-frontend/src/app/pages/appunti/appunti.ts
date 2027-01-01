@@ -1,3 +1,5 @@
+import {Voice,Drafts} from '../../voice';
+import {parseItalian,groceries} from '../../italian';
 import {UserStore} from '../../core/auth/user-store.service';
 import {firstValueFrom} from 'rxjs';
 import {Sections} from '../../sections';
@@ -11,13 +13,20 @@ import {environment} from '../../../environments/environment';
 type Attachment={name:string,data:string};
 type Note={files:Attachment[],tasks:{text:string,checked:boolean}[],repeat:string,_id?:string,__v?:number,title:string,body:string,tag:string,done:boolean,pinned:boolean,due:string|null,advance:number};
 const blank=():Note=>({files:[],tasks:[],repeat:'none',title:'',body:'',tag:'',done:false,pinned:false,due:null,advance:0});
-@Component({standalone:true,imports:[CommonModule,FormsModule],templateUrl:'./appunti.html',styleUrls:['./appunti.css']})
+@Component({standalone:true,imports:[Voice,CommonModule,FormsModule],templateUrl:'./appunti.html',styleUrls:['./appunti.css']})
 export class AppuntiPage implements OnDestroy{
+ draftsService=inject(Drafts);
+ dictate(text:string){
+   const p=parseItalian(text);
+   this.draft.title=(p.text||text).slice(0,90);this.draft.body=text;
+   this.local=p.time||p.dated?p.date+'T'+(p.time||'09:00'):'';
+ }
+
  sections=inject(Sections);
  private http=inject(HttpClient);
  private base=environment.apiBaseUrl+'/api/appunti';
  private target=inject(ActivatedRoute).snapshot.queryParamMap.get('id');
- notes:Note[]=[];draft=blank();editing=false;busy=false;error='';q='';filter='Aperti';local='';now=Date.now();
+ compact=false;notes:Note[]=[];draft=blank();editing=false;busy=false;error='';q='';filter='Aperti';local='';now=Date.now();
  available='Notification' in window&&window.isSecureContext;
  native=this.available&&Notification.permission==='granted'&&sessionStorage.getItem('notes-alerts')==='on';
  timer=setInterval(()=>this.now=Date.now(),15000);
@@ -59,7 +68,9 @@ export class AppuntiPage implements OnDestroy{
    this.http.get<Note[]>(this.base).subscribe({next:list=>{
      this.notes=list;this.busy=false;this.now=Date.now();
      const one=list.find(n=>n._id===this.target);this.target=null;
-     if(one)this.edit(one);
+     const text=this.draftsService.take('appunti');
+     if(text!==undefined){this.edit();if(text)this.dictate(text)}
+     else if(one)this.edit(one);
    },error:this.fail});
  }
  edit(n=blank()){
@@ -94,7 +105,8 @@ export class AppuntiPage implements OnDestroy{
    req.subscribe({next:()=>{this.editing=false;if(fromForm){this.filter=n.done?'Conclusi':'Aperti';this.q=''}this.load()},error:this.fail});
  }
  toggle(n:Note){this.write({...n,done:!n.done})}
- later(n:Note){this.write({...n,due:new Date(Date.now()+3600000).toISOString(),advance:0})}
+ later(n:Note,minutes=60){const d=new Date();if(minutes===1440)d.setDate(d.getDate()+1);else d.setMinutes(d.getMinutes()+minutes);this.write({...n,due:d.toISOString(),advance:0})}
+ copy(n:Note){this.edit({...blank(),title:n.title.slice(0,80)+' · copia',body:n.body,tag:n.tag,files:n.files||[],tasks:n.tasks||[]})}
  remove(n:Note){
    if(!confirm('Eliminare definitivamente questo appunto e il relativo promemoria?'))return;
    this.busy=true;

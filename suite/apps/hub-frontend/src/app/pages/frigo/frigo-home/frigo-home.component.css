@@ -374,3 +374,6 @@
 }
 
 .share-panel{margin-top:.75rem;padding:.75rem;border:1px solid rgba(148,163,184,.35);border-radius:14px;background:rgba(248,250,252,.75)}.share-row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.4rem}.share-row input{min-width:220px}.shared-list{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem}.mini-remove{margin-left:.35rem;border:0;background:transparent;cursor:pointer;font-weight:900;color:#dc2626}
+.product-row[data-fresh]{border-inline-start:5px solid #269267;border-radius:20px;padding:14px;overflow-wrap:anywhere}
+.product-row[data-fresh=expired]{border-inline-start-color:#ce4045}
+.product-row[data-fresh=expiring]{border-inline-start-color:#db8b00}

@@ -1,7 +1,7 @@
 <section class="panel">
   <p class="eyebrow">Dashboard</p>
   <h1>Sanremo 2027</h1>
-  <p>Apri una serata per vedere gli artisti e votare.</p>
+  @for(n of live;track n.number){<a class="onstage" [routerLink]="['/sanremo/serate',n.number]">● {{n.title}} · Vota ora →</a>}@empty{<p>Apri una serata per vedere gli artisti e gli orari delle votazioni.</p>}
 </section>
 
 <section class="panel error" *ngIf="errorMessage">

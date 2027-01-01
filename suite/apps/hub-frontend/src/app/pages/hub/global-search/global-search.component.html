@@ -1,7 +1,7 @@
   <section class="search-page card panel">
     <div class="head">
       <p class="badge">Ricerca globale</p>
-      <h1>Cerca in tutta ALBI</h1>
+      <h1>Cerca o chiedi ad ALBI</h1>
       <p class="small">Un campo unico per spese, frigo, regali, viaggi, ping pong, Sanremo e appunti. I risultati rispettano i permessi del tuo utente.</p>
     </div>
 
@@ -10,7 +10,16 @@
       <button class="btn" type="button" (click)="clear()" *ngIf="query">Pulisci</button>
     </div>
 
-    <div class="filters" *ngIf="results().length">
+    <albi-voice label="Detta la ricerca" hint="Verifica il testo prima di usarlo nella ricerca globale." action="Usa nella ricerca" (result)="received($event)"/>
+    <p>Per le spese puoi cercare anche un importo (12,50) o una data (31/12/2026).</p>
+    @if(query.trim().length>=2){
+      <div class="filters">
+        <button class="btn" (click)="ask.set(true)">Chiedi all’assistente</button>
+        @for(a of actions;track a[0]){<button class="btn" (click)="drafts.open(a[0],query)">＋ {{a[1]}}</button>}
+      </div>
+      @if(ask()){<app-assistant [prompt]="query"/>}
+    }
+    <div class="filters"  *ngIf="results().length">
       <button class="chip" [class.active]="activeProject()===''" type="button" (click)="activeProject.set('')">Tutti</button>
       <button class="chip" *ngFor="let p of visibleProjects()" [class.active]="activeProject()===p" type="button" (click)="activeProject.set(p)">{{ projectLabel(p) }}</button>
     </div>
@@ -21,6 +30,6 @@
         <strong>{{ r.title }}</strong>
         <small>{{ r.type }} · {{ r.subtitle || 'Apri risultato' }}</small>
       </a>
-      <p class="empty" *ngIf="query.length >= 2 && !results().length">Nessun risultato trovato.</p>
+      <p class="empty" *ngIf="!ask() && query.length >= 2 && !results().length">Nessun risultato trovato.</p>
     </div>
   </section>
