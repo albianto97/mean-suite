@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 
-const ALL_PROJECTS = ['frigo', 'regali', 'spese', 'pingpong', 'valigia', 'sanremo', 'appunti','tombola'];
+const ALL_PROJECTS = ['frigo', 'regali', 'spese', 'pingpong', 'valigia', 'sanremo', 'appunti','tombola','serate','segnapunti'];
 const mongo = await MongoMemoryServer.create({
   binary: { version: '7.0.24' },
   instance: { storageEngine: 'wiredTiger', args: ['--nounixsocket'] },
@@ -497,6 +497,17 @@ test('collaudo end-to-end: tre profili, otto moduli e isolamento dati', async (t
   expectStatus(await request(baseUrl, `/api/valigia/trips/${trip._id}`, { token: accounts.b.token }), 404, 'Valigia B dopo rimozione condivisione');
   // Collaudo dei flussi collaborativi e delle copie offline
   const post=async(path,body,code=200,who='a')=>expectStatus(await api(path,who,'POST',body),code,path);
+  const party=await post('serate',{content:{name:'Cena',people:[],rows:[]}},201);
+  await post('serate/'+party.id+'/access',{email:accounts.b.email,revision:1});
+  assert.equal((await api('serate','b')).body[0].id,party.id);
+  assert.equal(await mongoose.connection.db.collection('shared_notifications').countDocuments({'meta.route':'/serate?lista='+party.id}),1);
+  assert.equal((await api('wellbeing/export','b')).body.collections.length,0);
+  assert.ok((await api('wellbeing/export')).body.collections.some(c=>c.content.name==='Cena'));
+  await post('wellbeing/removal',{confirm:'ELIMINA'});
+  assert.equal((await api('wellbeing/removal','b')).body.queue.length,0);
+  assert.equal((await api('wellbeing/removal','admin')).body.queue.length,1);
+  await post('wellbeing/removal',{cancel:true});
+  assert.equal((await api('wellbeing/removal','admin')).body.queue.length,0);
   const group=await post('regali/extra',{emails:[accounts.b.email],title:'Foto',total:1001},201);
   assert.deepEqual(group.parts.map(p=>p.share),[501,500]);
   assert.equal((await api('regali/extra','admin')).body.groups.length,0);
@@ -541,7 +552,12 @@ test('collaudo end-to-end: tre profili, otto moduli e isolamento dati', async (t
   assert.equal((await api("wellbeing","a","PUT",{...prefs,end:22})).status,400);
   assert.equal((await api("wellbeing/export","b")).body.profile,null);
   assert.equal((await api("wellbeing/export")).body.profile.nickname,"Ale");
-  const {quietAt}=await import("../src/wellbeing.js");
+  const {quietAt,muted}=await import("../src/wellbeing.js");
+  assert.equal((await api('wellbeing','a','PUT',{...prefs,quiet:false,mutedApps:['serate']})).status,200);
+  assert.equal(await muted(accounts.a.id,'serate'),true);
+  assert.equal(await muted(accounts.a.id,'frigo'),false);
+  assert.equal(await muted(accounts.b.id,'serate'),false);
+  assert.equal((await api('wellbeing','a','PUT',{...prefs,mutedApps:[]})).status,200);
   assert.equal(quietAt(prefs,new Date("2027-01-01T22:00Z")),true);
   assert.equal(quietAt(prefs,new Date("2027-01-01T06:00Z")),false);
   {

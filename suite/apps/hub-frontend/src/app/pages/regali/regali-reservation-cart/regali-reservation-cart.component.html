@@ -1,5 +1,5 @@
 
 <section class="gift-page">
-  <header class="hero"><div><span class="eyebrow">Regali</span><h1>Le mie prenotazioni</h1><p>Qui trovi i prodotti che hai prenotato dalle liste degli altri utenti.</p></div></header>
+  <header class="albi-title rose"><img src="/assets/regali.svg" alt=""><div><span class="eyebrow">Regali</span><h1>Le mie prenotazioni</h1><p>Qui trovi i prodotti che hai prenotato dalle liste degli altri utenti.</p></div></header>
   <section class="panel"><div class="empty" *ngIf="!reservations().length">Nessuna prenotazione.</div><div class="reservation-list"><div class="reservation-row" *ngFor="let reservation of reservations()"><div><strong>{{ reservation.product?.name || 'Prodotto eliminato' }}</strong><small>Da lista di {{ ownerName(reservation.productOwner) }}</small></div>@if(!single&&reservation.product&&reservation.status==='bought'&&(user()?.role==='admin'||user()?.allowedProjects?.includes('spese'))){<button class="btn" (click)="gift(reservation)">Bozza in Spese</button>}<span class="badge mine">Qtà {{ reservation.quantity }}</span><span class="badge bought" *ngIf="reservation.status === 'bought'">Acquistato</span><span class="badge reserved" *ngIf="reservation.status !== 'bought'">Prenotato</span></div></div></section>
 </section>

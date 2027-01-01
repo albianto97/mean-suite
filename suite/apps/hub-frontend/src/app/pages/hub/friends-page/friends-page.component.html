@@ -1,10 +1,10 @@
 <section class="card panel">
-  <p class="eyebrow">Amici</p><h1>Condivisioni rapide</h1>
-  <p class="small">Gli amici servono per scegliere più velocemente utenti con cui condividere Frigo, Valigia e future sezioni.</p>
-  <form class="friend-form" (ngSubmit)="request()"><input [(ngModel)]="email" name="email" placeholder="email utente"><button class="btn primary">Aggiungi</button></form>
+  <header class="albi-title plum"><img src="/assets/serate.svg" alt=""><div><small>Persone e gruppi</small><h1>Amici</h1></div></header>
+  <p class="small">Aggiungi un amico per trovarlo subito quando condividi Frigo o Valigia.</p>
+  <form class="friend-form" (ngSubmit)="request()"><input [(ngModel)]="email" name="email" type="email" required aria-label="Email di un amico" placeholder="Email di un amico"><button class="btn primary">Aggiungi</button></form>
 </section>
 <section class="card panel friend-row" *ngFor="let f of friends()">
-  <div><strong>{{ f.otherUser.email }}</strong><div class="small">{{ f.status }} <span *ngIf="f.incoming">· richiesta ricevuta</span></div></div>
+  <div><strong>{{ f.otherUser.email }}</strong><div class="small">{{ f.status==='accepted'?'Amici':f.status==='pending'?'In attesa':f.status }} <span *ngIf="f.incoming">· richiesta ricevuta</span></div></div>
   <div class="actions">
     <button class="btn" *ngIf="f.incoming && f.status === 'pending'" (click)="accept(f)">Accetta</button>
     <button class="btn" *ngIf="f.incoming && f.status === 'pending'" (click)="reject(f)">Rifiuta</button>

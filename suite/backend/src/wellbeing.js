@@ -7,8 +7,8 @@ import {Note} from './modules/projects/appunti.js';
 import {SpeseMovement} from './modules/projects/spese/models/spese-movement.model.js';
 import {z} from 'zod';
 
-const Pref=mongoose.model('AlertOptions',new mongoose.Schema({_id:String,quiet:Boolean,start:Number,end:Number,evening:Boolean,last:String,birthGroups:[String]}));
-const options=z.object({quiet:z.boolean(),start:z.int().min(0).max(23),end:z.int().min(0).max(23),evening:z.boolean(),birthGroups:z.array(z.string().regex(/^[a-f0-9]{24}$/)).max(100)}).strict()
+const Pref=mongoose.model('AlertOptions',new mongoose.Schema({_id:String,quiet:Boolean,start:Number,end:Number,evening:Boolean,last:String,mutedApps:[String],birthGroups:[String]}));
+const options=z.object({mutedApps:z.array(z.string().regex(/^[a-z0-9-]{1,48}$/)).max(50).optional(),quiet:z.boolean(),start:z.int().min(0).max(23),end:z.int().min(0).max(23),evening:z.boolean(),birthGroups:z.array(z.string().regex(/^[a-f0-9]{24}$/)).max(100)}).strict()
  .refine(p=>!p.quiet||p.start!==p.end);
 const local={timeZone:'Europe/Rome'};
 const day=d=>d.toLocaleDateString('sv-SE',local);
@@ -18,14 +18,18 @@ export function quietAt(p,d=new Date()){
  const h=hour(d);
  return p.start<p.end?h>=p.start&&h<p.end:h>=p.start||h<p.end;
 }
-export async function muted(id){return quietAt(await Pref.findById(id).lean())}
+export async function muted(id,key){
+ const prefs=await Pref.findById(id).lean();
+ return quietAt(prefs)||Boolean(key&&prefs?.mutedApps?.includes(key))
+}
 const router=Router();
 export default router;
 router.use(requireAuth,(req,res,next)=>{res.set('Cache-Control','private, no-store');next()});
 const groups=uid=>mongoose.model('Family').find({'members.uid':uid}).select('name').lean();
 router.get('/',async(req,res)=>{
  const uid=req.user.sub,all=await groups(uid);
- const p=await Pref.findById(uid).select('quiet start end evening birthGroups -_id').lean()||{quiet:false,start:22,end:8,evening:false,birthGroups:[]};
+ const p=await Pref.findById(uid).select('quiet start end evening mutedApps birthGroups -_id').lean()||{quiet:false,start:22,end:8,evening:false,birthGroups:[]};
+ p.mutedApps??=[];
  p.birthGroups=p.birthGroups.filter(id=>all.some(g=>String(g._id)===id));
  res.json({preferences:p,groups:all});
 });
@@ -37,6 +41,20 @@ router.put('/',async(req,res)=>{
  await Pref.updateOne({_id:uid},{$set:p.data},{upsert:true});
  res.json({ok:true});
 });
+const Removal=mongoose.model('AccountRemoval',new mongoose.Schema({_id:String,requested:Date}));
+router.get('/removal',async(req,res)=>{
+ const own=await Removal.findById(req.user.sub).lean();
+ const queue=req.user.role==='admin'?await Removal.find().sort({requested:1}).lean():[];
+ const users=await User.find({_id:{$in:queue.map(q=>q._id)}}).select('email');
+ res.json({requested:own?.requested,queue:queue.map(q=>({requested:q.requested,email:users.find(u=>u.id===q._id)?.email})).filter(q=>q.email)});
+});
+router.post('/removal',async(req,res)=>{
+ const uid=req.user.sub;
+ if(req.body?.cancel===true){await Removal.deleteOne({_id:uid});return res.json({ok:true})}
+ if(req.user.role==='admin'||req.body?.confirm!=='ELIMINA')return res.sendStatus(403);
+ await Removal.updateOne({_id:uid},{$setOnInsert:{requested:new Date()}},{upsert:true});
+ res.json({ok:true});
+});
 router.get('/export',async(req,res)=>{
  const uid=req.user.sub;
  const [profile,notes,movements]=await Promise.all([
@@ -44,7 +62,27 @@ router.get('/export',async(req,res)=>{
   hasProjectAccess(req.user,'appunti')?Note.find({userId:uid}).select('title body tag tasks done due repeat advance pinned -_id').lean():[],
   hasProjectAccess(req.user,'spese')?SpeseMovement.find(speseOwnedScope(uid)).select('description date notes amount -_id').lean():[]
  ]);
- res.attachment('ALBI-dati.json').json({email:req.user.email,profile,notes,movements});
+ const allowed=k=>hasProjectAccess(req.user,k);
+ const [preferences,books,games,budgets,recurring,fridge]=await Promise.all([
+   Pref.findById(uid).select('quiet start end evening mutedApps -_id').lean(),
+   mongoose.model('AlbiBook').find({owner:uid}).select('app archived content -_id').lean(),
+   allowed('segnapunti')?mongoose.model('ScoreSheet').find({owner:uid}).select('content -_id').lean():[],
+   allowed('spese')?mongoose.model('SpeseBudget').find({userId:uid}).select('year month category priority limitAmount color -_id').lean():[],
+   allowed('spese')?mongoose.model('SpeseRecurringMovement').find({userId:uid}).select('description note amount active frequency dayOfMonth -_id').lean():[],
+   allowed('frigo')?mongoose.connection.collection('frigo_products').find({owner:new mongoose.Types.ObjectId(uid)},{projection:{name:1,quantity:1,unit:1,category:1,expiryDate:1,description:1,_id:0}}).toArray():[]
+ ]);
+ const own=(key,model,fields,filter={userId:uid})=>allowed(key)?mongoose.model(model).find(filter).select(fields+' -_id').lean():[];
+ const [trips,gifts,events,athlete,predictions,tombola]=await Promise.all([
+   own('valigia','ValigiaTrip','answers.title answers.destinationCity answers.days answers.startDate items.label items.qty items.checked items.category items.notes'),
+   own('regali','RegaliGiftProduct','name description url price quantity notes',{owner:uid}),
+   own('regali','RegaliEvent','name date notes',{owner:uid}),
+   own('pingpong','PingpongPlayer','username singleRating stats'),
+   own('sanremo','SanremoAdvancedPrediction','editionYear top5 winnerArtistId bestLookArtistId bestPerformanceArtistId surpriseArtistId score'),
+   own('tombola','TombolaGame','name status drawnNumbers concludedAt',{createdBy:uid})
+ ]);
+ const collections=books.filter(b=>allowed(b.app));
+ for(const b of collections)for(const r of b.content.rows){r.myVote=r.votes?.includes(uid);delete r.votes}
+ res.attachment('ALBI-dati.json').json({email:req.user.email,profile,notes,movements,preferences,collections,games,budgets,recurring,fridge,trips,gifts,events,athlete,predictions,tombola});
 });
 export async function familyBirthdays(user,from,to){
  const uid=String(user.sub),all=await mongoose.model('Family').find({'members.uid':uid}).select('members.uid').lean();

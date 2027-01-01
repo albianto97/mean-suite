@@ -40,9 +40,11 @@
     </div>
     <albi-voice label="ALBI Voce" hint="Es. Ho speso 12 euro per il pranzo. Scegli poi dove aprire la bozza." action="Scegli app" (result)="prepare($event)"/>
     @if(spoken){
-      <p>{{spoken}}</p>
-      <div class="go">@for(a of availableActions();track a.key){<button [attr.aria-pressed]="target===a.key" (click)="drafts.open(a.key,spoken)">{{a.label}} →</button>}
-      <button (click)="spoken=''">Annulla</button></div>
+      @if(parts.length>1){<p>Scegli una richiesta. Le altre restano qui per dieci minuti.</p>
+@for(part of parts;track $index){<button [attr.aria-pressed]="part===spoken" (click)="choosePart(part)">{{part}}</button>}}
+@else{<p>{{spoken}}</p>}
+      <div class="go">@for(a of availableActions();track a.key){<button [attr.aria-pressed]="target===a.key" (click)="openPart(a.key)">{{a.label}} →</button>}
+      <button (click)="spoken='';parts=[];drafts.remember([])">Annulla</button></div>
     }
     <details><summary>Personalizza home</summary>
       <label><input type="checkbox" [checked]="ease.state().simple" (change)="category.set('Tutte');ease.update({simple:!ease.state().simple})"> Home essenziale</label>
@@ -54,7 +56,7 @@
       @for(p of homeCards();track p.key){<label><input type="checkbox" [checked]="!ease.state().hidden.includes(p.key)" (change)="ease.flip('hidden',p.key)"> {{p.name}}</label>}
       <button (click)="ease.update({hidden:[],recent:[]})">Mostra tutte e cancella recenti</button>
     </details>
-    @if(!ease.state().simple&&!ease.state().privacy&&recent().length){<div class="go">Recenti @for(p of recent();track p.key){<a [routerLink]="p.dashboardRoute">{{p.name}}</a>}</div>}
+    @if(!ease.state().simple&&!ease.state().privacy&&recent().length){<div class="go recent-links"><small>Recenti</small> @for(p of recent();track p.key){<a [routerLink]="p.dashboardRoute">{{p.name}}</a>}</div>}
   </section>}
   <albi-install *ngIf="!area()&&(guest||!ease.state().simple)" [suite]="true"/>
   @if(!guest&&!area()&&!overview()&&favoriteProjects().length&&widgetEnabled('favorites')){

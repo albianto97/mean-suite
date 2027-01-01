@@ -1,7 +1,7 @@
 
 <section class="gift-page">
   <a routerLink="/regali/secret-santa" class="santa-banner"><strong>Secret Santa</strong><span>Sorteggio privato o scambi in serata →</span></a>
-  <header class="hero"><div><span class="eyebrow">Regali</span><h1>Lista di altri</h1><p>Scegli una persona per vedere i desideri e prenotare un regalo.</p></div></header>
+  <header class="albi-title rose"><img src="/assets/regali.svg" alt=""><div><span class="eyebrow">Regali</span><h1>Lista di altri</h1><p>Scegli una persona per vedere i desideri e prenotare un regalo.</p></div></header>
   <section class="panel">
     <div class="panel-head"><div><h2>Persone con accesso a Regali</h2><p *ngIf="!isAdmin()">La tua lista personale è in “Mia lista”, quindi qui vedi solo gli altri utenti.</p><p *ngIf="isAdmin()">Admin: supervisione di tutte le liste, senza possibilità di prenotare.</p></div></div>
     <div class="empty" *ngIf="!visibleUsers().length">Nessun'altra lista disponibile.</div>

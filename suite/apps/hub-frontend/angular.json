@@ -23,6 +23,7 @@
             "assets": [
               "src/favicon.ico",
               "src/assets",
+              {"glob":"{transformers.min.js,ort-wasm-simd-threaded.jsep.mjs,ort-wasm-simd-threaded.jsep.wasm}","input":"node_modules/@huggingface/transformers/dist","output":"/speech/"},
               {
                 "glob": "socket.io.min.js",
                 "input": "node_modules/socket.io-client/dist",

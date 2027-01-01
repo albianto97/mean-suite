@@ -1,3 +1,4 @@
+import {notifyUser} from '../shared/notifications/notifications.service.js';
 import {balances} from './balances.js';
 import {randomUUID} from 'node:crypto';
 import {SpeseMovement} from './spese/models/spese-movement.model.js';
@@ -53,6 +54,12 @@ async function update(req,res,filter,set){
  if(!Number.isSafeInteger(req.body?.revision))return res.sendStatus(400);
  const doc=await Book.findOneAndUpdate({...filter,revision:req.body.revision},{$set:set,$inc:{revision:1}},{returnDocument:'after'});
  if(!doc)return res.status(409).json({error:'La lista è cambiata o non è disponibile. Aggiorna prima di riprovare.'});
+ if(doc.app==='serate'&&set.members?.length>1){
+   const recipient=set.members.at(-1);
+   try{
+     await notifyUser(recipient,{projectKey:'serate',title:'Invito a una serata',message:doc.content.name+' · Apri la serata e vota le proposte.',meta:{route:'/serate?lista='+doc.id}});
+   }catch{return res.json({...view(doc,req.user.sub),notice:'Accesso concesso. Invio dell’avviso non riuscito.'})}
+ }
  res.json(view(doc,req.user.sub));
 }
 books.post('/:id/settle',async(req,res)=>{

@@ -27,3 +27,12 @@ h1{font-size:30px;margin:0;color:var(--fg);letter-spacing:-.05em}
 .access nav a,.access .theme-switch{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .access-box section.alternatives{background:transparent!important}
 .access-box p[role="alert"]{overflow-wrap:anywhere}
+
+.access .access-box{position:relative;text-align:left;border-radius:26px;overflow:hidden}
+.access .access-box::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#6de1c7 25%,#ffda69 25% 50%,#fa95b5 50% 75%,#bca1ff 75%)}
+.access .access-box h1{font-size:clamp(28px,6vw,36px);line-height:1.15;letter-spacing:-.045em}
+.access .access-box .enter{border-radius:16px;min-height:50px}
+.access .access-box input{border-radius:14px}
+.access .access-box label{color:var(--suite-text)}
+.access .access-box :is(.enter,.forgot,.reveal){min-height:44px}
+.access .access-box .alternatives{text-align:center}

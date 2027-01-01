@@ -1,7 +1,14 @@
 const months='gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'.split(' ');
 const numbers='zero uno due tre quattro cinque sei sette otto nove dieci undici dodici tredici quattordici quindici sedici diciassette diciotto diciannove venti'.split(' ');
+export function commands(raw:string){
+ return raw.split(/(?:;|\n|\s+(?:e\s+)?poi\s+)(?=\s*(?:aggiungi|metti|segna|ricorda|scrivi|ho speso|compra|inserisci|ho comprato))/i).map(x=>x.trim()).filter(Boolean)
+}
 function numeric(s:string){
- return s.toLowerCase().replace(/\b(un|una)\b(?=\s+(litro|kg|confezione|euro|pacco)\b)/g,'1')
+ const words=new Map<string,number>();
+ for(const [i,t] of ['venti','trenta','quaranta','cinquanta','sessanta','settanta','ottanta','novanta'].entries()){
+   for(let j=0;j<10;j++)words.set(([1,8].includes(j)?t.slice(0,-1):t)+(j?numbers[j]:''),20+i*10+j)
+ }
+ return s.toLowerCase().replace(/\b[a-z]+(?:é)?/g,w=>String(words.get(w.replace(/é$/,'e'))??w)).replace(/(\d+) virgola (\d+)/g,'$1,$2').replace(/\b(un|una)\b(?=\s+(litro|kg|confezione|euro|pacco)\b)/g,'1')
  .replace(/[a-z]+/g,w=>numbers.includes(w)?String(numbers.indexOf(w)):w)
 }
 export function parseItalian(raw:string,now=new Date()){

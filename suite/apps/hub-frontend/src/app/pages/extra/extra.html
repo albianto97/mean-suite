@@ -2,7 +2,7 @@
 <div class="rail"><a [href]="'/'+key">← {{key|titlecase}}</a><button [disabled]="busy" (click)="load()">Aggiorna</button></div>
 <p role="status" *ngIf="msg">{{msg}}</p>
 <ng-container *ngIf="key==='pingpong'">
-<header><small>PING PONG / ALBO D’ORO</small><h1>Classifiche e stagioni</h1></header>
+<header class="albi-title"><img [src]="'/assets/'+key+'.svg'" alt=""><div><small>PING PONG / ALBO D’ORO</small><h1>Classifiche e stagioni</h1></div></header>
 <div class="duo"><label>Formato<select [disabled]="busy" [(ngModel)]="type" (change)="load()"><option value="single">Singolo</option><option value="double">Coppie</option></select></label>
 <label>Stagione<select [disabled]="busy" [(ngModel)]="year" (change)="load()"><option value="">Sempre</option><option *ngFor="let y of data.years">{{y}}</option></select></label></div>
 <div class="modes" role="group" aria-label="Tipo di classifica">
@@ -47,7 +47,7 @@
 <button *ngIf="m.canUndo" [disabled]="busy" (click)="undo(m)">Annulla risultato</button></div></section>
 </ng-container>
 <ng-container *ngIf="key==='regali'">
-<header><small>REGALI / INSIEME</small><h1>Regali di gruppo</h1></header>
+<header class="albi-title"><img [src]="'/assets/'+key+'.svg'" alt=""><div><small>REGALI / INSIEME</small><h1>Regali di gruppo</h1></div></header>
 <div class="columns"><div>
 <section class="sheet"><h2>Dividi la spesa</h2><label>Regalo<input [(ngModel)]="title" placeholder="Es. Weekend per Anna"></label>
 <label>Totale (€)<input type="number" min=".01" step=".01" inputmode="decimal" [(ngModel)]="total"></label>
@@ -67,7 +67,7 @@
 <p *ngIf="!data.groups?.length">I regali condivisi compariranno qui.</p></div></div>
 </ng-container>
 <ng-container *ngIf="key==='sanremo'">
-<header><small>SANREMO / PRONOSTICI</small><h1>Leghe private</h1></header>
+<header class="albi-title"><img [src]="'/assets/'+key+'.svg'" alt=""><div><small>SANREMO / PRONOSTICI</small><h1>Leghe private</h1></div></header>
 <section class="sheet"><h2>Nuova lega</h2><label>Nome<input [(ngModel)]="title" placeholder="Es. Gruppo del venerdì"></label>
 <label>Partecipanti<input [(ngModel)]="emails" placeholder="Email ALBI separate da virgole"></label>
 <label>Artisti<input [(ngModel)]="artistText" placeholder="Almeno tre nomi separati da virgole"></label>
@@ -87,7 +87,7 @@
 <button *ngIf="data.me===l.owner" (click)="remove(l._id)">Elimina lega</button></section>
 </ng-container>
 <ng-container *ngIf="key==='frigo'">
-<header><small>FRIGO / DISPENSA</small><h1>Scorte e consumi</h1></header>
+<header class="albi-title"><img [src]="'/assets/'+key+'.svg'" alt=""><div><small>FRIGO / DISPENSA</small><h1>Scorte e consumi</h1></div></header>
 <div class="columns"><div>
 <section class="sheet"><h2>Codice a barre</h2>
 <video #video playsinline muted [hidden]="!camera"></video>

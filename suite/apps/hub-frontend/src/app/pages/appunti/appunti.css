@@ -15,3 +15,8 @@ textarea{width:100%;display:block;border-radius:14px;background:var(--paper);col
 .pin{display:flex;align-items:center;gap:12px}.pin input{width:22px;min-height:22px;margin:0}
 @media(min-width:710px){.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.cover{padding:28px}.sheet{max-width:720px}}
 .notebook .cards.linear{display:grid;grid-template-columns:minmax(0,1fr)}.notebook article.sheet{border-inline-start:5px solid var(--suite-action);overflow-wrap:anywhere}.notebook article.pinned{border-inline-start-color:#ce940c}.notebook article.late{border-inline-start-color:#d94b55}.notebook article.finished{border-inline-start-color:#229663}
+
+.notebook .cover{border-radius:24px;overflow-wrap:anywhere;position:relative}
+.notebook .cover svg{max-width:26%;height:auto}
+.notebook .cover h1{letter-spacing:-.04em}
+.notebook .cover button{min-height:46px;border-radius:15px}

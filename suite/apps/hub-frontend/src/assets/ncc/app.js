@@ -33,6 +33,15 @@ try {
   muted = localStorage.nccMuted === "1";
   const palette=localStorage.getItem('albi.theme')||'dark';
   light=['light','green','yellow','orange'].includes(palette);
+  if(palette==='system')light=!matchMedia('(prefers-color-scheme: dark)').matches;
+  if(palette==='custom'){
+    const color=localStorage.getItem('albi.color');
+    if(/^#[0-9a-f]{6}$/i.test(color||'')){
+      const [r,g,b]=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+      light=.2126*r+.7152*g+.0722*b>=.179;
+      document.body.style.background=color;
+    }
+  }
   document.body.dataset.palette=palette;
 } catch {}
 function prefs() {

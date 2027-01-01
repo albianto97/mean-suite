@@ -25,3 +25,10 @@ a:hover,button:enabled:hover,summary:hover,:focus-visible{outline:2px solid var(
 :host main .unit button.on{background:#94efd7!important}
 :host main .stats article.box:first-child{background:#94efd7!important;color:#163637!important}
 :host main .stats article.box:first-child strong{color:#163637!important}
+
+:host main .banner{background:linear-gradient(115deg,var(--suite-surface),color-mix(in srgb,#9e84ff 20%,var(--suite-surface)));color:var(--suite-text);box-shadow:none;padding:clamp(18px,3vw,30px);border:1px solid color-mix(in srgb,var(--suite-text) 14%,transparent)}
+:host main .banner :is(h1,small){color:var(--suite-text)!important;-webkit-text-fill-color:var(--suite-text)!important}
+:host main .banner a{background:var(--suite-text)!important;color:var(--suite-canvas)!important;-webkit-text-fill-color:var(--suite-canvas)!important;border-radius:14px;min-height:42px}
+:host main .request-row{padding:16px 0;gap:10px}
+:host main .request-row button{min-height:44px}
+:host main .stats .box{border-radius:20px;box-shadow:none;font-weight:650}

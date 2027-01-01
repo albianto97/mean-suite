@@ -1,9 +1,9 @@
 <albi-area current="calendario"/>
 <main class="agenda-space">
-<header class="guide-head"><div><small>Agenda personale</small><h1>Calendario</h1></div></header>
+<header class="albi-title sky"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="9" width="56" height="51" rx="14" fill="#b0d7ff"/><path stroke="#203252" stroke-linecap="round" stroke-width="5" d="M19 5v10M45 5v10M14 24h36M21 40l8 7 14-14" fill="none"/></svg><div><small>Agenda personale</small><h1>Calendario</h1></div></header>
 <div class="links-row"><a routerLink="/famiglia">Agenda della famiglia →</a><button (click)="load()">Aggiorna</button></div>
-<div class="links-row"><button *ngFor="let label of filters;index as i" (click)="period=i" [attr.aria-pressed]="period===i">{{label}}</button></div>
-<section class="feed">
+<div class="links-row periods"><button *ngFor="let label of filters;index as i" (click)="period=i" [attr.aria-pressed]="period===i">{{label}}</button></div>
+<section class="feed"><details [open]="!!draft"><summary>Google Calendar e nuovi eventi</summary>
 @if(state.ready){
  @if(state.linked){
  <div class="links-row"><button (click)="edit()">＋ Evento ALBI</button><button (click)="send('disconnect')">Scollega Google</button></div>
@@ -18,10 +18,10 @@
  <label>Fine<input type="datetime-local" [(ngModel)]="draft.end"></label>
  <div class="links-row"><button [disabled]="saving||!draft.title.trim()||!draft.start||!draft.end" (click)="send('save',draft)">Salva su entrambi</button><button (click)="draft=null">Annulla</button></div>
 }
-</section><p class="guide-intro">{{['Da oggi ai prossimi 90 giorni','Solo oggi','Oggi e i prossimi sei giorni','I sette giorni precedenti'][period]}}</p>
+</details></section><p class="guide-intro">{{['Da oggi ai prossimi 90 giorni','Solo oggi','Oggi e i prossimi sei giorni','I sette giorni precedenti'][period]}}</p>
 @if(loading()){<p role="status">Caricamento…</p>}@else{
 @for(day of days; track day.key){
-<h2>{{day.title}}</h2>
+<h2 class="day-caption">{{day.title}} <small>{{day.events.length}}</small></h2>
 <section class="feed">
 @for(e of day.events;track $index){
 <article class="appointment"><div><small>{{e.projectKey}} @if(['appunti','famiglia','google'].includes(e.projectKey)&&e.date.includes('T')){ · {{e.date|date:'HH:mm'}}}</small><h3>{{e.title}}</h3>@if(e.projectKey==='google'){

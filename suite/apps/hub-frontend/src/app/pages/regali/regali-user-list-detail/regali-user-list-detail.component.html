@@ -1,7 +1,7 @@
 
 <section class="gift-page">
   <a class="back-link" routerLink="/regali/liste">← Torna alle liste</a>
-  <header class="hero"><div><span class="eyebrow">Regali</span><h1>Lista di {{ shortName(selectedUser()?.email) }}</h1><p *ngIf="!isAdmin()">Prenota una quantità disponibile. Il proprietario della lista non vedrà né chi ha prenotato né quante unità sono state prenotate.</p><p *ngIf="isAdmin()">Admin: visualizzazione completa in sola supervisione, senza prenotazione.</p></div></header>
+  <header class="albi-title rose"><img src="/assets/regali.svg" alt=""><div><span class="eyebrow">Regali</span><h1>Lista di {{ shortName(selectedUser()?.email) }}</h1><p *ngIf="!isAdmin()">Prenota una quantità disponibile. Il proprietario della lista non vedrà né chi ha prenotato né quante unità sono state prenotate.</p><p *ngIf="isAdmin()">Admin: visualizzazione completa in sola supervisione, senza prenotazione.</p></div></header>
   <section class="panel">
     <div class="empty" *ngIf="!products().length">Questa persona non ha ancora inserito prodotti.</div>
     <div class="product-grid grid-2">

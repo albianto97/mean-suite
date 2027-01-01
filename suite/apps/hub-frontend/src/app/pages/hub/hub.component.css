@@ -168,3 +168,8 @@
 .shortcuts img{object-fit:contain}
 .portal .launchbox details>summary{font-size:14px;padding:12px 5px 4px}
 @media(min-width:650px){.portal .launchbox .shortcuts button{flex-direction:row;padding:14px 6px}.portal .launchbox .finder a{justify-content:flex-start;padding-inline:20px}}
+
+.portal .launchbox .recent-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0 0}
+.portal .launchbox .recent-links small{grid-column:1/-1;text-align:left;background:none;letter-spacing:.08em;text-transform:uppercase;font-size:11px;padding:4px 0}
+.portal .launchbox .recent-links a{min-width:0;display:grid;align-content:center;min-height:44px;box-sizing:border-box;font-size:14px;padding:8px 6px}
+@media(min-width:660px){.portal .launchbox .recent-links{grid-template-columns:repeat(4,minmax(0,1fr))}}

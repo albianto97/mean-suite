@@ -735,3 +735,14 @@ body[data-palette=purple]{background:#191333}
 body.light[data-palette=green]{background:#62ce8a;color:#071b0f}
 body.light[data-palette=orange]{background:#ff993f;color:#191006}
 body.light[data-palette=yellow]{background:#ffda43;color:#161306}
+
+#home header{padding:clamp(14px,4vh,42px) 0 12px}
+#home header h1{letter-spacing:-.05em;text-wrap:balance}
+#home #choices{gap:10px}
+#home #choices button{min-height:52px;border-radius:16px}
+#home>label{font-weight:680;line-height:1.45}
+#home #name{border-radius:16px;min-height:48px}
+body[data-palette=custom] #home{padding:18px;border-radius:26px;background:#1e1e21;color:#fafafa}
+body.light[data-palette=custom] #home{background:white;color:#10203a}
+body[data-palette=custom] nav a{color:inherit}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:1ms!important;animation-iteration-count:1!important}}

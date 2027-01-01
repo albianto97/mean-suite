@@ -1,6 +1,5 @@
   <section class="card panel settings-page">
-    <p class="badge">Impostazioni</p>
-    <h1 class="h1">{{ project?.label || 'Progetto' }}</h1>
+    <header class="albi-title"><img [src]="'/assets/'+projectKey+'.svg'" alt=""><div><small>Impostazioni</small><h1>{{project?.label}}</h1></div></header>
   <div *ngIf="projectKey!=='spese'">
   <h2>Sezioni visibili</h2><p>Personalizza il menu su questo dispositivo.</p>
   <label class="section-choice" *ngFor="let item of sections.items(projectKey)">
@@ -36,7 +35,7 @@
     <div class="hr"></div>
     <div class="albi-actions">
       <button class="btn primary" type="button" (click)="save()">Salva impostazioni</button>
-      <button class="btn" type="button" (click)="reset()">Ripristina default</button>
+      <button class="btn" type="button" (click)="reset()">Ripristina impostazioni</button>
       <button class="btn danger" type="button" (click)="deleteSavedFilters()">Elimina filtri preferiti</button>
       <span class="small" *ngIf="saved()">{{ feedback() }}</span>
     </div>

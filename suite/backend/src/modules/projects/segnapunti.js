@@ -1,3 +1,4 @@
+import {notifyUser} from '../shared/notifications/notifications.service.js';
 import {Router} from 'express';
 import mongoose from 'mongoose';
 import {z} from 'zod';
@@ -32,6 +33,44 @@ schema.index({owner:1,key:1},{unique:true});
 schema.index({token:1},{sparse:true});
 const Sheet=mongoose.model('ScoreSheet',schema);
 const router=Router();
+const resultSchema=new mongoose.Schema({owner:String,player:String,game:String,revision:Number,seat:Number,status:String});
+resultSchema.index({owner:1,game:1,revision:1,seat:1},{unique:true});
+resultSchema.index({owner:1,game:1,revision:1,player:1},{unique:true});
+const Result=mongoose.model('ScoreConsent',resultSchema);
+router.post('/:id/confirm-player',async(req,res)=>{
+ const owner=req.user.sub,{seat,revision,email}=req.body||{};
+ if(!Number.isInteger(seat)||seat<0||!Number.isInteger(revision)||!z.email().safeParse(email).success)return res.sendStatus(400);
+ const doc=await Sheet.findOne({owner,key:req.params.id,revision}).lean();
+ if(!doc||!doc.content.hands.length||!doc.content.names[seat]||doc.content.members.some(m=>m.length>1))return res.sendStatus(409);
+ const user=await mongoose.model('User').findOne({email:email.toLowerCase(),$or:[{role:'admin'},{allowedProjects:'segnapunti'}]}).select('_id');
+ if(!user)return res.sendStatus(404);
+ try{
+   await Result.create({owner,player:user.id,game:doc.key,revision,seat,status:'pending'});
+ }catch(e){if(e.code===11000)return res.sendStatus(409);throw e}
+ if(user.id!==owner){
+   await notifyUser(user.id,{projectKey:'segnapunti',title:'Conferma una partita',message:'Apri Segnapunti per controllare i punteggi e rispondere.',meta:{route:'/segnapunti'}}).catch(()=>console.warn('Avviso Segnapunti non disponibile'));
+ }
+ res.json({ok:true});
+});
+router.get('/confirmations',async(req,res)=>{
+ const uid=req.user.sub;
+ const records=await Result.find({$or:[{player:uid,status:'pending'},{owner:uid,status:'accepted'}]}).lean();
+ const games=await Sheet.find({key:{$in:records.map(r=>r.game)},owner:{$in:records.map(r=>r.owner)}}).select('content revision owner key').lean();
+ const pending=[],confirmed=[];
+ for(const r of records){
+   const g=games.find(x=>String(x.owner)===r.owner&&x.key===r.game&&x.revision===r.revision);
+   if(!g)continue;
+   if(r.status==='pending')pending.push({id:r._id,seat:r.seat,content:{names:g.content.names,hands:g.content.hands,rules:g.content.rules}});
+   else confirmed.push({id:g.key,revision:g.revision,seat:r.seat,player:r.player})
+ }
+ res.set('Cache-Control','private, no-store').json({pending,confirmed});
+});
+router.post('/confirmations/:id',async(req,res)=>{
+ if(!mongoose.isObjectIdOrHexString(req.params.id)||typeof req.body?.accept!=='boolean')return res.sendStatus(400);
+ const r=await Result.findOneAndUpdate({_id:req.params.id,player:req.user.sub,status:'pending'},{$set:{status:req.body.accept?'accepted':'declined'}});
+ if(!r)return res.sendStatus(404);
+ res.json({ok:true});
+});
 const scope=req=>({owner:req.user.sub,key:req.params.id});
 // The code binds to the first signed-in editor who redeems it. Spectator links never grant writes.
 router.post('/:id/delegate',async(req,res)=>{

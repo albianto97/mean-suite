@@ -47,7 +47,10 @@ export class AdminUsersComponent {
 
   projects = PROJECTS.map((p) => ({ key: p.key, label: p.label }));
 
+  removals:{email:string,requested:string}[]=[];
+  removalFailed=false;
   ngOnInit() {
+    this.http.get<{queue:{email:string,requested:string}[]}>(environment.apiBaseUrl+'/api/wellbeing/removal').subscribe({next:r=>this.removals=r.queue||[],error:()=>this.removalFailed=true});
     this.load();
     this.loadRequests();
     this.loadPasswordResetRequests();

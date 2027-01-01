@@ -1,3 +1,4 @@
+import {commands} from '../../italian';
 import {Voice,Drafts} from '../../voice';
 import {parseItalian,groceries} from '../../italian';
 import {Ease} from '../../ease';
@@ -40,11 +41,19 @@ export class HubComponent {
   shortcuts=[{key:'spese',label:'Spesa'},{key:'appunti',label:'Nota'},{key:'lista',label:'Lista'},{key:'frigo',label:'Frigo'},{key:'garage',label:'Garage'},{key:'casa',label:'Casa'},{key:'abbonamenti',label:'Rinnovo'}];
   availableActions(){return this.shortcuts.filter(a=>this.projectCards().some(p=>p.key===a.key&&p.available))}
   recent(){return this.ease.state().recent.map(k=>this.projectCards().find(p=>p.key===k&&p.available&&!this.ease.state().hidden.includes(areaOf(k)?.keys[0]||k))).filter(p=>!!p)}
-  spoken='';target='';
-  prepare(text:string){
+  parts=this.drafts.remaining();spoken=this.parts[0]||'';target='';
+ openPart(key:string){
+   const rest=[...this.parts];rest.splice(rest.indexOf(this.spoken),1);
+   this.drafts.remember(rest);this.drafts.open(key,this.spoken)
+ }
+ choosePart(text:string){
     this.spoken=text;
-    const key=/lista|latte|pane|compra /i.test(text)?'lista':/frigo|scad[eo]/i.test(text)?'frigo':/ricorda|appunto|nota /i.test(text)?'appunti':/euro|€|speso/i.test(text)?'spese':'';
+    const key=/ricorda|appunto|nota /i.test(text)?'appunti':/frigo|scad[eo]/i.test(text)?'frigo':/euro|€|speso/i.test(text)?'spese':/lista|latte|pane|compra /i.test(text)?'lista':'';
     this.target=this.availableActions().some(a=>a.key===key)?key:''
+ }
+  prepare(text:string){
+    this.parts=commands(text);this.drafts.remember([]);
+    this.choosePart(this.parts[0]||'')
   }
 
   private auth = inject(AuthService);
