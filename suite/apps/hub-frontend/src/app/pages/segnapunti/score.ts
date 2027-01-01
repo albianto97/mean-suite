@@ -1,3 +1,4 @@
+import {podium} from './podium';
 import {Voice,Drafts} from '../../voice';
 import {parseItalian,groceries} from '../../italian';
 import {Component,inject,ViewEncapsulation,HostListener,OnDestroy} from '@angular/core';
@@ -31,6 +32,8 @@ export class ScorePage implements OnDestroy{
       this.notice=this.aliases.length?'Scegli il nome dal campo giocatore e verifica prima di condividere.':'Nessun amico confermato.'
     },error:()=>this.error='Amici non disponibili.'})
   }
+  boardOpen=false;
+  get standings(){return this.boardOpen?podium(this.db.list):[]}
   db=inject(Scores);
   sections=inject(Sections);
   games=games;options=Object.keys(games);modes=modes;

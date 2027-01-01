@@ -1,6 +1,26 @@
 <main>
 <header><div><small>ALBI / {{info[1]}}</small><h1>{{info[0]}}</h1></div><img width="58" [src]="'/assets/'+key+'.svg'" alt=""></header>
 <p>{{info[2]}}</p>
+@if(key==="ricette"){<details><summary>Come preparo la prima cena?</summary><p>Scegli una ricetta, imposta le porzioni e controlla le quantità che hai in frigo. Salva la ricetta e aggiungi alla lista della spesa gli ingredienti mancanti.</p></details>}
+@if(queued;as q){
+<section><h2>Modifiche locali · {{q.content.name}}</h2>
+<p>Sincronizzazione alla riconnessione con questa app aperta. In caso di conflitto i dati sul server restano intatti.</p>
+<details><summary>Controlla la copia locale</summary>@for(item of q.content.rows;track item.id){<p>{{item.name}} · {{item.qty}} {{item.type}} · {{item.notes}}</p>}</details>
+<button [disabled]="busy" (click)="retry()">Riprova</button><button [disabled]="busy" (click)="discardLocal()">Scarta copia</button></section>
+}
+@if(key==='ricette'&&!draft){
+ <details class="kitchen" [open]="!book">
+ <summary>Ricette per te · 9 proposte</summary>
+ <p>Adattamenti ALBI da GialloZafferano. I tempi sono indicativi. Il confronto con Frigo controlla i nomi, non le quantità.</p>
+ <label>Cerca per piatto o ingrediente<input type="search" [(ngModel)]="foodSearch" placeholder="Es. ceci"></label>
+ <label>Porzioni<select [(ngModel)]="servings">@for(n of [2,4,6,8];track n){<option [ngValue]="n">{{n}}</option>}</select></label>
+ @for(d of kitchen;track d.slug){
+ <details class="dish"><summary><small>{{d.type}} · {{d.minutes}} min @if(fridgeReady){ · {{inStock(d)}} ingredienti in Frigo}</small>{{d.name}}</summary>
+ @for(i of portion(d,servings);track i.name){<div class="dose"><span>{{i.name}}</span><b>{{i.qty}}</b></div>}
+ <p>{{d.method}}</p><a [href]="urlFor(d)" target="_blank" rel="noopener noreferrer">Ricetta di riferimento ↗</a>
+ @if(book&&!creating){<button class="primary" (click)="addDish(d)">Prepara nel menu</button>}@else{<p>Crea o seleziona un menu per salvare il piatto.</p>}
+ </details>}@empty{<p>Nessun piatto trovato.</p>}
+ </details>}
 @if(key==='dadi'){
  <div class="hero" aria-live="polite"><strong>{{result||'Cominciamo?'}}</strong></div>
  <section><div class="grid"><label>Dadi<input type="number" [(ngModel)]="dice"></label><label>Facce<input type="number" [(ngModel)]="sides"></label></div>
@@ -35,6 +55,11 @@
 }@else if(book;as b){
  <div class="fields"><select aria-label="Raccolta" [ngModel]="b" (ngModelChange)="select($event)">@for(x of list;track x.id){<option [ngValue]="x">{{x.content.name}}</option>}</select><button (click)="title=people='';creating=true">＋ Nuova</button></div>
  <button class="primary" (click)="edit()">＋ {{fields[1]}}</button>
+ @if(key==='abbonamenti'&&auditServices.length){
+ <details><summary>Abbonamenti da verificare · {{auditServices.length}}</summary>
+ <p>La scadenza manca o è passata da oltre 90 giorni. Verifica se il servizio è ancora attivo.</p>
+ @for(r of auditServices;track r.id){<button (click)="edit(r)">{{r.name}} · {{money(r.amount)}}</button>}
+ </details>}
  <details class="manage"><summary>Strumenti della raccolta</summary><nav><button (click)="load()" [disabled]="busy">Aggiorna</button>@if(!single){<a routerLink="/calendario">Calendario</a>}@if(b.shared){<small>Condivisa · {{b.shared+1}}</small>}</nav>
  </details>
  @if(undoData?.book===b.id&&undoData?.revision===b.revision){<button [disabled]="busy" (click)="undo()">↶ Annulla ultima modifica</button>}

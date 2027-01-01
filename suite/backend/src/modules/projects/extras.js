@@ -138,6 +138,8 @@ kitchen.post('/consume',async(req,res)=>{
 });
 travel.post('/plan',async(req,res)=>{
  const parsed=z.object({id:z.string().regex(/^[a-f0-9]{24}$/),updatedAt:z.string().datetime(),
+   currency:z.string().regex(/^[A-Z]{3}$/).optional(),rate:z.number().positive().max(1e8).optional(),
+   documents:z.array(z.object({title:z.string().trim().min(1).max(100),url:z.string().url().max(1000).regex(/^https:\/\//i)})).max(25).optional(),
    budget:z.number().min(0).max(1e8),book:z.string().regex(/^(?:[a-f0-9]{24})?$/),
    stops:z.array(z.object({date:z.iso.date(),title:z.string().trim().min(1).max(150),notes:z.string().max(600)})).max(365)}).safeParse(req.body);
  if(!parsed.success)return res.status(400).json({message:'Verifica date, tappe e budget.'});

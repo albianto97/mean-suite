@@ -97,3 +97,4 @@ input[role=switch]:checked:before{transform:translateX(18px)}
 .ledger29>header{padding:16px 18px;border-radius:23px;background:var(--suite-surface);margin-bottom:14px;display:flow-root}
 .ledger29>header img{float:right;width:clamp(46px,13vw,68px);height:auto;margin-left:10px;transform:rotate(6deg)}
 .ledger29>header h1{overflow-wrap:anywhere}
+.compare input{box-sizing:border-box;width:100%;padding:12px;border:1px solid var(--suite-soft);border-radius:12px;background:var(--suite-inset);color:var(--suite-text);font-size:16px}

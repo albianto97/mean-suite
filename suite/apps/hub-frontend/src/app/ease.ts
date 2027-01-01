@@ -2,7 +2,7 @@ import {Injectable,inject,signal,effect,untracked} from '@angular/core';
 import {UserStore} from './core/auth/user-store.service';
 import {Router,NavigationEnd} from '@angular/router';
 import {PROJECTS} from './core/projects/project.config';
-const defaults={simple:false,large:false,privacy:false,hidden:[] as string[],quick:['spese','appunti','lista'],recent:[] as string[]};
+const defaults={simple:false,onlyStars:false,visits:{} as Record<string,number>,large:false,privacy:false,hidden:[] as string[],quick:['spese','appunti','lista'],recent:[] as string[]};
 @Injectable({providedIn:'root'})
 export class Ease{
  user=inject(UserStore).user;
@@ -23,7 +23,7 @@ export class Ease{
    inject(Router).events.subscribe(e=>{
     if(!(e instanceof NavigationEnd)||!this.user()||this.key!=='albi.ease.'+this.user()?.sub)return;
     const k=e.urlAfterRedirects.split(/[?#]/)[0].split('/')[1];
-    if(PROJECTS.some(p=>p.key===k))this.update({recent:[k,...this.state().recent.filter(x=>x!==k)].slice(0,4)})
+    if(PROJECTS.some(p=>p.key===k))this.update({visits:{...this.state().visits,[k]:(this.state().visits[k]||0)+1},recent:[k,...this.state().recent.filter(x=>x!==k)].slice(0,4)})
    })
  }
  apply(){

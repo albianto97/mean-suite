@@ -12,7 +12,7 @@ import {PingpongPair} from './modules/projects/pingpong/models/pingpongPair.mode
 import {replay} from './modules/projects/pingpong/seasons.js';
 const keys=['agenda','spese','frigo','valigia','regali','pingpong','sanremo','appunti'];
 const access=u=>keys.filter(k=>k==='agenda'||u.role==='admin'||u.allowedProjects.includes(k));
-const schema=new mongoose.Schema({name:String,owner:String,members:[{uid:String,apps:[String]}],
+const schema=new mongoose.Schema({kind:{type:String,default:'Famiglia'},name:String,owner:String,members:[{uid:String,apps:[String]}],
  invites:[{digest:String,email:String,apps:[String],until:Date}],
  rows:[{assigned:String,by:String,app:String,title:String,detail:String,date:Date,value:Number,done:Boolean,hidden:String,artists:[String],votes:[{uid:String,pick:String}],result:String}]},{optimisticConcurrency:true});
 schema.index({'members.uid':1,owner:1});
@@ -42,7 +42,7 @@ router.get('/invites',async(req,res)=>res.json({received:await incoming(req.user
 router.get('/',async(req,res)=>{
  const received=await incoming(req.user);
  const uid=req.user.sub;
- const groups=(await Family.find({'members.uid':uid}).select('name')).map(d=>({id:d.id,name:d.name}));
+ const groups=(await Family.find({'members.uid':uid}).select('name kind')).map(d=>({id:d.id,name:d.name,kind:d.kind}));
  const selected=groups.find(g=>g.id===req.query?.group)||groups[0];
  const f=selected&&await Family.findOne({_id:selected.id,'members.uid':uid});
  if(!f)return res.json({received,available:access(req.user)});
@@ -62,13 +62,15 @@ router.get('/',async(req,res)=>{
    ranks.push(...replay(games,type==='single'?1200:1000).map(r=>({...r,name:names.get(r.id),type})));
   }
  }
- res.json({received,groups,group:f.id,name:f.name,me:uid,owner:f.owner,own,people,allowed,rows,ranks,invites:own?f.invites.filter(i=>i.until>new Date()).map(i=>({id:i.id,email:i.email,until:i.until})):[]});
+ res.json({received,groups,group:f.id,name:f.name,kind:f.kind,me:uid,owner:f.owner,own,people,allowed,rows,ranks,invites:own?f.invites.filter(i=>i.until>new Date()).map(i=>({id:i.id,email:i.email,until:i.until})):[]});
 });
 router.post('/:action',async(req,res,next)=>{
  const u=req.user,uid=u.sub,b=req.body||{},action=req.params.action;
  try{
  if(action==='create'){
-  const created=await Family.create({owner:uid,name:name.parse(b.name),members:[{uid,apps:keys}]});return res.json({ok:true,group:created.id});
+  const kind=z.enum(['Famiglia','Coppia','Coinquilini','Amici','Viaggio','Squadra sportiva']).default('Famiglia').safeParse(b.kind);
+  if(!kind.success)return res.sendStatus(400);
+  const created=await Family.create({kind:kind.data,owner:uid,name:name.parse(b.name),members:[{uid,apps:keys}]});return res.json({ok:true,group:created.id});
  }
  if(action==='join'||action==='decline'){
   const byId=action==='decline'||b.id!==undefined;

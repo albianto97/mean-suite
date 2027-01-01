@@ -1,4 +1,5 @@
 import {Ease} from '../../ease';
+import {installment} from './planning';
 import {compareExpenses} from './compare';
 import {HttpClient} from '@angular/common/http';
 import {firstValueFrom} from 'rxjs';
@@ -56,6 +57,16 @@ export class Ledger {
   clean=(s:string)=>s.replace(/^[^\p{L}\d]+/u,'');
   pay=(m:Move)=>m.notes?.match(/Pagamento: (.*)/)?.[1];
   date=(day:string)=>day.slice(0,10).split('-').reverse().join('/');
+  principal=1000;duration=12;annualRate=0;cashStart=0;
+  get loan(){return installment(this.principal,this.duration,this.annualRate)}
+  get cashNet(){
+    return this.data.filter(m=>m.date.startsWith(today.slice(0,7))&&m.date.slice(0,10)<=today&&this.pay(m)==='Contanti')
+      .reduce((n,m)=>n+(income(m)?1:-1)*Math.round(m.amount*100),0)
+  }
+  get scheduled(){
+    return this.data.filter(m=>m.date.slice(0,10)>today&&!income(m)).sort((a,b)=>a.date.localeCompare(b.date))
+  }
+  get nextOut(){return this.scheduled.filter(m=>m.date.startsWith(today.slice(0,7))).reduce((n,m)=>n+Math.round(m.amount*100),0)}
   monthsAhead=12;monthlySaving=100;starting=0;rate=0;
   offset=1;full=false;showAllCosts=false;
   comparison=compareExpenses([],today,1,false);

@@ -23,6 +23,9 @@
             "assets": [
               "src/favicon.ico",
               "src/assets",
+              {"glob":"worker.min.js*","input":"node_modules/tesseract.js/dist","output":"/ocr/"},
+              {"glob":"tesseract-core-lstm.wasm.js","input":"node_modules/tesseract.js-core","output":"/ocr/"},
+              {"glob":"ita.traineddata.gz","input":"node_modules/@tesseract.js-data/ita/4.0.0_best_int","output":"/ocr/"},
               {"glob":"{transformers.min.js,ort-wasm-simd-threaded.jsep.mjs,ort-wasm-simd-threaded.jsep.wasm}","input":"node_modules/@huggingface/transformers/dist","output":"/speech/"},
               {
                 "glob": "socket.io.min.js",

@@ -113,6 +113,21 @@ security.post('/google-end',wrap(async(req,res,b)=>{
  return authorize(req,res,await User.findById(f.id),'Google');
 }));
 security.use(requireAuth);
+security.post('/unlock-start',wrap(async(req,res)=>{
+ const allowCredentials=(await Key.find({uid:req.user.sub}).select('_id')).map(k=>({id:k.id}));
+ if(!allowCredentials.length)return fail(res);
+ const options=await generateAuthenticationOptions({rpID:rp(),userVerification:'required',allowCredentials});
+ res.json({options,id:ticket('unlock',{challenge:options.challenge,sid:req.user.sid,uid:req.user.sub})})
+}));
+security.post('/unlock-end',wrap(async(req,res,b)=>{
+ const t=take('unlock',b.id);
+ if(t.uid!==req.user.sub||t.sid!==req.user.sid||typeof b.response?.id!=='string')return fail(res);
+ const k=await Key.findOne({_id:b.response.id,uid:t.uid});
+ if(!k)return fail(res);
+ const r=await verifyAuthenticationResponse({response:b.response,expectedChallenge:t.challenge,expectedOrigin:origin(),expectedRPID:rp(),requireUserVerification:true,credential:{id:k.id,publicKey:new Uint8Array(k.publicKey),counter:k.counter}});
+ if(!r.verified||!(await Key.updateOne({_id:k.id,uid:t.uid,counter:k.counter},{$set:{counter:r.authenticationInfo.newCounter}})).matchedCount)return fail(res);
+ res.json({ok:true})
+}));
 security.get('/',wrap(async(req,res)=>{
  const uid=req.user.sub,f=await Factor.findById(uid);
  const sessions=await Session.find({uid,sv:req.user.sv,expires:{$gt:new Date()}}).sort({created:-1}).select('device created method');
@@ -149,6 +164,17 @@ security.post('/manage',wrap(async(req,res,b)=>{
  const uid=req.user.sub,u=await User.findById(uid),f=await Factor.findById(uid);
  if(u.mustChangePassword||typeof b.password!=='string'||!await u.verifyPassword(b.password)||!await factorOK(f,b.code))return fail(res);
  switch(b.action){
+ case 'unlock':return res.json({ok:true});
+ case 'erase':{
+   if(u.role!=='user'||b.key!=='ELIMINA '+u.email)return fail(res);
+   const {closePersonal}=await import('./close-account.js');
+   const sessions=await Session.find({uid}).select('_id').lean();
+   const removed=await closePersonal(u,req.user.sv||0);
+   if(!removed)return res.status(409).json({error:'Sono presenti dati condivisi. Richiedi la cancellazione dal profilo.'});
+   for(const row of sessions)req.app.get('io')?.in('sid:'+row._id).disconnectSockets(true);
+   res.clearCookie('refresh_token',{path:'/api/auth/refresh'});
+   return res.json({removed:true});
+ }
  case 'link':return googleStart(req,res);
  case 'unlink':await Factor.updateOne({_id:uid},{$unset:{google:1}});break;
  case 'remove':if(typeof b.key!=='string')return fail(res);await Key.deleteOne({uid,_id:b.key});break;

@@ -1,3 +1,5 @@
+/// <reference types="node" />
+import {receiptAmounts} from '../receipt';
 import {Voice,Drafts} from '../../../voice';
 import {parseItalian,groceries} from '../../../italian';
 import {SpeseMovement} from '../../../core/spese/spese.models';
@@ -37,7 +39,25 @@ export class SpeseMovementFormComponent implements OnInit {
 
   @Input() duplicate=false;
   receipt?:string|null;
+  scanning=false;scanMessage='';totals:number[]=[];
+  async scan(){
+    const photo=this.receipt;
+    if(!photo||this.scanning)return;
+    this.scanning=true;this.totals=[];this.scanMessage='Lettura sul dispositivo…';
+    let worker;
+    try{
+      const lib=await import('tesseract.js');const {createWorker}=lib.default??lib;
+      const root=location.origin+'/ocr';
+      worker=await createWorker('ita',1,{workerPath:root+'/worker.min.js',corePath:root+'/tesseract-core-lstm.wasm.js',langPath:root,workerBlobURL:false});
+      const result=await worker.recognize(photo);
+      if(this.receipt!==photo)return;
+      this.totals=receiptAmounts(result.data.text);
+      this.scanMessage=this.totals.length?'Confronta con la foto e scegli l’importo.':'Totale non riconosciuto. Inseriscilo a mano.'
+    }catch{this.scanMessage='Lettura non riuscita. Inserisci il totale manualmente.'}
+    finally{this.scanning=false;void worker?.terminate()}
+  }
   async photo(input:HTMLInputElement){
+    this.totals=[];this.scanMessage='';
     const file=input.files?.[0];if(!file)return;
     this.saving=true;this.error='';
     try{

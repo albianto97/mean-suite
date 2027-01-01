@@ -1,3 +1,4 @@
+import {Dish,dishes,portion} from './cookbook';
 import {Voice,Drafts} from '../../voice';
 import {parseItalian,groceries} from '../../italian';
 import {Component,ViewEncapsulation,inject,OnDestroy} from '@angular/core';
@@ -37,6 +38,10 @@ function mix(list:string[]){
 export class BookPage implements OnDestroy{
   drafts=inject(Drafts);
   market=false;
+  get auditServices(){
+    const cutoff=new Date();cutoff.setDate(cutoff.getDate()-90);
+    return this.active.filter(r=>!r.date||r.date<cutoff.toLocaleDateString('sv-SE'))
+  }
   pendingText='';
   get suggestions(){
     const next=new Date();next.setDate(next.getDate()+5);
@@ -57,7 +62,21 @@ export class BookPage implements OnDestroy{
    if(!this.savingPreview||this.savingPreview<0)return;
    this.edit(r);this.draft!.qty=Math.round((r.qty+this.savingPreview)*100)/100
   }
-  buy(r:Row){return this.replace({...r,done:true})}
+  servings=2;foodSearch='';portion=portion;
+ urlFor(d:Dish){return 'https://ricette.giallozafferano.it/'+d.slug+'.html'}
+ ingredients(d:Dish){return portion(d,this.servings).map(i=>i.name).join(', ')}
+ inStock(d:Dish){return portion(d,2).filter(i=>this.pantry.some(p=>norm(p.name)===norm(i.name))).length}
+ get kitchen(){
+   return dishes.filter(d=>norm(d.name+' '+d.ingredients).includes(norm(this.foodSearch)))
+     .sort((a,b)=>this.inStock(b)-this.inStock(a))
+ }
+ addDish(d:Dish){
+   if(!this.book)return;
+   this.edit();
+   Object.assign(this.draft!,{name:d.name,type:d.type,qty:this.servings,person:this.ingredients(d),
+     notes:portion(d,this.servings).map(i=>i.name+' · '+i.qty).join('\n')+'\n\n'+d.method+'\n\nAdattamento ALBI · '+this.urlFor(d)})
+ }
+ buy(r:Row){return this.replace({...r,done:true})}
   batch:ReturnType<typeof groceries>=[];
   canUse(k:string){return !this.single&&(this.user.role==='admin'||this.user.allowedProjects.includes(k))}
   dictate(raw:string){
@@ -143,8 +162,32 @@ export class BookPage implements OnDestroy{
    const distance=petrol.length>1?petrol.at(-1)!.qty-petrol[0].qty:0;
    return distance?petrol.slice(1).reduce((a,r)=>a+r.extra,0)*100/distance:0;
  }
+ private offlineKey(){return 'albi.pending.'+this.key+'.'+this.user.sub}
+ queued?:Book;
+ private activeUser=inject(UserStore);
+ private sync=()=>{
+   const q=this.queued;
+   if(!q||this.busy||!navigator.onLine||this.activeUser.get()?.sub!==this.user.sub)return;
+   void this.run(async()=>{
+     const updated=await firstValueFrom(this.http.put<Book>(this.url+'/'+q.id,{revision:q.revision,content:q.content}));
+     if(this.activeUser.get()?.sub!==this.user.sub)return;
+     this.queued=undefined;localStorage.removeItem(this.offlineKey());
+     this.list=this.list.map(b=>b.id===updated.id?updated:b);
+     if(this.book?.id===updated.id)this.book=updated;
+     this.message='Modifiche offline sincronizzate.'
+   })
+ };
+ retry(){this.sync()}
+ discardLocal(){
+   if(!confirm('Eliminare le modifiche locali in attesa e ricaricare dal server?'))return;
+   this.queued=undefined;localStorage.removeItem(this.offlineKey());void this.load()
+ }
  constructor(){
-  if(this.key!=='dadi')void this.load();
+  if(['ricette','lista'].includes(this.key)){
+    try{const item=JSON.parse(localStorage.getItem(this.offlineKey())||'null');if(item?.mine&&!item.shared&&item?.content?.rows)this.queued=item}catch{}
+    window.addEventListener('online',this.sync);
+  }
+  if(this.key!=='dadi')void this.load().then(()=>this.sync());
   if(this.key==='ricette'&&(this.user.role==='admin'||this.user.allowedProjects.includes('frigo')))
     this.http.get<{products:{name:string,quantity:number,expiryDate:string}[]}>(environment.apiBaseUrl+'/api/frigo/products').subscribe({next:r=>{
       this.pantry=r.products.filter(p=>p.quantity>0&&p.expiryDate.slice(0,10)>=this.today);
@@ -162,6 +205,11 @@ export class BookPage implements OnDestroy{
  load(){return this.run(async()=>{
    this.list=await firstValueFrom(this.http.get<Book[]>(this.url));
    this.book=this.list.find(b=>b.id===(this.book?.id||this.route.snapshot.queryParamMap.get('lista')))||this.list[0];this.home();this.refreshLinks();
+   if(this.queued){
+    const q=this.queued;
+    const target=this.list.find(b=>b.id===q.id);
+    if(target&&target.revision===q.revision&&target.mine&&!target.shared)Object.assign(target,q);
+   }
    const text=this.drafts.take(this.key);
    if(text!==undefined){
      if(this.key==='dividi'&&text){this.creating=true;this.title=text.slice(0,100);this.people='';return}
@@ -188,6 +236,15 @@ export class BookPage implements OnDestroy{
  duplicateRow(r:Row){this.edit({...r,id:crypto.randomUUID(),done:false,votes:[]})}
  change(rows:Row[],undoing=false){
    const b=this.book!;
+   if(this.queued&&navigator.onLine){this.error='Sincronizza prima le modifiche locali.';return}
+   if(!navigator.onLine&&['lista','ricette'].includes(this.key)&&b.mine&&!b.shared){
+     if(this.queued&&(this.queued.id!==b.id||this.queued.revision!==b.revision)){this.error='Hai modifiche in attesa in un’altra versione o raccolta.';return}
+     if(!this.queued&&!confirm('Salvare una copia in chiaro su questo dispositivo e sincronizzarla al ritorno della rete? Usa solo dispositivi personali.'))return;
+     const q={...b,content:{...b.content,rows}};
+     try{localStorage.setItem(this.offlineKey(),JSON.stringify(q))}catch{this.error='Spazio locale non disponibile.';return}
+     this.queued=q;Object.assign(b,q);this.draft=undefined;this.undoData=undefined;
+     this.message='Copia locale aggiornata.';return
+   }
    return this.run(async()=>{
     const result=await firstValueFrom(this.http.put<Book>(this.url+'/'+b.id,{revision:b.revision,content:{...b.content,rows}}));
     this.undoData=undoing||this.key==='dividi'?undefined:{book:b.id,revision:result.revision,rows:structuredClone(b.content.rows)};
@@ -297,5 +354,5 @@ export class BookPage implements OnDestroy{
    link.download='ALBI-'+this.key+'-'+today()+'.json';link.click();
    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
  }
- ngOnDestroy(){this.stop()}
+ ngOnDestroy(){window.removeEventListener('online',this.sync);this.stop()}
 }

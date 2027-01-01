@@ -13,6 +13,19 @@
   </details>
   <details class="plan"  *ngIf="plan"><summary>Itinerario e spese · {{daysLeft===null?'Data da definire':daysLeft===0?'Si parte oggi':daysLeft!>0?'Mancano '+daysLeft+' giorni':'Partenza passata'}}</summary>
     <p>Le tappe e il budget sono visibili a chi condivide la valigia. L’accesso ai conti si gestisce in Dividi spese.</p>
+    <details><summary>Documenti e prenotazioni · {{plan.documents?.length||0}}</summary>
+    <p>Usa link HTTPS con accesso riservato ai partecipanti. Tutti i membri della valigia vedono i link.</p>
+    @for(doc of plan.documents;track doc;let j=$index){
+     <fieldset><label>Documento<input [(ngModel)]="doc.title" maxlength="100" placeholder="Es. Hotel"></label>
+     <label>Link HTTPS<input [(ngModel)]="doc.url" type="url" maxlength="1000"></label>
+     @if(doc.url.startsWith('https://')){<a [href]="doc.url" target="_blank" rel="noopener noreferrer">Apri ↗</a>}
+     <button (click)="plan.documents.splice(j,1)">Rimuovi</button></fieldset>}
+    @if(!(plan.documents?.length>=25)){<button (click)="addDoc()">＋ Documento</button>}</details>
+    <details><summary>Converti in euro</summary><p>Inserisci il cambio manualmente. Salva il piano per conservarlo.</p>
+    <label>Valuta estera<select [(ngModel)]="plan.currency">@for(c of ['USD','GBP','CHF','JPY','CAD','AUD','PLN','CZK','HUF','TRY','MAD','THB','CNY'];track c){<option>{{c}}</option>}</select></label>
+    <label>Unità estere per 1 euro<input type="number" step="any" min="0" [(ngModel)]="plan.rate"></label>
+    <label>Importo in valuta estera<input type="number" min="0" step="any" [(ngModel)]="foreign"></label>
+    @if(plan.rate>0&&foreign>=0&&plan.currency){<strong>{{foreign}} {{plan.currency}} ≈ {{foreign/plan.rate|currency:'EUR'}}</strong>}</details>
     @for(stop of plan.stops;track stop;let i=$index){
       <fieldset><label>Data<input type="date" [(ngModel)]="stop.date"></label><label>Tappa o prenotazione<input maxlength="150" [(ngModel)]="stop.title"></label><label>Dettagli<textarea maxlength="600" [(ngModel)]="stop.notes"></textarea></label>
       <button (click)="plan.stops.splice(i,1)">Rimuovi</button></fieldset>
@@ -22,7 +35,7 @@
     <label>Conti del viaggio<select [(ngModel)]="plan.book"><option value="">Nessun collegamento</option>
     @if(plan.book&&!linked){<option [value]="plan.book">Conti non accessibili</option>}
     @for(l of lists;track l.id){<option [value]="l.id">{{l.content.name}}</option>}</select></label>
-    @if(linked){<p>Spese {{spent|currency:'EUR'}} · Disponibile {{plan.budget-spent|currency:'EUR'}}</p>
+    @if(linked){<p>Partecipanti · {{linked.content.people.join(", ")}}</p><p>Spese {{spent|currency:'EUR'}} · Disponibile {{plan.budget-spent|currency:'EUR'}}</p>
     <a routerLink="/dividi" [queryParams]="{lista:linked.id}">Apri conti e rimborsi →</a>}@else{<a routerLink="/dividi">Apri Dividi spese →</a>}
     <button [disabled]="saving" (click)="savePlan()">Salva piano viaggio</button><p role="status">{{planStatus}}</p>
   </details>
