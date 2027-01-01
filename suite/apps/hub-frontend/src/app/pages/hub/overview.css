@@ -1,0 +1,32 @@
+:host{display:block;min-width:0;color:var(--suite-text);font-size:15px;text-align:left}
+*{box-sizing:border-box}
+section{margin:16px 0;padding:clamp(12px,2vw,22px);background:var(--suite-surface);border-radius:24px}
+header,.row,.tools,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h2{font-size:1.26rem;margin:0;letter-spacing:-.03em}
+p,small{color:var(--suite-soft);line-height:1.45;margin:7px 0;display:block}
+button,select,a{font:inherit;color:inherit;background:var(--suite-inset);border:1px solid transparent;border-radius:14px;text-decoration:none}
+button,select{cursor:pointer;min-height:42px;padding:8px 12px;font-weight:600;font-size:.88rem;max-width:100%}
+button[aria-pressed=true],.save{background:var(--suite-text);color:var(--suite-surface)}
+button:disabled{opacity:.5;cursor:default}
+button:hover,a:hover,select:hover,:focus-visible{outline:2px solid var(--suite-action);outline-offset:1px}
+.tools{justify-content:flex-start;margin:14px 0;gap:6px}
+.tools button{border-radius:24px}
+a{display:block;padding:13px;overflow-wrap:anywhere}
+a strong,.link{color:var(--suite-action)}
+footer{margin-top:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:10px}
+.cards a{border-inline-start:4px solid var(--suite-action)}
+.cards a[data-level=danger]{border-color:#e25454}
+.cards a[data-level=warning]{border-color:#dc941c}
+.cards b{display:block;margin:10px 0 2px;font-size:1.08rem}
+.cards small{margin:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,175px),1fr));gap:10px}
+.tiles a{display:flex;flex-direction:column;gap:6px}
+.tiles b{font-size:1.85rem;line-height:1.15}
+.tiles small{margin:0}
+label{display:flex;align-items:center;gap:8px;flex:1;min-height:44px}
+input{width:20px;height:20px;flex:none;accent-color:var(--suite-action)}
+fieldset{padding:0;margin:0;border:none;min-width:0}
+.edit .row{padding:5px 0;border-bottom:1px solid var(--suite-inset)}
+.edit button{min-width:42px}
+@media(max-width:480px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.tiles a{padding:11px;font-size:14px}.tools button{padding:7px 9px}}

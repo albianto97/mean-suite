@@ -34,8 +34,8 @@
   <ng-container *ngIf="!guest && !overview()">
     <ng-container *ngFor="let w of widgets()">
       <ng-container *ngIf="w.key==='projects'" [ngTemplateOutlet]="apps"></ng-container>
-      <details class="fold" *ngIf="!area() && category()==='Tutte' && w.enabled && w.key==='overview' && smartItems().length">
-        <summary>Avvisi dalle app</summary>
+      <details class="fold" *ngIf="!area() && category()==='Tutte' && w.enabled && w.key==='overview' && (smartItems().length || smartError())">
+        <summary>Avvisi dalle app · {{smartItems().length}} @if(urgent()){ · {{urgent()}} urgenti}</summary>
         <ng-container *ngTemplateOutlet="summary"></ng-container>
       </details>
     </ng-container>
@@ -150,23 +150,9 @@
   }
   <button *ngIf="!guest && !area() && !widgetEnabled('projects') && !selected" (click)="toggleWidget('projects')">Mostra le app</button>
   </ng-template>
-  <ng-template #summary><section class="card panel" *ngIf="widgetEnabled('overview')">
-  <div>
-
-    <h2>Avvisi dalle app</h2>
-    <p class="small">Avvisi aggregati da Frigo, Regali, Spese e Valigia.</p>
-  </div>
-  <div class="smart-list" *ngIf="smartItems().length; else noSmartItems">
-    <a class="smart-item" *ngFor="let item of smartItems()" [routerLink]="item.route || '/'" [attr.data-severity]="item.severity || 'info'">
-      <strong>{{ item.title }}</strong>
-      <span>{{ item.message }}</span>
-      <small>{{ item.projectKey }} <span *ngIf="item.date">· {{ item.date | date:'shortDate' }}</span></small>
-    </a>
-  </div>
-  <ng-template #noSmartItems><p class="small">Nessuna urgenza al momento.</p></ng-template>
-</section>
-
-</ng-template>
+  <ng-template #summary>
+    <albi-app-alerts *ngIf="widgetEnabled('overview')" [items]="smartItems()" [loading]="smartLoading()" [error]="smartError()" (refresh)="refreshAlerts()"/>
+  </ng-template>
   <div class="intro" *ngIf="guest">Hai già un account? Accedi dall’app che preferisci. <a routerLink="/register">Registrati</a></div>
   <div class="invite" *ngIf="invite && (guest || overview())">
     <a [href]="whatsapp" target="_blank" rel="noopener noreferrer">Condividi su WhatsApp ↗</a>
