@@ -48,10 +48,7 @@
       @for(e of today();track $index){<button class="btn" (click)="openEvent(e)">{{e.date|date:"dd/MM"}} · {{e.title}} →</button>}@empty{<p>{{dayState()}}</p>}
       <a routerLink="/calendario">Calendario</a>
       @for(p of projectCards();track p.key){@if(p.available&&p.key==='spese'){ · <a routerLink="/spese/movimenti/new">Nuovo movimento</a>}@if(p.available&&p.key==='regali'){ · <a routerLink="/regali/secret-santa">Secret Santa</a>}}
-      <details><summary>Profilo e ordine delle app sul dispositivo</summary>
-        <label>Nome breve <input maxlength="32" [value]="profile.nickname||''" (change)="profile.nickname=$any($event.target).value.trim();saveProfile()"></label>
-        <label>Foto <input type="file" accept="image/*" #avatarFile (change)="avatar(avatarFile)"></label>
-        @if(profile.image){<button (click)="profile.image='';saveProfile()">Togli foto</button>}
+      <a routerLink="/profilo">Il mio profilo →</a><details><summary>Ordine delle app sul dispositivo</summary>
         <p>Trascina per riordinare oppure premi la freccia. I preferiti restano in alto.</p>
         @for(p of visible();track p.key;let i=$index){
           <div draggable="true" (dragstart)="dragging=p.key" (dragover)="$event.preventDefault()" (drop)="move(dragging,p.key)">

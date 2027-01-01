@@ -507,6 +507,14 @@ test('collaudo end-to-end: tre profili, otto moduli e isolamento dati', async (t
   await post('valigia/extra/sync',sync,409);
   const groupA=await post('family/create',{name:'Amici'});
   const groupB=await post('family/create',{name:'Casa'});
+  const dataProfile={firstName:"Test",lastName:"",nickname:"Ale",image:"",birth:new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Rome"}),greetings:true,theme:"green",color:"#123456",revision:0};
+  const savedProfile=await api("profile","a","PUT",dataProfile);
+  assert.equal(savedProfile.body.profile?.revision,1,JSON.stringify(savedProfile.body));
+  assert.equal((await api("profile","b")).body.profile,null);
+  assert.equal((await api("profile","a","PUT",dataProfile)).status,409);
+  assert.equal((await api("profile","a","PUT",{...dataProfile,revision:1})).body.profile.revision,2);
+  assert.equal(await mongoose.connection.db.collection("shared_notifications").countDocuments({"meta.type":"birthday"}),1);
+  assert.ok((await api("profile/summary")).body.groups.some(g=>g.name==="Amici"&&g.own));
   await post('family/add',{group:groupA.group,app:'agenda',date:new Date().toISOString(),title:'Solo amici'});
   assert.equal((await api('family?group='+groupA.group)).body.rows.length,1);
   assert.equal((await api('family?group='+groupB.group)).body.rows.length,0);

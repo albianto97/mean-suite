@@ -110,3 +110,4 @@
 :host-context([data-theme='light']) textarea{
   background:#ffffff !important;color:#101827 !important;border-color:rgba(15,23,42,.18) !important;
 }
+.portrait{display:grid;place-items:center;width:36px;height:36px;flex:none;overflow:hidden;border-radius:50%;background:var(--suite-text);color:var(--suite-surface);font-weight:800;text-decoration:none}.portrait img{width:100%;height:100%;object-fit:cover}

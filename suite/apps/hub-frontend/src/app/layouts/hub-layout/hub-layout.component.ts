@@ -1,3 +1,4 @@
+import {ProfileStore} from '../../profile-store';
 import {NgIf} from '@angular/common';
 
 import {NotificationCenterComponent} from '../../shared/notifications/notification-center.component';
@@ -15,7 +16,9 @@ import {TopbarComponent} from "../../ui/topbar/topbar/topbar.component";
 export class HubLayoutComponent {
   private router = inject(Router);
   home(){return this.router.url.split(/[?#]/)[0]==='/';}
+  account=inject(ProfileStore);
   links = [
+    {label:'Il mio profilo',route:'/profilo'},
     { label: 'Chat', route: '/chat' },
     { label: 'Centro notifiche', route: '/notifiche' },
     { label: 'Assistente', route: '/assistant' },

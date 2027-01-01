@@ -2,6 +2,12 @@
 
 Dal telefono e dal computer trovi 14 schede nella home, sei gruppi e otto app indipendenti. [Nomi Cose Città](https://albisuite97.vercel.app/nomi-cose-citta) usa lo stesso frontend, backend e database. Chi riceve un invito può entrare senza account. Chi ha già effettuato l’accesso può salvare un soprannome sul profilo ALBI. In partita il soprannome è libero e non certifica l’identità.
 
+## Il mio profilo
+
+Dalla home tocca la foto o le iniziali accanto alla campanella. In [Il mio profilo](https://albisuite97.vercel.app/profilo) puoi aggiornare foto, nome, cognome, soprannome e tema. Premi **Salva profilo** per ritrovarli al prossimo accesso su altri dispositivi. Al primo accesso, se manca un profilo online, ALBI importa foto e soprannome da ALBI Oggi. L’ordine delle app resta sul dispositivo.
+
+La data di nascita è facoltativa e privata. Gli auguri sono personali e disattivabili. Il server controlla i compleanni all’avvio, ogni ora e al salvataggio, secondo il fuso Europe/Rome. Il profilo mostra anche i gruppi, i risultati disponibili di Ping Pong, Segnapunti e Sanremo e i collegamenti a notifiche, sicurezza e sessioni.
+
 ## ALBI 2.0 · Aggiornamento del 1° gennaio 2027
 
 | Area | Come usarla |

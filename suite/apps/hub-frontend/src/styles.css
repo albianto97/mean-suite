@@ -1442,3 +1442,4 @@ html[data-theme][data-palette] body app-root .family-space .tabs button[aria-pre
 html[data-theme][data-palette] body app-root app-regali-layout .content-container .gift-page .event-card strong{color:var(--suite-text)!important;-webkit-text-fill-color:currentColor!important}
 html[data-theme][data-palette] body app-root app-regali-layout .content-container .gift-page .event-card small{display:block;margin:4px 0}
 html[data-theme][data-palette] body app-root app-frigo-layout .content-container .modal-shell .form-actions{position:sticky;bottom:0;background:var(--suite-surface)!important;padding:10px 0;z-index:1}
+body:has(app-topbar .portrait) app-toast-host .toast-wrap{top:calc(78px + env(safe-area-inset-top,0px))}
