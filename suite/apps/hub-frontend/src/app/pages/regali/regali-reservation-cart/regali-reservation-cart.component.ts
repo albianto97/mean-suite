@@ -10,7 +10,7 @@ import { ToastService } from '../../../ui/toast/toast.service';
 @Component({ selector: 'app-regali-reservation-cart', standalone: true, imports: [CommonModule], templateUrl: './regali-reservation-cart.component.html', styleUrls: ['./regali-reservation-cart.component.css'] })
 export class RegaliReservationCartComponent implements OnInit {
   drafts=inject(Drafts);user=inject(UserStore).user;single=single;
-  gift(r:GiftReservation){this.drafts.open('spese',((r.product?.price||0)*r.quantity).toFixed(2)+' euro Regalo '+r.product?.name)}
+  gift(r:GiftReservation){this.drafts.open('spese',JSON.stringify({amount:Number(((r.product?.price||0)*r.quantity).toFixed(2)),name:'Regalo '+r.product?.name}),'',r._id?['regali:'+r._id]:undefined)}
   private api = inject(RegaliAdvancedService); private toast = inject(ToastService);
   reservations = signal<GiftReservation[]>([]); users = signal<RegaliUser[]>([]);
   ngOnInit(): void { this.load(); }

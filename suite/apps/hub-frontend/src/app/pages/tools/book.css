@@ -1,2 +1,16 @@
 header img{margin:0}textarea{width:100%;min-height:78px;border:1px solid var(--edge);font:inherit;background:var(--wash);color:inherit;border-radius:14px;padding:12px;display:block;margin-top:8px}progress{width:100%;accent-color:#27806c}section.done{border-style:dashed}p,strong{white-space:pre-line}section h2{margin-top:5px}.fields select{flex:1}.fields button{margin-top:5px}.hero button{border:1px solid #142c3944}
 .cart{display:flex;align-items:center;gap:15px;font-size:1.26rem;background:var(--suite-surface);border-radius:16px;margin:9px 0;padding:16px;overflow-wrap:anywhere}.cart input{width:26px;height:26px;flex:none}
+
+main header>img{width:clamp(54px,15vw,80px);height:auto;max-height:82px;flex:none;object-fit:contain;transform:rotate(6deg)}
+main header small{letter-spacing:.11em;text-transform:uppercase;font-size:11px;margin-bottom:5px}
+main header h1{margin:0;text-wrap:balance}
+main header+p{margin:10px 0 20px}
+main .fields{padding:5px;border-radius:18px;background:var(--suite-inset)}
+main .fields :is(select,button){border:0;margin:0;background:var(--suite-surface);border-radius:14px;min-height:44px}
+main .primary{background:var(--suite-text);color:var(--suite-canvas);border:0;border-radius:16px;min-height:48px;padding:13px}
+main details:not([open]){background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--edge);margin:0;padding:12px 4px}
+main details summary{font-size:15px}
+main .hero{border:0;padding:20px;box-shadow:inset 0 0 0 1px #0001}
+main section{background:var(--suite-surface);border-color:var(--edge)}
+main section.done{background:var(--wash)}
+main :focus-visible{outline:3px solid currentColor;outline-offset:2px}

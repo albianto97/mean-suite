@@ -44,7 +44,7 @@ export class BookPage implements OnDestroy{
     return this.active.map(r=>({r,foods:expiring.filter(p=>split(r.person).some(ingredient=>norm(ingredient)===norm(p.name)))}))
      .filter(v=>v.foods.length).sort((a,b)=>this.missing(a.r).length-this.missing(b.r).length||b.foods.length-a.foods.length).slice(0,3)
   }
-  recurring(r:Row){this.drafts.open('spese',JSON.stringify({name:r.name,date:r.date,amount:r.amount}),'/spese/ricorrenti')}
+  recurring(r:Row){this.drafts.open('spese',JSON.stringify({name:r.name,date:r.date,amount:r.amount,sourceKey:'abbonamenti:'+this.book!.id+':'+r.id}),'/spese/ricorrenti')}
   savingPreview:number|null=null;
   loadSavings(){
    const d=new Date();
@@ -111,7 +111,32 @@ export class BookPage implements OnDestroy{
    for(const r of this.rows)if(r.type!=='Pronostico'||r.done)stats.set(r.person,(stats.get(r.person)||0)+r.amount*(r.type==='Penalità'?-1:1));
    return [...stats].sort((a,b)=>b[1]-a[1]);
  }
- get cartCost(){return this.rows.filter(r=>r.done).reduce((sum,r)=>sum+Math.round(r.amount*r.qty*100),0)/100}
+ linked=new Set<string>();
+ checking=false;
+ private requestId=0;
+ refreshLinks(){
+   const request=++this.requestId;
+   this.linked.clear();this.checking=false;
+   if(!this.book||!this.canUse('spese')||!['lista','garage','abbonamenti','casa'].includes(this.key))return;
+   this.checking=true;
+   this.http.get<{keys:string[]}>(environment.apiBaseUrl+'/api/spese/linked/'+this.book.id).subscribe({
+     next:r=>{if(request===this.requestId){this.linked=new Set(r.keys);this.checking=false}},
+     error:()=>{if(request===this.requestId){this.checking=false;this.error='Impossibile verificare gli acquisti già registrati. Aggiorna la raccolta.'}}
+   })
+ }
+ source(r:Row){
+   const month=this.key==='abbonamenti'?':'+(r.date||this.today).slice(0,7):'';
+   return [this.key,this.book!.id,r.id].join(':')+month
+ }
+ get unposted(){return this.rows.filter(r=>r.done&&r.amount>0&&!this.linked.has(this.source(r)))}
+ sendCost(r?:Row){
+   const rows=r?[r]:this.unposted;
+   if(this.checking||!rows.length||rows.some(x=>this.linked.has(this.source(x))))return;
+   const amount=r?Math.round(r.amount*(this.key==='lista'?r.qty:1)*100)/100:this.cartCost;
+   const name=r?r.name:'Spesa '+this.book!.content.name;
+   this.drafts.open('spese',JSON.stringify({amount,name,date:this.key==='abbonamenti'?r?.date:undefined}),'',rows.map(x=>this.source(x)))
+ }
+ get cartCost(){return this.unposted.reduce((sum,r)=>sum+Math.round(r.amount*r.qty*100),0)/100}
  get total(){return this.active.reduce((v,r)=>v+r.amount*(this.key==='lista'?r.qty:1),0)}
  get consumption(){
    const petrol=this.rows.filter(r=>r.type==='Rifornimento'&&r.qty>0).sort((a,b)=>a.qty-b.qty);
@@ -127,7 +152,7 @@ export class BookPage implements OnDestroy{
     },error:()=>this.message='Frigo non raggiungibile.'});
  }
  home(){this.draft=undefined;this.creating=!this.list.length;this.error=this.query=this.message='';window.scrollTo(0,0)}
- select(book:Book){this.market=false;this.savingPreview=null;if(this.book)this.batch=[];this.book=book;this.home()}
+ select(book:Book){this.market=false;this.savingPreview=null;if(this.book)this.batch=[];this.book=book;this.home();this.refreshLinks()}
  async run(fn:()=>Promise<void>){
    if(this.busy)return;
    this.busy=true;this.error=this.message='';
@@ -136,7 +161,7 @@ export class BookPage implements OnDestroy{
  }
  load(){return this.run(async()=>{
    this.list=await firstValueFrom(this.http.get<Book[]>(this.url));
-   this.book=this.list.find(b=>b.id===(this.book?.id||this.route.snapshot.queryParamMap.get('lista')))||this.list[0];this.home();
+   this.book=this.list.find(b=>b.id===(this.book?.id||this.route.snapshot.queryParamMap.get('lista')))||this.list[0];this.home();this.refreshLinks();
    const text=this.drafts.take(this.key);
    if(text!==undefined){
      if(this.key==='dividi'&&text){this.creating=true;this.title=text.slice(0,100);this.people='';return}
@@ -205,7 +230,7 @@ export class BookPage implements OnDestroy{
    if(!confirm('Archiviare la raccolta e rimuoverla dalla vista di tutti?'))return;
    return this.run(async()=>{
     await firstValueFrom(this.http.post(this.url+'/'+b.id+'/archive',{revision:b.revision}));
-    this.list=this.list.filter(x=>x!==b);this.book=this.list[0];this.home();
+    this.list=this.list.filter(x=>x!==b);this.book=this.list[0];this.home();this.refreshLinks();
    });
  }
  paid(from:string,to:string,amount:number){

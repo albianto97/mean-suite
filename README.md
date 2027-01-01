@@ -2,6 +2,14 @@
 
 Dal telefono e dal computer trovi 14 schede nella home, sei gruppi e otto app indipendenti. [Nomi Cose Città](https://albisuite97.vercel.app/nomi-cose-citta) usa lo stesso frontend, backend e database. Chi riceve un invito può entrare senza account. Chi ha già effettuato l’accesso può salvare un soprannome sul profilo ALBI. In partita il soprannome è libero e non certifica l’identità.
 
+## Home e acquisti collegati · 1 gennaio 2027
+
+- Le scorciatoie illustrate della home si scelgono in **Personalizza home**. L’occhio oscura le anteprime. In Notifiche i filtri vengono prima delle preferenze.
+- Nelle raccolte il pulsante principale è sotto il selettore. Apri **Altre azioni** per aggiornare i dati o andare al calendario.
+- In Lista della spesa spunta gli acquisti e indica i prezzi. **Bozza acquisti** somma le righe con prezzo ancora da collegare. Scegli la descrizione in Spese e conferma. Per acquistare di nuovo lo stesso prodotto usa una nuova riga.
+- Il controllo dei duplicati vale per account e per origine. Copre le nuove bozze da Lista, Casa, Garage, prenotazioni Regali e Abbonamenti (per mese della scadenza). Una voce già salvata blocca anche un secondo carrello che la include. Aggiorna la raccolta prima di riprovare. Le bozze annullate restano disponibili alla fonte.
+- Controlla manualmente le registrazioni precedenti e quelle inserite a mano. Il collegamento impedisce il doppio inserimento, senza sincronizzare le modifiche successive agli importi.
+
 ## ALBI 3.0 · Primo rilascio del 1° gennaio 2027
 
 Consulta le tre schede **Novità** dalla copertina della [guida PDF](./ALBI-Guida.pdf), pagine 33–35. Per le voci di menu spostate fanno fede queste schede.

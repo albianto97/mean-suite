@@ -67,6 +67,7 @@ export type SpeseSummaryResponse = {
 };
 
 export type SpeseRecurringMovement = {
+  sourceKey?:string;
   _id: string;
   description: string;
   amount: number;

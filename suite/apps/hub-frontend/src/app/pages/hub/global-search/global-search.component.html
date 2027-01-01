@@ -2,16 +2,16 @@
     <div class="head">
       <p class="badge">Ricerca globale</p>
       <h1>Cerca o chiedi ad ALBI</h1>
-      <p class="small">Un campo unico per spese, frigo, regali, viaggi, ping pong, Sanremo e appunti. I risultati rispettano i permessi del tuo utente.</p>
+      <p class="small">Trova una voce o fai una domanda sulle tue app.</p>
     </div>
 
     <div class="search-row">
-      <input class="search-input" [(ngModel)]="query" (ngModelChange)="changed($event)" placeholder="Cerca almeno 2 caratteri...">
+      <input class="search-input" [(ngModel)]="query" (ngModelChange)="changed($event)" aria-label="Cerca nelle app" placeholder="Es. Quanto ho speso a dicembre?">
       <button class="btn" type="button" (click)="clear()" *ngIf="query">Pulisci</button>
     </div>
 
     <albi-voice label="Detta la ricerca" hint="Verifica il testo prima di usarlo nella ricerca globale." action="Usa nella ricerca" (result)="received($event)"/>
-    <p>Per le spese puoi cercare anche un importo (12,50) o una data (31/12/2026).</p>
+    <p>Scrivi almeno due caratteri. In Spese puoi cercare anche per importo o data.</p>
     @if(query.trim().length>=2){
       <div class="filters">
         <button class="btn" (click)="ask.set(true)">Chiedi all’assistente</button>

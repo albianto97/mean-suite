@@ -1,6 +1,5 @@
 <main class="inbox-space">
-<header class="guide-head"><div><small>Centro notifiche</small><h1>Notifiche</h1></div></header>
-<albi-preferences/>
+<header class="guide-head"><div><small>ALBI · {{unread}} da leggere</small><h1>Notifiche</h1></div></header>
 <div class="links-row"><button [attr.aria-pressed]="!onlyNew" (click)="onlyNew=false">Tutte · {{notifications().length}}</button><button [attr.aria-pressed]="onlyNew" (click)="onlyNew=true">Da leggere · {{unread}}</button></div>
 <details class="more-options">
 <summary>Cerca e filtra {{filtered?'· Filtri attivi':''}}</summary>
@@ -28,4 +27,4 @@
 <details class="more-options" *ngIf="auth.isAdmin()"><summary>Invia un avviso a tutti</summary>
 <form class="broadcast" (ngSubmit)="broadcast()"><label>Titolo<input [(ngModel)]="title" name="title" maxlength="120"></label><label>Messaggio<textarea [(ngModel)]="message" name="message" maxlength="1000"></textarea></label><button class="primary" [disabled]="!title.trim() || !message.trim()">Invia a tutti</button></form></details>
 <albi-alerts></albi-alerts>
-</main>
+<albi-preferences/></main>

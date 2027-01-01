@@ -313,6 +313,26 @@ test('collaudo end-to-end: tre profili, otto moduli e isolamento dati', async (t
   assert.equal(expectStatus(await request(baseUrl, '/api/search?q=Affitto%20E2E', { token: accounts.a.token }), 200, 'ricerca Spese A').results.filter((item) => item.projectKey === 'spese').length, 1);
   assert.equal(expectStatus(await request(baseUrl, '/api/backup/spese', { token: accounts.a.token }), 200, 'backup Spese A').data.movements.length, 1);
 
+  {
+    const book='a'.repeat(24),key='lista:'+book+':'+crypto.randomUUID(),key2='lista:'+book+':'+crypto.randomUUID();
+    const item={description:'Affitto E2E',amount:3,date:'2027-01-03',sourceKeys:[key]};
+    const link=(who,body)=>api('spese/movements',who,'POST',body);
+    const race=await Promise.all([link('a',item),link('a',item)]);
+    assert.deepEqual(race.map(r=>r.status).sort(),[201,409]);
+    assert.equal((await link('a',{...item,sourceKeys:[key2,key]})).status,409);
+    assert.deepEqual((await api('spese/linked/'+book)).body.keys,[key]);
+    assert.deepEqual((await api('spese/linked/'+book,'b')).body.keys,[]);
+    const second=await link('b',item);assert.equal(second.status,201);
+    await mongoose.connection.collection('spese_movements').deleteMany({sourceKeys:key});
+    const monthly={description:'Affitto E2E',amount:25,dayOfMonth:2,sourceKey:'abbonamenti:'+book+':'+crypto.randomUUID()};
+    assert.equal((await api('spese/recurring','a','POST',monthly)).status,201);
+    assert.equal((await api('spese/recurring','a','POST',monthly)).status,409);
+    const gen=()=>api('spese/recurring/generate','a','POST',{year:2027,month:3});
+    assert.equal((await link('a',{...item,sourceKeys:[monthly.sourceKey+':2027-03']})).status,201);
+    assert.equal((await gen()).body.created.length,0);
+    await mongoose.connection.collection('spese_movements').deleteMany({sourceKeys:monthly.sourceKey+':2027-03'});
+    await mongoose.connection.collection('spese_recurring').deleteMany({sourceKey:monthly.sourceKey});
+  }
   // Valigia: privata, condivisione viewer/editor e gestione riservata al proprietario.
   const trip = expectStatus(await request(baseUrl, '/api/valigia/trips', {
     method: 'POST', token: accounts.a.token,
