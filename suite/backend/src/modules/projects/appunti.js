@@ -1,3 +1,4 @@
+import {moveToTrash} from '../shared/trash/trash.service.js';
 import {Router} from 'express';
 import mongoose from 'mongoose';
 import {z} from 'zod';
@@ -7,10 +8,11 @@ import {User} from '../shared/models/User.js';
 
 const oid=mongoose.Schema.Types.ObjectId;
 const schema=new mongoose.Schema({
- userId:{type:oid,index:true,required:true},title:String,body:String,tag:String,done:Boolean,pinned:Boolean,
+ offlineId:String,userId:{type:oid,index:true,required:true},title:String,body:String,tag:String,done:Boolean,pinned:Boolean,
  repeat:{type:String,default:"none"},tasks:[{text:String,checked:Boolean}],files:[{name:String,data:String}],
  due:Date,advance:Number,alertAt:Date,alertId:oid,sent:Boolean
 },{timestamps:true,optimisticConcurrency:true});
+schema.index({userId:1,offlineId:1},{unique:true,partialFilterExpression:{offlineId:{$type:'string'}}});
 schema.index({done:1,sent:1,alertAt:1});
 export const Note=mongoose.model('PersonalNote',schema,'appunti_notes');
 const data=z.object({
@@ -81,6 +83,12 @@ router.get('/',async(req,res)=>{
 router.post('/',async(req,res)=>{
  const parsed=data.safeParse(req.body);
  if(!parsed.success||(parsed.data.repeat!=='none'&&!parsed.data.due))return res.status(400).json({message:'Verifica titolo, attività, allegati e scadenza.'});
+ if(req.body.offlineId){
+   const offlineId=z.uuid().parse(req.body.offlineId),userId=req.user.sub;
+   if(req.body.owner!==userId)return res.sendStatus(403);
+   const note=await Note.findOneAndUpdate({offlineId,userId},{$setOnInsert:{offlineId,userId,title:parsed.data.title,body:parsed.data.body,tag:'Offline'}},{upsert:true,returnDocument:'after'});
+   return res.status(201).json(note);
+ }
  const note=new Note({...parsed.data,userId:req.user.sub});schedule(note);await note.save();
  res.status(201).json(note);
 });
@@ -106,6 +114,7 @@ router.put('/:id',async(req,res)=>{
 });
 router.delete('/:id',async(req,res)=>{
  const n=await Note.findOneAndDelete({_id:req.note._id,userId:req.user.sub});
+ if(n)await moveToTrash(req,{projectKey:'appunti',entityType:'note',entityId:n._id,title:n.title,snapshot:n.toObject()});
  if(n)await Notification.deleteMany({userId:n.userId,'meta.noteId':String(n._id)});
  res.sendStatus(204);
 });

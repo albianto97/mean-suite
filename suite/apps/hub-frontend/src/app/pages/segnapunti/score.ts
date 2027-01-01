@@ -49,6 +49,22 @@ export class ScorePage implements OnDestroy{
     sides.forEach((team,i)=>team.push(last[(i+1)%last.length]));
     this.open(this.newSheet(sides,this.sheet.rules));
   }
+  eventFilter='';
+  get champions(){
+    const table=new Map<string,{name:string;games:number;wins:number;points:number}>();
+    for(const g of this.completed){
+      if(this.eventFilter&&this.eventFilter!==g.event)continue;
+      const w=replay(g).winners;
+      g.names.forEach((name,i)=>{
+        const id=name.trim().toLocaleLowerCase('it');
+        const row=table.get(id)||{name,games:0,wins:0,points:0};
+        row.games++;
+        if(w.includes(i)){row.points+=w.length===1?3:1;if(w.length===1)row.wins++}
+        table.set(id,row);
+      });
+    }
+    return [...table.values()].sort((a,b)=>b.points-a.points||b.wins-a.wins||a.name.localeCompare(b.name));
+  }
   get tournaments(){
     const names=new Set(this.db.list.map(g=>g.event).filter(Boolean));
     return [...names].map(name=>{

@@ -15,7 +15,7 @@ const access=u=>keys.filter(k=>k==='agenda'||u.role==='admin'||u.allowedProjects
 const schema=new mongoose.Schema({name:String,owner:String,members:[{uid:String,apps:[String]}],
  invites:[{digest:String,email:String,apps:[String],until:Date}],
  rows:[{assigned:String,by:String,app:String,title:String,detail:String,date:Date,value:Number,done:Boolean,hidden:String,artists:[String],votes:[{uid:String,pick:String}],result:String}]},{optimisticConcurrency:true});
-schema.index({'members.uid':1},{unique:true});
+schema.index({'members.uid':1,owner:1});
 const Family=mongoose.model('Family',schema);
 const digest=t=>createHash('sha256').update(t).digest('hex');
 const name=z.string().trim().min(1).max(85);
@@ -25,9 +25,8 @@ const fail=(res,error='Operazione non consentita o dati incompleti')=>res.status
 const scopes=(f,u)=>access(u).filter(k=>f.members.some(m=>m.uid===u.sub&&m.apps.includes(k)));
 const visible=(r,uid,allowed)=>allowed.includes(r.app)&&r.hidden!==uid;
 export async function eventsFor(user,from,to){
- const f=await Family.findOne({'members.uid':user.sub});
- if(!f)return [];
- return f.rows.filter(r=>visible(r,user.sub,scopes(f,user))&&r.date>=from&&r.date<=to&&!r.done&&!r.result).map(r=>({projectKey:'famiglia',title:r.title,date:r.date,route:'/famiglia',sourceId:r.id,type:'family'}));
+ const all=await Family.find({'members.uid':user.sub});
+ return all.flatMap(f=>f.rows.filter(r=>visible(r,user.sub,scopes(f,user))&&r.date>=from&&r.date<=to&&!r.done&&!r.result).map(r=>({projectKey:'famiglia',title:r.title,date:r.date,route:'/famiglia?gruppo='+f.id,sourceId:r.id,type:'family'})));
 }
 const router=Router();
 export default router;
@@ -42,7 +41,10 @@ async function incoming(user){
 router.get('/invites',async(req,res)=>res.json({received:await incoming(req.user)}));
 router.get('/',async(req,res)=>{
  const received=await incoming(req.user);
- const uid=req.user.sub,f=await Family.findOne({'members.uid':uid});
+ const uid=req.user.sub;
+ const groups=(await Family.find({'members.uid':uid}).select('name')).map(d=>({id:d.id,name:d.name}));
+ const selected=groups.find(g=>g.id===req.query?.group)||groups[0];
+ const f=selected&&await Family.findOne({_id:selected.id,'members.uid':uid});
  if(!f)return res.json({received,available:access(req.user)});
  const own=uid===f.owner,allowed=scopes(f,req.user);
  const users=await User.find({_id:{$in:f.members.map(m=>m.uid)}}).select('email allowedProjects role');
@@ -60,13 +62,13 @@ router.get('/',async(req,res)=>{
    ranks.push(...replay(games,type==='single'?1200:1000).map(r=>({...r,name:names.get(r.id),type})));
   }
  }
- res.json({received,name:f.name,me:uid,owner:f.owner,own,people,allowed,rows,ranks,invites:own?f.invites.filter(i=>i.until>new Date()).map(i=>({id:i.id,email:i.email,until:i.until})):[]});
+ res.json({received,groups,group:f.id,name:f.name,me:uid,owner:f.owner,own,people,allowed,rows,ranks,invites:own?f.invites.filter(i=>i.until>new Date()).map(i=>({id:i.id,email:i.email,until:i.until})):[]});
 });
 router.post('/:action',async(req,res,next)=>{
  const u=req.user,uid=u.sub,b=req.body||{},action=req.params.action;
  try{
  if(action==='create'){
-  await Family.create({owner:uid,name:name.parse(b.name),members:[{uid,apps:keys}]});return res.json({ok:true});
+  const created=await Family.create({owner:uid,name:name.parse(b.name),members:[{uid,apps:keys}]});return res.json({ok:true,group:created.id});
  }
  if(action==='join'||action==='decline'){
   const byId=action==='decline'||b.id!==undefined;
@@ -80,9 +82,10 @@ router.post('/:action',async(req,res,next)=>{
   if(b.confirm!==true)return res.json({name:f.name,apps:i.apps});
   const m=f.members.find(x=>x.uid===uid);
   if(m)m.apps=[...new Set([...m.apps,...i.apps])];else f.members.push({uid,apps:i.apps});
-  i.deleteOne();await f.save();return res.json({ok:true});
+  i.deleteOne();await f.save();return res.json({ok:true,group:f.id});
  }
- const f=await Family.findOne({'members.uid':uid});
+ if(!b.group&&await Family.countDocuments({'members.uid':uid})>1)return fail(res,'Seleziona un gruppo.');
+ const f=await Family.findOne({'members.uid':uid,...(b.group?{_id:id.parse(b.group)}:{})});
  if(!f)return res.sendStatus(403);
  const own=f.owner===uid,allowed=scopes(f,u);
  let out={ok:true},recipient,notice;
@@ -132,7 +135,7 @@ router.post('/:action',async(req,res,next)=>{
  if(recipient&&recipient!==uid)await notifyUser(recipient,{type:'warning',title:'Famiglia',message:notice,meta:{route:'/famiglia'}}).catch(()=>console.warn('Avviso famiglia non inviato'));
  res.json(out);
  }catch(e){
- if(e.code===11000)return fail(res,'Puoi far parte di un solo nucleo per volta.');
+ if(e.code===11000)return fail(res,'Ricarica il gruppo e riprova.');
  if(e.name==='VersionError')return fail(res,'Dati cambiati, aggiorna e riprova.');
  if(e instanceof z.ZodError)return fail(res);
  next(e);

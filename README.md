@@ -1,6 +1,52 @@
-# ALBI Suite 1.1
+# ALBI Suite
 
 Dal telefono e dal computer trovi 14 schede nella home, sei gruppi e otto app indipendenti. [Nomi Cose Città](https://albisuite97.vercel.app/nomi-cose-citta) usa lo stesso frontend, backend e database. Chi riceve un invito può entrare senza account. Chi ha già effettuato l’accesso può salvare un soprannome sul profilo ALBI. In partita il soprannome è libero e non certifica l’identità.
+
+## ALBI 2.0 · Aggiornamento del 1° gennaio 2027
+
+| Area | Come usarla |
+|---|---|
+| 1. Calendario | Collega il calendario Google dedicato ad ALBI. Puoi creare, modificare e cancellare eventi con orario. Le esportazioni puntuali restano copie. |
+| 2. Accesso | In Sicurezza configura le passkey o collega Google. Per attivare entrambi i servizi Google segui [GOOGLE.md](./GOOGLE.md). |
+| 3. Recupero | In Sicurezza apri Cestino. Restano 30 giorni per ripristinare appunti, movimenti, legende, prodotti e regali compatibili con i tuoi permessi. |
+| 4. Viaggi e valigia | Dal dettaglio apri Itinerario e spese. Inserisci tappe e budget e seleziona un gruppo di Dividi spese. Le condivisioni restano separate. |
+| 5. Famiglia | Crea altri gruppi e seleziona quello attivo. Il calendario riunisce gli appuntamenti visibili di tutti i gruppi. |
+| 6. Spese | Apri i confronti nella dashboard per mese precedente, stesso mese dello scorso anno, proiezione, possibili ricorrenze e simulatore di risparmio. |
+| 7. Sanremo | In Admin imposta ordine e artista sul palco. In Admin Classifiche pubblica la top 5 per chiudere e calcolare i pronostici avanzati. |
+| 8. Tornei | In Segnapunti → Tornei filtra la classifica per torneo o riunisci le partite concluse. Le identità sono basate sui nomi inseriti. |
+| 9. Offline | In Appunti attiva le bozze su un dispositivo personale. Si sincronizzano alla riconnessione con Appunti aperto o alla prossima apertura con lo stesso account. In Valigia salva la lista e importa le spunte. Segnapunti mantiene la propria gestione dei conflitti. |
+
+### Copie automatiche
+
+Con `ALBI_DAILY=true` e `BACKUP_KEY` di 32 byte in esadecimale il server crea una copia cifrata al primo avvio della giornata e riprova alle 03:00 italiane se è attivo. Conserva gli ultimi sette archivi nel bucket GridFS `vault`. Verifica l’ultima data da Sicurezza → Cestino come amministratore. Custodisci la chiave separatamente. Per ripristinare scarica il file .enc dal bucket e usa la funzione restore di suite/backend/src/backup.js verso un database vuoto. Le copie nello stesso cluster non proteggono dalla perdita del cluster. Rimane da aggiungere una destinazione esterna indipendente.
+
+## ALBI 2.0 · Idee da conservare
+
+### Punto 10 · Nuove applicazioni future
+
+Proposte da valutare, senza aggiungere schede alla home finché non vengono sviluppate.
+
+| Idea | Funzioni da esplorare |
+|---|---|
+| Scadenze | Patente, documenti, assicurazioni, garanzie e avvisi anticipati |
+| Salute | Visite, appuntamenti e promemoria privati |
+| Abitudini | Obiettivi giornalieri, continuità e progressi |
+| Diario | Ricordi, foto e racconto delle giornate |
+| Decisioni | Sondaggi e votazioni tra amici |
+| Biblioteca | Libri, film, serie da vedere e liste condivise |
+| Eventi | Inviti, partecipazioni e organizzazione di feste |
+| Animali | Veterinario, alimentazione e scadenze |
+| Inventario | Oggetti posseduti, valore, ricevute e garanzie |
+| Tempo | Ore di lavoro, straordinari, ferie e permessi |
+
+### Altre idee da mantenere in valutazione
+
+- Finanze · OCR scontrini, abbonamenti con aumenti di prezzo, patrimonio storico e importazione di rate.
+- Gruppi · Bacheca, turni ricorrenti a rotazione, punti per le faccende, sondaggi, menu, bollette ripartite e compleanni.
+- Viaggi · Meteo, prenotazioni, documenti, itinerari, archivio e rendiconto finale.
+- Festival · Affinità musicale, premi per look, pagelle, previsioni con punti e archivio annuale.
+- Giochi · Schermo TV, squadre equilibrate, quiz, ruota della fortuna e bingo personalizzato.
+- Suite · Tutorial per sezione, guida PDF in app, registro delle modifiche condivise, statistiche admin e icone personalizzabili.
 
 ## [Guida passo passo](./ALBI-Guida.pdf)
 
@@ -54,7 +100,7 @@ La suite mostra il logo ALBI durante l’avvio e controlla che il server e il da
 - **iPhone** · In Safari scegli **Condividi → Aggiungi alla schermata Home**. Attiva **Apri come app web** se presente e premi **Aggiungi**.
 - **Senza rete** · Puoi consultare la lista Valigia salvata sul dispositivo. I dati delle altre app richiedono una connessione.
 - **Email** · Quando l’invio email è disattivato, **Password dimenticata?** inoltra una richiesta all’amministratore. Con l’invio configurato, il recupero avviene tramite link. Le notifiche interne e la condivisione WhatsApp restano indipendenti.
-- **Google** · Accesso rinviato. Restano disponibili le credenziali ALBI e, dove configurate, le passkey.
+- **Google** · [Configurazione di accesso e calendario](./GOOGLE.md). Disponibili anche password e passkey.
 
 ## Spese · Modificare un movimento
 
@@ -97,7 +143,7 @@ Aggiornamento del 31 dicembre 2026. Le caselle aperte indicano lavoro da fare o 
 - [ ] **Permessi** · Provare con due famiglie separate che ricerca, allegati, esportazioni e link condivisi rispettino i ruoli anche dopo una revoca. Verificare che un nuovo iscritto riceva solo le app autorizzate.
 - [ ] **Accesso** · Collaudare primo accesso, recupero password, cambio dispositivo e revoca delle sessioni sui domini pubblici. Provare una richiesta rifiutata il 31 gennaio e la riapertura a fine febbraio.
 - [ ] **Telefoni reali** · Su Android e iPhone provare suite sola, modulo solo ed entrambi installati. Controllare icona, avvio nella dashboard corretta, permanenza dell’accesso, aggiornamento e disinstallazione separata.
-- [ ] **Backup** · Pianificare copie cifrate su spazio persistente, stabilire la durata di conservazione e ripetere il ripristino in un database isolato. Confrontare conteggi e allegati dopo il recupero.
+- [ ] **Backup** · Aggiungere una copia esterna al cluster e ripetere il ripristino in un database isolato. Confrontare conteggi e allegati dopo il recupero.
 - [ ] **Infrastruttura** · Verificare i privilegi Atlas sul solo database ALBI, gli indirizzi autorizzati e gli avvisi per errori, spazio e indisponibilità.
 - [ ] **Rilasci** · Automatizzare su GitHub build, test dei permessi, prove mobili e controlli delle dipendenze. Separare i dati di prova dalla produzione.
 

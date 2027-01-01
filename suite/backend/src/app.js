@@ -1,3 +1,4 @@
+import googleCalendar from './google-calendar.js';
 import {books,tools} from './modules/projects/organizer.js';
 import santa from './modules/projects/regali/santa.js';
 import mongoose from 'mongoose';
@@ -127,6 +128,7 @@ export function buildApp() {
   app.use('/api/assistant', assistantRouter);
   app.use('/api/friends', friendsRouter);
   app.use('/api/dashboard', smartDashboardRouter);
+  app.use('/api/google-calendar',googleCalendar);
   app.use('/api/calendar', calendarRouter);
   app.use('/api/trash', trashRouter);
 

@@ -16,6 +16,14 @@ export async function updateNight(req, res, next) {
   try {
     const patch=settings(req.body);
     if(!patch)return res.status(400).json({message:'Verifica gli orari di febbraio 2027.'});
+    if(Array.isArray(req.body.sequence)){
+      const list=req.body.sequence;
+      if(list.length>100||new Set(list).size!==list.length||list.some(k=>typeof k!=='string'||!/^[a-f0-9]{24}$/.test(k))||
+         (req.body.onStage&&!list.includes(req.body.onStage)))return res.sendStatus(400);
+      const count=await SanremoArtist.countDocuments({_id:{$in:list},active:true,nights:Number(req.params.number)});
+      if(count!==list.length)return res.status(409).json({message:'Scaletta cambiata. Aggiorna la pagina.'});
+      patch.sequence=list;patch.onStage=req.body.onStage||'';
+    }
     const night = scheduled(await SanremoNight.findOneAndUpdate({ number: Number(req.params.number) }, { $set: patch }, { returnDocument:'after', runValidators: true }).lean());
     req.app.get('io')?.to('project:sanremo').emit('sanremo:night-updated', { night });
     res.json({ night });

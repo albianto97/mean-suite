@@ -2,6 +2,21 @@
 <section class="panel error" *ngIf="errorMessage">{{ errorMessage }}</section>
 
 <section class="panel" *ngIf="!loading && trip as currentTrip">
+  <details class="plan" *ngIf="plan"><summary>Itinerario e spese · {{daysLeft===null?'Data da definire':daysLeft===0?'Si parte oggi':daysLeft!>0?'Mancano '+daysLeft+' giorni':'Partenza passata'}}</summary>
+    <p>Le tappe e il budget sono visibili a chi condivide la valigia. L’accesso ai conti si gestisce in Dividi spese.</p>
+    @for(stop of plan.stops;track stop;let i=$index){
+      <fieldset><label>Data<input type="date" [(ngModel)]="stop.date"></label><label>Tappa o prenotazione<input maxlength="150" [(ngModel)]="stop.title"></label><label>Dettagli<textarea maxlength="600" [(ngModel)]="stop.notes"></textarea></label>
+      <button (click)="plan.stops.splice(i,1)">Rimuovi</button></fieldset>
+    }
+    <button (click)="plan.stops.push({date:trip?.answers?.startDate?.slice(0,10)||'',title:'',notes:''})">＋ Tappa</button>
+    <label>Budget del gruppo (€)<input type="number" min="0" [(ngModel)]="plan.budget"></label>
+    <label>Conti del viaggio<select [(ngModel)]="plan.book"><option value="">Nessun collegamento</option>
+    @if(plan.book&&!linked){<option [value]="plan.book">Conti non accessibili</option>}
+    @for(l of lists;track l.id){<option [value]="l.id">{{l.content.name}}</option>}</select></label>
+    @if(linked){<p>Spese {{spent|currency:'EUR'}} · Disponibile {{plan.budget-spent|currency:'EUR'}}</p>
+    <a routerLink="/dividi" [queryParams]="{lista:linked.id}">Apri conti e rimborsi →</a>}@else{<a routerLink="/dividi">Apri Dividi spese →</a>}
+    <button [disabled]="saving" (click)="savePlan()">Salva piano viaggio</button><p role="status">{{planStatus}}</p>
+  </details>
   <div class="head">
     <div>
       <p class="eyebrow">Dettaglio viaggio</p>

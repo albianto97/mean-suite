@@ -3,13 +3,30 @@
 <header class="guide-head"><div><small>Agenda personale</small><h1>Calendario</h1></div></header>
 <div class="links-row"><a routerLink="/famiglia">Agenda della famiglia →</a><button (click)="load()">Aggiorna</button></div>
 <div class="links-row"><button *ngFor="let label of filters;index as i" (click)="period=i" [attr.aria-pressed]="period===i">{{label}}</button></div>
-<small>Google Calendar apre una copia da salvare. Le modifiche successive restano separate.</small><p class="guide-intro">{{['Da oggi ai prossimi 90 giorni','Solo oggi','Oggi e i prossimi sei giorni','I sette giorni precedenti'][period]}}</p>
+<section class="feed">
+@if(state.ready){
+ @if(state.linked){
+ <div class="links-row"><button (click)="edit()">＋ Evento ALBI</button><button (click)="send('disconnect')">Scollega Google</button></div>
+ <small>Calendario Google «ALBI» · Aggiornamento ogni minuto a pagina aperta. Gli altri appuntamenti si esportano come copie.</small>
+ }@else{<button (click)="send('connect')">Collega Google Calendar</button><p>Usa la stessa email di ALBI. Solo il calendario dedicato sarà sincronizzato.</p>}
+}@else{<small>Esporta una copia del singolo appuntamento su Google. La sincronizzazione richiede la configurazione Google dell’amministratore.</small>}
+<p role="status">{{feedback}}</p>
+@if(draft){
+ <label>Titolo<input [(ngModel)]="draft.title" maxlength="200"></label>
+ <label>Inizio<input type="datetime-local" [(ngModel)]="draft.start"></label>
+ <label>Fine<input type="datetime-local" [(ngModel)]="draft.end"></label>
+ <div class="links-row"><button [disabled]="saving||!draft.title.trim()||!draft.start||!draft.end" (click)="send('save',draft)">Salva su entrambi</button><button (click)="draft=null">Annulla</button></div>
+}
+</section><p class="guide-intro">{{['Da oggi ai prossimi 90 giorni','Solo oggi','Oggi e i prossimi sei giorni','I sette giorni precedenti'][period]}}</p>
 @if(loading()){<p role="status">Caricamento…</p>}@else{
 @for(day of days; track day.key){
 <h2>{{day.title}}</h2>
 <section class="feed">
 @for(e of day.events;track $index){
-<article class="appointment"><div><small>{{e.projectKey}} @if(['appunti','famiglia'].includes(e.projectKey)){ · {{e.date|date:'HH:mm'}}}</small><h3>{{e.title}}</h3><a [href]="google(e)" target="_blank" rel="noopener noreferrer">+ Google Calendar ↗</a></div>
+<article class="appointment"><div><small>{{e.projectKey}} @if(['appunti','famiglia','google'].includes(e.projectKey)&&e.date.includes('T')){ · {{e.date|date:'HH:mm'}}}</small><h3>{{e.title}}</h3>@if(e.projectKey==='google'){
+@if(e.date.includes('T')){<button (click)="edit(e)">Modifica</button>}
+<button (click)="send('remove',{id:e.sourceId,etag:$any(e).etag})">Elimina</button>
+}@else{<a [href]="google(e)" target="_blank" rel="noopener noreferrer">+ Google Calendar ↗</a>}</div>
 <a *ngIf="e.route" [routerLink]="destination(e)" [attr.aria-label]="'Apri '+e.title">Apri →</a></article>
 }</section>
 }@empty{<p role="status" class="empty">{{failed?'Calendario non disponibile. Premi Aggiorna per riprovare.':'Nessun impegno in questo periodo.'}}</p>}

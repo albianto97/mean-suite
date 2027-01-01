@@ -125,7 +125,7 @@ router.patch("/movements/:id" , async (req, res, next) => {
   try {
     const body = movementUpdateSchema.parse(req.body);
     const Movement = SpeseMovementModel();
-    const existing = await Movement.findOne({ _id: req.params.id, userId: req.user.sub });
+    const existing = await Movement.findOne({ _id: req.params.id, userId: req.user.sub }).select("+receipt");
     if (!existing) return res.status(404).json({ error: "Movement not found" });
     if (!canEditMovement(existing.date)) return res.status(403).json({ error: "Movement can be edited only within 10 days" });
 
@@ -156,7 +156,7 @@ router.patch("/movements/:id" , async (req, res, next) => {
 router.delete("/movements/:id", async (req, res, next) => {
   try {
     const Movement = SpeseMovementModel();
-    const existing = await Movement.findOne({ _id: req.params.id, userId: req.user.sub });
+    const existing = await Movement.findOne({ _id: req.params.id, userId: req.user.sub }).select("+receipt");
     if (!existing) return res.status(404).json({ error: "Movement not found" });
     if (!canEditMovement(existing.date)) return res.status(403).json({ error: "Movement can be deleted only within 10 days" });
     const snapshot = existing.toObject();

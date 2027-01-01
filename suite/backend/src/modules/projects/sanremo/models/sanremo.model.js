@@ -15,6 +15,7 @@ const SanremoNightSchema = new Schema({
   title: { type: String, required: true },
   categories: [{ type: String, enum: ['song', 'look', 'performance'] }],
   status: { type: String, enum: ['closed', 'open', 'readonly'], default: 'closed' },
+  sequence:[String],onStage:String,
   mode:String, opensAt:String, closesAt:String,
   rankingsVisible: { type: Boolean, default: false },
   topLimit: { type: Number, default: 5 },

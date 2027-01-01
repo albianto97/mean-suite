@@ -133,6 +133,14 @@
   }
 }
 @if(view==='Storico'||view==='Tornei'){
+  @if(view==='Tornei'){
+    <section><h2>Classifica tra amici</h2>
+    <label>Partite concluse<select [(ngModel)]="eventFilter"><option value="">Tutti i giochi</option>
+    @for(t of tournaments;track t.name){<option [value]="t.name">{{t.name}}</option>}</select></label>
+    <p>3 punti per vittoria, 1 per pari merito. Nomi uguali contano come un partecipante.</p>
+    @for(c of champions;track c.name;let i=$index){<p>{{i+1}}. {{c.name}} · <b>{{c.points}} pt</b> · {{c.wins}} vittorie su {{c.games}}</p>}@empty{<p>Termina una partita per vedere i risultati.</p>}
+    </section>
+  }
   @if(view==='Tornei'){<p>Per un nuovo girone scegli un gioco, inserisci i nomi e apri “Organizza un torneo”.</p>}
   @if(view==='Tornei'){
     @for(t of tournaments;track t.name){<section><h2>{{t.name}}</h2><p>{{t.finished}} di {{t.total}} incontri conclusi</p>

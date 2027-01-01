@@ -1,5 +1,6 @@
 <section class="page">
   <h1>Previsioni Sanremo</h1>
+  <p>50 punti per il vincitore e 10 per ogni artista nella top 5. Punteggio attuale · {{prediction.score||0}}</p><p role="status">{{feedback}}</p>
   <label>Anno <input type="number" [(ngModel)]="editionYear" (change)="load()"></label>
   <ng-container *ngIf="editionYear===2027; else archive">
     <label *ngFor="let n of [0,1,2,3,4]">{{n+1}}° posto

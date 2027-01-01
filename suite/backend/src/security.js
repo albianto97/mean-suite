@@ -27,13 +27,13 @@ function take(kind,id){
  throw Error('Scaduto');
 }
 const validKey=()=>/^[a-f0-9]{64}$/i.test(env.MFA_KEY||'');
-const seal=(value,uid)=>{
+export const seal=(value,uid)=>{
  const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',Buffer.from(env.MFA_KEY,'hex'),iv);
  cipher.setAAD(Buffer.from(uid));
  const data=Buffer.concat([cipher.update(value),cipher.final()]);
  return Buffer.concat([iv,cipher.getAuthTag(),data]).toString('base64');
 };
-function open(secret,uid){
+export function open(secret,uid){
  const b=Buffer.from(secret,'base64'),d=createDecipheriv('aes-256-gcm',Buffer.from(env.MFA_KEY,'hex'),b.subarray(0,12));
  d.setAAD(Buffer.from(uid));d.setAuthTag(b.subarray(12,28));
  return Buffer.concat([d.update(b.subarray(28)),d.final()]).toString();
@@ -62,7 +62,7 @@ export async function authorize(req,res,u,method){
 }
 const origin=()=>new URL(env.PUBLIC_URL).origin;
 const rp=()=>new URL(origin()).hostname;
-const googleReady=()=>env.ALBI_GOOGLE_ENABLED==="true" && !!(env.PUBLIC_URL&&env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET);
+export const googleReady=()=>env.ALBI_GOOGLE_ENABLED==="true" && !!(env.PUBLIC_URL&&env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET);
 const client=()=>new OAuth2Client(env.GOOGLE_CLIENT_ID,env.GOOGLE_CLIENT_SECRET,origin()+'/login');
 const fail=res=>res.status(400).json({error:'Verifica non riuscita. Controlla i dati o ricomincia.'});
 const wrap=fn=>async(req,res)=>{try{await fn(req,res,req.body||{})}catch{fail(res)}};
