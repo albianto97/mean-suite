@@ -1,9 +1,18 @@
 <main class="inbox-space">
 <header class="guide-head"><div><small>Centro notifiche</small><h1>Notifiche</h1></div></header>
 <div class="links-row"><button [attr.aria-pressed]="!onlyNew" (click)="onlyNew=false">Tutte · {{notifications().length}}</button><button [attr.aria-pressed]="onlyNew" (click)="onlyNew=true">Da leggere · {{unread}}</button></div>
+<details class="more-options">
+<summary>Cerca e filtra {{filtered?'· Filtri attivi':''}}</summary>
+<div class="filters">
+<label>Cerca negli avvisi<input type="search" placeholder="Titolo o messaggio" [(ngModel)]="query"></label>
+<label>App<select [(ngModel)]="app"><option value="">Tutte le app</option>@for(key of apps;track key){<option [value]="key">{{key|titlecase}}</option>}</select></label>
+<label>Dal<input type="date" [(ngModel)]="start"></label>
+<label>Al<input type="date" [(ngModel)]="end"></label>
+</div></details>
+@if(filtered){<div class="links-row"><span role="status">{{reversed?'La data finale precede quella iniziale.':shown.length+' avvisi trovati'}}</span><button (click)="reset()">Azzera filtri</button></div>}
 <section class="feed">
 @for(n of shown;track n._id){
-<article [class.unread]="!n.read"><div class="meta"><small>{{n.projectKey || 'Suite'}} · {{n.createdAt|date:'dd/MM/yyyy · HH:mm'}}</small>@if(!n.read){<b class="badge">Nuova</b>}</div>
+<article [class.unread]="!n.read"><div class="meta"><small>{{source(n) | titlecase}} · {{n.createdAt|date:'dd/MM/yyyy · HH:mm'}}</small>@if(!n.read){<b class="badge">Nuova</b>}</div>
 <h2>{{n.title}}</h2><p>{{n.message}}</p>
 <div class="links-row">
 <a *ngIf="n.meta?.route==='/profilo'" href="/profilo">Il mio profilo</a>
@@ -11,9 +20,9 @@
 <a *ngIf="n.projectKey==='appunti'" href="/appunti?id={{n.meta?.noteId}}">Apri Appunti</a>
 <a *ngIf="n.meta?.route==='/regali/secret-santa'" href="/regali/secret-santa">Apri Secret Santa</a>
 <button class="danger" (click)="remove(n._id)">Elimina</button></div></article>
-}@empty{<p class="empty" role="status">{{state || (onlyNew?'Hai letto tutte le notifiche.':'Nessuna notifica.')}}</p>}
+}@empty{<p class="empty" role="status">{{state || (filtered?'Nessun avviso corrisponde ai filtri.':onlyNew?'Hai letto tutte le notifiche.':'Nessuna notifica.')}}</p>}
 </section>
-<div class="links-row"><button (click)="scan()">Controlla avvisi</button><button [disabled]="!unread" (click)="markAll()">Segna tutte lette</button></div>
+<div class="links-row"><button (click)="scan()">Controlla avvisi</button>@if(!filtered){<button [disabled]="!unread" (click)="markAll()">Segna tutte lette</button>}</div>
 <details class="more-options" *ngIf="auth.isAdmin()"><summary>Invia un avviso a tutti</summary>
 <form class="broadcast" (ngSubmit)="broadcast()"><label>Titolo<input [(ngModel)]="title" name="title" maxlength="120"></label><label>Messaggio<textarea [(ngModel)]="message" name="message" maxlength="1000"></textarea></label><button class="primary" [disabled]="!title.trim() || !message.trim()">Invia a tutti</button></form></details>
 <albi-alerts></albi-alerts>
