@@ -21,6 +21,15 @@ export class ValigiaHomeComponent implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
 
   trips: ValigiaTrip[] = [];
+  archive=false;
+  get upcoming(){
+   const now=new Date().toLocaleDateString('sv-SE');
+   return this.trips.filter(t=>{
+     const start=t.answers.startDate;
+     const past=!!start&&new Date(Date.parse(start.slice(0,10))+t.answers.days*86400000).toISOString().slice(0,10)<=now;
+     return past===this.archive
+   })
+  }
   loading = false;
   errorMessage = '';
 

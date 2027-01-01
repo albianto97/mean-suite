@@ -14,3 +14,8 @@ main .hero{border:0;padding:20px;box-shadow:inset 0 0 0 1px #0001}
 main section{background:var(--suite-surface);border-color:var(--edge)}
 main section.done{background:var(--wash)}
 main :focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.kitchen .dish{background:var(--suite-surface);padding:16px;border-radius:18px}
+.kitchen .dish summary{font-size:1.04rem;line-height:1.45}
+.kitchen .dish small{color:var(--suite-action);margin-bottom:5px}
+.kitchen .dose{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--edge)}
+.kitchen a{color:var(--suite-action)}

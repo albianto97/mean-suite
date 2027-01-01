@@ -1,3 +1,4 @@
+import {ScreenLock,LockPanel} from './screen-lock';
 import {Ease} from './ease';
 import {standalone} from './launch';
 import {Install} from './install';
@@ -13,11 +14,12 @@ import {SocketService} from './core/socket/socket.service';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [Install,RouterOutlet, ToastHostComponent],
+  imports: [LockPanel,Install,RouterOutlet, ToastHostComponent],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css'],
 })
 export class AppComponent {
+  lock=inject(ScreenLock);
   ease=inject(Ease);
   installing=!standalone && new URLSearchParams(location.search).get('install')==='1';
   dismiss(){this.installing=false;history.replaceState(history.state,'',location.pathname)}

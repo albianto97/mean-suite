@@ -1,3 +1,4 @@
+import {splitCents} from './spese/planning';
 import {FriendsPageComponent} from './hub/friends-page/friends-page.component';
 import {AreaNav} from '../areas';
 import {BackButton} from '../ui/back';
@@ -20,6 +21,13 @@ summary{font-weight:bold;cursor:pointer;padding:8px 0}article{padding:15px 0;bor
 small{display:block;margin:6px 0}progress{width:100%}.notice{position:sticky;top:6px;background:#ffeac4;color:#442822;padding:12px;border-radius:12px;z-index:6}
 `]})
 export class Family{
+ kind='Famiglia';
+ kinds=['Famiglia','Coppia','Coinquilini','Amici','Viaggio','Squadra sportiva'];
+ shares(value:number){
+  const people=this.d()?.people.filter((m:any)=>m.apps.includes('spese'))||[];
+  const parts=splitCents(value,people.length);
+  return people.map((m:any,i:number)=>({name:m.name,amount:parts[i]/100}))
+ }
  friendsOpen=false;
  http=inject(HttpClient);router=inject(Router);auth=inject(AuthService);url=environment.apiBaseUrl+'/api/family';
  d=signal<any>(null);busy=false;error='';name='';email='';selection:Record<string,boolean>={agenda:true};share:any;preview:any;

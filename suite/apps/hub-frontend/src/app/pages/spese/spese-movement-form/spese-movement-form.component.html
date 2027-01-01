@@ -22,6 +22,11 @@
 <p role="alert" *ngIf="error">{{error}}</p>
 <button type="submit" class="primary" [disabled]="saving">{{saving?'Salvataggio…':movement&&!duplicate?'Salva modifiche':'Salva movimento'}}</button>
 <label>Foto scontrino<input type="file" accept="image/*" [disabled]="saving" (change)="photo(photoInput)" #photoInput></label>
+@if(receipt&&!sourceKeys?.length){
+<button type="button" [disabled]="saving||scanning" (click)="scan()">Leggi totale dalla foto</button>
+<p role="status">{{scanMessage}}</p>
+@for(n of totals;track n){<button type="button" (click)="form.amount=n">Usa {{n|currency:'EUR'}}</button>}
+}
 @if(receipt||(!duplicate&&$any(movement)?.hasReceipt&&receipt!==null)){<button type="button" (click)="receipt=null">Rimuovi scontrino</button>}
 @if(receipt){<img style="max-width:100%" [src]="receipt" alt="Anteprima scontrino">}
 </form>

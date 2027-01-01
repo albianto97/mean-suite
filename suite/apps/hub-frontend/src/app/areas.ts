@@ -9,13 +9,13 @@ export type Area={id:string,name:string,group:string,keys:ProjectKey[],extra?:'f
 export const areas:Area[]=[
  {id:'cucina',name:'Cucina',group:'Casa',keys:['frigo','ricette','lista']},
  {id:'finanze',name:'Finanze',group:'Personale',keys:['spese','abbonamenti','obiettivi']},
- {id:'casa-famiglia',name:'Casa e Famiglia',group:'Casa',keys:['casa'],extra:'famiglia'},
- {id:'sala-giochi',name:'Sala giochi',group:'Giochi',keys:['segnapunti','dadi']},
+ {id:'casa-famiglia',name:'Persone e gruppi',group:'Casa',keys:['casa'],extra:'famiglia'},
+ {id:'sala-giochi',name:'Sala giochi',group:'Giochi',keys:['segnapunti','dadi','tombola','pingpong']},
  {id:'agenda',name:'Agenda',group:'Personale',keys:['appunti'],extra:'calendario'},
- {id:'conti-amici',name:'Conti tra amici',group:'Gruppi',keys:['dividi','prestiti']}
+ {id:'conti-amici',name:'Viaggi e conti tra amici',group:'Gruppi',keys:['valigia','dividi','prestiti']}
 ];
 export const areaOf=(key:string)=>areas.find(a=>a.extra===key||a.keys.some(k=>k===key));
-export const extraName=(a:Area)=>a.extra==='famiglia'?'Famiglia':'Calendario';
+export const extraName=(a:Area)=>a.extra==='famiglia'?'Gruppi e amici':'Calendario';
 export const sectionNames=(a:Area)=>[...a.keys.map(k=>catalog[k].name),...(a.extra?[extraName(a)]:[])];
 
 @Component({standalone:true,selector:'albi-area',imports:[RouterLink],encapsulation:ViewEncapsulation.ShadowDom,

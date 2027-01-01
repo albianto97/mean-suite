@@ -173,3 +173,8 @@
 .portal .launchbox .recent-links small{grid-column:1/-1;text-align:left;background:none;letter-spacing:.08em;text-transform:uppercase;font-size:11px;padding:4px 0}
 .portal .launchbox .recent-links a{min-width:0;display:grid;align-content:center;min-height:44px;box-sizing:border-box;font-size:14px;padding:8px 6px}
 @media(min-width:660px){.portal .launchbox .recent-links{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.portal .launchbox .focus-day{display:grid;gap:4px;text-align:left;background:color-mix(in srgb,var(--suite-action) 10%,var(--suite-surface));border-left:4px solid var(--suite-action);padding:14px 16px;width:100%;margin:12px 0;color:var(--suite-text);border-radius:16px;box-sizing:border-box;font:500 14px/1.4 system-ui;text-decoration:none}
+.focus-day small{font-weight:750;color:var(--suite-action)}
+.focus-day b{font-size:16px}
+.portal .launchbox .focus-day:hover{background:var(--suite-inset)}
+@media(prefers-reduced-motion:no-preference){.portal .entry{transition:transform .16s ease}.portal .entry:active{transform:scale(.985)}}

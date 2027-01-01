@@ -21,7 +21,7 @@
       <button [attr.aria-pressed]="!overview()" (click)="overview.set(false)">Le mie app</button>
       <button [attr.aria-pressed]="overview()" (click)="category.set('Tutte');loadDay()">ALBI Oggi</button>
     </div>
-    <div *ngIf="!overview()&&(!ease.state().simple||guest)" class="filters" aria-label="Filtra le applicazioni">
+    <div *ngIf="!overview()&&((!ease.state().simple&&!ease.state().onlyStars)||guest)" class="filters" aria-label="Filtra le applicazioni">
       <button *ngFor="let c of categories" [attr.aria-pressed]="category()===c" (click)="category.set(c)">{{c}}</button>
     </div>
   </div>
@@ -29,9 +29,13 @@
   }
   @if(!guest&&!area()&&!overview()){
   <section class="launchbox">
-    @if(!ease.state().privacy){<strong class="welcome">Ciao{{profile.nickname?', '+profile.nickname:''}}</strong>}
+    @if(!ease.state().privacy){<strong class="welcome">{{greeting}}{{profile.nickname?', '+profile.nickname:''}}</strong>}
     @if(smartItems().length&&!ease.state().privacy&&!ease.state().simple){
       <button class="today-link" (click)="category.set('Tutte');loadDay()">Oggi · {{smartItems().length}} avvisi @if(urgent()){ · {{urgent()}} urgenti} →</button>
+    }
+    @if(!ease.state().privacy&&!ease.state().simple){
+      @if(appointments().length){<button class="focus-day" (click)="loadDay(1)"><small>Oggi · {{appointments().length}} impegni</small><b>{{appointments()[0].title}} →</b></button>}
+      @else if(priorityItem();as n){<a class="focus-day" [routerLink]="n.route||'/notifiche'"><small>In evidenza · {{n.projectKey}}</small><b>{{n.title}} ↗</b>{{n.message}}</a>}
     }
     <div class="go finder"><a routerLink="/search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>Cerca o chiedi ad ALBI</a>
     <button [title]="ease.state().privacy?'Mostra dati':'Oscura dati'" [attr.aria-label]="ease.state().privacy?'Mostra dati':'Oscura dati'" (click)="ease.update({privacy:!ease.state().privacy})" [attr.aria-pressed]="ease.state().privacy"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>@if(ease.state().privacy){<path d="M3 3L21 21"/>}</svg></button></div>
@@ -47,7 +51,8 @@
       <button (click)="spoken='';parts=[];drafts.remember([])">Annulla</button></div>
     }
     <details><summary>Personalizza home</summary>
-      <label><input type="checkbox" [checked]="ease.state().simple" (change)="category.set('Tutte');ease.update({simple:!ease.state().simple})"> Home essenziale</label>
+      <label><input type="checkbox" [checked]="ease.state().onlyStars" (change)="category.set('Tutte');ease.update({onlyStars:!ease.state().onlyStars})"> Mostra solo le app preferite</label>
+      <label><input type="checkbox" [checked]="ease.state().simple"  (change)="category.set('Tutte');ease.update({simple:!ease.state().simple})"> Home essenziale</label>
       <label><input type="checkbox" [checked]="ease.state().large" (change)="ease.update({large:!ease.state().large})"> Ingrandisci interfaccia</label>
       <p>Oscura dati sfoca alcune anteprime e gli importi della dashboard Spese. Non blocca l’accesso.</p>
       <b>Azioni rapide</b>
@@ -56,7 +61,7 @@
       @for(p of homeCards();track p.key){<label><input type="checkbox" [checked]="!ease.state().hidden.includes(p.key)" (change)="ease.flip('hidden',p.key)"> {{p.name}}</label>}
       <button (click)="ease.update({hidden:[],recent:[]})">Mostra tutte e cancella recenti</button>
     </details>
-    @if(!ease.state().simple&&!ease.state().privacy&&recent().length){<div class="go recent-links"><small>Recenti</small> @for(p of recent();track p.key){<a [routerLink]="p.dashboardRoute">{{p.name}}</a>}</div>}
+    @if(!ease.state().simple&&!ease.state().privacy&&frequent().length){<div class="go recent-links"><small>Più usate su questo dispositivo</small> @for(p of frequent();track p.key){<a [routerLink]="p.dashboardRoute">{{p.name}}</a>}</div>}
   </section>}
   <albi-install *ngIf="!area()&&(guest||!ease.state().simple)" [suite]="true"/>
   @if(!guest&&!area()&&!overview()&&favoriteProjects().length&&widgetEnabled('favorites')){
@@ -111,7 +116,8 @@
 </details>
   </section>
   <ng-container *ngIf="!overview()">
-  <a class="feature" *ngIf="!area()&&(guest&&category()==='Tutte'||category()==='Giochi')" [href]="gameUrl">
+  @if(!guest&&!area()&&!overview()&&ease.state().onlyStars&&!visible().length){<button (click)="ease.update({onlyStars:false})">Nessun preferito visibile · Mostra tutte le app</button>}
+  <a class="feature"  *ngIf="area()?.id==='sala-giochi'||!area()&&(guest&&category()==='Tutte'||category()==='Giochi')" [href]="gameUrl">
     <div class="pitch">
       <b>✦ &nbsp; GIOCO ONLINE · 2–20</b>
       <h2>Nomi <span>Cose</span> Città!</h2>

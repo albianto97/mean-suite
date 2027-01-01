@@ -20,6 +20,11 @@ import { UserStore } from '../../../core/auth/user-store.service';
   styleUrls: ['./valigia-detail.component.css'],
 })
 export class ValigiaDetailComponent implements OnInit, OnDestroy {
+  foreign=0;
+  addDoc(){
+    this.plan.documents??=[];
+    this.plan.documents.push({title:'',url:''})
+  }
   plan:any; lists:any[]=[];planDate='';planStatus='';
   get linked(){return this.lists.find(l=>l.id===this.plan?.book)}
   get spent(){return this.linked?.content.rows.reduce((v:number,r:any)=>v+(r.type==='Rimborso'?0:Math.round(r.amount*100)),0)/100||0}

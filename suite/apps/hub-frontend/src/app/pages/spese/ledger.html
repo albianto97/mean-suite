@@ -31,6 +31,25 @@
  <p>Risparmio stimato {{money(projected)}}. Proiezione delle uscite giornaliere finora registrate, con le entrate già inserite.</p>
  <h3>Possibili ricorrenze</h3>@for(r of repeats;track r){<p>{{r}}</p>}@empty{<p>Nessun andamento ripetuto rilevato negli ultimi tre mesi.</p>}
  </details>
+ <details><summary>Contanti, scadenze e rate</summary>
+ <div class="compare">
+ <h3>Portafoglio contanti</h3>
+ <label>Contanti a inizio mese (€)<input type="number" step=".01" [(ngModel)]="cashStart"></label>
+ <p>Movimenti in contanti fino a oggi · {{money(cashNet)}}</p>
+ <strong>Saldo calcolato · {{money(cashNet+cashStart*100)}}</strong>
+ <h3>Uscite già registrate</h3>
+ <p>Da domani a fine mese · {{money(nextOut)}}</p>
+ @for(m of scheduled.slice(0,12);track $index){<div class="pair"><span>{{date(m.date)}} · {{m.description}}</span><b>{{money(m.amount*100)}}</b></div>}@empty{<p>Nessun pagamento futuro registrato.</p>}
+ <a routerLink="/spese/ricorrenti">Gestisci ricorrenze →</a>
+ <h3>Calcola una rata</h3>
+ <div class="fields">
+ <label>Importo (€)<input type="number" min="0" [(ngModel)]="principal"></label>
+ <label>Numero di mesi<input type="number" min="1" max="600" [(ngModel)]="duration"></label>
+ <label>Tasso annuo nominale (%)<input type="number" min="0" max="100" step=".01" [(ngModel)]="annualRate"></label></div>
+ @if(loan;as l){<strong>Rata mensile · {{money(l.monthly)}}</strong><p>Totale {{money(l.total)}} · Interessi {{money(l.interest)}}</p>}
+ @else{<p>Verifica importo, tasso e durata da 1 a 600 mesi.</p>}
+ <small>Simulazione a tasso fisso senza costi accessori. I valori iniziali e le simulazioni non vengono salvati.</small>
+ </div></details>
  <details><summary>Simula i risparmi</summary>
  <div class="fields"><label>Capitale iniziale €<input type="number" [(ngModel)]="starting"></label><label>Versamento mensile €<input type="number" [(ngModel)]="monthlySaving"></label>
  <label>Mesi (1–600)<input type="number" min="1" max="600" [(ngModel)]="monthsAhead"></label><label>Rendimento annuo ipotetico %<input type="number" min="-100" [(ngModel)]="rate"></label></div>

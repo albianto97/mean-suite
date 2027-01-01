@@ -1,6 +1,31 @@
 # ALBI Suite
 
-Dal telefono e dal computer trovi 14 schede nella home, sei gruppi e otto app indipendenti. [Nomi Cose Città](https://albisuite97.vercel.app/nomi-cose-citta) usa lo stesso frontend, backend e database. Chi riceve un invito può entrare senza account. Chi ha già effettuato l’accesso può salvare un soprannome sul profilo ALBI. In partita il soprannome è libero e non certifica l’identità.
+Dal telefono e dal computer trovi nella home le aree e le app abilitate per il tuo account. [Nomi Cose Città](https://albisuite97.vercel.app/nomi-cose-citta) usa lo stesso frontend, backend e database. Chi riceve un invito può entrare senza account. Chi ha già effettuato l’accesso può salvare un soprannome sul profilo ALBI. In partita il soprannome è libero e non certifica l’identità.
+
+## Novità del 1 gennaio 2027
+
+1. **Home**. Il saluto cambia durante la giornata. Consulta il prossimo impegno, mostra solo i preferiti oppure ritrova le app più usate su questo dispositivo.
+2. **Cucina**. Il Ricettario propone nove ricette adattate da GialloZafferano con link alle fonti. Scegli da 2 a 8 porzioni, salva la ricetta e controlla la lista degli ingredienti mancanti. Il confronto con Frigo usa i nomi dei prodotti. Verifica le quantità.
+3. **Spese**. Allega la foto e premi **Leggi totale dalla foto**. Il riconoscimento avviene sul dispositivo. Verifica la proposta prima di salvarla con lo scontrino. Prova anche le simulazioni di cassa e prestito a tasso fisso e controlla le uscite previste.
+4. **Gruppi**. Scegli Famiglia, Coppia, Coinquilini, Amici, Viaggio o Squadra sportiva. La ripartizione delle uscite mostra le quote al centesimo senza addebiti automatici.
+5. **Viaggi**. Consulta i viaggi conclusi e i partecipanti. Puoi indicare il cambio manualmente e aggiungere fino a 25 link HTTPS ai documenti. I partecipanti vedono i link. Limita l’accesso anche sul servizio che ospita i file.
+6. **Segnapunti**. Apri l’Albo d’oro per consultare vittorie, avversari e serie di risultati. Le statistiche derivano dalle partite concluse disponibili e dai nomi usati.
+7. **Interfaccia**. Le schede hanno uno stile coordinato e transizioni leggere. Nel Ricettario puoi aprire una guida alla prima cena.
+8. **Navigazione**. Le aree riuniscono app collegate, inclusi i giochi e i conti di viaggio. Restano validi i collegamenti diretti.
+9. **Sicurezza e offline**. In Sicurezza puoi attivare il blocco visivo al cambio di app. Per sbloccare serve la verifica online. Il blocco non cifra i dati. Lista della spesa e Ricettario possono conservare modifiche personali in chiaro su questo dispositivo con il tuo consenso. Riapri la sezione online per sincronizzare. In caso di conflitto controlla le modifiche prima di procedere.
+
+La cancellazione autonoma richiede conferma esplicita, password, eventuale secondo fattore e transazioni MongoDB. Gli amministratori e gli account con condivisioni incompatibili sono esclusi. Per questi casi usa la richiesta manuale nel profilo. La chiusura revoca le sessioni e rimuove i dati personali gestiti dalla procedura. Possono restare dati condivisi, cronologie di gioco, messaggi, log, copie locali e backup.
+
+## Idee future · punto 10
+
+- **Garanzie** con scontrini collegati a Spese e avviso prima della scadenza.
+- **Documenti** con permessi per singolo file e promemoria dei rinnovi.
+- **Turni** con rotazioni, scambi e calendario condiviso.
+- **Allenamenti** con programmi, progressi e obiettivi settimanali.
+- **Diario** privato con ricerca per data e argomento.
+- **Sondaggi** per scegliere date e attività nel gruppo.
+- **Contatori** con letture, consumi e confronto con le bollette.
+- **Menu settimanale** con ricette pianificate e lista degli ingredienti aggregata.
 
 ## Interfaccia, voce e conferme · 1 gennaio 2027
 
@@ -10,7 +35,7 @@ Le pagine principali condividono testate, azioni e colori coordinati. In **Famig
 - Dalla home prova “Ho speso ventitré euro e cinquanta poi ricordami domani alle diciotto di chiamare Luca”. Scegli una richiesta e apri la relativa bozza. Le altre restano in memoria per dieci minuti se rientri nella home senza ricaricare la pagina. Ogni salvataggio richiede conferma.
 - **Notifiche** → **Avvisi per app, orari e compleanni** permette di silenziare singole app. Gli avvisi rimangono nel centro. In **Serate**, confermare la condivisione dà accesso in modifica e avvisa il destinatario. Il voto “Ci sono” resta separato.
 - **Segnapunti** → apri una partita individuale conclusa e sincronizzata → **Conferma con un account**. Inserisci l’email, seleziona il giocatore e verifica prima di condividere nomi, regole e punteggi. Il destinatario può confermare o rifiutare nella home di Segnapunti. In **Classifica per account** aggiorna le conferme. Sono valide solo per la versione confermata della partita. L’associazione dell’account non certifica l’identità anagrafica o l’esito di una gara.
-- **Profilo** → **Privacy** esporta anche preferenze, raccolte di proprietà, partite, budget, ricorrenze, prodotti del frigo, viaggi, desideri, eventi regalo, profilo sportivo, pronostici e tombole, entro i permessi attuali. L’archivio è parziale e va conservato in modo sicuro. **Gestione account** permette di richiedere o ritirare la cancellazione. L’amministratore vede la coda in **Utenti e accessi**. La rimozione è manuale e la richiesta lascia attivo l’account.
+- **Profilo** → **Privacy** esporta anche preferenze, raccolte di proprietà, partite, budget, ricorrenze, prodotti del frigo, viaggi, desideri, eventi regalo, profilo sportivo, pronostici e tombole, entro i permessi attuali. L’archivio è parziale e va conservato in modo sicuro. **Gestione account** permette di richiedere o ritirare la cancellazione. L’amministratore vede la coda in **Utenti e accessi**. Per questa procedura la rimozione è manuale e la richiesta lascia attivo l’account.
 
 ## Home e acquisti collegati · 1 gennaio 2027
 
@@ -43,7 +68,7 @@ Consulta le tre schede **Novità** dalla copertina della [guida PDF](./ALBI-Guid
 - Consolidare le schermate oltre ai collegamenti comuni, comprese Famiglia e Amici, Conti tra amici e il centro avvisi. Migliorare il riconoscimento delle app già installate.
 - Completare le automazioni con registro anti-duplicati fra moduli, selezione sicura dei partecipanti alle serate, assegnazioni familiari, inviti da voce, conferme per le squadre e per gli altri giochi e desideri associati ai compleanni.
 - Estendere la voce a dialoghi liberi e controllare la trascrizione su telefoni con poca memoria. Ampliare le domande dell’assistente e i filtri per persona.
-- Completare esportazione e cancellazione per tutti i moduli, blocco locale, annullamento generale, testi ingranditi su tutti i browser e preferenze per tipo di avviso. Collaudare push e OAuth reali.
+- Completare esportazione e cancellazione per tutti i moduli, annullamento generale, testi ingranditi su tutti i browser e preferenze per tipo di avviso. Collaudare push e OAuth reali.
 
 In **Spese → Dashboard → Confronti e previsione di fine mese** confronta le uscite con il mese scorso o lo stesso mese di un anno fa. Il confronto usa i giorni comuni fino a oggi. Attiva **Mesi interi** per includere anche le uscite future registrate. Le categorie sono ordinate per differenza assoluta.
 
@@ -109,10 +134,10 @@ Apri un gruppo per scegliere la sezione e vedere gli appuntamenti dei prossimi s
 
 - [Cucina](https://albisuite97.vercel.app/?area=cucina) · Frigo, Ricettario e Lista della spesa
 - [Finanze](https://albisuite97.vercel.app/?area=finanze) · Spese, Abbonamenti e Obiettivi
-- [Casa e Famiglia](https://albisuite97.vercel.app/?area=casa-famiglia) · Casa e Famiglia
-- [Sala giochi](https://albisuite97.vercel.app/?area=sala-giochi) · Segnapunti e Giochi da tavolo
+- [Persone e gruppi](https://albisuite97.vercel.app/?area=casa-famiglia) · Casa e Famiglia
+- [Sala giochi](https://albisuite97.vercel.app/?area=sala-giochi) · Segnapunti, Giochi da tavolo, Tombola e Ping pong
 - [Agenda](https://albisuite97.vercel.app/?area=agenda) · Appunti e Calendario
-- [Conti tra amici](https://albisuite97.vercel.app/?area=conti-amici) · Dividi spese e Prestiti
+- [Viaggi e conti tra amici](https://albisuite97.vercel.app/?area=conti-amici) · Valigia, Dividi spese e Prestiti
 
 ## Secret Santa
 
