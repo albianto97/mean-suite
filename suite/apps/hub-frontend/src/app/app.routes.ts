@@ -73,7 +73,7 @@ const suiteRoutes: Routes = [
       {path:'profilo',canActivate:[authGuard],loadComponent:()=>import('./pages/profile').then(m=>m.Profile)},
       { path: 'notifiche', loadComponent: () => import('./pages/hub/notifications-page/notifications-page.component').then(m => m.NotificationsPageComponent) },
       { path: 'search', loadComponent: () => import('./pages/hub/global-search/global-search.component').then(m => m.GlobalSearchComponent) },
-      { path: 'assistant', loadComponent: () => import('./pages/hub/assistant/assistant.component').then(m => m.AssistantComponent) },
+      { path: 'assistant', redirectTo:'search',pathMatch:'full' },
       { path: 'calendario', loadComponent: () => import('./pages/hub/calendar-page/calendar-page.component').then(m => m.CalendarPageComponent) },
       { path: 'amici', loadComponent: () => import('./pages/hub/friends-page/friends-page.component').then(m => m.FriendsPageComponent) },
       { path: 'onboarding', loadComponent: () => import('./pages/hub/onboarding/onboarding.component').then(m => m.OnboardingComponent) },

@@ -1,3 +1,4 @@
+import {Wellbeing} from '../../../wellbeing';
 import {Alerts} from '../alerts';
 import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
@@ -5,7 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { NotificationsApiService, AppNotification } from '../../../shared/notifications/notifications-api.service';
 import { AuthService } from '../../../core/auth/auth.service';
 
-@Component({selector:'app-notifications-page',standalone:true,imports:[Alerts,CommonModule,FormsModule,DatePipe],templateUrl: './notifications-page.component.html',styleUrls: ['./notifications-page.component.css']})
+@Component({selector:'app-notifications-page',standalone:true,imports:[Wellbeing,Alerts,CommonModule,FormsModule,DatePipe],templateUrl: './notifications-page.component.html',styleUrls: ['./notifications-page.component.css']})
 export class NotificationsPageComponent implements OnInit{onlyNew=false;state='Caricamento…'; get unread(){return this.notifications().filter(n=>!n.read).length}
   query=''; app=''; start=''; end='';
   get filtered(){return !!(this.query.trim()||this.app||this.start||this.end)}

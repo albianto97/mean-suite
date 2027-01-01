@@ -1,3 +1,4 @@
+import {Ease} from './ease';
 import {standalone} from './launch';
 import {Install} from './install';
 import {SuiteHistory} from './ui/back';
@@ -17,6 +18,7 @@ import {SocketService} from './core/socket/socket.service';
   styleUrls: ['./app.component.css'],
 })
 export class AppComponent {
+  ease=inject(Ease);
   installing=!standalone && new URLSearchParams(location.search).get('install')==='1';
   dismiss(){this.installing=false;history.replaceState(history.state,'',location.pathname)}
   readonly runtime=inject(Runtime);

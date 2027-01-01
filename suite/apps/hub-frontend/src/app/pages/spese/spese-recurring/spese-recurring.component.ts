@@ -1,4 +1,5 @@
 import {ViewEncapsulation} from '@angular/core';
+import {Drafts} from '../../../voice';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -34,7 +35,13 @@ export class SpeseRecurringComponent implements OnInit {
     active: true,
   };
 
+  fromBook=inject(Drafts).take('spese');
   ngOnInit() {
+    if(this.fromBook?.startsWith('{')){
+      const {amount,name,date}=JSON.parse(this.fromBook);
+      this.draft={...this.draft,note:name,amount,dayOfMonth:Math.min(28,Number(date.slice(-2)))};
+      this.message='Scegli una descrizione e verifica il giorno di addebito. Sono disponibili i giorni da 1 a 28.'
+    }
     this.loadLegends();
     this.load();
   }

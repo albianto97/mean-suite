@@ -58,9 +58,10 @@
         <div class="hr"></div>
 
         <div class="products" *ngIf="loaded() && products().length">
-            <div class="product-row" *ngFor="let p of products()">
+            <div class="product-row" [attr.data-fresh]="p.status" *ngFor="let p of products()">
                 <div>
                     <div class="product-title">{{ p.name }}</div>
+                    @if(!single&&(currentUser()?.role==="admin"||currentUser()?.allowedProjects?.includes("lista"))){<button class="btn" (click)="drafts.open('lista',p.name)">Prepara nella lista spesa</button>}
                     <div class="small">
                         {{ p.description || 'Nessuna descrizione' }}
                     </div>
@@ -134,6 +135,7 @@
 
                 <div class="hr"></div>
 
+                @if(!isEditing()){<albi-voice hint="Un prodotto alla volta. Es. 4 yogurt che scadono il 15 gennaio" (result)="dictate($event)"/>}
                 <div class="form-grid">
 <p class="small">Nome e scadenza sono obbligatori.</p>
 <div class="field-block field-block-full">

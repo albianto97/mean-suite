@@ -12,6 +12,7 @@
 }@else{<small>Esporta una copia del singolo appuntamento su Google. La sincronizzazione richiede la configurazione Google dell’amministratore.</small>}
 <p role="status">{{feedback}}</p>
 @if(draft){
+ @if(!draft.id){<albi-voice hint="Es. Domani alle 21 cena con gli amici. Verifica data e ora. Durata iniziale di un’ora." (result)="dictate($event)"/>}
  <label>Titolo<input [(ngModel)]="draft.title" maxlength="200"></label>
  <label>Inizio<input type="datetime-local" [(ngModel)]="draft.start"></label>
  <label>Fine<input type="datetime-local" [(ngModel)]="draft.end"></label>

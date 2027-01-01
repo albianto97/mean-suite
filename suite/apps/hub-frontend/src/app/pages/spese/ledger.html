@@ -1,6 +1,8 @@
 @if(editing){<app-spese-movement-form [movement]="editing" [duplicate]="duplicate" (closed)="finish($event)"/>}
 <main class="ledger29" [style.display]="editing?'none':null">
+  @if(ease.state().privacy){<button (click)="ease.update({privacy:false})">Mostra importi</button>}
   <header><small>{{dashboard?weekday:annual?'Entrate e uscite mese per mese':analysis?date(start)+' – '+date(end):(months[month-1]||'Tutto il')+' '+year}}</small><h1>{{title}}</h1></header>
+  @if(analysis||annual){<nav><a routerLink="/spese/analysis">Andamento</a><a routerLink="/spese/summary">Anno</a><a routerLink="/spese/anomalie">Anomalie</a></nav>}
   @if(dashboard&&!busy&&!error){
  <details><summary>Confronti e previsione di fine mese</summary>
  <div class="compare">

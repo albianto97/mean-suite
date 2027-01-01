@@ -1,3 +1,4 @@
+import {Ease} from '../../ease';
 import {compareExpenses} from './compare';
 import {HttpClient} from '@angular/common/http';
 import {firstValueFrom} from 'rxjs';
@@ -49,7 +50,8 @@ export class Ledger {
   query=''; priority=''; tab=0; selected=0; busy=true; error='';
   data:Move[]=[]; summary?:SpeseSummaryResponse;
   income=income; cents=cents;
-  money=(n:number)=> (n<0?'− ':'')+'€ '+euro.format(Math.abs(n)/100);
+  ease=inject(Ease);
+  money=(n:number)=> this.ease.state().privacy?'••••':(n<0?'− ':'')+'€ '+euro.format(Math.abs(n)/100);
   icon=(s:string)=>s.match(/^[^\p{L}\d\s]+/u)?.[0]||'🧾';
   clean=(s:string)=>s.replace(/^[^\p{L}\d]+/u,'');
   pay=(m:Move)=>m.notes?.match(/Pagamento: (.*)/)?.[1];

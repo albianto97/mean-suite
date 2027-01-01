@@ -122,3 +122,4 @@ h2 {
 :host-context([data-theme='light']) textarea{
   background:#ffffff !important;color:#101827 !important;border-color:rgba(15,23,42,.18) !important;
 }
+.onstage{display:block;color:var(--suite-surface);background:var(--suite-text);padding:18px;border-radius:20px;font-weight:750;margin:12px 0;text-decoration:none}

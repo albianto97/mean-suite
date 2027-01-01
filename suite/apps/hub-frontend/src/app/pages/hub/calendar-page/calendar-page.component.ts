@@ -1,3 +1,5 @@
+import {Voice,Drafts} from '../../../voice';
+import {parseItalian,groceries} from '../../../italian';
 import {HttpClient} from '@angular/common/http';
 import {FormsModule} from '@angular/forms';
 import {environment} from '../../../../environments/environment';
@@ -10,11 +12,17 @@ import { CalendarApiService, CalendarEvent } from '../../../core/calendar/calend
 @Component({
   selector: 'app-calendar-page',
   standalone: true,
-  imports:[FormsModule,AreaNav,CommonModule, RouterLink],
+  imports:[Voice,FormsModule,AreaNav,CommonModule, RouterLink],
   templateUrl: './calendar-page.component.html',
   styleUrls: ['./calendar-page.component.css'],
 })
 export class CalendarPageComponent {
+ dictate(text:string){
+    const p=parseItalian(text);this.draft.title=(p.text||text).slice(0,200);
+    const start=p.date+'T'+(p.time||'09:00'),d=new Date(Date.parse(start)+3600000);
+    this.draft.start=start;this.draft.end=new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)
+ }
+
   private api = inject(CalendarApiService);
   events = signal<CalendarEvent[]>([]);
   router=inject(Router);

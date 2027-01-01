@@ -147,3 +147,11 @@
 .invite a,.invite button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border-radius:14px;font:600 14px system-ui;text-decoration:none;cursor:pointer}
 .invite a{background:#96f2cf;color:#103c30}
 .invite button{border:1px solid currentColor;color:inherit;background:transparent}
+.launchbox{margin:12px auto;width:100%;max-width:920px;padding:14px;border-radius:22px;background:var(--suite-surface);color:var(--suite-text);overflow-wrap:anywhere;box-sizing:border-box}
+.launchbox .go{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:7px 0}
+.launchbox .go>* , .launchbox details button{flex:1;text-align:center;min-width:76px;padding:11px 9px;border-radius:14px;font:650 14px/1.35 system-ui;color:var(--suite-text);background:var(--suite-inset);border:none;cursor:pointer;text-decoration:none}
+.launchbox .go:first-child a,.launchbox button[aria-pressed=true]{flex:2;background:var(--suite-text);color:var(--suite-surface)}
+.launchbox label{display:flex;gap:10px;align-items:center;min-height:42px}
+.launchbox input{width:20px;height:20px}
+.launchbox summary,.week-panel summary{cursor:pointer;padding:9px;font-weight:650}
+.today-link{color:var(--suite-action);background:transparent;border:0;padding:10px;font-weight:650;cursor:pointer}

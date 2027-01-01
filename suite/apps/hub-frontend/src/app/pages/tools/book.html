@@ -11,7 +11,7 @@
  <section><label>Timer in secondi<input type="number" [(ngModel)]="seconds"></label>
  <button (click)="interval?stop():start()">{{interval?'Ferma · '+timer+' s':'Avvia timer'}}</button></section>
 }@else if(draft;as r){
- <section><h2>{{fields[1]}}</h2>
+ <section><h2>{{fields[1]}}</h2><p>{{book?.content?.name}} {{book?.shared?" · Raccolta condivisa":""}}</p>
  <label>Nome<input maxlength="100" [(ngModel)]="r.name"></label>
  @if(types.length){<label>Tipo<select [(ngModel)]="r.type">@for(t of types;track t){<option>{{t}}</option>}</select></label>}
  @if(key==='dividi'){<label>Ha pagato<select [(ngModel)]="r.person">@for(p of book!.content.people;track p){<option>{{p}}</option>}</select></label>}
@@ -35,6 +35,7 @@
 }@else if(book;as b){
  <div class="fields"><select aria-label="Raccolta" [ngModel]="b" (ngModelChange)="select($event)">@for(x of list;track x.id){<option [ngValue]="x">{{x.content.name}}</option>}</select><button (click)="title=people='';creating=true">＋ Nuova</button></div>
  <nav><button (click)="load()" [disabled]="busy">Aggiorna</button>@if(!single){<a routerLink="/calendario">Calendario</a>}@if(b.shared){<small>Condivisa · {{b.shared+1}}</small>}</nav>
+ @if(undoData?.book===b.id&&undoData?.revision===b.revision){<button [disabled]="busy" (click)="undo()">↶ Annulla ultima modifica</button>}
  @if(b.mine){<details><summary>Condividi e gestisci</summary><button (click)="exportBook()">Esporta dati JSON</button>
  <label>Email di un account abilitato<input type="email" [(ngModel)]="email"></label>
  <nav><button (click)="access()">Condividi</button>@if(b.shared){<button (click)="access(true)">Revoca a tutti</button>}<button (click)="archive()">Archivia</button></nav></details>}
@@ -52,22 +53,46 @@
  @case('garage'){<strong>{{money(total)}}</strong>Spese registrate @if(consumption){ · {{consumption|number:'1.1-2'}} l/100 km tra pieni}}
  @case('fantagruppo'){<h2>Classifica</h2>@for(p of ranking;track p[0]){<p>{{$index+1}}. {{p[0]}} · {{p[1]}} pt</p>}}
  @case('serate'){<strong>{{popular?.name||'Proponi una data'}}</strong>@if(popular){Più votata · {{popular!.votes.length}} adesioni}}
- @case('lista'){<strong>{{money(total)}}</strong>{{active.length}} prodotti da comprare}
+ @case('lista'){<strong>{{money(total)}}</strong>{{active.length}} prodotti da comprare
+ @if(canUse('spese')&&cartCost>0){<button (click)="drafts.open('spese',cartCost.toFixed(2)+' euro Spesa '+b.content.name)">Bozza acquisti · {{money(cartCost)}}</button><p>Include tutti i prodotti segnati come acquistati in questa lista. Verifica gli acquisti già registrati.</p>}}
  @case('prestiti'){<strong>{{active.length}} in corso</strong>{{money(total)}} di valore indicato}
  @case('ricette'){<strong>{{rows.length}} ricette</strong>@if(fridgeReady){Confronto con {{pantry.length}} scorte non scadute.}@else{Inserisci le ricette e scegli le date del menu.}}
  @default{<strong>{{active.length}} in corso</strong>@if(key==='casa'){Costi aperti · {{money(total)}}}}
  }</div>}
+ <albi-voice [hint]="key==='lista'?'Es. due litri di latte, pane e sei uova':'Indica nome, importo in euro e data. Completa i dettagli nella bozza.'" (result)="dictate($event)"/>
+ @if(key==='lista'&&batch.length){
+ <section><h2>Da aggiungere a {{b.content.name}}</h2>@if(b.shared){<p>Questa lista è condivisa.</p>}
+ @for(item of batch;track $index){
+ <div class="grid"><label>Prodotto<input [(ngModel)]="item.name"></label><label>Quantità · {{item.type}}<input type="number" min="0" [(ngModel)]="item.qty"></label></div>
+ <button (click)="batch.splice($index,1)">Rimuovi {{item.name}}</button>}
+ <p>I nomi già presenti tra i prodotti da comprare vengono ignorati.</p>
+ <button class="primary" [disabled]="busy" (click)="addBatch()">Conferma lista</button><button (click)="batch=[]">Annulla</button></section>}
+ @if(key==="lista"){<button (click)="market=!market">{{market?"Vista completa":"Modalità supermercato"}}</button>}
  <button class="primary" (click)="edit()">＋ {{fields[1]}}</button>
- @if(!single&&key==='serate'){<nav><a routerLink="/dividi">Dividi spese</a><a routerLink="/dadi">Giochi</a><a routerLink="/regali/secret-santa">Secret Santa</a></nav>}
- @if(rows.length){<input type="search" aria-label="Cerca" placeholder="Cerca…" [(ngModel)]="query">}
- @for(r of filtered;track r.id){
+ @if(!single&&key==='serate'){<nav>@if(canUse('dividi')){<button (click)="drafts.open('dividi',b.content.name)">Prepara gruppo spese</button>}<a routerLink="/dadi">Giochi</a><a routerLink="/regali/secret-santa">Secret Santa</a></nav>}
+ @if(key==='ricette'&&fridgeReady&&suggestions.length){
+ <section><h2>Da cucinare prima della scadenza</h2><p>Ingredienti in scadenza entro cinque giorni. Verifica le quantità.</p>
+ @for(s of suggestions;track s.r.id){<button (click)="query=s.r.name">{{s.r.name}} · {{missing(s.r).length}} mancanti</button>
+ @for(f of s.foods;track $index){<small>{{f.name}} · {{f.expiryDate|date:'dd/MM'}}</small>}}</section>}
+ @if(rows.length){<input type="search"  aria-label="Cerca" placeholder="Cerca…" [(ngModel)]="query">}
+ @if(market){@for(r of active;track r.id){<label class="cart"><input type="checkbox" [disabled]="busy" (change)="$any($event.target).checked=false;buy(r)">{{r.name}} · {{r.qty}} {{r.type}}</label>}@empty{<p>Acquisti completati.</p>}}
+ @for(r of market?[]:filtered;track r.id){
  <section [class.done]="r.done"><small>{{r.type}} {{r.date|date:'dd/MM/yyyy'}} {{r.done?' · Completato':''}}</small><h2>{{r.name}}</h2>
+ <details><summary>Altre azioni</summary>
+ @if(key==='lista'&&canUse('frigo')){<button (click)="drafts.open('frigo',r.qty+' '+r.type+' '+r.name)">Prepara in Frigo</button>}
+ @if(['garage','casa','abbonamenti','lista'].includes(key)&&r.amount&&canUse('spese')){<button (click)="drafts.open('spese',(r.amount*(key==='lista'?r.qty:1)).toFixed(2)+' euro '+r.name)">Bozza in Spese</button>}
+ @if(r.type!=='Rimborso'){<button (click)="duplicateRow(r)">Duplica</button>}</details>
  @if(r.person&&key!=='ricette'){<p>{{r.person}}</p>}
  @if(r.amount&&key!=='obiettivi'&&key!=='fantagruppo'){<b>{{money(r.amount)}} {{key==='lista'?' × '+r.qty:''}}</b>}
  @if(key==='lista'&&best(r);as cheapest){<p>Miglior prezzo registrato · {{money(cheapest.amount)}} {{cheapest.person}}</p>}
+ @if(key==='obiettivi'&&r.type==='Risparmio'&&canUse('spese')&&!r.done){
+ <button (click)="loadSavings()">Consulta il mio saldo del mese</button>
+ @if(savingPreview!==null){<p>Saldo personale · {{money(savingPreview)}}. Controlla se lo hai già conteggiato.</p>
+ @if(savingPreview>0){<button (click)="useSavings(r)">Aggiungi alla bozza dell’obiettivo</button>}}}
  @if(key==='obiettivi'){<p>{{r.qty}} / {{r.amount}} {{r.person}}</p><progress [max]="r.amount" [value]="r.qty"></progress>}
  @if(key==='garage'){<p>{{r.qty}} km @if(r.extra){ · {{r.extra}} litri}</p>}
  @if(key==='fantagruppo'){<p>{{r.amount}} punti</p>}
+ @if(key==='abbonamenti'&&r.type==='Mensile'&&r.date&&!r.done&&canUse('spese')){<button (click)="recurring(r)">Prepara ricorrenza</button>}
  @if(key==='abbonamenti'&&r.date){<p>Disdetta entro {{cancelBy(r)}}</p>}
  @if(key==='ricette'){
  <p>{{r.qty}} porzioni · {{r.person}}</p>
@@ -83,7 +108,7 @@
  @if(r.type!=='Rimborso'){<button (click)="edit(r)">Modifica</button>}
  <button (click)="remove(r)">Rimuovi</button>
  </nav></section>
- }@empty{<p>{{query?'Nessuna corrispondenza.':'Aggiungi la prima voce.'}}</p>}
+ }@empty{@if(!market){<p>{{query?'Nessuna corrispondenza.':'Aggiungi la prima voce.'}}</p>}}
 }
 @if(busy){<p role="status">Attendi…</p>}
 @if(error){<p class="alert" role="alert">{{error}} <button (click)="load()">Aggiorna</button></p>}

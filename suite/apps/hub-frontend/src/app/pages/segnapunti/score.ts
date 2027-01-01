@@ -1,13 +1,35 @@
+import {Voice,Drafts} from '../../voice';
+import {parseItalian,groceries} from '../../italian';
 import {Component,inject,ViewEncapsulation,HostListener,OnDestroy} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {CommonModule} from '@angular/common';
 import {Sections} from '../../sections';
 import {fixtures,games,modes,Mode,Rules,Sheet,Hand,points,replay,preset} from './engine';
+import {FriendsApiService} from '../../core/friends/friends-api.service';
 import {Scores} from './scores';
 
-@Component({standalone:true,imports:[FormsModule,CommonModule],providers:[Scores],
+@Component({standalone:true,imports:[Voice,FormsModule,CommonModule],providers:[Scores],
  encapsulation:ViewEncapsulation.ShadowDom,templateUrl:'./score.html',styleUrl:'./score.css'})
 export class ScorePage implements OnDestroy{
+ voiceScore(raw:string,names:string[]){
+   const chunks=raw.toLowerCase().replace(/meno +/g,'-').split(/[,;]|\s+e\s+/).map(x=>x.trim()).filter(Boolean);
+   const scores=new Map<number,number>();
+   for(const chunk of chunks){
+     const m=chunk.match(/^(.+?)\s+(-?\d+)\s*(?:punti)?$/);
+     const ids=names.map((n,i)=>n.trim().toLowerCase()===m?.[1]?i:-1).filter(i=>i>=0);
+     if(!m||ids.length!==1||!this.eligible.includes(ids[0])||scores.has(ids[0])||this.entry!.out[ids[0]]){this.error='Separa con virgole i nomi esatti e i punteggi. Nessun punto modificato.';return}
+     scores.set(ids[0],Number(m[2]));
+   }
+   this.error='';scores.forEach((v,i)=>this.entry!.values[i][0]=v)
+ }
+
+  friendsApi=inject(FriendsApiService);aliases:string[]=[];
+  suggest(){
+    this.friendsApi.accepted().subscribe({next:r=>{
+      this.aliases=r.users.map(u=>u.email.split('@')[0].slice(0,30));
+      this.notice=this.aliases.length?'Scegli il nome dal campo giocatore e verifica prima di condividere.':'Nessun amico confermato.'
+    },error:()=>this.error='Amici non disponibili.'})
+  }
   db=inject(Scores);
   sections=inject(Sections);
   games=games;options=Object.keys(games);modes=modes;

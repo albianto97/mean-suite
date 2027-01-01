@@ -1,5 +1,6 @@
 <main class="sheet">
 <header><h1>{{movement&&!duplicate?'Modifica movimento':'Nuovo movimento'}}</h1>@if(movement){<button type="button" aria-label="Annulla modifica" [disabled]="saving" (click)="closed.emit(false)">×</button>}@else{<a routerLink="/spese" aria-label="Chiudi">×</a>}</header>
+@if(!movement&&legends.length){<albi-voice hint="Es. Ieri 23 euro e 50 di benzina con carta. La bozza sostituisce i campi." (result)="dictate($event)"/>}
 <form (ngSubmit)="save()">
 <nav>@for(k of ['Uscita','Entrata'];track k){<button type="button" [attr.aria-pressed]="kind===k" (click)="changeKind(k)">{{k}}</button>}</nav>
 <label class="amount">Importo in euro<input type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="€ 0,00" name="amount" required [(ngModel)]="form.amount"></label>

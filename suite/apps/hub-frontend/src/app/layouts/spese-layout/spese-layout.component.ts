@@ -15,10 +15,9 @@ export class SpeseLayoutComponent {
  user=inject(UserStore);
  private key='albi.spese.menu.'+this.user.user()?.sub;
  options=[
- ['Dashboard',''],['Movimenti','movimenti'],['Nuovo movimento','movimenti/new'],['Legenda','legenda'],
- ['Analisi','analysis'],['Patrimonio · Conti e investimenti','conti'],['Riepilogo annuale','summary'],
- ['Budget','budget'],['Budget avanzato','budget-advanced'],['Ricorrenti','ricorrenti'],['Importa','import'],
- ['Preferenze progetto','preferenze']
+ ['Dashboard',''],['Movimenti','movimenti'],['Nuovo movimento','movimenti/new'],
+ ['Statistiche','analysis'],['Patrimonio · Conti e investimenti','conti'],
+ ['Budget','budget'],['Ricorrenti','ricorrenti'],['Importa','import'],
  ].map(([label,path])=>({label,route:'/spese'+(path?'/'+path:''),enabled:true}));
  get links(){
    return [...this.options.filter(x=>x.enabled),...(this.user.isAdmin()||this.user.allowedProjects().includes('appunti')?[{label:'Appunti',route:'/appunti'}]:[]),{label:'Impostazioni',route:'/spese/settings'}];

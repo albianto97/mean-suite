@@ -1,5 +1,5 @@
     <section class="assistant-page albi-page card panel">
-      <div class="assistant-hero">
+      @if(!response()&&!loading()){<div class="assistant-hero">
         <div>
           <p class="eyebrow">Assistente ALBI</p>
           <h1>Domande rapide sui tuoi dati</h1>
@@ -10,7 +10,7 @@
       <form class="assistant-box" (ngSubmit)="ask()">
         <input [(ngModel)]="question" name="question" placeholder="Es. Quanto ho speso questo mese? Cosa scade nel frigo?" />
         <button class="btn primary" [disabled]="loading() || question.trim().length < 2">{{ loading() ? 'Analisi…' : 'Chiedi' }}</button>
-      </form>
+      </form>} @if(loading()){<p role="status">Cerco una risposta…</p>}
 
       <div class="suggestions">
         <button class="btn" type="button" *ngFor="let s of suggestions()" (click)="useSuggestion(s)">{{ s }}</button>
@@ -20,7 +20,7 @@
         <h2>Risposta</h2>
         <p>{{ r.answer }}</p>
         <div class="albi-stat-grid" *ngIf="r.cards.length">
-          <a class="albi-stat" *ngFor="let c of r.cards" [routerLink]="c.route || null">
+          <a class="albi-stat" *ngFor="let c of r.cards" [routerLink]="c.route?.split('?')?.[0] || null" [queryParams]="c.route?.includes('?lista=')?{lista:c.route?.split('?lista=')?.[1]}:null">
             <strong>{{ c.value }}</strong>
             <span>{{ c.title }}</span>
             <small>{{ c.hint }}</small>

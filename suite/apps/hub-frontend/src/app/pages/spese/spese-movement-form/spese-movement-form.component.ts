@@ -1,3 +1,5 @@
+import {Voice,Drafts} from '../../../voice';
+import {parseItalian,groceries} from '../../../italian';
 import {SpeseMovement} from '../../../core/spese/spese.models';
 import {Input,Output,EventEmitter,ViewEncapsulation} from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -11,11 +13,24 @@ import { SpeseLegend } from '../../../core/spese/spese.models';
   encapsulation:ViewEncapsulation.ShadowDom,
   selector: 'app-spese-movement-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports:[Voice,CommonModule, FormsModule, RouterLink],
   templateUrl: './spese-movement-form.component.html',
   styleUrls: ['../simple.css'],
 })
 export class SpeseMovementFormComponent implements OnInit {
+  drafts=inject(Drafts);
+  dictate(text:string){
+    const p=parseItalian(text);
+    this.changeKind(/guadagn|incass|stipendio|entrata/i.test(text)?'Entrata':'Uscita');
+    this.scope='all';this.category=this.query='';
+    this.form.amount=p.amount;this.form.date=p.date;this.payment=p.payment;
+    const words=(s:string)=>s.toLowerCase().replace(/[^a-zà-ÿ0-9]+/g,' ').trim();
+    const matches=this.scoped.filter(l=>words(l.description)&&(' '+words(text)+' ').includes(' '+words(l.description)+' '));
+    this.selectDescription(matches.length===1?matches[0].description:'');
+    this.form.notes=text.slice(0,350);
+    this.error=matches.length===1?'':'Scegli la descrizione corretta e verifica i dati.';
+  }
+
   private api = inject(SpeseApiService);
   private router = inject(Router);
 
@@ -57,6 +72,7 @@ export class SpeseMovementFormComponent implements OnInit {
       next: (r) => {
         this.legends = r.legends;
         const m=this.movement;
+        if(!m){const text=this.drafts.take('spese');if(text)this.dictate(text)}
         if(m){
           const notes=m.notes||'';
           const prefix=/^Pagamento: (Carta|Contanti|Conto)(?:\r?\n|$)/;

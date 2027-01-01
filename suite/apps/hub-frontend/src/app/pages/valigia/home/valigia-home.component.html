@@ -8,8 +8,9 @@
       <span class="badge" *ngIf="isShared(trip)">Condivisa</span>
     </div>
     <p>{{ trip.answers.days }} giorni · {{ trip.answers.destinationType }} · {{ trip.answers.season }}</p>
-    <div class="progress"><span [style.width.%]="progress(trip)"></span></div>
-    <p class="small">{{ checked(trip) }}/{{ trip.items.length }} oggetti preparati</p>
+    <p *ngIf="trip.answers.startDate">Partenza · {{trip.answers.startDate|date:'dd/MM/yyyy'}}</p>
+    <div class="progress" role="progressbar" aria-label="Valigia preparata" [attr.aria-valuenow]="progress(trip)"><span [style.width.%]="progress(trip)"></span></div>
+    <p class="small"><b>{{progress(trip)}}%</b> · {{ checked(trip) }}/{{ trip.items.length }} oggetti preparati</p>
     <p class="small" *ngIf="trip.sharedWith?.length">Condivisa con {{ trip.sharedWith?.length }} utenti</p>
     <div class="actions">
       <a [routerLink]="['/valigia', trip._id]">Itinerario e spese</a>

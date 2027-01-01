@@ -2,6 +2,7 @@
 <section class="gift-page">
   <header class="hero"><div><span class="eyebrow">Regali</span><h1>Mia lista</h1><p>Qui inserisci i prodotti che vorresti ricevere. Tu vedi sempre la quantità originale, senza informazioni sulle prenotazioni degli altri.</p></div></header>
   <section class="grid-2" *ngIf="!isAdmin(); else adminOnly">
+    <albi-voice hint="Es. Maglia da calcio 70 euro. Per la tua lista personale." (result)="dictate($event)"/>
     <form class="panel form-panel" (ngSubmit)="createProduct()">
       <h2>Aggiungi prodotto desiderato</h2>
       <input name="name" [(ngModel)]="draftProduct.name" placeholder="Nome prodotto, es. gioco lego" required>

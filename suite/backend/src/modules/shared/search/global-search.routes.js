@@ -29,6 +29,12 @@ router.get('/', async (req, res, next) => {
     const q = String(req.query.q || '').trim();
     if (q.length < 2) return res.json({ results: [] });
     const r = regex(q);
+    const matches=[{description:r},{notes:r}];
+    if(/^\d{1,8}([.,]\d{1,2})?\s*€?$/.test(q))matches.push({amount:parseFloat(q.replace(',','.'))});
+    const date=q.replace(/^(\d\d)\/(\d\d)\/(\d{4})$/,'$3-$2-$1');
+    const start=new Date(date);
+    if(/^\d{4}-\d\d-\d\d$/.test(date)&&Number.isFinite(+start))matches.push({date:{$gte:start,$lt:new Date(+start+86400000)}});
+
     const results = [];
     if(allowed(req,'appunti')){
       const notes=await Note.find({userId:req.user.sub,$or:[{title:r},{body:r},{tag:r}]}).limit(10).lean();
@@ -50,10 +56,10 @@ router.get('/', async (req, res, next) => {
     }
     if (allowed(req, 'spese')) {
       const [movs, legendMap] = await Promise.all([
-        SpeseMovement.find(combineScopes(speseOwnedScope(req.user.sub), { $or: [{ description: r }, { notes: r }] })).limit(10).lean(),
+        SpeseMovement.find(combineScopes(speseOwnedScope(req.user.sub), { $or: matches })).limit(10).lean(),
         getLegendMap(),
       ]);
-      movs.map(x => attachLegend(x, legendMap)).forEach(x => results.push({ projectKey: 'spese', type: 'movimento', title: x.description, subtitle: `${x.category} · ${x.amount || 0}€`, route: '/spese/movimenti' }));
+      movs.map(x => attachLegend(x, legendMap)).forEach(x => results.push({ projectKey: 'spese', type: 'movimento', title: x.description, subtitle: `${new Date(x.date).toLocaleDateString("it-IT",{timeZone:"UTC"})} · ${x.category} · ${x.amount || 0}€`, route: '/spese/movimenti' }));
     }
     if (allowed(req, 'pingpong')) {
       const players = await PingpongPlayer.find({ username: r }).limit(8).lean();

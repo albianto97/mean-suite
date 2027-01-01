@@ -515,6 +515,35 @@ test('collaudo end-to-end: tre profili, otto moduli e isolamento dati', async (t
   assert.equal((await api("profile","a","PUT",{...dataProfile,revision:1})).body.profile.revision,2);
   assert.equal(await mongoose.connection.db.collection("shared_notifications").countDocuments({"meta.type":"birthday"}),1);
   assert.ok((await api("profile/summary")).body.groups.some(g=>g.name==="Amici"&&g.own));
+  const prefs={quiet:true,start:22,end:7,evening:false,birthGroups:[groupA.group]};
+  assert.equal((await api("wellbeing","a","PUT",prefs)).status,200);
+  assert.equal((await api("wellbeing","b","PUT",prefs)).status,403);
+  assert.equal((await api("wellbeing","a","PUT",{...prefs,end:22})).status,400);
+  assert.equal((await api("wellbeing/export","b")).body.profile,null);
+  assert.equal((await api("wellbeing/export")).body.profile.nickname,"Ale");
+  const {quietAt}=await import("../src/wellbeing.js");
+  assert.equal(quietAt(prefs,new Date("2027-01-01T22:00Z")),true);
+  assert.equal(quietAt(prefs,new Date("2027-01-01T06:00Z")),false);
+  {
+    const {familyBirthdays,evening}=await import('../src/wellbeing.js');
+    const F=mongoose.model('Family');
+    const member={sub:String(accounts.b.id)},from=new Date(Date.now()-86400000),to=new Date(Date.now()+86400000);
+    assert.equal((await familyBirthdays(member,from,to)).length,0);
+    await F.updateOne({_id:groupA.group},{$push:{members:{uid:member.sub,apps:['agenda']}}});
+    const shared=await familyBirthdays(member,from,to);
+    assert.equal(shared.length,1);assert.equal(shared[0].title,'Compleanno · Ale');
+    await F.updateOne({_id:groupA.group},{$pull:{members:{uid:member.sub}}});
+    assert.equal((await familyBirthdays(member,from,to)).length,0);
+    const rule={...prefs,evening:true,birthGroups:[]};
+    await api('wellbeing','a','PUT',rule);
+    const testNow=new Date('2027-01-03T19:00:00Z');
+    const testNote=await post('appunti',{title:'Prova serale',due:'2027-01-04T10:00:00.000Z'},201);
+    await Promise.all([evening(testNow),evening(testNow)]);
+    assert.equal(await mongoose.connection.db.collection('shared_notifications').countDocuments({'meta.type':'evening'}),1);
+    await api('appunti/'+testNote._id,'a','DELETE');
+    await api('wellbeing','a','PUT',{...rule,evening:false,quiet:false});
+    assert.match((await post('assistant',{question:'Quanto ho speso a dicembre 2026?'})).answer,/dicembre 2026/);
+  }
   await post('family/add',{group:groupA.group,app:'agenda',date:new Date().toISOString(),title:'Solo amici'});
   assert.equal((await api('family?group='+groupA.group)).body.rows.length,1);
   assert.equal((await api('family?group='+groupB.group)).body.rows.length,0);

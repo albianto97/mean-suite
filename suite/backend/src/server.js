@@ -1,3 +1,4 @@
+import {evening} from './wellbeing.js';
 import {greet} from './profile.js';
 import { startGame } from "./game/index.js";
 import {weekly} from './pulse.js';
@@ -49,6 +50,7 @@ async function main() {
   registerChatSocket(io);
   registerNotificationSocket(io);
   cron.schedule("0,15,30 8 * * 1",()=>weekly().catch(()=>console.warn("Riepiloghi non disponibili")),{timezone:"Europe/Rome",noOverlap:true});
+  const digest=()=>evening().catch(()=>console.warn("Riepilogo da riprovare"));void digest();cron.schedule("*/15 20 * * *",digest,{timezone:"Europe/Rome",noOverlap:true});
   const greetings=()=>greet().catch(()=>console.warn("Auguri da riprovare"));
   void greetings();cron.schedule("0 * * * *",greetings,{timezone:"Europe/Rome",noOverlap:true});
   const checkGifts=()=>birthdays().catch(e=>console.warn("[regali]",e.message));

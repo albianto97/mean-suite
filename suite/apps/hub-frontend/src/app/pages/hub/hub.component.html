@@ -21,20 +21,49 @@
       <button [attr.aria-pressed]="!overview()" (click)="overview.set(false)">Le mie app</button>
       <button [attr.aria-pressed]="overview()" (click)="category.set('Tutte');loadDay()">ALBI Oggi</button>
     </div>
-    <div *ngIf="!overview()" class="filters" aria-label="Filtra le applicazioni">
+    <div *ngIf="!overview()&&(!ease.state().simple||guest)" class="filters" aria-label="Filtra le applicazioni">
       <button *ngFor="let c of categories" [attr.aria-pressed]="category()===c" (click)="category.set(c)">{{c}}</button>
     </div>
   </div>
 
   }
-  <albi-install *ngIf="!area()" [suite]="true"/>
+  @if(!guest&&!area()&&!overview()){
+  <section class="launchbox">
+    @if(!ease.state().privacy){<strong>Ciao{{profile.nickname?', '+profile.nickname:''}}</strong>}
+    @if(smartItems().length&&!ease.state().privacy&&!ease.state().simple){
+      <button class="today-link" (click)="category.set('Tutte');loadDay()">Oggi · {{smartItems().length}} avvisi @if(urgent()){ · {{urgent()}} urgenti} →</button>
+    }
+    <div class="go"><a routerLink="/search">⌕ Cerca o chiedi ad ALBI</a>
+    <button (click)="ease.update({privacy:!ease.state().privacy})" [attr.aria-pressed]="ease.state().privacy">{{ease.state().privacy?'Mostra dati':'Oscura dati'}}</button></div>
+    <div class="go">
+    @for(a of availableActions();track a.key){@if(ease.state().quick.includes(a.key)){<button (click)="drafts.open(a.key)">＋ {{a.label}}</button>}}
+    </div>
+    <albi-voice label="ALBI Voce" hint="Es. Ho speso 12 euro per il pranzo. Scegli poi dove aprire la bozza." action="Scegli app" (result)="prepare($event)"/>
+    @if(spoken){
+      <p>{{spoken}}</p>
+      <div class="go">@for(a of availableActions();track a.key){<button [attr.aria-pressed]="target===a.key" (click)="drafts.open(a.key,spoken)">{{a.label}} →</button>}
+      <button (click)="spoken=''">Annulla</button></div>
+    }
+    <details><summary>Personalizza home</summary>
+      <label><input type="checkbox" [checked]="ease.state().simple" (change)="category.set('Tutte');ease.update({simple:!ease.state().simple})"> Home essenziale</label>
+      <label><input type="checkbox" [checked]="ease.state().large" (change)="ease.update({large:!ease.state().large})"> Ingrandisci interfaccia</label>
+      <p>Oscura dati sfoca alcune anteprime e gli importi della dashboard Spese. Non blocca l’accesso.</p>
+      <b>Azioni rapide</b>
+      @for(a of availableActions();track a.key){<label><input type="checkbox" [checked]="ease.state().quick.includes(a.key)" (change)="ease.flip('quick',a.key)"> {{a.label}}</label>}
+      <b>Schede visibili nella categoria selezionata</b>
+      @for(p of homeCards();track p.key){<label><input type="checkbox" [checked]="!ease.state().hidden.includes(p.key)" (change)="ease.flip('hidden',p.key)"> {{p.name}}</label>}
+      <button (click)="ease.update({hidden:[],recent:[]})">Mostra tutte e cancella recenti</button>
+    </details>
+    @if(!ease.state().simple&&!ease.state().privacy&&recent().length){<div class="go">Recenti @for(p of recent();track p.key){<a [routerLink]="p.dashboardRoute">{{p.name}}</a>}</div>}
+  </section>}
+  <albi-install *ngIf="!area()&&(guest||!ease.state().simple)" [suite]="true"/>
   @if(!guest&&!area()&&!overview()&&favoriteProjects().length&&widgetEnabled('favorites')){
     <nav class="fast-open" aria-label="Preferiti">@for(p of favoriteProjects();track p.key){<a [routerLink]="p.route">★ {{p.name}}</a>}</nav>
   }
   <ng-container *ngIf="!guest && !overview()">
     <ng-container *ngFor="let w of widgets()">
       <ng-container *ngIf="w.key==='projects'" [ngTemplateOutlet]="apps"></ng-container>
-      <details class="fold" *ngIf="!area() && category()==='Tutte' && w.enabled && w.key==='overview' && (smartItems().length || smartError())">
+      <details class="fold" *ngIf="!ease.state().simple && !area() && category()==='Tutte' && w.enabled && w.key==='overview' && (smartItems().length || smartError())">
         <summary>Avvisi dalle app · {{smartItems().length}} @if(urgent()){ · {{urgent()}} urgenti}</summary>
         <ng-container *ngTemplateOutlet="summary"></ng-container>
       </details>
@@ -58,7 +87,7 @@
         {{profileError}}
       </details>
     </section>
-    <albi-pulse></albi-pulse>
+    <details class="week-panel"><summary>La mia settimana</summary><albi-pulse></albi-pulse></details>
     <ng-container *ngTemplateOutlet="summary"></ng-container>
 <details><summary>Personalizza le sezioni</summary><section class="widget-manager card panel">
   <div>
@@ -80,7 +109,7 @@
 </details>
   </section>
   <ng-container *ngIf="!overview()">
-  <a class="feature" *ngIf="!area()&&(category()==='Tutte'||category()==='Giochi')" [href]="gameUrl">
+  <a class="feature" *ngIf="!area()&&(guest&&category()==='Tutte'||category()==='Giochi')" [href]="gameUrl">
     <div class="pitch">
       <b>✦ &nbsp; GIOCO ONLINE · 2–20</b>
       <h2>Nomi <span>Cose</span> Città!</h2>
@@ -90,6 +119,7 @@
     <div class="fan" aria-hidden="true"><i>N</i><i>C</i><i>C</i></div>
   </a>
   </ng-container>
+  @if(!guest&&ease.state().simple&&!area()&&!overview()){<a [href]="gameUrl">Nomi, Cose, Città →</a>}
   <ng-container *ngIf="guest" [ngTemplateOutlet]="apps"></ng-container>
   <ng-template #apps>
   <div class="catalog" [class.area-cards]="!!area()"  *ngIf="guest || widgetEnabled('projects') || area() || selected">
@@ -122,7 +152,7 @@
         <button class="more" type="button" [attr.aria-pressed]="isFavorite"
           [attr.aria-label]="(isFavorite?'Rimuovi dai preferiti ':'Aggiungi ai preferiti ')+p.name"
           (click)="toggleFavorite(p,$event)">{{isFavorite?'★':'☆'}}</button>
-        @if(!standalone){<a class="download-app" [attr.aria-label]="'Installa '+p.name" [href]="p.dashboardRoute+'?install=1'">
+        @if(!standalone&&!ease.state().simple){<a class="download-app" [attr.aria-label]="'Installa '+p.name" [href]="p.dashboardRoute+'?install=1'">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Installa
         </a>}
       }

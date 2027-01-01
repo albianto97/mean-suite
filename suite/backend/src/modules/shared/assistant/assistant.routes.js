@@ -1,3 +1,5 @@
+import mongoose from 'mongoose';
+import {balances} from '../../projects/balances.js';
 import { Router } from 'express';
 import { requireAuth } from '../../../middleware/auth.js';
 import { SpeseMovement } from '../../projects/spese/models/spese-movement.model.js';
@@ -35,17 +37,45 @@ router.post('/', async (req, res) => {
     'Chi sta andando meglio a ping pong?'
   ];
 
+
+  const tool= /lista|devo comprare|da comprare/.test(question)&&!question.includes('regal')?'lista':
+   /rimbors|devo dare|devo ancora dare|deve dare|deve pagare/.test(question)?'dividi':
+   /assicurazione|bollo|revisione/.test(question)?'garage':/abbonament|rinnov/.test(question)?'abbonamenti':'';
+  if(tool&&allowed(req,tool)){
+    const books=await mongoose.model('AlbiBook').find({members:req.user.sub,archived:false,app:tool}).lean();
+    for(const b of books){
+      const route='/'+tool+'?lista='+b._id;
+      if(tool==='dividi'){
+        const person=question.match(/(?:dare|pagare) a ([^?.,!]+)/)?.[1]?.trim();
+        for(const t of balances(b.content).pay){
+          if(!person||[t.to,t.from].some(n=>n.toLowerCase().includes(person)))cards.push({title:b.content.name,value:t.amount.toFixed(2)+' €',hint:t.from+' → '+t.to,route});
+        }
+      }else for(const r of b.content.rows){
+        if(r.done||tool==='garage'&&!question.includes(r.type.toLowerCase()))continue;
+        cards.push({title:b.content.name,value:r.name,hint:tool==='lista'?r.qty+' '+r.type:r.date||'Senza data',route})
+      }
+    }
+    return res.json({answer:cards.length?(tool==='dividi'?'Saldi dei gruppi. Controlla chi paga e chi riceve.':'Voci attive · '+cards.length):'Nessuna voce corrispondente.',cards:cards.slice(0,40),suggestions})
+  }
   if (allowed(req, 'spese')) {
-    const movements = await safe(() => SpeseMovement.find({ ...speseOwnedScope(req.user.sub), date: { $gte: startOfMonth() } }).lean(), []);
+    const months='gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'.split(' ');
+    const now=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
+    const named=months.findIndex(m=>question.includes(m));
+    const current=Number(now.slice(5,7))-1;
+    const month=named>=0?named:question.includes('mese scorso')?current-1:current;
+    const year=Number(question.match(/\b(?:19|20)\d{2}\b/)?.[0])||Number(now.slice(0,4))-Number(month>current);
+    const from=new Date(Date.UTC(year,month,1)),to=new Date(Date.UTC(year,month+1,1));
+    const period=months[from.getUTCMonth()]+' '+from.getUTCFullYear();
+    const movements = await SpeseMovement.find({ ...speseOwnedScope(req.user.sub), date: { $gte:from,$lt:to } }).lean();
     const budgets = await safe(() => SpeseBudget.find({ userId: req.user.sub }).lean(), []);
     const legendMap = await safe(() => getLegendMap(), new Map());
     const classified = movements.map(m => attachLegend(m, legendMap));
-    const expenseTotal = classified.filter(m => m.priority !== 'Guadagno 🪙').reduce((sum, m) => sum + Number(m.amount || 0), 0);
-    const incomeTotal = classified.filter(m => m.priority === 'Guadagno 🪙').reduce((sum, m) => sum + Number(m.amount || 0), 0);
-    cards.push({ title: 'Spese mese', value: `${expenseTotal.toFixed(2)}€`, hint: `${movements.length} movimenti mensili`, route: '/spese/dashboard' });
+    const expenseTotal = classified.filter(m => !m.priority?.startsWith('Guadagno')).reduce((sum, m) => sum + Number(m.amount || 0), 0);
+    const incomeTotal = classified.filter(m => m.priority?.startsWith('Guadagno')).reduce((sum, m) => sum + Number(m.amount || 0), 0);
+    cards.push({ title: 'Spese · '+period, value: `${expenseTotal.toFixed(2)}€`, hint: `${movements.length} movimenti mensili`, route: '/spese/dashboard' });
     cards.push({ title: 'Budget attivi', value: budgets.length, hint: 'Soglie configurate', route: '/spese/budget-advanced' });
-    if (question.includes('spes') || question.includes('budget') || question.includes('mese')) {
-      return res.json({ answer: `Nel mese corrente risultano ${expenseTotal.toFixed(2)}€ di uscite e ${incomeTotal.toFixed(2)}€ di entrate. Sono presenti ${budgets.length} budget configurati.`, cards, suggestions });
+    if (question.includes('spes') || question.includes('entrate') || question.includes('budget') || question.includes('mese')) {
+      return res.json({ answer: `Per ${period} risultano ${expenseTotal.toFixed(2)}€ di uscite e ${incomeTotal.toFixed(2)}€ di entrate. Sono presenti ${budgets.length} budget configurati.`, cards, suggestions });
     }
   }
 
