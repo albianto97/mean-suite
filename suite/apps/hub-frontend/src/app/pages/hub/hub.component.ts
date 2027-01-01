@@ -1,3 +1,4 @@
+import {ProfileStore} from '../../profile-store';
 import {HttpClient} from '@angular/common/http';
 import {environment} from '../../../environments/environment';
 import {areas,areaOf,extraName,sectionNames} from '../../areas';
@@ -88,30 +89,20 @@ export class HubComponent {
   private router=inject(Router);
   private calendar=inject(CalendarApiService);
   private pref='albi.home.'+this.auth.user()?.sub;
-  profile=JSON.parse(localStorage.getItem(this.pref)||'{}');
-  order=signal<string[]>(this.profile.order||[]);
+  profiles=inject(ProfileStore);get profile(){return this.profiles.profile()||{image:'',nickname:''}}
+  order=signal<string[]>(JSON.parse(localStorage.getItem(this.pref)||'{}')?.order||[]);
   today=signal<CalendarEvent[]>([]);dayState=signal('Caricamento…');
   dragging='';profileError='';
   rank=(key:string)=>this.order().includes(key)?this.order().indexOf(key):999;
   saveProfile(){
-    try{localStorage.setItem(this.pref,JSON.stringify(this.profile));this.profileError=''}
+    try{localStorage.setItem(this.pref,JSON.stringify({...JSON.parse(localStorage.getItem(this.pref)||"{}"),order:this.order()}));this.profileError=''}
     catch{this.profileError='Preferenze non salvate. Verifica lo spazio disponibile.'}
-  }
-  async avatar(input:HTMLInputElement){
-    const file=input.files?.[0];if(!file)return;
-    try{
-      if(file.size>12000000)throw Error();
-      const img=await createImageBitmap(file),size=Math.min(img.width,img.height);
-      const c=document.createElement('canvas');c.width=c.height=160;
-      c.getContext('2d')!.drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,160,160);
-      img.close();this.profile.image=c.toDataURL('image/jpeg',.8);this.saveProfile()
-    }catch{this.profileError='Scegli una foto più piccola.'}finally{input.value=''}
   }
   move(key:string,target:string){
     const keys:string[]=this.homeCards().map(p=>p.key),idx=keys.indexOf(target);
     if(idx<0||!keys.includes(key)||key===target)return;
     keys.splice(keys.indexOf(key),1);keys.splice(idx,0,key);
-    this.order.set(keys);this.profile.order=keys;this.saveProfile();this.dragging=''
+    this.order.set(keys);this.saveProfile();this.dragging=''
   }
   private held?:number;
   cancelHold(){window.clearTimeout(this.held)}

@@ -59,7 +59,7 @@ export class SocketService {
     private seen=new Set<string>();
 
     private announce(n:AppNotification,uid:string){
-        if(!uid || uid!==this.users.get()?.sub || n.read || n.meta?.type!=='admin-broadcast'
+        if(!uid || uid!==this.users.get()?.sub || n.read || !['admin-broadcast','birthday'].includes(n.meta?.type||'')
           || document.hidden || !this.tokenStore.get() || !n._id)return;
         const key='albi.announcements.'+uid;
         if(this.seen.has(n._id))return;
@@ -85,7 +85,7 @@ export class SocketService {
                 this.inbox.list().subscribe({
                     next:r=>{
                         pending=false;
-                        for(const n of r.notifications.filter(x=>x.meta?.type==='admin-broadcast'&&!x.read&&Date.now()-Date.parse(x.createdAt)<86400000).slice(0,3).reverse())this.announce(n,uid);
+                        for(const n of r.notifications.filter(x=>['admin-broadcast','birthday'].includes(x.meta?.type||'')&&!x.read&&Date.now()-Date.parse(x.createdAt)<86400000).slice(0,3).reverse())this.announce(n,uid);
                     },error:()=>{pending=false}
                 });
             };
@@ -114,7 +114,7 @@ export class SocketService {
 
         this.socket.on('session-ended',(sid:string)=>{if(this.tokenStore.sid()===sid){this.tokenStore.clear();sessionStorage.removeItem('user_v1');location.replace('/login')}});
         this.socket.on('notification:new', n=>{
-            if(n.meta?.type==='admin-broadcast'){
+            if(['admin-broadcast','birthday'].includes(n.meta?.type||'')){
                 this.announce(n,this.users.get()?.sub||'');
                 return;
             }

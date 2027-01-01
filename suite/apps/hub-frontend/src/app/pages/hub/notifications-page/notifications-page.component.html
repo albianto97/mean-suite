@@ -6,6 +6,7 @@
 <article [class.unread]="!n.read"><div class="meta"><small>{{n.projectKey || 'Suite'}} · {{n.createdAt|date:'dd/MM/yyyy · HH:mm'}}</small>@if(!n.read){<b class="badge">Nuova</b>}</div>
 <h2>{{n.title}}</h2><p>{{n.message}}</p>
 <div class="links-row">
+<a *ngIf="n.meta?.route==='/profilo'" href="/profilo">Il mio profilo</a>
 <a *ngIf="n.meta?.route==='/famiglia'" href="/famiglia">Apri Famiglia</a>
 <a *ngIf="n.projectKey==='appunti'" href="/appunti?id={{n.meta?.noteId}}">Apri Appunti</a>
 <a *ngIf="n.meta?.route==='/regali/secret-santa'" href="/regali/secret-santa">Apri Secret Santa</a>

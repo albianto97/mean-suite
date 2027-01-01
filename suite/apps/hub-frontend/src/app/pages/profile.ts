@@ -1,0 +1,130 @@
+import {Component,computed,inject,signal,ViewEncapsulation} from '@angular/core';
+import {RouterLink} from '@angular/router';
+import {FormsModule} from '@angular/forms';
+import {HttpClient} from '@angular/common/http';
+import {ProfileStore,Personal} from '../profile-store';
+import {Colors} from '../core/preferences/theme.service';
+
+interface Summary {
+ groups:{id:string;name:string;own:boolean}[];
+ trophies:string[];
+ ping:{matches:number;wins:number;rating:number}|null;
+ games:{total:number;tournaments:number;last?:string}|null;
+ festival:{votes:number;year?:number;score?:number}|null;
+}
+
+@Component({standalone:true,imports:[FormsModule,RouterLink,Colors],encapsulation:ViewEncapsulation.ShadowDom,
+template:`
+<main>
+<a routerLink="/">← Home della suite</a>
+<h1>Il mio profilo</h1>
+@if(store.error()){<p role="alert">{{store.error()}}</p><button (click)="store.load()">Riprova</button>}
+@else if(draft();as p){
+<div class="grid">
+<section>
+<form (ngSubmit)="save(p)" (input)="status.set('')">
+<fieldset [disabled]="busy()">
+<div class="intro">
+<div class="avatar">@if(p.image){<img [src]="p.image" alt="Foto profilo">}@else{ {{store.initials()}} }</div>
+<div><strong>{{p.nickname||p.firstName||'Il tuo account'}}</strong><small>{{store.user()?.email}}</small>
+<input hidden #file type="file" accept="image/*" (change)="photo(file,p)">
+<button type="button" (click)="file.click()">{{p.image?'Cambia':'Aggiungi'}} foto</button>
+@if(p.image){<button type="button" (click)="p.image='';status.set('')">Rimuovi</button>}
+</div></div>
+<div class="pair">
+<label>Nome<input maxlength="48" name="first" [(ngModel)]="p.firstName" autocomplete="given-name"></label>
+<label>Cognome<input maxlength="48" name="last" [(ngModel)]="p.lastName" autocomplete="family-name"></label>
+</div>
+<label>Soprannome<input name="nickname" maxlength="32" [(ngModel)]="p.nickname" placeholder="Come vuoi essere chiamato?"></label>
+<label>Data di nascita<input name="birth" type="date" min="1900-01-01" [max]="today" [(ngModel)]="p.birth"></label>
+<small>Solo tu puoi vedere la tua data di nascita.</small>
+<label class="check"><input type="checkbox" name="greetings" [(ngModel)]="p.greetings"> Ricevi gli auguri il giorno del compleanno</label>
+<h2>Aspetto</h2><albi-colors/>
+<small>Salva il profilo per ritrovare questo tema quando accedi da un altro dispositivo.</small>
+<button class="save" type="submit">{{busy()?'Attendi…':'Salva profilo'}}</button>
+</fieldset>
+<div role="status">{{status()}}</div>
+@if(conflict()){<button type="button" (click)="reload()">Scarta le modifiche e ricarica</button>}
+</form>
+</section>
+<div>
+<section><h2>Famiglie e gruppi</h2>
+@for(g of summary()?.groups;track g.id){
+<a class="row" routerLink="/famiglia" [queryParams]="{gruppo:g.id}">{{g.name}} <small>{{g.own?'Creatore':'Membro'}} →</small></a>
+}
+<a class="row" routerLink="/famiglia">Gestisci gruppi e inviti →</a>
+</section>
+<section><h2>Giochi e risultati</h2>
+@if(summary();as s){
+@if(s.ping;as a){<b>Ping Pong</b><p>{{a.wins}} vittorie su {{a.matches}} partite · Rating {{a.rating}}</p>}
+@if(s.games;as a){<b>Segnapunti</b><p>Partite salvate · {{a.total}}<br>Tornei · {{a.tournaments}} @if(a.last){<br>Ultimo gioco · {{a.last}}}</p>}
+@if(s.festival;as a){<b>Sanremo</b><p>Voti espressi · {{a.votes}} @if(a.year){<br>Pronostici {{a.year}} · {{a.score??0}} punti}</p>}
+<h2>Trofei</h2>
+@for(t of s.trophies;track t){<span>🏆 {{t}}</span>}@empty{<small>Qui troverai i traguardi raggiunti nei giochi.</small>}
+}@else if(failed()){Gruppi e risultati non disponibili. <button (click)="load()">Riprova</button>}@else{Caricamento…}
+</section>
+<section><h2>Account</h2><a class="row" routerLink="/notifiche">Notifiche e avvisi →</a>
+<a class="row" routerLink="/sicurezza">Sicurezza e dispositivi collegati →</a></section>
+</div></div>
+}@else{Caricamento del profilo…}
+</main>`,
+styles:[`
+*{box-sizing:border-box}main{max-width:900px;margin:auto;padding:20px 4px 80px;color:var(--suite-text);overflow-wrap:anywhere}
+h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:-.04em;margin:16px 0}
+.grid{display:grid;gap:16px;align-items:start}section{border-radius:24px;padding:clamp(16px,3vw,26px);background:var(--suite-surface)}
+section+section{margin-top:16px}fieldset{border:0;min-width:0;margin:0;padding:0}
+.intro,.pair,.check,.row{display:flex;align-items:center;gap:12px}
+.avatar{display:grid;place-items:center;overflow:hidden;flex:none;width:74px;height:74px;background:var(--suite-inset);font-weight:bold;font-size:26px;border-radius:50%}img{width:100%}
+strong{font-size:1.35rem}small,p{display:block;color:var(--suite-soft);line-height:1.5;margin:5px 0 12px}
+label,h2{display:block;margin:18px 0 8px;font-weight:650}h2{font-size:1.22rem}h2:first-child{margin-top:0}
+input:not([type=checkbox],[hidden]),button,span{display:block;font:inherit;color:inherit;background:var(--suite-inset);border:none;border-radius:14px;padding:13px;width:100%;margin-top:7px;min-width:0}
+input[type=checkbox]{width:20px;height:20px;flex:none}input[type=date]{color-scheme:light} :host-context([data-theme=dark]) input{color-scheme:dark}
+.pair label{flex:1;min-width:0;margin-bottom:0}
+button,a{cursor:pointer;color:var(--suite-action);font-weight:700;text-decoration:none}
+button{display:inline-block;width:auto;margin:2px 6px 4px 0;font-size:.9rem;padding:11px}
+.save{background:var(--suite-text);color:var(--suite-surface);width:100%;font-size:1rem;padding:15px;margin-top:8px}
+.row{justify-content:space-between;padding:12px 0}.row small{margin:0;white-space:nowrap}
+@media(min-width:740px){.grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
+`]})
+export class Profile{
+ store=inject(ProfileStore);
+ draft=computed(()=>{const p=this.store.profile();return p?{...p}:null});
+ today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});
+ summary=signal<Summary|null>(null);
+ failed=signal(false);
+ busy=signal(false);
+ conflict=signal(false);
+ status=signal('');
+ private http=inject(HttpClient);
+ constructor(){this.load()}
+ load(){
+   this.failed.set(false);
+   this.http.get<Summary>(this.store.url+'/summary').subscribe({next:s=>this.summary.set(s),error:()=>this.failed.set(true)})
+ }
+ reload(){this.status.set('');this.conflict.set(false);void this.store.load()}
+ async save(p:Personal){
+   if(this.busy())return;
+   const uid=this.store.uid();
+   this.busy.set(true);
+   try{
+     const updated=await this.store.write({...p,birth:p.birth||'',...this.store.palette()});
+     if(this.store.uid()!==uid)return;
+     this.store.profile.set(updated);
+     this.status.set('Profilo salvato.');
+   }catch(e:any){
+     this.conflict.set(e.status===409);
+     this.status.set(this.conflict()?'Il profilo è cambiato su un altro dispositivo.':e.error?.error||'Salvataggio non riuscito. Riprova.')
+   }finally{this.busy.set(false)}
+ }
+ async photo(input:HTMLInputElement,p:Personal){
+   const f=input.files?.[0];if(!f)return;
+   this.busy.set(true);this.status.set('');
+   try{
+     if(f.size>12000000)throw Error();
+     const img=await createImageBitmap(f),size=Math.min(img.width,img.height);
+     const c=document.createElement('canvas');c.width=c.height=240;
+     c.getContext('2d')!.drawImage(img,(img.width-size)/2,(img.height-size)/2,size,size,0,0,240,240);
+     img.close();p.image=c.toDataURL('image/jpeg',.82)
+   }catch{this.status.set('Scegli una foto valida fino a 12 MB.')}finally{input.value='';this.busy.set(false)}
+ }
+}

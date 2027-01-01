@@ -70,6 +70,7 @@ const suiteRoutes: Routes = [
       },
       { path: 'notifications', redirectTo: 'notifiche', pathMatch: 'full' },
       { path: 'notification', redirectTo: 'notifiche', pathMatch: 'full' },
+      {path:'profilo',canActivate:[authGuard],loadComponent:()=>import('./pages/profile').then(m=>m.Profile)},
       { path: 'notifiche', loadComponent: () => import('./pages/hub/notifications-page/notifications-page.component').then(m => m.NotificationsPageComponent) },
       { path: 'search', loadComponent: () => import('./pages/hub/global-search/global-search.component').then(m => m.GlobalSearchComponent) },
       { path: 'assistant', loadComponent: () => import('./pages/hub/assistant/assistant.component').then(m => m.AssistantComponent) },

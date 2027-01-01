@@ -1,3 +1,4 @@
+import profile from './profile.js';
 import googleCalendar from './google-calendar.js';
 import {books,tools} from './modules/projects/organizer.js';
 import santa from './modules/projects/regali/santa.js';
@@ -110,6 +111,7 @@ export function buildApp() {
   app.set("gameRouter", gameRouter());
   app.use("/api/gioco", app.get("gameRouter"));
   app.use("/api/tombola",tombola);
+  app.use('/api/profile',profile);
   app.use("/api/family",family);
   app.use("/api/pulse",pulse);
   app.use("/api/devices",devices);
