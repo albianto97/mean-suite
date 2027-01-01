@@ -6,11 +6,15 @@ import {parseItalian} from './italian';
 @Injectable({providedIn:'root'})
 export class Drafts {
  private router=inject(Router);private users=inject(UserStore);
- private pending?:{key:string;text:string;uid:string;until:number};
+ private pending?:{key:string;text:string;uid:string;until:number;sourceKeys?:string[]};
  constructor(){this.router.events.subscribe(e=>{if(e instanceof NavigationEnd&&this.pending&&e.urlAfterRedirects.split(/[?#]/)[0].split('/')[1]!==this.pending.key)this.pending=undefined})}
- open(key:string,text='',route=''){
+ sources(){
+   const p=this.pending;
+   return p?.key==='spese'&&p.uid===this.users.get()?.sub&&p.until>Date.now()?p.sourceKeys:undefined
+ }
+ open(key:string,text='',route='',sourceKeys?:string[]){
    const uid=this.users.get()?.sub;if(!uid)return;
-   this.pending={uid,key,text,until:Date.now()+60000};
+   this.pending={uid,key,text,sourceKeys,until:Date.now()+60000};
    void this.router.navigateByUrl(route||(key==='spese'?'/spese/movimenti/new':'/'+key))
  }
  take(key:string){

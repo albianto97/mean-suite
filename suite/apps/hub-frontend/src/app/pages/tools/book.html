@@ -34,7 +34,9 @@
  @if(list.length){<button (click)="home()">Annulla</button>}</section>
 }@else if(book;as b){
  <div class="fields"><select aria-label="Raccolta" [ngModel]="b" (ngModelChange)="select($event)">@for(x of list;track x.id){<option [ngValue]="x">{{x.content.name}}</option>}</select><button (click)="title=people='';creating=true">＋ Nuova</button></div>
- <nav><button (click)="load()" [disabled]="busy">Aggiorna</button>@if(!single){<a routerLink="/calendario">Calendario</a>}@if(b.shared){<small>Condivisa · {{b.shared+1}}</small>}</nav>
+ <button class="primary" (click)="edit()">＋ {{fields[1]}}</button>
+ <details class="manage"><summary>Altre azioni</summary><nav><button (click)="load()" [disabled]="busy">Aggiorna</button>@if(!single){<a routerLink="/calendario">Calendario</a>}@if(b.shared){<small>Condivisa · {{b.shared+1}}</small>}</nav>
+ </details>
  @if(undoData?.book===b.id&&undoData?.revision===b.revision){<button [disabled]="busy" (click)="undo()">↶ Annulla ultima modifica</button>}
  @if(b.mine){<details><summary>Condividi e gestisci</summary><button (click)="exportBook()">Esporta dati JSON</button>
  <label>Email di un account abilitato<input type="email" [(ngModel)]="email"></label>
@@ -54,7 +56,7 @@
  @case('fantagruppo'){<h2>Classifica</h2>@for(p of ranking;track p[0]){<p>{{$index+1}}. {{p[0]}} · {{p[1]}} pt</p>}}
  @case('serate'){<strong>{{popular?.name||'Proponi una data'}}</strong>@if(popular){Più votata · {{popular!.votes.length}} adesioni}}
  @case('lista'){<strong>{{money(total)}}</strong>{{active.length}} prodotti da comprare
- @if(canUse('spese')&&cartCost>0){<button (click)="drafts.open('spese',cartCost.toFixed(2)+' euro Spesa '+b.content.name)">Bozza acquisti · {{money(cartCost)}}</button><p>Include tutti i prodotti segnati come acquistati in questa lista. Verifica gli acquisti già registrati.</p>}}
+ @if(canUse('spese')&&!checking&&cartCost>0){<button (click)="sendCost()">Bozza acquisti · {{money(cartCost)}}</button><p>Solo acquisti con prezzo ancora da collegare. Controlla eventuali inserimenti manuali.</p>}}
  @case('prestiti'){<strong>{{active.length}} in corso</strong>{{money(total)}} di valore indicato}
  @case('ricette'){<strong>{{rows.length}} ricette</strong>@if(fridgeReady){Confronto con {{pantry.length}} scorte non scadute.}@else{Inserisci le ricette e scegli le date del menu.}}
  @default{<strong>{{active.length}} in corso</strong>@if(key==='casa'){Costi aperti · {{money(total)}}}}
@@ -68,7 +70,7 @@
  <p>I nomi già presenti tra i prodotti da comprare vengono ignorati.</p>
  <button class="primary" [disabled]="busy" (click)="addBatch()">Conferma lista</button><button (click)="batch=[]">Annulla</button></section>}
  @if(key==="lista"){<button (click)="market=!market">{{market?"Vista completa":"Modalità supermercato"}}</button>}
- <button class="primary" (click)="edit()">＋ {{fields[1]}}</button>
+
  @if(!single&&key==='serate'){<nav>@if(canUse('dividi')){<button (click)="drafts.open('dividi',b.content.name)">Prepara gruppo spese</button>}<a routerLink="/dadi">Giochi</a><a routerLink="/regali/secret-santa">Secret Santa</a></nav>}
  @if(key==='ricette'&&fridgeReady&&suggestions.length){
  <section><h2>Da cucinare prima della scadenza</h2><p>Ingredienti in scadenza entro cinque giorni. Verifica le quantità.</p>
@@ -80,7 +82,7 @@
  <section [class.done]="r.done"><small>{{r.type}} {{r.date|date:'dd/MM/yyyy'}} {{r.done?' · Completato':''}}</small><h2>{{r.name}}</h2>
  <details><summary>Altre azioni</summary>
  @if(key==='lista'&&canUse('frigo')){<button (click)="drafts.open('frigo',r.qty+' '+r.type+' '+r.name)">Prepara in Frigo</button>}
- @if(['garage','casa','abbonamenti','lista'].includes(key)&&r.amount&&canUse('spese')){<button (click)="drafts.open('spese',(r.amount*(key==='lista'?r.qty:1)).toFixed(2)+' euro '+r.name)">Bozza in Spese</button>}
+ @if(['garage','casa','abbonamenti','lista'].includes(key)&&r.amount&&canUse('spese')){@if(linked.has(source(r))){<small>✓ In Spese</small>}@else{<button [disabled]="checking" (click)="sendCost(r)">Bozza in Spese</button>}}
  @if(r.type!=='Rimborso'){<button (click)="duplicateRow(r)">Duplica</button>}</details>
  @if(r.person&&key!=='ricette'){<p>{{r.person}}</p>}
  @if(r.amount&&key!=='obiettivi'&&key!=='fantagruppo'){<b>{{money(r.amount)}} {{key==='lista'?' × '+r.qty:''}}</b>}

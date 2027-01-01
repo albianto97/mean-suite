@@ -29,14 +29,14 @@
   }
   @if(!guest&&!area()&&!overview()){
   <section class="launchbox">
-    @if(!ease.state().privacy){<strong>Ciao{{profile.nickname?', '+profile.nickname:''}}</strong>}
+    @if(!ease.state().privacy){<strong class="welcome">Ciao{{profile.nickname?', '+profile.nickname:''}}</strong>}
     @if(smartItems().length&&!ease.state().privacy&&!ease.state().simple){
       <button class="today-link" (click)="category.set('Tutte');loadDay()">Oggi · {{smartItems().length}} avvisi @if(urgent()){ · {{urgent()}} urgenti} →</button>
     }
-    <div class="go"><a routerLink="/search">⌕ Cerca o chiedi ad ALBI</a>
-    <button (click)="ease.update({privacy:!ease.state().privacy})" [attr.aria-pressed]="ease.state().privacy">{{ease.state().privacy?'Mostra dati':'Oscura dati'}}</button></div>
-    <div class="go">
-    @for(a of availableActions();track a.key){@if(ease.state().quick.includes(a.key)){<button (click)="drafts.open(a.key)">＋ {{a.label}}</button>}}
+    <div class="go finder"><a routerLink="/search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>Cerca o chiedi ad ALBI</a>
+    <button [title]="ease.state().privacy?'Mostra dati':'Oscura dati'" [attr.aria-label]="ease.state().privacy?'Mostra dati':'Oscura dati'" (click)="ease.update({privacy:!ease.state().privacy})" [attr.aria-pressed]="ease.state().privacy"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>@if(ease.state().privacy){<path d="M3 3L21 21"/>}</svg></button></div>
+    <div class="go shortcuts">
+    @for(a of availableActions();track a.key){@if(ease.state().quick.includes(a.key)){<button (click)="drafts.open(a.key)"><img [src]="'/assets/'+a.key+'.svg'" alt="" width="32" height="32"><span>＋ {{a.label}}</span></button>}}
     </div>
     <albi-voice label="ALBI Voce" hint="Es. Ho speso 12 euro per il pranzo. Scegli poi dove aprire la bozza." action="Scegli app" (result)="prepare($event)"/>
     @if(spoken){

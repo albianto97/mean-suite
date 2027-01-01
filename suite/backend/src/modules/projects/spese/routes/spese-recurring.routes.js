@@ -7,6 +7,7 @@ import { getLegendMap, normalizeDescription, attachLegend } from "../services/sp
 const router = express.Router();
 
 const recurringSchema = z.object({
+  sourceKey:z.string().regex(/^abbonamenti:[a-f0-9]{24}:[a-f0-9-]{36}$/i).optional(),
   description: z.string().min(1),
   amount: z.number(),
   note: z.string().optional().default(""),
@@ -48,13 +49,14 @@ router.post("/", async (req, res, next) => {
     const item = await SpeseRecurringMovement.create({ ...body, description, userId: req.user.sub });
     res.status(201).json({ recurring: item });
   } catch (e) {
+    if(e.code===11000&&e.keyPattern?.sourceKey)return res.status(409).json({error:'Abbonamento già collegato. Controlla le ricorrenze esistenti.'});
     next(e);
   }
 });
 
 router.patch("/:id", async (req, res, next) => {
   try {
-    const body = recurringSchema.partial().parse(req.body);
+    const body = recurringSchema.omit({sourceKey:true}).partial().parse(req.body);
     if (body.description) {
       body.description = normalizeDescription(body.description);
       const legendMap = await getLegendMap();
@@ -112,7 +114,10 @@ router.post("/generate", async (req, res, next) => {
         skipped.push({ recurringId: item._id, reason: "Descrizione non presente nella legenda" });
         continue;
       }
-      const movement = await Movement.create({
+      let movement;
+      const source=item.sourceKey||('recurring:'+item._id);
+      try{movement = await Movement.create({
+        sourceKeys:[source+':'+year+'-'+String(month).padStart(2,'0')],
         userId: req.user.sub,
         recurringId: item._id,
         description: item.description,
@@ -120,6 +125,10 @@ router.post("/generate", async (req, res, next) => {
         date: dueDate,
         notes: item.note || "Generato da movimento ricorrente",
       });
+      }catch(e){
+        if(e.code!==11000||!e.keyPattern?.sourceKeys)throw e;
+        skipped.push({recurringId:item._id,reason:'Periodo già registrato'});continue;
+      }
       await SpeseRecurringMovement.updateOne({ _id: item._id }, { lastGeneratedAt: new Date() });
       created.push(attachLegend(movement.toObject(), legendMap));
     }

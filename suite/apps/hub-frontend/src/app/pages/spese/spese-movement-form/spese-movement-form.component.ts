@@ -18,6 +18,7 @@ import { SpeseLegend } from '../../../core/spese/spese.models';
   styleUrls: ['../simple.css'],
 })
 export class SpeseMovementFormComponent implements OnInit {
+  sourceKeys?:string[];
   drafts=inject(Drafts);
   dictate(text:string){
     const p=parseItalian(text);
@@ -72,7 +73,17 @@ export class SpeseMovementFormComponent implements OnInit {
       next: (r) => {
         this.legends = r.legends;
         const m=this.movement;
-        if(!m){const text=this.drafts.take('spese');if(text)this.dictate(text)}
+        if(!m){
+          this.sourceKeys=this.drafts.sources();
+          const text=this.drafts.take('spese');
+          if(text&&this.sourceKeys){
+            const entry=JSON.parse(text);
+            this.changeKind('Uscita');
+            this.form.amount=entry.amount;
+            this.form.notes=entry.name;
+            if(entry.date)this.form.date=entry.date;
+          }else if(text)this.dictate(text)
+        }
         if(m){
           const notes=m.notes||'';
           const prefix=/^Pagamento: (Carta|Contanti|Conto)(?:\r?\n|$)/;
@@ -106,7 +117,7 @@ export class SpeseMovementFormComponent implements OnInit {
     const notes=[this.payment?'Pagamento: '+this.payment:'',this.form.notes].filter(Boolean).join('\n');
     this.saving=true;
     const editing=this.duplicate?undefined:this.movement;
-    const payload={...this.form,amount,notes,receipt:this.receipt};
+    const payload={...this.form,amount,notes,receipt:this.receipt,sourceKeys:this.sourceKeys};
     if(editing && payload.date===editing.date.slice(0,10))payload.date=editing.date;
     const request=editing?this.api.updateMovement(editing._id,payload):this.api.createMovement(payload);
     request.subscribe({

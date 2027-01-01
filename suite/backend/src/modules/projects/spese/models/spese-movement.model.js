@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { makeProjectModel } from "../../projectModelFactory.js";
 
 const schemaDef = {
+  sourceKeys:{type:[String],default:undefined},
   receipt:{type:String,select:false},hasReceipt:Boolean,
   userId: {
     type: mongoose.Schema.Types.ObjectId,
@@ -38,6 +39,8 @@ const schemaDef = {
 
 export const SpeseMovement = makeProjectModel("spese", "movements", schemaDef);
 
+// One row can belong to a single purchase or a basket. MongoDB enforces both cases.
+SpeseMovement.schema.index({userId:1,sourceKeys:1},{unique:true,partialFilterExpression:{'sourceKeys.0':{$exists:true}}});
 SpeseMovement.schema.index({ userId: 1, date: -1 });
 SpeseMovement.schema.index({ userId: 1, description: 1 });
 

@@ -39,6 +39,7 @@ router.use("/budgets", budgetRoutes);
 router.use("/recurring", recurringRoutes);
 
 const movementCreateSchema = z.object({
+  sourceKeys:z.array(z.string().regex(/^(?:(?:lista|casa|garage):[a-f0-9]{24}:[a-f0-9-]{36}|abbonamenti:[a-f0-9]{24}:[a-f0-9-]{36}:\d{4}-\d{2}|regali:[a-f0-9]{24})$/i)).min(1).max(600).refine(a=>a.length===new Set(a).size).optional(),
   description: z.string().min(1),
   amount: z.number(),
   date: z.string().min(1),
@@ -81,6 +82,12 @@ router.get("/movements", async (req, res, next) => {
   }
 });
 
+router.get('/linked/:book',async(req,res)=>{
+  if(!/^[a-f0-9]{24}$/i.test(req.params.book))return res.sendStatus(400);
+  const match=new RegExp('^(lista|garage|casa|abbonamenti):'+req.params.book+':');
+  const records=await SpeseMovementModel().find({userId:req.user.sub,sourceKeys:match}).select('sourceKeys').lean();
+  res.set('Cache-Control','private, no-store').json({keys:records.flatMap(m=>m.sourceKeys.filter(k=>match.test(k)))});
+});
 router.post("/movements", async (req, res, next) => {
   try {
     const body = movementCreateSchema.parse(req.body);
@@ -92,6 +99,7 @@ router.post("/movements", async (req, res, next) => {
 
     const Movement = SpeseMovementModel();
     const movement = await Movement.create({
+      sourceKeys:body.sourceKeys,
       userId: req.user.sub,
       description: normalizedDescription,
       amount: body.amount,
@@ -112,6 +120,7 @@ router.post("/movements", async (req, res, next) => {
     }
     res.status(201).json({ movement: payload });
   } catch (e) {
+    if(e.code===11000&&e.keyPattern?.sourceKeys)return res.status(409).json({error:'Una o più voci sono già in Spese. Nessun movimento aggiunto. Riapri la raccolta per aggiornare il totale.'});
     next(e);
   }
 });

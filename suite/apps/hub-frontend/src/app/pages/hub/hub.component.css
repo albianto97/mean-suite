@@ -155,3 +155,16 @@
 .launchbox input{width:20px;height:20px}
 .launchbox summary,.week-panel summary{cursor:pointer;padding:9px;font-weight:650}
 .today-link{color:var(--suite-action);background:transparent;border:0;padding:10px;font-weight:650;cursor:pointer}
+
+.portal .launchbox{padding:clamp(12px,2vw,24px);border:1px solid color-mix(in srgb,var(--suite-text) 12%,transparent);border-radius:26px}
+.portal .launchbox .welcome{color:var(--suite-text)!important;font-size:1.28rem;letter-spacing:-.03em}
+.portal .launchbox .finder>*{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;box-sizing:border-box;border-radius:24px}
+.portal .launchbox .finder a{flex:auto;min-width:0;font-size:14px;background:var(--suite-inset);flex-wrap:wrap}
+.portal .launchbox .finder button{min-width:46px;flex:0 0 46px}
+.portal .launchbox .shortcuts{margin:12px 0}
+.portal .launchbox .shortcuts button{display:flex;align-items:center;justify-content:center;gap:6px;flex-direction:column;background:color-mix(in srgb,#7c9bff 15%,var(--suite-surface))!important;border-radius:18px;padding:10px 4px}
+.portal .launchbox .shortcuts button:nth-child(3n+2){background:color-mix(in srgb,#ffba37 16%,var(--suite-surface))!important}
+.portal .launchbox .shortcuts button:nth-child(3n){background:color-mix(in srgb,#f681ae 17%,var(--suite-surface))!important}
+.shortcuts img{object-fit:contain}
+.portal .launchbox details>summary{font-size:14px;padding:12px 5px 4px}
+@media(min-width:650px){.portal .launchbox .shortcuts button{flex-direction:row;padding:14px 6px}.portal .launchbox .finder a{justify-content:flex-start;padding-inline:20px}}
