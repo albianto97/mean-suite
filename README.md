@@ -2,6 +2,8 @@
 
 Dal telefono e dal computer trovi 14 schede nella home, sei gruppi e otto app indipendenti. [Nomi Cose Città](https://albisuite97.vercel.app/nomi-cose-citta) usa lo stesso frontend, backend e database. Chi riceve un invito può entrare senza account. Chi ha già effettuato l’accesso può salvare un soprannome sul profilo ALBI. In partita il soprannome è libero e non certifica l’identità.
 
+Nel **Centro notifiche**, apri **Cerca e filtra** per combinare parole, app e date locali incluse. La ricerca riguarda gli avvisi caricati. Azzera i filtri per tornare alla lista e poter segnare tutti gli avvisi come letti.
+
 ## Il mio profilo
 
 Dalla home tocca la foto o le iniziali accanto alla campanella. In [Il mio profilo](https://albisuite97.vercel.app/profilo) puoi aggiornare foto, nome, cognome, soprannome e tema. Premi **Salva profilo** per ritrovarli al prossimo accesso su altri dispositivi. Al primo accesso, se manca un profilo online, ALBI importa foto e soprannome da ALBI Oggi. L’ordine delle app resta sul dispositivo.

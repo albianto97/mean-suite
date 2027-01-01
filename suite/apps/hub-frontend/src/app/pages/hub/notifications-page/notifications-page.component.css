@@ -1,1 +1,5 @@
 :host{display:block}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px;padding-block:16px}
+.filters label{min-width:0;font-weight:600}
+.filters :is(input,select){display:block;box-sizing:border-box;width:100%;min-width:0;min-height:46px;margin-top:6px;border-radius:12px;padding:10px;font:inherit;color:var(--suite-text);background:var(--suite-inset);border:1px solid currentColor}
+.filters option{color:var(--suite-text);background:var(--suite-surface)}
