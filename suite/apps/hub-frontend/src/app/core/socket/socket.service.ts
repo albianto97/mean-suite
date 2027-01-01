@@ -1,5 +1,7 @@
+import {UserStore} from '../auth/user-store.service';
+import {AppNotification, NotificationsApiService} from '../../shared/notifications/notifications-api.service';
 import { ToastService } from '../../ui/toast/toast.service';
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject, signal, effect } from '@angular/core';
 import { io, Socket } from 'socket.io-client';
 import { environment } from '../../../environments/environment';
 import { TokenStore } from '../auth/token-store.service';
@@ -52,6 +54,48 @@ export class SocketService {
     private tokenStore = inject(TokenStore);
     private socket: Socket | null = null;
 
+    private users=inject(UserStore);
+    private inbox=inject(NotificationsApiService);
+    private seen=new Set<string>();
+
+    private announce(n:AppNotification,uid:string){
+        if(!uid || uid!==this.users.get()?.sub || n.read || n.meta?.type!=='admin-broadcast'
+          || document.hidden || !this.tokenStore.get() || !n._id)return;
+        const key='albi.announcements.'+uid;
+        if(this.seen.has(n._id))return;
+        this.seen.add(n._id);
+        try{
+            const ids:string[]=JSON.parse(localStorage.getItem(key)||'[]');
+            if(ids.includes(n._id))return;
+            localStorage.setItem(key,JSON.stringify([n._id,...ids].slice(0,80)));
+        }catch{/* Private browsing can block storage. */}
+        this.toast.show(n.message,{title:n.title,type:'info',durationMs:15000});
+        window.dispatchEvent(new CustomEvent('albi-note'));
+    }
+
+    constructor(){
+        effect(cleanup=>{
+            const uid=this.users.user()?.sub;
+            if(!uid||!this.tokenStore.get())return;
+            const connected=this.connected();
+            let pending=false;
+            const recover=()=>{
+                if(document.hidden||pending||!navigator.onLine)return;
+                pending=true;
+                this.inbox.list().subscribe({
+                    next:r=>{
+                        pending=false;
+                        for(const n of r.notifications.filter(x=>x.meta?.type==='admin-broadcast'&&!x.read&&Date.now()-Date.parse(x.createdAt)<86400000).slice(0,3).reverse())this.announce(n,uid);
+                    },error:()=>{pending=false}
+                });
+            };
+            recover();
+            const timer=connected?undefined:window.setInterval(recover,60000);
+            document.addEventListener('visibilitychange',recover);
+            cleanup(()=>{window.clearInterval(timer);document.removeEventListener('visibilitychange',recover)});
+        });
+    }
+
     connect() {
         if (this.socket) return;
 
@@ -70,6 +114,10 @@ export class SocketService {
 
         this.socket.on('session-ended',(sid:string)=>{if(this.tokenStore.sid()===sid){this.tokenStore.clear();sessionStorage.removeItem('user_v1');location.replace('/login')}});
         this.socket.on('notification:new', n=>{
+            if(n.meta?.type==='admin-broadcast'){
+                this.announce(n,this.users.get()?.sub||'');
+                return;
+            }
             if(n.projectKey!=='appunti'||!this.tokenStore.get())return;
             this.toast.show(n.message,{title:n.title,type:'warning',durationMs:11000});
             window.dispatchEvent(new CustomEvent('albi-note'));
