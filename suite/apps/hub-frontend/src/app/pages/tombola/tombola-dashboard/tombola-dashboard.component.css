@@ -51,7 +51,6 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .fullscreen-mode { position: fixed; inset: 0; z-index: 9999; overflow: auto; padding: 22px; background: radial-gradient(circle at top left, #2563eb, #0f172a 58%, #020617); }
 .fullscreen-mode .hero { position: sticky; top: 0; z-index: 2; backdrop-filter: blur(18px); }
 .fullscreen-mode .current-number { width: 150px; height: 150px; font-size: 4.4rem; }
-.fullscreen-mode .board button { min-height: 58px; font-size: 1.25rem; }
 
 /* Regia fullscreen Tombola: solo tabellone + controlli essenziali, senza scroll */
 .fullscreen-mode {
@@ -214,3 +213,43 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .fullscreen-stage{overflow:auto;display:block}.fullscreen-board{grid-template-columns:repeat(10,minmax(0,1fr));gap:2px}.fullscreen-board button{font-size:14px;min-height:30px}
 }
 .fullscreen-board button.drawn{outline:2px solid currentColor;font-weight:900}.fullscreen-board button:not(.drawn){font-weight:550}@media(min-width:1000px){.fullscreen-board button{font-size:clamp(21px,3.8vh,52px)}}
+
+/* Le cifre restano leggibili anche per chi segue la partita. */
+.tombola-page{font-variant-numeric:tabular-nums;--hit:#006554;--last:#ffbd42;--rim:#773c04}
+.tombola-page *{min-width:0;box-sizing:border-box}
+.game-box .current-number{flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:650}
+.legend span:before{content:'';width:16px;height:16px;box-sizing:border-box;border-radius:4px;background:var(--suite-inset);border:1px solid currentColor}
+.legend .drawn:before{border-radius:50%;background:var(--hit)}
+.legend .latest:before{background:var(--last);border:3px double var(--rim)}
+.tombola-page .board button{border-radius:12px;line-height:1}
+.tombola-page .board button.drawn,.ticket-cell.drawn{border-radius:50%}
+.tombola-page .board button.latest,.ticket-cell.latest{border-radius:8px}
+.ticket{gap:2px;padding:3px}.ticket-row{gap:2px;grid-template-columns:repeat(9,minmax(0,1fr))}
+.ticket-cell{border-radius:5px}
+.tombola-page.fullscreen-mode{padding:10px;height:100dvh;overflow:auto}
+.fullscreen-stage{height:calc(100dvh - 20px);overflow:auto}
+.fullscreen-board-wrap{grid-row:3;overflow:auto}
+.fullscreen-board{min-height:315px}
+.fullscreen-toolbar{grid-template-columns:auto minmax(0,1fr) auto auto auto}
+.last-five.compact{flex-wrap:wrap}
+.last-five.compact strong,.recent-numbers strong{flex:none}
+@media(max-width:1150px){.fullscreen-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+ .fullscreen-stage{display:flex;flex-direction:column;overflow:auto}
+ .fullscreen-toolbar,.fullscreen-card{flex:none;width:100%;grid-template-columns:1fr}
+ .fullscreen-board-wrap{width:100%;flex:1 0 330px}
+ .fullscreen-board{gap:3px;grid-template-columns:repeat(10,minmax(0,1fr))}
+ .fullscreen-toolbar .card-toggle{display:grid;grid-template-columns:1fr 1fr}
+ .fullscreen-toolbar button,.fullscreen-toolbar input{padding:8px;font-size:14px}
+ .fullscreen-toolbar .drawn-count{justify-content:center}
+ .fullscreen-board button{font-size:clamp(12px,3.8vw,18px)}
+ .current-number{width:88px;height:88px;font-size:2.6rem}
+ .stat-card{padding:13px}
+}
+.tombola-page .saved-games{margin-top:12px}
+.tombola-page .draw-actions{margin-bottom:20px}
+.tombola-page.fullscreen-mode .fullscreen-board button{min-height:0;min-width:0;padding:0;line-height:1;height:100%}
+.tombola-page.fullscreen-mode .fullscreen-board{min-height:315px}
+@media(min-width:701px){.fullscreen-board button.drawn:not(.latest){border-radius:999px}}

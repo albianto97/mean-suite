@@ -38,7 +38,7 @@
       <div class="card-title">Cartella #{{ card.code }}</div>
       <div class="ticket compact-ticket">
         <div class="ticket-row" *ngFor="let row of card.rows">
-          <div class="ticket-cell" *ngFor="let n of row" [class.blank]="!n" [class.drawn]="isDrawn(n)">{{ n || '' }}</div>
+          <div class="ticket-cell" *ngFor="let n of row" [class.blank]="!n" [class.latest]="!!n && n===game()?.currentNumber" [class.drawn]="isDrawn(n)">{{ n || '' }}</div>
         </div>
       </div>
       <p class="win-message">{{ lastWinText() }}</p>
@@ -46,7 +46,7 @@
 
     <div class="fullscreen-board-wrap">
       <div class="board fullscreen-board">
-        <button type="button" *ngFor="let n of numbers()" [class.drawn]="isDrawn(n)" (click)="manualNumber = n; drawManual()" [disabled]="!canDraw()">
+        <button type="button" *ngFor="let n of numbers()" [class.drawn]="isDrawn(n)" [class.latest]="n===game()?.currentNumber" [attr.aria-label]="n+(n===game()?.currentNumber?' ultimo estratto':isDrawn(n)?' estratto':' da estrarre')" (click)="manualNumber = n; drawManual()" [disabled]="!canDraw()">
           {{ n }}
         </button>
       </div>
@@ -58,7 +58,7 @@
       <article class="stat-card"><strong>{{ cardsCount() }}</strong><span>cartelle salvate</span></article>
       <article class="stat-card"><strong>{{ game()?.drawnNumbers?.length || 0 }}</strong><span>numeri usciti</span></article>
       <article class="stat-card"><strong>{{ remainingNumbers() }}</strong><span>numeri rimanenti</span></article>
-      <article class="stat-card"><strong>{{ game()?.status || 'nessuna' }}</strong><span>partita corrente</span></article>
+      <article class="stat-card"><strong>{{ game()?.status==='active'?'Attiva':game()?'Conclusa':'Nessuna' }}</strong><span>partita corrente</span></article>
     </section>
 
     <section class="grid-2">
@@ -73,9 +73,9 @@
           <div>
             <span class="eyebrow">{{ g.status === 'active' ? 'Attiva' : 'Conclusa' }}</span>
             <h3>{{ g.name }}</h3>
-            <p>La partita viene salvata progressivamente nel database a ogni estrazione.</p>
+            <p>Salvataggio automatico a ogni estrazione.</p>
           </div>
-          <div class="current-number" [class.empty]="!g.currentNumber">{{ g.currentNumber || '—' }}</div>
+          <div aria-live="polite" aria-label="Ultimo numero estratto" class="current-number" [class.empty]="!g.currentNumber">{{ g.currentNumber || '—' }}</div>
         </div>
 
         <div class="recent-numbers" *ngIf="lastFiveNumbers().length">
@@ -95,7 +95,7 @@
         <div class="saved-games">
           <button type="button" class="saved-game" *ngFor="let g of games()" (click)="resumeGame(g)">
             <strong>{{ g.name }}</strong>
-            <span>{{ g.status }} · {{ g.drawnNumbers.length }} numeri</span>
+            <span>{{ g.status === 'active' ? 'Attiva' : 'Conclusa' }} · {{ g.drawnNumbers.length }} numeri</span>
           </button>
         </div>
       </article>
@@ -112,7 +112,7 @@
           <div class="card-title">Cartella #{{ card.code }}</div>
           <div class="ticket">
             <div class="ticket-row" *ngFor="let row of card.rows">
-              <div class="ticket-cell" *ngFor="let n of row" [class.blank]="!n" [class.drawn]="isDrawn(n)">
+              <div class="ticket-cell" *ngFor="let n of row" [class.blank]="!n" [class.latest]="!!n && n===game()?.currentNumber" [class.drawn]="isDrawn(n)">
                 {{ n || '' }}
               </div>
             </div>
@@ -124,8 +124,9 @@
 
     <article class="panel board-panel" *ngIf="sections.show('tombola','board')">
       <h2>Tabellone</h2>
+      <div class="legend"><span>Da estrarre</span><span class="drawn">Estratto</span><span class="latest">Ultimo uscito</span></div>
       <div class="board">
-        <button type="button" *ngFor="let n of numbers()" [class.drawn]="isDrawn(n)" (click)="manualNumber = n; drawManual()" [disabled]="!canDraw()">
+        <button type="button" *ngFor="let n of numbers()" [class.drawn]="isDrawn(n)" [class.latest]="n===game()?.currentNumber" [attr.aria-label]="n+(n===game()?.currentNumber?' ultimo estratto':isDrawn(n)?' estratto':' da estrarre')" (click)="manualNumber = n; drawManual()" [disabled]="!canDraw()">
           {{ n }}
         </button>
       </div>
