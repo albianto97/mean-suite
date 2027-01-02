@@ -41,8 +41,15 @@ export class HubComponent {
   shortcuts=[{key:'spese',label:'Spesa'},{key:'appunti',label:'Nota'},{key:'lista',label:'Lista'},{key:'frigo',label:'Frigo'},{key:'garage',label:'Garage'},{key:'casa',label:'Casa'},{key:'abbonamenti',label:'Rinnovo'}];
   availableActions(){return this.shortcuts.filter(a=>this.projectCards().some(p=>p.key===a.key&&p.available))}
   appointments=signal<CalendarEvent[]>([]);
+  get hour(){return new Date(this.now()).getHours()}
+  get dusk(){return this.hour<6||this.hour>=18}
+  get dayLabel(){return new Date(this.now()).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}
+  get displayName(){
+    const profile=this.profiles.profile();
+    return this.ease.state().privacy?'':profile?.nickname?.trim()||profile?.firstName?.trim()||''
+  }
   get greeting(){
-    const h=new Date().getHours();
+    const h=this.hour;
     return h<6?'Buonanotte':h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera'
   }
   frequent(){
