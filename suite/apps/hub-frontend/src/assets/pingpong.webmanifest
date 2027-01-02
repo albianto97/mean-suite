@@ -1,5 +1,5 @@
 {
-  "name": "ALBI · Ping Pong",
+  "name": "ALBA · Ping Pong",
   "short_name": "Ping Pong",
   "id": "/pingpong",
   "scope": "/pingpong",
@@ -8,7 +8,7 @@
   "display": "standalone",
   "background_color": "#15132e",
   "theme_color": "#352461",
-  "description": "Apri Ping Pong in ALBI",
+  "description": "Apri Ping Pong in ALBA",
   "icons": [
     {
       "src": "/assets/albi192.png",

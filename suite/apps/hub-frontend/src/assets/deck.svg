@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 120"><g transform="translate(59 69) rotate(-18)"><rect x="-33" y="-35" width="66" height="82" rx="14" fill="#31ad9d"/><rect x="-33" y="-41" width="66" height="82" rx="14" fill="#83efd3" stroke="#fff" stroke-opacity=".5" stroke-width="3"/><path fill="#241944" fill-rule="evenodd" d="M-20 23 -6 -23H6L20 23H7L5 14H-6L-8 23ZM-3 4H2L0 -8Z"/></g><g transform="translate(123 53) rotate(-6)"><rect x="-33" y="-35" width="66" height="82" rx="14" fill="#ce8b45"/><rect x="-33" y="-41" width="66" height="82" rx="14" fill="#ffda69" stroke="#fff" stroke-opacity=".5" stroke-width="3"/><path fill="#241944" fill-rule="evenodd" d="M-16 -23H-3V11H17V23H-16Z"/></g><g transform="translate(187 53) rotate(6)"><rect x="-33" y="-35" width="66" height="82" rx="14" fill="#cd618f"/><rect x="-33" y="-41" width="66" height="82" rx="14" fill="#ff99be" stroke="#fff" stroke-opacity=".5" stroke-width="3"/><path fill="#241944" fill-rule="evenodd" d="M-17 -23H2C21 -23 22 -5 12 -1C25 4 20 23 3 23H-17ZM-5 -13V-5H1Q10 -9 1 -13ZM-5 4V13H2Q12 8 2 4Z"/></g><g transform="translate(251 69) rotate(18)"><rect x="-33" y="-35" width="66" height="82" rx="14" fill="#8259bf"/><rect x="-33" y="-41" width="66" height="82" rx="14" fill="#c7adff" stroke="#fff" stroke-opacity=".5" stroke-width="3"/><path fill="#241944" fill-rule="evenodd" d="M-15 -23H15V-12H6V12H15V23H-15V12H-6V-12H-15Z"/></g><path d="M12 9Q13 20 24 21Q13 22 12 33Q11 22 0 21Q11 20 12 9" fill="#ffda69"/><path d="M294 2Q295 16 308 17Q295 18 294 32Q293 18 280 17Q293 16 294 2" fill="#83efd3"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 120">
+<g transform="translate(7 5)">
+<g stroke="#ff9f40" stroke-width="7" stroke-linecap="round"><path d="M144 5v8m-31 2 6 6m56-6-6 6m-76 9 10 3m92-3-10 3"/></g>
+<path d="M111 48a33 33 0 0 1 66 0" fill="#ffbf3e"/>
+<path d="M132 31v2m23-2v2m-15 3q4 5 8 0" fill="none" stroke="#282049" stroke-width="3.5" stroke-linecap="round"/>
+<g fill="#282049" stroke="#fff9ee" stroke-width="7" stroke-linejoin="round" paint-order="stroke" fill-rule="evenodd">
+<path id="a" d="M0 102 25 43h24l25 59H54l-4-10H23l-4 10Zm29-24h15l-8-20Z"/>
+<path d="M79 43h19v43h32v16H79Z"/>
+<path d="M137 43h37q23 0 23 16 0 9-9 12 13 3 13 14 0 17-24 17h-40Zm19 13v10h15q7 0 7-5t-7-5Zm0 23v10h18q7 0 7-5t-7-5Z"/>
+<path d="M206 102 231 43h24l25 59h-20l-4-10h-27l-4 10Zm29-24h15l-8-20Z"/>
+</g></g></svg>

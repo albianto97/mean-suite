@@ -51,7 +51,7 @@
 <div class="columns"><div>
 <section class="sheet"><h2>Dividi la spesa</h2><label>Regalo<input [(ngModel)]="title" placeholder="Es. Weekend per Anna"></label>
 <label>Totale (€)<input type="number" min=".01" step=".01" inputmode="decimal" [(ngModel)]="total"></label>
-<label>Altri partecipanti<input [(ngModel)]="emails" placeholder="Email ALBI separate da virgole"></label>
+<label>Altri partecipanti<input [(ngModel)]="emails" placeholder="Email ALBA separate da virgole"></label>
 <p>Sei incluso nella divisione. Il gruppo vedrà nomi, email e quote. Solo chi lo crea registra i pagamenti.</p>
 <button class="chosen" [disabled]="busy||!title||!total||!emails" (click)="gift()">Crea gruppo</button></section>
 <section class="sheet"><h2>Compleanni privati</h2>
@@ -69,7 +69,7 @@
 <ng-container *ngIf="key==='sanremo'">
 <header class="albi-title"><img [src]="'/assets/'+key+'.svg'" alt=""><div><small>SANREMO / PRONOSTICI</small><h1>Leghe private</h1></div></header>
 <section class="sheet"><h2>Nuova lega</h2><label>Nome<input [(ngModel)]="title" placeholder="Es. Gruppo del venerdì"></label>
-<label>Partecipanti<input [(ngModel)]="emails" placeholder="Email ALBI separate da virgole"></label>
+<label>Partecipanti<input [(ngModel)]="emails" placeholder="Email ALBA separate da virgole"></label>
 <label>Artisti<input [(ngModel)]="artistText" placeholder="Almeno tre nomi separati da virgole"></label>
 <p>Lascia vuoti i partecipanti per provare da solo. Ogni lega ha pronostici propri e non modifica il Festival principale.</p>
 <button class="chosen" [disabled]="busy||!title" (click)="league()">Crea lega</button></section>

@@ -1505,3 +1505,37 @@ html[data-theme][data-palette] body app-root {
  & .tombola-page .stats-grid .stat-card *{color:var(--suite-text)!important}
 }
 @media(min-width:740px){html[data-theme][data-palette] body app-root .racket :is(.standings,.ratings){grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* ALBA · superfici, titoli e comandi comuni */
+html[data-theme][data-palette] body app-root {
+ & .access .alba-motto{font-size:16px;font-weight:650;letter-spacing:-.025em;margin:0 auto 22px;color:var(--suite-text)!important}
+ & .access .deck{margin-bottom:8px}
+ & :is(.studio,.racket,.gift-page,.family-space,.agenda-space,.tombola-page:not(.fullscreen-mode),.page,.panel,.guide-head,.admin-page,.page-head,.sanremo,.travel,.notebook,.workspace) h1{font-size:clamp(29px,6vw,36px)!important;letter-spacing:-.05em!important;line-height:1.15!important;overflow-wrap:anywhere}
+ & :is(.card.panel,.sheet,.guide-card,.gift-card,.stat-card,.form-panel,.access-box,.week-panel,.family-card,.friend-card,.notification-card,.travel-card,.racket .stat,.agenda-space .card,.studio article,.admin-card,.gift-page article,.project-card):not(.hero,.cover,.fullscreen-mode){
+   background:var(--suite-surface)!important;color:var(--suite-text)!important;border-radius:22px!important;
+   border:1px solid color-mix(in srgb,var(--suite-text) 12%,transparent)!important;
+   box-shadow:0 4px 14px #161f3808!important;min-width:0;overflow-wrap:anywhere
+ }
+ & :is(.card.panel,.sheet,.guide-card,.form-panel,.studio,.family-space,.racket,.agenda-space,.gift-page,.travel-card) h2{font-size:20px;line-height:1.2;letter-spacing:-.035em}
+ & :is(.card.panel,.sheet,.form-panel,.studio,.family-space,.agenda-space,.gift-page,.access-box,.racket) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=submit],[type=button]),textarea,select){background:var(--suite-inset)!important;color:var(--suite-text)!important;border:1px solid color-mix(in srgb,var(--suite-text) 20%,transparent)!important;border-radius:14px!important;min-height:44px;max-width:100%}
+ & :is(.studio,.card.panel,.sheet,.agenda-space,.gift-page,.family-space,.racket) :is(.btn,.btn-primary,.primary,.action){border-radius:15px!important;min-height:42px;letter-spacing:-.015em}
+ & .grid .card.panel.stat{background:color-mix(in srgb,var(--accentStat,#298971) 13%,var(--suite-surface))!important;font-variant-numeric:tabular-nums}
+ & .grid .card.panel.stat:nth-child(3n+2){--accentStat:#e19b31}
+ & .grid .card.panel.stat:nth-child(3n){--accentStat:#9260e3}
+ & :is(.card.panel.stat,.stat-card) .value{letter-spacing:-.045em;font-weight:800}
+ & :is(button,a,summary,input,select,textarea):focus-visible{outline:3px solid var(--suite-action);outline-offset:3px}
+}
+html[data-theme][data-palette] body app-root {
+ & .topbar-inner .hub-btn img{object-fit:contain}
+ & :is(.family-space,.agenda-space,.inbox-space,.studio,.smart-page,.social-page,.regali-page,.page-stack,.gift-page,.tombola-page:not(.fullscreen-mode),.racket) :is(.more-options,.event-card,.friend-row,.notice-item,.notification-item,.list-card,.tile-card,.info-card,.stat-card,.agenda-day){
+   background:var(--suite-surface)!important;border:1px solid color-mix(in srgb,var(--suite-text) 14%,transparent)!important;
+   border-radius:20px!important;color:var(--suite-text)!important;box-shadow:none!important;min-width:0
+ }
+ & :is(.smart-page,.social-page,.regali-page,.page-stack,.family-space,.agenda-space,.inbox-space,.gift-page,.racket,.studio) .more-options>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;padding:10px 14px;list-style:none}
+ & :is(.smart-page,.social-page,.regali-page,.page-stack,.family-space,.agenda-space,.inbox-space,.gift-page,.racket,.studio) .more-options>summary:after{content:'＋';font-size:18px}
+ & :is(.smart-page,.social-page,.regali-page,.page-stack,.family-space,.agenda-space,.inbox-space,.gift-page,.racket,.studio) .more-options[open]>summary:after{content:'−'}
+ & :is(.guide-head,.albi-title,.page-hero,.page-header) h1{font-size:clamp(29px,6vw,36px)!important;line-height:1.15!important;letter-spacing:-.05em!important}
+ & :is(.guide-head,.albi-title) small{letter-spacing:.045em;font-size:13px;font-weight:650}
+ & :is(.inbox-space,.agenda-space,.family-space,.gift-page,.racket,.studio) .links-row button[aria-pressed=true]{background:var(--suite-text)!important;color:var(--suite-canvas)!important;-webkit-text-fill-color:var(--suite-canvas)!important}
+}
+html[data-theme=dark] img[src="/assets/deck.svg"]{background:#fff8e9;border-radius:12px;padding:3px 6px}

@@ -28,7 +28,7 @@
 <button class="chosen" [disabled]="busy">Registra</button></form>
 <section class="sheet" *ngIf="x.mine"><h2>Cointestazione</h2>
 <p>Il secondo titolare può vedere lo storico e registrare operazioni. Solo tu puoi revocare l’accesso.</p>
-<ng-container *ngIf="!x.partner"><label>Email utente ALBI<input type="email" placeholder="nome@esempio.it" [(ngModel)]="email"></label>
+<ng-container *ngIf="!x.partner"><label>Email utente ALBA<input type="email" placeholder="nome@esempio.it" [(ngModel)]="email"></label>
 <button [disabled]="!email.trim()||busy" (click)="share(email)">Condividi conto</button></ng-container>
 <ng-container *ngIf="x.partner">{{x.partner}} <button (click)="share('')" [disabled]="busy">Revoca accesso</button></ng-container></section></div>
 <div><section class="sheet"><h2>Obiettivi di risparmio</h2><p>Ogni traguardo misura la liquidità del conto, senza bloccare denaro.</p>

@@ -1,5 +1,5 @@
 {
-  "name": "ALBI · Prestiti",
+  "name": "ALBA · Prestiti",
   "short_name": "Prestiti",
   "id": "/prestiti",
   "scope": "/prestiti",
@@ -8,7 +8,7 @@
   "display": "standalone",
   "background_color": "#15132e",
   "theme_color": "#352461",
-  "description": "Apri Prestiti in ALBI",
+  "description": "Apri Prestiti in ALBA",
   "icons": [
     {
       "src": "/assets/albi192.png",

@@ -16,7 +16,7 @@
 
 <p>La classifica generale comprende le serate pubblicate, esclusa la serata cover.</p>
 <p *ngIf="!ranking.length">Nessun voto pubblicato per questa selezione.</p>
-<section class="panel" *ngIf="ranking.length"><h2>Podio ALBI</h2>
+<section class="panel" *ngIf="ranking.length"><h2>Podio ALBA</h2>
   @for(row of ranking.slice(0,3);track row.artist._id){<p>{{row.position}}° · {{row.artist.name}} · {{row.avgVote|number:'1.1-2'}}</p>}
 </section>
 <table>

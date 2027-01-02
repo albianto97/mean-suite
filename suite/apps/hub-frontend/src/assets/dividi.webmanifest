@@ -1,5 +1,5 @@
 {
-  "name": "ALBI · Dividi spese",
+  "name": "ALBA · Dividi spese",
   "short_name": "Dividi spese",
   "id": "/dividi",
   "scope": "/dividi",
@@ -8,7 +8,7 @@
   "display": "standalone",
   "background_color": "#15132e",
   "theme_color": "#352461",
-  "description": "Apri Dividi spese in ALBI",
+  "description": "Apri Dividi spese in ALBA",
   "icons": [
     {
       "src": "/assets/albi192.png",

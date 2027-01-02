@@ -98,3 +98,27 @@ input[role=switch]:checked:before{transform:translateX(18px)}
 .ledger29>header img{float:right;width:clamp(46px,13vw,68px);height:auto;margin-left:10px;transform:rotate(6deg)}
 .ledger29>header h1{overflow-wrap:anywhere}
 .compare input{box-sizing:border-box;width:100%;padding:12px;border:1px solid var(--suite-soft);border-radius:12px;background:var(--suite-inset);color:var(--suite-text);font-size:16px}
+
+.ledger29 .moneyPanel{--tone:#7053de;--line:color-mix(in srgb,var(--tone) 34%,var(--suite-surface));border:1px solid var(--line);border-radius:20px;margin:12px 0;overflow:hidden;background:var(--suite-surface);color:var(--suite-text);box-shadow:0 3px 8px #11193209}
+.ledger29 .panel1{--tone:#087968}
+.ledger29 .panel2{--tone:#bd5120}
+.ledger29 .moneyPanel>summary{padding:14px;min-height:68px;background:color-mix(in srgb,var(--tone) 12%,var(--suite-surface));gap:12px}
+.moneyPanel>summary svg{flex:none;padding:9px;width:40px;height:40px;background:var(--tone);color:white;border-radius:14px}
+.moneyPanel>summary b{font-size:clamp(15px,3vw,17px);letter-spacing:-.02em;line-height:1.24;flex:1}
+.moneyPanel>summary:after{content:'';flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 5px 4px}
+.moneyPanel[open]>summary:after{transform:rotate(225deg);margin-top:7px}
+.moneyPanel[open]>summary{border-bottom:1px solid var(--line)}
+.moneyPanel[open]{padding-bottom:14px}
+.moneyPanel> :not(summary){margin-inline:16px;overflow-wrap:anywhere}
+.moneyPanel h3{color:var(--suite-text)!important;font-size:16px}
+.moneyPanel :is(input,select){background:var(--suite-inset);border:1px solid var(--line);padding:11px;width:100%;min-width:0}
+.moneyPanel label{min-width:0}
+.moneyPanel .fields{margin-top:16px}
+.ledger29 .moneyPanel>summary b:last-child{white-space:normal;overflow-wrap:anywhere;min-width:0}
+.ledger29 .moneyPanel input[type=checkbox]{width:20px;padding:0;flex:none}
+.ledger29 .moneyPanel .switches button{border-radius:14px}
+.ledger29 .moneyPanel>p{padding-inline:0}
+@media(max-width:550px){.ledger29 .moneyPanel .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ledger29 .moneyPanel .fields>:last-child:nth-child(odd){grid-column:1/-1}}
+.ledger29 .moneyPanel .fields label{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;margin:0;gap:7px;box-shadow:none;padding:0;background:transparent;border-radius:0;font-size:13px;color:var(--suite-text)}
+.ledger29 .moneyPanel .fields input{padding:10px 8px!important;min-height:44px}
+.ledger29 .moneyPanel .fields{align-items:stretch;gap:14px}

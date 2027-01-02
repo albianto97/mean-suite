@@ -35,7 +35,7 @@ export class ScreenLock{
 }
 @Component({standalone:true,selector:'albi-lock',imports:[FormsModule],encapsulation:ViewEncapsulation.ShadowDom,
 template:`<section role="dialog" aria-modal="true" aria-label="Suite bloccata"><form (ngSubmit)="open(false)">
-<small>ALBI SUITE</small><h1>Schermo bloccato</h1>
+<small>ALBA SUITE</small><h1>Schermo bloccato</h1>
 <button type="button" [disabled]="busy" (click)="open(true)">Usa la passkey</button>
 <label>Password
 <input autocomplete="current-password" type="password"

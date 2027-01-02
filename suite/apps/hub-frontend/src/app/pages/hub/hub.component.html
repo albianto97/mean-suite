@@ -1,6 +1,6 @@
 <main class="portal" [class.public]="guest">
   <header *ngIf="guest">
-    <div class="brand">✦ ALBI <em>Suite</em></div>
+    <div class="brand">ALBA</div>
     <albi-colors/>
     <a class="sign" routerLink="/login">Accedi</a>
   </header>
@@ -17,8 +17,8 @@
     </div>
   }@else{
   @if(guest){
-  <div class="heading"><div class="deck-logo" aria-hidden="true"><img src="/assets/deck.svg" alt="ALBI" width="210" height="82"></div>
-    <h1>App e <span>giochi</span></h1>
+  <div class="heading"><div class="deck-logo" aria-hidden="true"><img src="/assets/deck.svg" alt="ALBA" width="210" height="82"></div>
+    <h1>La tua giornata, <span>in un solo posto.</span></h1>
     <div *ngIf="!overview()&&((!ease.state().simple&&!ease.state().onlyStars)||guest)" class="filters" aria-label="Filtra le applicazioni">
       <button *ngFor="let c of categories" [attr.aria-pressed]="category()===c" (click)="category.set(c)">{{c}}</button>
     </div>
@@ -77,7 +77,7 @@
     <div class="go shortcuts">
     @for(a of availableActions();track a.key){@if(ease.state().quick.includes(a.key)){<button (click)="drafts.open(a.key)"><img [src]="'/assets/'+a.key+'.svg'" alt="" width="32" height="32"><span>＋ {{a.label}}</span></button>}}
     </div>
-    <albi-voice label="ALBI Voce" hint="Es. Ho speso 12 euro per il pranzo. Scegli poi dove aprire la bozza." action="Scegli app" (result)="prepare($event)"/>
+    <albi-voice label="ALBA Voce" hint="Es. Ho speso 12 euro per il pranzo. Scegli poi dove aprire la bozza." action="Scegli app" (result)="prepare($event)"/>
     @if(spoken){
       @if(parts.length>1){<p>Scegli una richiesta. Le altre restano qui per dieci minuti.</p>
 @for(part of parts;track $index){<button [attr.aria-pressed]="part===spoken" (click)="choosePart(part)">{{part}}</button>}}
@@ -102,7 +102,7 @@
     <section class="launchbox homeOptions">
     @if(!ease.state().simple&&!ease.state().privacy&&frequent().length){<details><summary>Più usate</summary><div class="go recent-links"> @for(p of frequent();track p.key){<a [routerLink]="p.dashboardRoute">{{p.name}}</a>}</div></details>}
     <details><summary>Personalizza home</summary>
-    <div class="go finder"><a routerLink="/search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>Cerca o chiedi ad ALBI</a>
+    <div class="go finder"><a routerLink="/search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>Cerca o chiedi ad ALBA</a>
     <button [title]="ease.state().privacy?'Mostra dati':'Oscura dati'" [attr.aria-label]="ease.state().privacy?'Mostra dati':'Oscura dati'" (click)="ease.update({privacy:!ease.state().privacy})" [attr.aria-pressed]="ease.state().privacy"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>@if(ease.state().privacy){<path d="M3 3L21 21"/>}</svg></button></div>
       <label><input type="checkbox" [checked]="ease.state().onlyStars" (change)="category.set('Tutte');ease.update({onlyStars:!ease.state().onlyStars})"> Mostra solo le app preferite</label>
       <label><input type="checkbox" [checked]="ease.state().simple"  (change)="category.set('Tutte');ease.update({simple:!ease.state().simple})"> Home essenziale</label>
@@ -116,15 +116,42 @@
     </details>
     </section>
   }
-  <section class="personal" *ngIf="overview()">
-    <section class="day-panel">
-      <h2>@if(profile.image){<img width="44" height="44" style="border-radius:50%;vertical-align:middle" alt="" [src]="profile.image">} ALBI Oggi @if(profile.nickname){· {{profile.nickname}}}</h2>
-      <div class="filters">@for(n of [1,7,30];track n){<button [attr.aria-pressed]="span===n" (click)="loadDay(n)">{{n===1?'Oggi':n+' giorni'}}</button>}</div>
-      <p>{{today().length}} impegni · <a routerLink="/famiglia">Famiglia</a> · <a routerLink="/notifiche">Avvisi</a></p>
-      @for(e of today();track $index){<button class="btn" (click)="openEvent(e)">{{e.date|date:"dd/MM"}} · {{e.title}} →</button>}@empty{<p>{{dayState()}}</p>}
-      <a routerLink="/calendario">Calendario</a>
-      @for(p of projectCards();track p.key){@if(p.available&&p.key==='spese'){ · <a routerLink="/spese/movimenti/new">Nuovo movimento</a>}@if(p.available&&p.key==='regali'){ · <a routerLink="/regali/secret-santa">Secret Santa</a>}}
-      <a routerLink="/profilo">Il mio profilo →</a><details><summary>Ordine delle app sul dispositivo</summary>
+  <section class="personal journal" *ngIf="overview()">
+    <div class="journalHead">
+      <div><small>{{dayLabel}}</small><h1>La mia giornata</h1></div>
+      @if(profile.image&&!ease.state().privacy){<img width="48" height="48" alt="" [src]="profile.image">}
+    </div>
+    @if(widgetEnabled('overview')&&!ease.state().privacy&&urgent()){
+      <section class="attention">
+        <h2>{{urgent()===1?'Una cosa urgente':urgent()+' urgenze'}}</h2>
+        @for(n of smartItems();track $index){
+          @if(n.severity==='danger'){
+            <a class="dayRow" [routerLink]="n.route||'/notifiche'"><i aria-hidden="true">!</i><div><small>{{n.projectKey|titlecase}}</small><b>{{n.title}}</b><span>{{n.message}}</span></div><strong>›</strong></a>
+          }
+        }
+      </section>
+    }
+    <div class="journalHead"><h2>In agenda</h2><a routerLink="/calendario">Calendario →</a></div>
+    <div class="period">@for(n of [1,7,30];track n){<button [attr.aria-pressed]="span===n" (click)="loadDay(n)">{{n===1?'Oggi':n+' giorni'}}</button>}</div>
+    <section class="timeline">
+    @if(ease.state().privacy){<button (click)="ease.update({privacy:false})">Mostra i dettagli</button>}
+    @else{
+      @for(e of today();track $index){<button class="dayRow" (click)="openEvent(e)">
+        <i>{{e.date|date:'dd'}}<small>{{monthLabel(e.date)}}</small></i>
+        <div><small>{{e.projectKey|titlecase}}</small><b>{{e.title}}</b></div><strong>›</strong>
+      </button>}@empty{<p>{{dayState()}}</p>}
+    }
+    </section>
+    <nav class="dayNav"><a routerLink="/famiglia">Famiglia</a><a routerLink="/notifiche">Avvisi</a><a routerLink="/profilo">Profilo</a></nav>
+    @if(!ease.state().privacy){
+      <details class="week-panel"><summary>La mia settimana</summary><albi-pulse></albi-pulse></details>
+      @if(widgetEnabled('overview')){<details><summary>Altri avvisi dalle app</summary>
+      <albi-app-alerts [items]="otherAlerts()" [loading]="smartLoading()" [error]="smartError()" (refresh)="refreshAlerts()"/></details>}
+    }
+    <details><summary>Collegamenti rapidi</summary><div class="dayNav">
+      @for(p of projectCards();track p.key){@if(p.available&&p.key==='spese'){<a routerLink="/spese/movimenti/new">Nuovo movimento</a>}@if(p.available&&p.key==='regali'){<a routerLink="/regali/secret-santa">Secret Santa</a>}}
+    </div></details>
+    <details><summary>Ordine delle app sul dispositivo</summary>
         <p>Trascina per riordinare oppure premi la freccia. I preferiti restano in alto.</p>
         @for(p of visible();track p.key;let i=$index){
           <div draggable="true" (dragstart)="dragging=p.key" (dragover)="$event.preventDefault()" (drop)="move(dragging,p.key)">
@@ -133,9 +160,6 @@
         }
         {{profileError}}
       </details>
-    </section>
-    <details class="week-panel"><summary>La mia settimana</summary><albi-pulse></albi-pulse></details>
-    <ng-container *ngTemplateOutlet="summary"></ng-container>
 <details><summary>Personalizza le sezioni</summary><section class="widget-manager card panel">
   <div>
 
@@ -237,5 +261,5 @@
     <button type="button" (click)="copyInvite()">{{copyLabel()}}</button>
   </div>
 
-  <footer *ngIf="guest">ALBI Suite &nbsp; · &nbsp; Il gioco è aperto a tutti. Per i moduli privati serve l’abilitazione dell’amministratore.</footer>
+  <footer *ngIf="guest">ALBA &nbsp; · &nbsp; Il gioco è aperto a tutti. Per i moduli privati serve l’abilitazione dell’amministratore.</footer>
 </main>

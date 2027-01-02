@@ -94,7 +94,7 @@ router.post('/:action',async(req,res,next)=>{
  if(action==='invite'&&own){
   const email=z.string().email().parse(b.email).toLowerCase(),list=[...new Set(apps.parse(b.apps))];
   recipient=(await User.findOne({email}).select('_id'))?.id;
-  if(!list.every(k=>allowed.includes(k))||!recipient||email===u.email.toLowerCase())return fail(res,'Indica un altro account ALBI registrato.');
+  if(!list.every(k=>allowed.includes(k))||!recipient||email===u.email.toLowerCase())return fail(res,'Indica un altro account ALBA registrato.');
   f.invites=f.invites.filter(i=>i.until>new Date()&&i.email!==email);
   const t=randomBytes(32).toString('base64url');
   const link=new URL('/famiglia',process.env.PUBLIC_URL||'http://localhost:8080');link.hash='invito='+t;

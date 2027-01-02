@@ -236,10 +236,10 @@ export class Ledger {
   async pdf(){
     const {jsPDF}=await import('jspdf'),{autoTable}=await import('jspdf-autotable');
     const doc=new jsPDF();
-    doc.text('ALBI | '+months[this.month-1]+' '+this.year,14,18);
+    doc.text('ALBA | '+months[this.month-1]+' '+this.year,14,18);
     doc.setFontSize(11);doc.text('Risparmio '+(this.amount[2]/100).toFixed(2)+' EUR',14,26);
     autoTable(doc,{startY:32,head:[['Data','Descrizione','EUR']],body:this.monthList.map(m=>[this.date(m.date),m.description,(m.amount*(income(m)?1:-1)).toFixed(2)])});
-    doc.save('ALBI-'+this.year+'-'+this.month+'.pdf')
+    doc.save('ALBA-'+this.year+'-'+this.month+'.pdf')
   }
   edit(m:Move,copy=false){
     this.duplicate=copy;

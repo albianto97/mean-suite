@@ -41,7 +41,7 @@ import {environment} from '../../environments/environment';
 <h3>Passkey</h3><p>Usa il PIN, il volto o l’impronta del dispositivo. Se hai attivato la 2FA ti servirà anche il codice.</p>
 <button [disabled]="busy()" (click)="run('add')">Aggiungi passkey</button>
 <div *ngFor="let k of d.keys" class="line"><span>{{k.created|date:'dd/MM/yy HH:mm'}} · {{k._id.slice(-6)}}</span><button [disabled]="busy()" (click)="run('remove',k._id)">Rimuovi</button></div>
-<ng-container><h3>Google</h3><p>{{d.google?'Account collegato':d.googleReady?'Inserisci la password ALBI qui sopra, poi collega Google con lo stesso indirizzo email. Dai prossimi accessi potrai usare Accedi con Google.':'Accesso Google in attesa di configurazione. Puoi usare una passkey.'}}</p>
+<ng-container><h3>Google</h3><p>{{d.google?'Account collegato':d.googleReady?'Inserisci la password ALBA qui sopra, poi collega Google con lo stesso indirizzo email. Dai prossimi accessi potrai usare Accedi con Google.':'Accesso Google in attesa di configurazione. Puoi usare una passkey.'}}</p>
 <button [disabled]="busy()||(!d.googleReady&&!d.google)" (click)="run(d.google?'unlink':'link')">{{d.google?'Scollega Google':'Collega Google'}}</button></ng-container>
 @if(!d.admin){<details><summary>Elimina definitivamente il mio account</summary>
 <p>Esporta prima i dati dal profilo. L’operazione elimina accesso, profilo, appunti, movimenti, ricette e archivi personali. Registri storici dei giochi, messaggi, copie offline, backup e dati presso servizi esterni possono restare. Per le condivisioni usa la richiesta dal profilo.</p>

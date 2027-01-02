@@ -82,7 +82,7 @@ router.get('/export',async(req,res)=>{
  ]);
  const collections=books.filter(b=>allowed(b.app));
  for(const b of collections)for(const r of b.content.rows){r.myVote=r.votes?.includes(uid);delete r.votes}
- res.attachment('ALBI-dati.json').json({email:req.user.email,profile,notes,movements,preferences,collections,games,budgets,recurring,fridge,trips,gifts,events,athlete,predictions,tombola});
+ res.attachment('ALBA-dati.json').json({email:req.user.email,profile,notes,movements,preferences,collections,games,budgets,recurring,fridge,trips,gifts,events,athlete,predictions,tombola});
 });
 export async function familyBirthdays(user,from,to){
  const uid=String(user.sub),all=await mongoose.model('Family').find({'members.uid':uid}).select('members.uid').lean();
@@ -108,7 +108,7 @@ export async function evening(now=new Date()){
    const items=await collectEvents({...u,sub:p.id},now,new Date(+now+36*3600000));
    const n=items.filter(e=>day(new Date(e.date))===tomorrow).length;
    if(!n||!(await Pref.updateOne({_id:p.id,evening:true,last:{$ne:today}},{$set:{last:today}})).modifiedCount)continue;
-   try{await notifyUser(p.id,{type:'warning',title:'Domani in ALBI',message:'Impegni e scadenze in calendario · '+n,meta:{type:'evening',route:'/calendario'}})}
+   try{await notifyUser(p.id,{type:'warning',title:'Domani in ALBA',message:'Impegni e scadenze in calendario · '+n,meta:{type:'evening',route:'/calendario'}})}
    catch(e){await Pref.updateOne({_id:p.id,last:today},{$unset:{last:1}});throw e}
   }catch{console.warn('Riepilogo serale non disponibile')}
  }

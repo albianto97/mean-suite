@@ -124,7 +124,7 @@ export class SocketService {
             window.dispatchEvent(new CustomEvent('albi-note'));
             try{
                 if('Notification' in window && Notification.permission==='granted' && sessionStorage.getItem('notes-alerts')==='on'){
-                    const alert=new Notification('ALBI · '+n.title,{body:'Apri Appunti per i dettagli',tag:n._id});
+                    const alert=new Notification('ALBA · '+n.title,{body:'Apri Appunti per i dettagli',tag:n._id});
                     alert.onclick=()=>{window.focus();location.assign('/appunti');};
                 }
             }catch{}

@@ -56,7 +56,7 @@ export class Runtime {
 @Component({
  selector:'albi-status',standalone:true,
  template:`<section class="summary">
-  <div><b>ALBI Suite · v{{r.version}}</b>
+  <div><b>ALBA · v{{r.version}}</b>
    <small>Server e database · {{labels[r.state()]}}</small>
    <small>Tempo reale · {{socket.connected()?'connesso':'non connesso'}}</small>
   </div>

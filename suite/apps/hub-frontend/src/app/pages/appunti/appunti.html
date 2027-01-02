@@ -33,7 +33,7 @@
 <button [disabled]="busy" (click)="copy(n)">Duplica</button></div><details *ngIf="late(n)"><summary>Rinvia</summary><div class="tools"><button (click)="later(n,10)">10 minuti</button><button (click)="later(n)">1 ora</button><button (click)="later(n,1440)">Domani</button></div></details>
 </article></div>
 <details><summary>Come ricevo gli avvisi?</summary>
-<p>ALBI registra un avviso nel Centro notifiche anche quando esci. Il server verifica le scadenze ogni 30 secondi e recupera quelle arretrate al riavvio.</p>
+<p>ALBA registra un avviso nel Centro notifiche anche quando esci. Il server verifica le scadenze ogni 30 secondi e recupera quelle arretrate al riavvio.</p>
 <p>Gli avvisi di sistema richiedono un browser compatibile e questa scheda aperta. Per tutelare la tua privacy mostrano solo un messaggio generico.</p>
 <button *ngIf="available" (click)="alerts()">{{native?'Disattiva avvisi di sistema':'Attiva avvisi di sistema'}}</button></details>
 </ng-container>
@@ -53,7 +53,7 @@
 <div class="tools" *ngFor="let t of draft.tasks;index as i"><label class="pin"><input type="checkbox" [(ngModel)]="t.checked" name="check{{i}}">{{t.text}}</label><button type="button" (click)="draft.tasks.splice(i,1)">Rimuovi</button></div>
 <label>Attività<input name="task" maxlength="200" [(ngModel)]="task" (keydown.enter)="$event.preventDefault();addTask()"></label><button type="button" (click)="addTask()">+ Aggiungi attività</button>
 }
-@if(archive){<p>Per le foto grandi ALBI prova a ridurre le dimensioni. Controlla che il testo sia leggibile. Evita dati sensibili nel titolo, visibile sul calendario e negli avvisi.</p>}
+@if(archive){<p>Per le foto grandi ALBA prova a ridurre le dimensioni. Controlla che il testo sia leggibile. Evita dati sensibili nel titolo, visibile sul calendario e negli avvisi.</p>}
 <label>Allegati · massimo 600 kB totali<input type="file" accept=".pdf,.png,.jpeg,.jpg,.txt" #file (change)="attach(file)"></label>
 <div class="tools" *ngFor="let f of draft.files;index as i">@if(f.data.startsWith('data:image/')){<img class="archivePreview" [src]="f.data" [alt]="f.name">}<button type="button" (click)="download(f)">Scarica {{f.name}}</button><button type="button" (click)="draft.files.splice(i,1)">Rimuovi</button></div>
 <label>Etichetta<input name="tag" maxlength="36" [(ngModel)]="draft.tag" placeholder="Es. Casa o lavoro"></label>

@@ -1,5 +1,5 @@
 {
-  "name": "ALBI · Tombola",
+  "name": "ALBA · Tombola",
   "short_name": "Tombola",
   "id": "/tombola",
   "scope": "/tombola",
@@ -8,7 +8,7 @@
   "display": "standalone",
   "background_color": "#15132e",
   "theme_color": "#352461",
-  "description": "Apri Tombola in ALBI",
+  "description": "Apri Tombola in ALBA",
   "icons": [
     {
       "src": "/assets/albi192.png",

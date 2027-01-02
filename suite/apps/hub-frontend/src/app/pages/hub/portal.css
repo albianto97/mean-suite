@@ -120,8 +120,8 @@
 .portal .area-title h1{color:var(--suite-text)!important;-webkit-text-fill-color:var(--suite-text)!important}
 .portal .entry .area-main .copy p,.portal .area-cards .entry .copy p{display:block;color:var(--suite-soft)!important;-webkit-text-fill-color:var(--suite-soft)!important}
 .portal .entry .area-main .copy p{font-size:13px}
-.portal .area-cards{grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));max-width:900px}
-.portal .area-title,.portal .area-dates{max-width:900px;margin-inline:auto}
+.portal .area-cards{max-width:none}
+.portal .area-title,.portal .area-dates{max-width:none;margin-inline:auto}
 .portal .area-dates{padding:18px;border-radius:20px;background:var(--suite-surface);color:var(--suite-text);margin-block:18px}
 .portal .area-dates button{display:flex;gap:12px;padding:12px 0;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--suite-inset);color:inherit;cursor:pointer;font:inherit;overflow-wrap:anywhere}
 .portal .area-dates b{flex-shrink:0}
@@ -168,3 +168,45 @@ main.portal .homeTools h2{color:var(--suite-text)!important;-webkit-text-fill-co
 .homeLinks .fast-open a{white-space:nowrap;font-size:14px}
 .homeLinks albi-install{margin-left:auto;order:2}
 @media(max-width:650px){.homeLinks albi-install{width:100%;order:0}}
+
+.portal .area-cards .entry{min-width:0}
+.portal .area-cards .copy{min-width:0;overflow-wrap:anywhere}
+.portal .area-cards .copy h3{font-size:clamp(17px,3vw,22px)}
+.portal .journal{max-width:860px;margin:20px auto 40px;color:var(--suite-text);text-align:left}
+.portal .journalHead,.portal .journal .dayRow,.portal .dayNav,.portal .period{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.portal .journalHead{margin:22px 0 12px}
+.portal .journalHead img{border-radius:50%;object-fit:cover}
+.portal .journalHead small{display:block;font-weight:650}
+.journalHead small:first-letter{text-transform:uppercase}
+.portal .journal h1{font-size:clamp(29px,6vw,36px);letter-spacing:-.05em;line-height:1.14;margin:4px 0 0}
+.portal .journal h2{font-size:20px;letter-spacing:-.035em;margin:0}
+.portal .journal :is(h1,h2,small,b,strong,span),.portal .journal .dayRow{color:var(--suite-text)!important;-webkit-text-fill-color:var(--suite-text)!important}
+.portal .journal .journalHead a{color:var(--suite-action);font-weight:700;font-size:14px}
+.portal .journal :is(.attention,.timeline),.portal .journal>details{border-radius:22px;background:var(--suite-surface)!important;margin:12px 0;overflow:hidden;border:1px solid color-mix(in srgb,var(--suite-text) 12%,transparent);padding:0 16px}
+.portal .journal .attention h2{padding:16px 0 12px}
+.portal .journal .attention{background:color-mix(in srgb,#ed6857 10%,var(--suite-surface))!important;border-color:color-mix(in srgb,#ed6857 40%,transparent)}
+.portal .journal .dayRow{background:none!important;box-shadow:none;border:0;border-radius:0;text-align:left;width:100%;padding:14px 0;font:500 15px/1.35 system-ui}
+.portal .journal .dayRow:not(:first-child){border-top:1px solid color-mix(in srgb,var(--suite-text) 14%,transparent)}
+.portal .journal .dayRow div{flex:1;min-width:0;overflow-wrap:anywhere}
+.portal .journal .dayRow :is(small,b,span){display:block}
+.portal .journal .dayRow b{font-size:16px;margin:2px 0}
+.portal .journal .dayRow span{font-size:14px}
+.portal .journal .dayRow strong{font-size:24px}
+.portal .journal .dayRow i{flex:none;display:grid;align-content:center;text-align:center;width:44px;height:46px;font:800 19px/1 system-ui;border-radius:15px;background:#d9e8ff;color:#203e80}
+.portal .journal .dayRow i small{font-size:11px;text-transform:uppercase;margin-top:3px;color:inherit!important;-webkit-text-fill-color:currentColor!important}
+.portal .journal .attention i{background:#b13035;color:white}
+.portal .period{gap:4px;background:var(--suite-inset);padding:4px;border-radius:16px}
+.portal .period button,.portal .dayNav a{flex:1;font-size:14px;min-height:42px;padding:10px 4px;text-align:center;border:0;border-radius:13px;font-weight:680;box-shadow:none;background:none;color:var(--suite-text)}
+.portal .period button[aria-pressed=true]{background:var(--suite-text)!important;color:var(--suite-canvas)!important;-webkit-text-fill-color:var(--suite-canvas)!important}
+.portal .dayNav{gap:7px;margin:14px 0;flex-wrap:wrap}
+.portal .dayNav a{background:var(--suite-surface);border:1px solid var(--edge)}
+.portal .journal>details>summary{cursor:pointer;padding:15px 0;font-weight:700}
+.portal .journal>details[open]{padding-bottom:14px}
+.portal .journal .dayRow i,.portal .journal .dayRow i small{-webkit-text-fill-color:currentColor!important}
+.portal .journal .timeline .dayRow i{color:#203e80!important}
+.portal .journal .attention .dayRow i{color:#fff!important}
+.portal .journal .dayRow:focus-visible{outline-offset:-3px}
+.portal .journal>details[open]{overflow:visible}
+.portal .journal .dayRow:hover div b{text-decoration:underline}
+.portal .journal .timeline>button:not(.dayRow){margin:12px 0}
+.portal .journal .timeline p{padding:10px 0;color:var(--suite-soft)}

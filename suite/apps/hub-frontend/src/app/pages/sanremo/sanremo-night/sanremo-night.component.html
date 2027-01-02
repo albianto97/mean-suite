@@ -14,7 +14,7 @@
   @for(a of n.artists;track a._id){@if(n.status==='open'&&a._id===n.onStage){<h2>● Sul palco · {{a.name}}</h2><button (click)="focusArtist(a._id)">Vai alla pagella</button>}}
   <b>Scaletta · {{n.artists?.length}} artisti</b>
   @if(n.rankingsVisible && live){
-    <h2>Podio ALBI in diretta</h2>
+    <h2>Podio ALBA in diretta</h2>
     @for(r of live.ranking.slice(0,3);track r.artist._id){<p>{{r.position}}° {{r.artist.name}} · {{r.avgVote|number:'1.1-2'}} / 10</p>}@empty{<p>Ancora nessun voto.</p>}
     <details><summary>Il mio confronto con il gruppo</summary>
       @for(r of live.personalRanking;track r.artist._id){<p>{{r.artist.name}} · io {{r.avgVote|number:'1.1-2'}} · gruppo {{average(r.artist._id)|number:'1.1-2'}}</p>}

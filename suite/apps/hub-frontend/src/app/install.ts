@@ -23,7 +23,7 @@ window.addEventListener('appinstalled', () => {
    <button type="button" [class.whole]="suite" [class.confirm]="confirm" [attr.aria-expanded]="help()" (click)="install()">
      @if(suite){
        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
-       Installa ALBI Suite completa
+       Installa tutta ALBA
      }@else{
      <img src="/assets/albi192.png"  width="24" height="24" alt="">{{confirm?'Conferma installazione di':'Installa'}} {{label}}
      }
@@ -57,13 +57,13 @@ export class Install {
  @Input() confirm=false;
  @Input() suite=false;
  @Output() accepted=new EventEmitter<void>();
- label=getProjectByKey(location.pathname.split('/')[1])?.label||'ALBI';
+ label=getProjectByKey(location.pathname.split('/')[1])?.label||'ALBA';
  ready=ready;
  installed=installed;
  help=signal(false);
  apple=/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
  async install(){
-   if(!this.confirm && this.label==='ALBI' && document.querySelector('link[rel=manifest]')?.getAttribute('href')?.startsWith('/assets/')){location.assign('/?install=1');return}
+   if(!this.confirm && this.label==='ALBA' && document.querySelector('link[rel=manifest]')?.getAttribute('href')?.startsWith('/assets/')){location.assign('/?install=1');return}
    const event=window.albiInstallEvent;
    if(!event){this.help.update(v=>!v);return}
    window.albiInstallEvent=undefined;

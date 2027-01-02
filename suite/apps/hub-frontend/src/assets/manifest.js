@@ -6,5 +6,5 @@
  link.rel='manifest';
  link.href=modulePage?'/assets/'+key+'.webmanifest':'/manifest.webmanifest';
  document.head.append(link);
- if(modulePage)document.title='ALBI · '+key[0].toUpperCase()+key.slice(1);
+ if(modulePage)document.title='ALBA · '+key[0].toUpperCase()+key.slice(1);
 })();

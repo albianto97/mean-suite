@@ -9,14 +9,14 @@ type Preferences={mutedApps:string[];start:number;end:number;quiet:boolean;eveni
 template:`<details><summary>Avvisi per app, orari e compleanni</summary>
 @if(data();as d){
 <fieldset [disabled]="saving()">
-<label><input type="checkbox" [(ngModel)]="d.preferences.quiet"> Silenzia gli avvisi ALBI</label>
+<label><input type="checkbox" [(ngModel)]="d.preferences.quiet"> Silenzia gli avvisi ALBA</label>
 @if(d.preferences.quiet){
 <div><label>Dalle <select [(ngModel)]="d.preferences.start">@for(h of hours;track h){<option [ngValue]="h">{{h}}:00</option>}</select></label>
 <label>Alle <select [(ngModel)]="d.preferences.end">@for(h of hours;track h){<option [ngValue]="h">{{h}}:00</option>}</select></label></div>
 <p>Ora italiana. Le notifiche restano nel centro avvisi. Le fasce possono superare la mezzanotte.</p>
 }
 <label><input type="checkbox" [(ngModel)]="d.preferences.evening"> Riepilogo serale alle 20, ora italiana</label>
-<p>Solo se ci sono impegni per domani nel calendario ALBI.</p>
+<p>Solo se ci sono impegni per domani nel calendario ALBA.</p>
 <details><summary>App da silenziare · {{d.preferences.mutedApps.length}}</summary>
 <p>Seleziona le app da tenere in silenzio. Gli avvisi restano consultabili nel centro notifiche.</p>
 @for(app of apps;track app.key){

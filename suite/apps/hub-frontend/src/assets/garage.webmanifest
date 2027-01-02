@@ -1,5 +1,5 @@
 {
-  "name": "ALBI · Garage",
+  "name": "ALBA · Garage",
   "short_name": "Garage",
   "id": "/garage",
   "scope": "/garage",
@@ -8,7 +8,7 @@
   "display": "standalone",
   "background_color": "#15132e",
   "theme_color": "#352461",
-  "description": "Apri Garage in ALBI",
+  "description": "Apri Garage in ALBA",
   "icons": [
     {
       "src": "/assets/albi192.png",

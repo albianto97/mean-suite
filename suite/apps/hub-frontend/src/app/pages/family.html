@@ -1,7 +1,7 @@
 <main class="studio family-space"><nav class="people-tabs"><albi-back/><button [attr.aria-pressed]="!friendsOpen" (click)="friendsOpen=false">Famiglia</button><button [attr.aria-pressed]="friendsOpen" (click)="friendsOpen=true">Amici</button></nav>@if(friendsOpen){<app-friends-page/>}@else{<albi-area current="famiglia"/><a class="agenda-jump" routerLink="/calendario">Apri calendario ↗</a>
 <p class="notice" role="status" *ngIf="error">{{error}}</p>
 <section class="sheet" *ngIf="token"><h2>Invito in famiglia</h2>
-<div *ngIf="preview"><b>{{preview.name}}</b><p>{{preview.apps.join(' · ')}}</p><p>I componenti vedranno il tuo nome utente e ciò che aggiungi qui. Le app richiedono anche l’abilitazione ALBI.</p>
+<div *ngIf="preview"><b>{{preview.name}}</b><p>{{preview.apps.join(' · ')}}</p><p>I componenti vedranno il tuo nome utente e ciò che aggiungi qui. Le app richiedono anche l’abilitazione ALBA.</p>
 <button class="chosen" (click)="run('join',{token,confirm:true})">Accetta invito</button></div><button (click)="cancel()">Ignora</button></section>
 <ng-container *ngIf="d() as f">
 <section class="sheet" *ngFor="let i of f.received">
@@ -25,7 +25,7 @@
 <article *ngFor="let m of f.people"><b>{{m.name}} {{m.uid===f.owner?'· Gestore':''}}</b><small>{{m.apps.join(' · ')}}</small>
 <button *ngIf="m.uid!==f.owner&&(f.own||m.uid===f.me)" (click)="run('remove',{uid:m.uid},true)">{{f.own?'Rimuovi':'Lascia famiglia'}}</button></article>
 <ng-container *ngIf="f.own">
-<label>Email dell’account ALBI<input type="email" [(ngModel)]="email"></label>
+<label>Email dell’account ALBA<input type="email" [(ngModel)]="email"></label>
 <p>L’invito apparirà nella home e nella sezione Famiglia del destinatario per 48 ore. Seleziona una o più app. Un nuovo invito annulla il precedente per la stessa email e aggiunge gli accessi scelti a quelli già concessi.</p>
 <div class="grid"><label *ngFor="let k of f.allowed"><input type="checkbox" [(ngModel)]="selection[k]">{{labels[k]}}</label></div>
 <button class="chosen" [disabled]="busy||!email" (click)="invite()">Genera invito</button>

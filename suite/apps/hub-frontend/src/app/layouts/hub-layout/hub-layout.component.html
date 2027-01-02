@@ -1,5 +1,5 @@
 <div class="shell">
-  <app-topbar title="ALBI Suite" [links]="links" [showAdminLink]="true">
+  <app-topbar title="ALBA" [links]="links" [showAdminLink]="true">
 <div class="inbox" *ngIf="home()" (keydown.escape)="alerts.open.set(false)">
   <a class="global-search" routerLink="/search" aria-label="Ricerca globale"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></a>
   <app-notification-center #alerts></app-notification-center>

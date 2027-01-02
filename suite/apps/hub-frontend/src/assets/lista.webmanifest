@@ -1,5 +1,5 @@
 {
-  "name": "ALBI · Lista della spesa",
+  "name": "ALBA · Lista della spesa",
   "short_name": "Lista della spesa",
   "id": "/lista",
   "scope": "/lista",
@@ -8,7 +8,7 @@
   "display": "standalone",
   "background_color": "#15132e",
   "theme_color": "#352461",
-  "description": "Apri Lista della spesa in ALBI",
+  "description": "Apri Lista della spesa in ALBA",
   "icons": [
     {
       "src": "/assets/albi192.png",

@@ -42,7 +42,7 @@ template:`<details (toggle)="!panel.open&&stop()" #panel [open]="opened()"><summ
 <small>Fino a 30 secondi e 8 MB. Al primo utilizzo il browser scarica Whisper Tiny da Hugging Face (decine di MB). L’audio resta sul dispositivo. La trascrizione può sbagliare anche intere frasi. Rileggi nomi, date e importi.</small>
 <input type="file" accept="audio/*" aria-label="Scegli vocale" #audio [disabled]="listening()"/>
 <button type="button" [disabled]="listening()" (click)="transcribe(audio.files?.item(0))">Trascrivi sul dispositivo</button></details>
-@if(engine||listening()){<small>Il browser può inviare la voce al suo servizio di trascrizione. ALBI non salva l’audio.</small>
+@if(engine||listening()){<small>Il browser può inviare la voce al suo servizio di trascrizione. ALBA non salva l’audio.</small>
 <button type="button" (click)="listening()?stop():start()">{{listening()?'Interrompi':'Avvia microfono'}}</button>}
 @else{<small>Puoi dettare con il microfono della tastiera o scrivere qui.</small>}
 <button type="button" [disabled]="listening()||!text().trim()" (click)="apply()">{{action()}}</button>

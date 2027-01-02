@@ -1,5 +1,5 @@
 <main class="inbox-space">
-<header class="guide-head"><div><small>ALBI · {{unread}} da leggere</small><h1>Notifiche</h1></div></header>
+<header class="guide-head"><div><small>ALBA · {{unread}} da leggere</small><h1>Notifiche</h1></div></header>
 <div class="links-row"><button [attr.aria-pressed]="!onlyNew" (click)="onlyNew=false">Tutte · {{notifications().length}}</button><button [attr.aria-pressed]="onlyNew" (click)="onlyNew=true">Da leggere · {{unread}}</button></div>
 <details class="more-options">
 <summary>Cerca e filtra {{filtered?'· Filtri attivi':''}}</summary>

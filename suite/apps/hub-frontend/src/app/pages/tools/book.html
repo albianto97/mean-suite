@@ -1,5 +1,5 @@
 <main>
-<header><div><small>ALBI / {{info[1]}}</small><h1>{{info[0]}}</h1></div><img width="58" [src]="'/assets/'+key+'.svg'" alt=""></header>
+<header><div><small>ALBA / {{info[1]}}</small><h1>{{info[0]}}</h1></div><img width="58" [src]="'/assets/'+key+'.svg'" alt=""></header>
 <p>{{info[2]}}</p>
 @if(key==="ricette"){<details><summary>Come preparo la prima cena?</summary><p>Scegli una ricetta, imposta le porzioni e controlla le quantità che hai in frigo. Salva la ricetta e aggiungi alla lista della spesa gli ingredienti mancanti.</p></details>}
 @if(queued;as q){
@@ -11,7 +11,7 @@
 @if(key==='ricette'&&!draft){
  <details class="kitchen" [open]="!book">
  <summary>Ricette per te · 9 proposte</summary>
- <p>Adattamenti ALBI da GialloZafferano. I tempi sono indicativi. Il confronto con Frigo controlla i nomi, non le quantità.</p>
+ <p>Adattamenti ALBA da GialloZafferano. I tempi sono indicativi. Il confronto con Frigo controlla i nomi, non le quantità.</p>
  <label>Cerca per piatto o ingrediente<input type="search" [(ngModel)]="foodSearch" placeholder="Es. ceci"></label>
  <label>Porzioni<select [(ngModel)]="servings">@for(n of [2,4,6,8];track n){<option [ngValue]="n">{{n}}</option>}</select></label>
  @for(d of kitchen;track d.slug){
