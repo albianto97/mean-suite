@@ -16,29 +16,64 @@
       <p>Scegli una sezione{{guest?' per accedere':''}}.</p>
     </div>
   }@else{
+  @if(guest){
   <div class="heading"><div class="deck-logo" aria-hidden="true"><img src="/assets/deck.svg" alt="ALBI" width="210" height="82"></div>
-    <h1 *ngIf="guest">App e <span>giochi</span></h1><div *ngIf="!guest" class="home-tabs">
-      <button [attr.aria-pressed]="!overview()" (click)="overview.set(false)">Le mie app</button>
-      <button [attr.aria-pressed]="overview()" (click)="category.set('Tutte');loadDay()">ALBI Oggi</button>
-    </div>
+    <h1>App e <span>giochi</span></h1>
     <div *ngIf="!overview()&&((!ease.state().simple&&!ease.state().onlyStars)||guest)" class="filters" aria-label="Filtra le applicazioni">
       <button *ngFor="let c of categories" [attr.aria-pressed]="category()===c" (click)="category.set(c)">{{c}}</button>
     </div>
   </div>
-
+  }@else if(overview()){
+    <button class="backHome" (click)="overview.set(false)">‹ Le mie app</button>
+  }
   }
   @if(!guest&&!area()&&!overview()){
-  <section class="launchbox">
-    @if(!ease.state().privacy){<strong class="welcome">{{greeting}}{{profile.nickname?', '+profile.nickname:''}}</strong>}
-    @if(smartItems().length&&!ease.state().privacy&&!ease.state().simple){
-      <button class="today-link" (click)="category.set('Tutte');loadDay()">Oggi · {{smartItems().length}} avvisi @if(urgent()){ · {{urgent()}} urgenti} →</button>
+  <section class="hello" [class.dusk]="dusk" [class.noon]="hour>=13&&hour<18">
+    <svg viewBox="0 0 300 180" aria-hidden="true" focusable="false">
+      <g transform="translate(207 80)">
+        @if(dusk){
+          <path fill="#fff1b1" d="M22 -34A41 41 0 1 0 40 14Q-16 29 22 -34"/>
+          <path fill="#fff7cf" d="M-65 -43l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM62 -39l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM-92 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+        }@else{
+          <g stroke="#ec8531" stroke-width="5" stroke-linecap="round">
+            @for(n of [0,30,60,90,120,150,180,210,240,270,300,330];track n){<path d="M0 -49v-10" [attr.transform]="'rotate('+n+')'"/>}
+          </g>
+          <circle r="40" fill="#ffb629"/><circle cx="-21" cy="7" r="6" fill="#ff8849"/><circle cx="21" cy="7" r="6" fill="#ff8849"/>
+          <path d="M-17 0q4 -9 8 0M9 0q4 -9 8 0M-6 9q6 7 12 0" fill="none" stroke="#542f21" stroke-width="3.6" stroke-linecap="round"/>
+        }
+      </g>
+      <path d="M90 180Q178 82 300 102V180" [attr.fill]="dusk?'#837aca':'#87c7ad'"/>
+      <path d="M35 180Q128 105 273 180" [attr.fill]="dusk?'#595995':'#51a894'"/>
+      <path d="M160 180Q224 127 300 132V180" [attr.fill]="dusk?'#393875':'#22756b'"/>
+    </svg>
+    <div class="helloText">
+      <time>{{dayLabel}}</time>
+      <h1>{{greeting}}{{displayName?',':'!'}} @if(displayName){<span>{{displayName}}!</span>}</h1>
+      <button (click)="category.set('Tutte');loadDay(1)">La mia giornata
+        @if(!ease.state().privacy&&!ease.state().simple&&widgetEnabled('overview')){
+          @if(urgent()){ · {{urgent()}} {{urgent()===1?'urgenza':'urgenze'}}}
+          @else if(appointments().length){ · {{appointments().length}} {{appointments().length===1?'impegno':'impegni'}}}
+        } <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  </section>
+  <div class="homeLinks">
+  <albi-install *ngIf="!area()&&!overview()&&(guest||!ease.state().simple)" [suite]="true"/>
+  @if(!ease.state().onlyStars&&category()==='Tutte'&&favoriteProjects().length&&widgetEnabled('favorites')){
+    <nav class="fast-open" aria-label="Preferiti">@for(p of favoriteProjects();track p.key){<a [routerLink]="p.route">★ {{p.name}}</a>}</nav>
+  }
+  </div>
+  <div class="homeTools">
+    <h2>{{ease.state().onlyStars?'Preferiti':'Le mie app'}}</h2>
+    @if(!ease.state().simple&&!ease.state().onlyStars){
+      <select aria-label="Filtra le applicazioni" [value]="category()" (change)="category.set($any($event.target).value)">
+      @for(c of categories;track c){<option [value]="c">{{c}}</option>}
+      </select>
     }
-    @if(!ease.state().privacy&&!ease.state().simple){
-      @if(appointments().length){<button class="focus-day" (click)="loadDay(1)"><small>Oggi · {{appointments().length}} impegni</small><b>{{appointments()[0].title}} →</b></button>}
-      @else if(priorityItem();as n){<a class="focus-day" [routerLink]="n.route||'/notifiche'"><small>In evidenza · {{n.projectKey}}</small><b>{{n.title}} ↗</b>{{n.message}}</a>}
-    }
-    <div class="go finder"><a routerLink="/search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>Cerca o chiedi ad ALBI</a>
-    <button [title]="ease.state().privacy?'Mostra dati':'Oscura dati'" [attr.aria-label]="ease.state().privacy?'Mostra dati':'Oscura dati'" (click)="ease.update({privacy:!ease.state().privacy})" [attr.aria-pressed]="ease.state().privacy"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>@if(ease.state().privacy){<path d="M3 3L21 21"/>}</svg></button></div>
+    <button class="addHome" [attr.aria-expanded]="createBox.open" (click)="createBox.open=!createBox.open">＋ Crea</button>
+  </div>
+  <details #createBox class="launchbox quickCreate" [open]="!!spoken">
+    <summary hidden>Azioni rapide</summary>
     <div class="go shortcuts">
     @for(a of availableActions();track a.key){@if(ease.state().quick.includes(a.key)){<button (click)="drafts.open(a.key)"><img [src]="'/assets/'+a.key+'.svg'" alt="" width="32" height="32"><span>＋ {{a.label}}</span></button>}}
     </div>
@@ -50,7 +85,25 @@
       <div class="go">@for(a of availableActions();track a.key){<button [attr.aria-pressed]="target===a.key" (click)="openPart(a.key)">{{a.label}} →</button>}
       <button (click)="spoken='';parts=[];drafts.remember([])">Annulla</button></div>
     }
+  </details>
+  }
+  <albi-install *ngIf="guest&&!area()" [suite]="true"/>
+  <ng-container *ngIf="!guest && !overview()">
+    <ng-container *ngFor="let w of widgets()">
+      <ng-container *ngIf="w.key==='projects'" [ngTemplateOutlet]="apps"></ng-container>
+      <details class="fold" *ngIf="!ease.state().simple && !area() && category()==='Tutte' && w.enabled && w.key==='overview' && (smartItems().length || smartError())">
+        <summary>Avvisi dalle app · {{smartItems().length}} @if(urgent()){ · {{urgent()}} urgenti}</summary>
+        <ng-container *ngTemplateOutlet="summary"></ng-container>
+      </details>
+    </ng-container>
+  </ng-container>
+
+  @if(!guest&&!area()&&!overview()){
+    <section class="launchbox homeOptions">
+    @if(!ease.state().simple&&!ease.state().privacy&&frequent().length){<details><summary>Più usate</summary><div class="go recent-links"> @for(p of frequent();track p.key){<a [routerLink]="p.dashboardRoute">{{p.name}}</a>}</div></details>}
     <details><summary>Personalizza home</summary>
+    <div class="go finder"><a routerLink="/search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>Cerca o chiedi ad ALBI</a>
+    <button [title]="ease.state().privacy?'Mostra dati':'Oscura dati'" [attr.aria-label]="ease.state().privacy?'Mostra dati':'Oscura dati'" (click)="ease.update({privacy:!ease.state().privacy})" [attr.aria-pressed]="ease.state().privacy"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/>@if(ease.state().privacy){<path d="M3 3L21 21"/>}</svg></button></div>
       <label><input type="checkbox" [checked]="ease.state().onlyStars" (change)="category.set('Tutte');ease.update({onlyStars:!ease.state().onlyStars})"> Mostra solo le app preferite</label>
       <label><input type="checkbox" [checked]="ease.state().simple"  (change)="category.set('Tutte');ease.update({simple:!ease.state().simple})"> Home essenziale</label>
       <label><input type="checkbox" [checked]="ease.state().large" (change)="ease.update({large:!ease.state().large})"> Ingrandisci interfaccia</label>
@@ -61,21 +114,8 @@
       @for(p of homeCards();track p.key){<label><input type="checkbox" [checked]="!ease.state().hidden.includes(p.key)" (change)="ease.flip('hidden',p.key)"> {{p.name}}</label>}
       <button (click)="ease.update({hidden:[],recent:[]})">Mostra tutte e cancella recenti</button>
     </details>
-    @if(!ease.state().simple&&!ease.state().privacy&&frequent().length){<div class="go recent-links"><small>Più usate su questo dispositivo</small> @for(p of frequent();track p.key){<a [routerLink]="p.dashboardRoute">{{p.name}}</a>}</div>}
-  </section>}
-  <albi-install *ngIf="!area()&&(guest||!ease.state().simple)" [suite]="true"/>
-  @if(!guest&&!area()&&!overview()&&favoriteProjects().length&&widgetEnabled('favorites')){
-    <nav class="fast-open" aria-label="Preferiti">@for(p of favoriteProjects();track p.key){<a [routerLink]="p.route">★ {{p.name}}</a>}</nav>
+    </section>
   }
-  <ng-container *ngIf="!guest && !overview()">
-    <ng-container *ngFor="let w of widgets()">
-      <ng-container *ngIf="w.key==='projects'" [ngTemplateOutlet]="apps"></ng-container>
-      <details class="fold" *ngIf="!ease.state().simple && !area() && category()==='Tutte' && w.enabled && w.key==='overview' && (smartItems().length || smartError())">
-        <summary>Avvisi dalle app · {{smartItems().length}} @if(urgent()){ · {{urgent()}} urgenti}</summary>
-        <ng-container *ngTemplateOutlet="summary"></ng-container>
-      </details>
-    </ng-container>
-  </ng-container>
   <section class="personal" *ngIf="overview()">
     <section class="day-panel">
       <h2>@if(profile.image){<img width="44" height="44" style="border-radius:50%;vertical-align:middle" alt="" [src]="profile.image">} ALBI Oggi @if(profile.nickname){· {{profile.nickname}}}</h2>
