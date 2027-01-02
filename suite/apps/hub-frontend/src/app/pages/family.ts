@@ -58,7 +58,7 @@ export class Family{
  if(r.group){this.group=r.group;this.name='';this.share=null;this.select('agenda')}
  if(path==='join'&&!body.confirm){this.preview=r;return}
  if(path==='join'){this.cancel();this.error='Invito accettato';return}
- if(path==='invite'){this.share={...r,wa:'https://wa.me/?text='+encodeURIComponent('Ti invito nella famiglia ALBI. Accedi con il tuo account entro 48 ore. '+r.link)};this.email=''}
+ if(path==='invite'){this.share={...r,wa:'https://wa.me/?text='+encodeURIComponent('Ti invito nella famiglia ALBA. Accedi con il tuo account entro 48 ore. '+r.link)};this.email=''}
  if(['cancel','close','remove'].includes(path))this.share=null;
  if(path==='add')this.select(this.tab);
  this.load()},error:this.fail})

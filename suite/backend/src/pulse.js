@@ -64,7 +64,7 @@ export async function weekly(now=new Date(),send=sendMail){
    const lines=order.map(k=>cards.find(c=>c.key===k)).map(c=>c.name+' · '+c.label+' — '+c.value);
    const locked=await Pref.updateOne({_id:pref.id,weekly:true,last:{$ne:day},order},{$set:{last:day}});
    if(!locked.modifiedCount)continue;
-   try{await send({from:process.env.MAIL_FROM,to:u.email,subject:'ALBI · La tua settimana',text:['Il tuo riepilogo settimanale','',...lines,'',new URL('/',process.env.PUBLIC_URL).href,'Modifica o disattiva il riepilogo dalla home, in Personalizza schede.'].join('\n')})}
+   try{await send({from:process.env.MAIL_FROM,to:u.email,subject:'ALBA · La tua settimana',text:['Il tuo riepilogo settimanale','',...lines,'',new URL('/',process.env.PUBLIC_URL).href,'Modifica o disattiva il riepilogo dalla home, in Personalizza schede.'].join('\n')})}
    catch(e){await Pref.updateOne({_id:pref.id,last:day},{$unset:{last:1}});throw e}
   }catch{console.warn('Riepilogo non inviato')}
  }

@@ -1,5 +1,5 @@
 <main>
-<header><div><small>ALBI &nbsp; / &nbsp; REGALI</small><h1>Secret Santa</h1></div><a routerLink="/regali/liste">Regali</a></header>
+<header><div><small>ALBA &nbsp; / &nbsp; REGALI</small><h1>Secret Santa</h1></div><a routerLink="/regali/liste">Regali</a></header>
 <nav><button [class.on]="mode!=='party'" (click)="switch('private')">Sorteggio privato</button><button [class.on]="mode==='party'" (click)="switch('party')">In serata</button></nav>
 @if(mode==='private'){
  <div class="festive"><small>UN REGALO A TESTA</small><strong>Chi troverai sotto l’albero?</strong><p>Solo tu puoi scoprire a chi fare il regalo. La lista dei desideri è già collegata.</p></div>
@@ -41,7 +41,7 @@
  <label>Nomi al tavolo, anche senza account<textarea [(ngModel)]="guests" placeholder="Andrea, Lia, Luca…"></textarea></label>
  <p>Senza nomi scegliete voi chi pesca e giocate un mazzo intero.</p>
  @if(guests.trim()){<label>Giri<select [(ngModel)]="rounds">@for(n of [1,2,3,4,5];track n){<option [ngValue]="n">{{n}}</option>}</select></label>}
- <label><input type="checkbox" [(ngModel)]="include"> Usa le 24 carte ALBI</label>
+ <label><input type="checkbox" [(ngModel)]="include"> Usa le 24 carte ALBA</label>
  <label>Le vostre frasi, una per riga<textarea [(ngModel)]="custom" placeholder="Scambia con chi ha portato il dolce"></textarea></label>
  <button class="primary" (click)="start()">Pesca la prima carta</button>
  }@else if(done){

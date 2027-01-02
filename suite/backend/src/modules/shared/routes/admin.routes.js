@@ -34,8 +34,8 @@ router.post('/brevo-test', requireAuth, requireAdmin, (req, res, next) => {
 }), async (req, res) => {
  try {
   await sendBrevo({
-   from:process.env.MAIL_FROM, to:req.user.email, subject:'ALBI · Prova di invio',
-   text:'Hai ricevuto il messaggio di prova richiesto da Sicurezza e dispositivi in ALBI Suite.'
+   from:process.env.MAIL_FROM, to:req.user.email, subject:'ALBA · Prova di invio',
+   text:'Hai ricevuto il messaggio di prova richiesto da Sicurezza e dispositivi in ALBA.'
   }, process.env.BREVO_API_KEY);
   res.json({ok:true});
  } catch {

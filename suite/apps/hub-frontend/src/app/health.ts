@@ -28,7 +28,7 @@ export async function waitForSuite(){
   if(result==='ready')return;
   attempts++;
   const stopped=result==='offline'||attempts>=8;
-  title.textContent=result==='offline'?'Sei offline':stopped?'ALBI non è raggiungibile':'Stiamo preparando ALBI';
+  title.textContent=result==='offline'?'Sei offline':stopped?'ALBA non è raggiungibile':'Stiamo preparando ALBA';
   message.textContent=result==='offline'?'Controlla la connessione e riprova.':
     result==='database'?'Il server risponde. Attendiamo il database.':
     stopped?'Il server non risponde. Riprova tra poco.':'Il server si sta avviando. Ancora qualche secondo…';
@@ -47,7 +47,7 @@ export async function waitForSuite(){
   });
   retry.hidden=true;
   travel.hidden=true;
-  title.textContent='Stiamo preparando ALBI';
+  title.textContent='Stiamo preparando ALBA';
   message.textContent='Verifica della connessione in corso…';
   if(stopped)attempts=0;
  }

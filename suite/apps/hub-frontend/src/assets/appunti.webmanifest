@@ -1,5 +1,5 @@
 {
-  "name": "ALBI · Appunti",
+  "name": "ALBA · Appunti",
   "short_name": "Appunti",
   "id": "/appunti",
   "scope": "/appunti",
@@ -8,7 +8,7 @@
   "display": "standalone",
   "background_color": "#15132e",
   "theme_color": "#352461",
-  "description": "Apri Appunti in ALBI",
+  "description": "Apri Appunti in ALBA",
   "icons": [
     {
       "src": "/assets/albi192.png",

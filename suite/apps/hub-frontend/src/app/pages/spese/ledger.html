@@ -4,7 +4,7 @@
   <header><img src="/assets/spese.svg" alt=""><small>{{dashboard?weekday:annual?'Entrate e uscite mese per mese':analysis?date(start)+' – '+date(end):(months[month-1]||'Tutto il')+' '+year}}</small><h1>{{title}}</h1></header>
   @if(analysis||annual){<nav><a routerLink="/spese/analysis">Andamento</a><a routerLink="/spese/summary">Anno</a><a routerLink="/spese/anomalie">Anomalie</a></nav>}
   @if(dashboard&&!busy&&!error){
- <details><summary>Confronti e previsione di fine mese</summary>
+ <details class="moneyPanel panel0"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V9m6 10V5m6 14v-7m5 7H2"/></svg><b>Confronti e previsione di fine mese</b></summary>
  <div class="compare">
  <h3>Uscite a confronto</h3>
  <div class="switches">
@@ -31,7 +31,7 @@
  <p>Risparmio stimato {{money(projected)}}. Proiezione delle uscite giornaliere finora registrate, con le entrate già inserite.</p>
  <h3>Possibili ricorrenze</h3>@for(r of repeats;track r){<p>{{r}}</p>}@empty{<p>Nessun andamento ripetuto rilevato negli ultimi tre mesi.</p>}
  </details>
- <details><summary>Contanti, scadenze e rate</summary>
+ <details class="moneyPanel panel1"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12a2 2 0 0 0 2 2h15V8m0 4h-6v4h6"/></svg><b>Contanti, scadenze e rate</b></summary>
  <div class="compare">
  <h3>Portafoglio contanti</h3>
  <label>Contanti a inizio mese (€)<input type="number" step=".01" [(ngModel)]="cashStart"></label>
@@ -50,7 +50,7 @@
  @else{<p>Verifica importo, tasso e durata da 1 a 600 mesi.</p>}
  <small>Simulazione a tasso fisso senza costi accessori. I valori iniziali e le simulazioni non vengono salvati.</small>
  </div></details>
- <details><summary>Simula i risparmi</summary>
+ <details class="moneyPanel panel2"><summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18l7-7 4 4 7-10m-7 0h7v7"/></svg><b>Simula i risparmi</b></summary>
  <div class="fields"><label>Capitale iniziale €<input type="number" [(ngModel)]="starting"></label><label>Versamento mensile €<input type="number" [(ngModel)]="monthlySaving"></label>
  <label>Mesi (1–600)<input type="number" min="1" max="600" [(ngModel)]="monthsAhead"></label><label>Rendimento annuo ipotetico %<input type="number" min="-100" [(ngModel)]="rate"></label></div>
  <p>{{rate>=-100&&monthsAhead>=1&&monthsAhead<=600?money(capital):'Verifica i valori'}} · versamenti a fine mese, senza imposte o costi.</p></details>}

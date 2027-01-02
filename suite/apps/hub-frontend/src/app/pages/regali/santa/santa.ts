@@ -82,7 +82,7 @@ export class SantaPage{
    this.a=this.b='';
  }
  async create(){
-   if(this.busy||!confirm('Confermi il sorteggio? Ogni partecipante riceverà un avviso in ALBI.'))return;
+   if(this.busy||!confirm('Confermi il sorteggio? Ogni partecipante riceverà un avviso in ALBA.'))return;
    this.busy=true;this.error='';
    try{
      await firstValueFrom(this.http.post(this.base,{members:this.chosen,title:this.title,budget:Math.round((this.budget||0)*100),day:this.day,exclusions:this.exclusions}));

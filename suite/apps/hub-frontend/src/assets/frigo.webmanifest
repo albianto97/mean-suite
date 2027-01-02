@@ -1,5 +1,5 @@
 {
-  "name": "ALBI · Frigo",
+  "name": "ALBA · Frigo",
   "short_name": "Frigo",
   "id": "/frigo",
   "scope": "/frigo",
@@ -8,7 +8,7 @@
   "display": "standalone",
   "background_color": "#15132e",
   "theme_color": "#352461",
-  "description": "Apri Frigo in ALBI",
+  "description": "Apri Frigo in ALBA",
   "icons": [
     {
       "src": "/assets/albi192.png",

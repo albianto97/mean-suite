@@ -2,7 +2,8 @@
   <nav *ngIf="!single"><a routerLink="/"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H4l7-7m-7 7 7 7"/></svg>Tutte le app</a>
     <albi-colors/>
   </nav>
-  <img class="deck" src="/assets/deck.svg" alt="ALBI" width="158" height="62">
+  <img class="deck" src="/assets/deck.svg" alt="ALBA" width="158" height="62">
+  <p class="alba-motto">La tua giornata, in un solo posto.</p>
   <section class="access-box">
     <h1>{{resetToken?'Nuova password':challenge?'Verifica accesso':'Accedi'}}</h1>
     <p *ngIf="destination && !challenge && !resetToken">Continua su <b>{{destination.label}}</b></p>

@@ -81,7 +81,7 @@ export class HubComponent {
   private smartDashboard = inject(SmartDashboardService);
 
   readonly invite = location.protocol==='https:' && location.hostname!=='localhost' && !location.hostname.startsWith('127.') && location.hostname!=='[::1]' ? location.origin+'/' : '';
-  readonly whatsapp = 'https://wa.me/?text='+encodeURIComponent('Ti invito su ALBI Suite! Apri le app e i giochi qui 👉 '+this.invite);
+  readonly whatsapp = 'https://wa.me/?text='+encodeURIComponent('Ti invito su ALBA! Apri le app e i giochi qui 👉 '+this.invite);
   copyLabel=signal('Copia link');
   async copyInvite(){
     try{await navigator.clipboard.writeText(this.invite);this.copyLabel.set('Copiato ✓');setTimeout(()=>this.copyLabel.set('Copia link'),2500)}
@@ -164,7 +164,7 @@ export class HubComponent {
     this.overview.set(true);
     const start=new Date(),end=new Date();start.setHours(0,0,0,0);end.setDate(end.getDate()+days-1);end.setHours(23,59,59,999);
     this.calendar.events(start.toISOString(),end.toISOString()).subscribe({
-      next:r=>{if(days===this.span){this.today.set(r.events);this.dayState.set('Nessuna scadenza nel periodo.')}},
+      next:r=>{if(days===this.span){this.today.set([...r.events].sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)));this.dayState.set('Nessuna scadenza nel periodo.')}},
       error:()=>this.dayState.set('Calendario non disponibile.')
     })
   }
@@ -195,6 +195,8 @@ export class HubComponent {
   requests = signal<AccessRequest[]>([]);
   smartItems = signal<SmartDashboardItem[]>([]);
   smartLoading=signal(false);smartError=signal(false);
+  monthLabel(date:string){return new Date(date).toLocaleDateString('it-IT',{month:'short'})}
+  otherAlerts=computed(()=>this.smartItems().filter(n=>n.severity!=='danger'));
   urgent=computed(()=>this.smartItems().filter(n=>n.severity==='danger').length);
   refreshAlerts(){
     if(this.smartLoading())return;

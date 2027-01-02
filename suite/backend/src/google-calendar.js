@@ -41,9 +41,9 @@ google.post('/:action',async(req,res)=>{
   if(!state)return res.sendStatus(400);
   const {tokens}=await oauth.getToken({code:z.string().parse(b.code),codeVerifier:open(state.proof,uid)});
   const payload=(await oauth.verifyIdToken({idToken:tokens.id_token,audience:ctx.GOOGLE_CLIENT_ID})).getPayload();
-  if(!payload?.email_verified||payload.email.toLowerCase()!==req.user.email.toLowerCase()||!tokens.refresh_token||!tokens.scope?.split(' ').includes(scope))return res.status(403).json({error:'Usa la stessa email di ALBI e concedi il permesso Calendario.'});
+  if(!payload?.email_verified||payload.email.toLowerCase()!==req.user.email.toLowerCase()||!tokens.refresh_token||!tokens.scope?.split(' ').includes(scope))return res.status(403).json({error:'Usa la stessa email di ALBA e concedi il permesso Calendario.'});
   oauth.setCredentials(tokens);
-  const calendar=link?.subject===payload.sub?link.calendar:(await oauth.request({method:'POST',url:base,data:{summary:'ALBI',timeZone:'Europe/Rome'}})).data.id;
+  const calendar=link?.subject===payload.sub?link.calendar:(await oauth.request({method:'POST',url:base,data:{summary:'ALBA',timeZone:'Europe/Rome'}})).data.id;
   await Link.updateOne({_id:uid},{$set:{subject:payload.sub,calendar,secret:seal(tokens.refresh_token,'cal:'+uid)}},{upsert:true});
   return res.json({ok:true});
  }

@@ -1,5 +1,5 @@
 {
-  "name": "ALBI · Nomi Cose Città",
+  "name": "ALBA · Nomi Cose Città",
   "short_name": "Nomi Cose Città",
   "id": "/nomi-cose-citta",
   "scope": "/nomi-cose-citta",
@@ -8,7 +8,7 @@
   "display": "standalone",
   "background_color": "#15132e",
   "theme_color": "#352461",
-  "description": "Apri Nomi Cose Città in ALBI",
+  "description": "Apri Nomi Cose Città in ALBA",
   "icons": [
     {
       "src": "/assets/albi192.png",

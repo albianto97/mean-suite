@@ -109,7 +109,7 @@ security.post('/google-end',wrap(async(req,res,b)=>{
   return res.json({linked:true});
  }
  const f=await Factor.findOne({google:info.sub});
- if(!f)return res.status(400).json({error:'Collega prima Google da Sicurezza nel tuo account ALBI.'});
+ if(!f)return res.status(400).json({error:'Collega prima Google da Sicurezza nel tuo account ALBA.'});
  return authorize(req,res,await User.findById(f.id),'Google');
 }));
 security.use(requireAuth);
@@ -179,12 +179,12 @@ security.post('/manage',wrap(async(req,res,b)=>{
  case 'unlink':await Factor.updateOne({_id:uid},{$unset:{google:1}});break;
  case 'remove':if(typeof b.key!=='string')return fail(res);await Key.deleteOne({uid,_id:b.key});break;
  case 'add':{
-  const options=await generateRegistrationOptions({rpName:'ALBI Suite',rpID:rp(),userID:new TextEncoder().encode(uid),userName:u.email,excludeCredentials:(await Key.find({uid})).map(k=>({id:k.id})),authenticatorSelection:{residentKey:'required',userVerification:'required'}});
+  const options=await generateRegistrationOptions({rpName:'ALBA',rpID:rp(),userID:new TextEncoder().encode(uid),userName:u.email,excludeCredentials:(await Key.find({uid})).map(k=>({id:k.id})),authenticatorSelection:{residentKey:'required',userVerification:'required'}});
   return res.json({options,id:ticket('add',{challenge:options.challenge,sid:req.user.sid})});
  }
  case 'setup':{
   if(f?.otp||!validKey())return fail(res);
-  const otp=new TOTP({issuer:'ALBI Suite',label:u.email,secret:new Secret({size:20})});
+  const otp=new TOTP({issuer:'ALBA',label:u.email,secret:new Secret({size:20})});
   const secret=otp.secret.base32;
   return res.json({secret,qr:await QRCode.toDataURL(otp.toString()),id:ticket('confirm',{secret,sid:req.user.sid})});
  }

@@ -17,7 +17,7 @@ export async function issue(user,send){
  link.hash='reset='+token;
  const resetHash=digest(token);
  await User.updateOne({_id:user._id},{$set:{resetHash,resetUntil:new Date(Date.now()+1800000)}});
- try{await send({from:env.MAIL_FROM,to:user.email,subject:'ALBI · Reimposta la password',text:'Apri il link entro 30 minuti per impostare la nuova password. Se non hai chiesto il cambio, ignora il messaggio.\n'+link.href})}
+ try{await send({from:env.MAIL_FROM,to:user.email,subject:'ALBA · Reimposta la password',text:'Apri il link entro 30 minuti per impostare la nuova password. Se non hai chiesto il cambio, ignora il messaggio.\n'+link.href})}
  catch(e){await User.updateOne({_id:user._id,resetHash},{$unset:{resetHash:1,resetUntil:1}});throw e}
 }
 export const sendMail=async msg=>{

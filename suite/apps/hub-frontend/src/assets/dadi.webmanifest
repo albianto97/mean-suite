@@ -1,5 +1,5 @@
 {
-  "name": "ALBI · Giochi da tavolo",
+  "name": "ALBA · Giochi da tavolo",
   "short_name": "Giochi da tavolo",
   "id": "/dadi",
   "scope": "/dadi",
@@ -8,7 +8,7 @@
   "display": "standalone",
   "background_color": "#15132e",
   "theme_color": "#352461",
-  "description": "Apri Giochi da tavolo in ALBI",
+  "description": "Apri Giochi da tavolo in ALBA",
   "icons": [
     {
       "src": "/assets/albi192.png",

@@ -1,5 +1,5 @@
 {
-  "name": "ALBI · Organizza serata",
+  "name": "ALBA · Organizza serata",
   "short_name": "Organizza serata",
   "id": "/serate",
   "scope": "/serate",
@@ -8,7 +8,7 @@
   "display": "standalone",
   "background_color": "#15132e",
   "theme_color": "#352461",
-  "description": "Apri Organizza serata in ALBI",
+  "description": "Apri Organizza serata in ALBA",
   "icons": [
     {
       "src": "/assets/albi192.png",

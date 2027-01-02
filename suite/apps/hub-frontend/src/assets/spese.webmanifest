@@ -1,5 +1,5 @@
 {
-  "name": "ALBI · Spese",
+  "name": "ALBA · Spese",
   "short_name": "Spese",
   "id": "/spese",
   "scope": "/spese",
@@ -8,7 +8,7 @@
   "display": "standalone",
   "background_color": "#15132e",
   "theme_color": "#352461",
-  "description": "Apri Spese in ALBI",
+  "description": "Apri Spese in ALBA",
   "icons": [
     {
       "src": "/assets/albi192.png",

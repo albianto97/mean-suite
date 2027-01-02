@@ -178,10 +178,10 @@ export class AppuntiPage implements OnDestroy{
   try{
    if(this.native){this.native=false;sessionStorage.removeItem('notes-alerts');return}
    if(await Notification.requestPermission()==='granted'){
-    const test=new Notification('ALBI · Avvisi attivi',{body:'Tieni aperta questa scheda per riceverli.'});
+    const test=new Notification('ALBA · Avvisi attivi',{body:'Tieni aperta questa scheda per riceverli.'});
     setTimeout(()=>test.close(),4000);
     this.native=true;sessionStorage.setItem('notes-alerts','on');
-   }else this.error='Permesso non concesso. Gli avvisi in ALBI restano attivi.';
+   }else this.error='Permesso non concesso. Gli avvisi in ALBA restano attivi.';
   }catch{this.error='Questo browser non supporta gli avvisi di sistema. Usa il Centro notifiche.'}
  }
 }

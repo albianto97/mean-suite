@@ -15,7 +15,7 @@ interface Summary {
 
 @Component({standalone:true,imports:[FormsModule,RouterLink,Colors],encapsulation:ViewEncapsulation.ShadowDom,
 template:`
-<main>
+<main class="profile-page">
 <a routerLink="/">← Home della suite</a>
 <h1>Il mio profilo</h1>
 @if(store.error()){<p role="alert">{{store.error()}}</p><button (click)="store.load()">Riprova</button>}
@@ -83,7 +83,7 @@ template:`
 styles:[`
 *{box-sizing:border-box}main{max-width:900px;margin:auto;padding:20px 4px 80px;color:var(--suite-text);overflow-wrap:anywhere}
 h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:-.04em;margin:16px 0}
-.grid{display:grid;gap:16px;align-items:start}section{border-radius:24px;padding:clamp(16px,3vw,26px);background:var(--suite-surface)}
+.grid{display:grid;gap:16px;align-items:start}section{border:1px solid color-mix(in srgb,var(--suite-text) 12%,transparent);border-radius:22px;padding:clamp(16px,3vw,26px);background:var(--suite-surface)}
 section+section{margin-top:16px}fieldset{border:0;min-width:0;margin:0;padding:0}
 .intro,.pair,.check,.row{display:flex;align-items:center;gap:12px}
 .avatar{display:grid;place-items:center;overflow:hidden;flex:none;width:74px;height:74px;background:var(--suite-inset);font-weight:bold;font-size:26px;border-radius:50%}img{width:100%}
@@ -100,7 +100,7 @@ button{display:inline-block;width:auto;margin:2px 6px 4px 0;font-size:.9rem;padd
 `]})
 export class Profile{
  exportStatus=signal("");
- download(){this.http.get(this.store.url.replace(/profile$/,"wellbeing/export"),{responseType:"blob"}).subscribe({next:b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ALBI-personale.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);this.exportStatus.set("Download avviato.")},error:()=>this.exportStatus.set("Esportazione non riuscita.")})}
+ download(){this.http.get(this.store.url.replace(/profile$/,"wellbeing/export"),{responseType:"blob"}).subscribe({next:b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ALBA-personale.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);this.exportStatus.set("Download avviato.")},error:()=>this.exportStatus.set("Esportazione non riuscita.")})}
  store=inject(ProfileStore);
  draft=computed(()=>{const p=this.store.profile();return p?{...p}:null});
  today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'});

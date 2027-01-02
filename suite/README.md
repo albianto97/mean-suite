@@ -1,4 +1,4 @@
-# ALBI Hub
+# ALBA
 Per la nuova home, i moduli e la pubblicazione consulta [INIZIA-QUI.md](INIZIA-QUI.md).
 
 Monorepo MEAN composto da frontend Angular, API Node/Express e database MongoDB. L’applicativo usa una registrazione pubblica; ogni nuovo account nasce senza moduli assegnati e può entrare soltanto nei moduli autorizzati dall’amministratore.

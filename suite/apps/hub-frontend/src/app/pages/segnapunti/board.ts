@@ -5,7 +5,7 @@ import {replay, Sheet} from './engine';
 
 @Component({standalone:true,encapsulation:ViewEncapsulation.ShadowDom,styleUrl:'./score.css',
  template:`<main>@if(game){
- <small>ALBI · IN DIRETTA · SOLA LETTURA</small><h1>{{game.rules.title}}</h1>
+ <small>ALBA · IN DIRETTA · SOLA LETTURA</small><h1>{{game.rules.title}}</h1>
  <h2>Mani giocate · {{game.hands.length}}</h2>
  <div class="boards">@for(n of game.names;track $index;let i=$index){
  <article [class.won]="state.winners.includes(i)"><b>{{n}}</b><strong>{{state.scores[i]}}</strong>

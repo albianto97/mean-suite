@@ -727,7 +727,7 @@ async function nickname() {
   const field = $("name"), button = $("alias");
   if (!field.value && name) field.value = name;
   button.hidden = false;
-  if (name) button.textContent = "Aggiorna nome su ALBI";
+  if (name) button.textContent = "Aggiorna nome su ALBA";
   button.onclick = async () => {
     const value = field.value.trim();
     if (!value || value.includes("@")) {
@@ -738,8 +738,8 @@ async function nickname() {
     try {
       const result = await fetch(path, { method: "PUT", headers, body: JSON.stringify({ name: value }) });
       if (!result.ok) throw Error();
-      button.textContent = "Aggiorna nome su ALBI";
-      $("notice").textContent = "Soprannome salvato sul tuo profilo ALBI.";
+      button.textContent = "Aggiorna nome su ALBA";
+      $("notice").textContent = "Soprannome salvato sul tuo profilo ALBA.";
     } catch {
       $("notice").textContent = "Salvataggio non riuscito. Puoi comunque giocare come ospite.";
     } finally { button.disabled = false; }

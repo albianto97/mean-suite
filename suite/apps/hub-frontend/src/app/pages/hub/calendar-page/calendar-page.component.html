@@ -6,9 +6,9 @@
 <section class="feed"><details [open]="!!draft"><summary>Google Calendar e nuovi eventi</summary>
 @if(state.ready){
  @if(state.linked){
- <div class="links-row"><button (click)="edit()">＋ Evento ALBI</button><button (click)="send('disconnect')">Scollega Google</button></div>
- <small>Calendario Google «ALBI» · Aggiornamento ogni minuto a pagina aperta. Gli altri appuntamenti si esportano come copie.</small>
- }@else{<button (click)="send('connect')">Collega Google Calendar</button><p>Usa la stessa email di ALBI. Solo il calendario dedicato sarà sincronizzato.</p>}
+ <div class="links-row"><button (click)="edit()">＋ Evento ALBA</button><button (click)="send('disconnect')">Scollega Google</button></div>
+ <small>Calendario Google «ALBA» · Aggiornamento ogni minuto a pagina aperta. Gli altri appuntamenti si esportano come copie.</small>
+ }@else{<button (click)="send('connect')">Collega Google Calendar</button><p>Usa la stessa email di ALBA. Solo il calendario dedicato sarà sincronizzato.</p>}
 }@else{<small>Esporta una copia del singolo appuntamento su Google. La sincronizzazione richiede la configurazione Google dell’amministratore.</small>}
 <p role="status">{{feedback}}</p>
 @if(draft){

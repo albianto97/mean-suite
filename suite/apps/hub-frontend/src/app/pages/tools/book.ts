@@ -94,7 +94,7 @@ export class BookPage implements OnDestroy{
    if(!this.book)return;
    this.edit();
    Object.assign(this.draft!,{name:d.name,type:d.type,qty:this.servings,person:this.ingredients(d),
-     notes:portion(d,this.servings).map(i=>i.name+' · '+i.qty).join('\n')+'\n\n'+d.method+'\n\nAdattamento ALBI · '+this.urlFor(d)})
+     notes:portion(d,this.servings).map(i=>i.name+' · '+i.qty).join('\n')+'\n\n'+d.method+'\n\nAdattamento ALBA · '+this.urlFor(d)})
  }
  buy(r:Row){return this.replace({...r,done:true})}
   batch:ReturnType<typeof groceries>=[];
@@ -379,7 +379,7 @@ export class BookPage implements OnDestroy{
    const data={app:this.key,exportedAt:new Date(),...content,rows};
    const link=document.createElement('a');
    link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-   link.download='ALBI-'+this.key+'-'+today()+'.json';link.click();
+   link.download='ALBA-'+this.key+'-'+today()+'.json';link.click();
    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
  }
  ngOnDestroy(){window.removeEventListener('online',this.sync);this.stop()}
