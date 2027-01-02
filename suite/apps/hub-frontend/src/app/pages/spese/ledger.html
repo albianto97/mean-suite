@@ -132,6 +132,7 @@
     @for(m of list;track m._id){
       <details><summary><i>{{icon(labels[m.category]||m.category)}}</i><div><b>{{m.description}}</b><small>{{dashboard?date(m.date):clean(labels[m.category]||m.category)+(pay(m)?' · '+pay(m):'')}}</small></div><b [class.plus]="income(m)">{{income(m)?'+ ':''}}{{money(cents(m))}}</b></summary>
         <p>{{labels[m.category]||m.category}} · {{m.priority}}<br>{{m.notes}}</p><button class="edit" (click)="edit(m,true)">Duplica</button><button class="edit" (click)="personalize(m.category)">Icona e categoria</button>
+        @if(canArchive&&!income(m)){<button class="edit" (click)="warranty(m)">Garanzia</button>}
         @if(m.hasReceipt){<button class="edit" (click)="receipt(m)">Vedi scontrino</button>}
         @if(!dashboard&&m.editable){<label><input type="checkbox" [checked]="checkedRows.has(m)" [disabled]="processing" (change)="checkedRows.has(m)?checkedRows.delete(m):checkedRows.add(m)"> Seleziona</label>}
         @if(m.editable){<button class="edit" (click)="edit(m)">✎ Modifica</button>}@else{<small>Modifica disponibile entro 10 giorni dal movimento.</small>}@if(!dashboard&&m.editable){<button class="remove" (click)="remove(m)">Elimina</button>}

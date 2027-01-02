@@ -20,3 +20,9 @@ textarea{width:100%;display:block;border-radius:14px;background:var(--paper);col
 .notebook .cover svg{max-width:26%;height:auto}
 .notebook .cover h1{letter-spacing:-.04em}
 .notebook .cover button{min-height:46px;border-radius:15px}
+.archiveTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.archiveTabs button{padding:10px 2px;font-size:clamp(12px,3.4vw,16px);min-height:44px}
+.archiveBadge{display:table;border:1px solid currentColor;border-radius:20px;padding:5px 10px;margin-top:8px;font-size:.86rem}
+.archivePreview{width:100%;max-height:340px;object-fit:contain;border-radius:12px}
+.notebook .tools button{overflow-wrap:anywhere;max-width:100%}
+.notebook .cover p{max-width:70%}

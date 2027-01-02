@@ -1,3 +1,5 @@
+import {Drafts} from '../../voice';
+import {single} from '../../launch';
 import {Ease} from '../../ease';
 import {installment} from './planning';
 import {compareExpenses} from './compare';
@@ -50,6 +52,13 @@ export class Ledger {
   unit='Mesi'; start=this.year+'-01-01'; end=today;
   query=''; priority=''; tab=0; selected=0; busy=true; error='';
   data:Move[]=[]; summary?:SpeseSummaryResponse;
+  private archiveDraft=inject(Drafts);
+  private account=inject(UserStore).get();
+  canArchive=!single&&(this.account?.role==='admin'||this.account?.allowedProjects.includes('appunti'));
+  warranty(m:Move){
+    if(!this.canArchive||income(m))return;
+    this.archiveDraft.open('appunti','warranty:'+JSON.stringify({id:m._id,title:m.description,date:m.date.slice(0,10),amount:m.amount,receipt:!!m.hasReceipt}))
+  }
   income=income; cents=cents;
   ease=inject(Ease);
   money=(n:number)=> this.ease.state().privacy?'••••':(n<0?'− ':'')+'€ '+euro.format(Math.abs(n)/100);

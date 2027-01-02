@@ -8,21 +8,28 @@ import {User} from '../shared/models/User.js';
 
 const oid=mongoose.Schema.Types.ObjectId;
 const schema=new mongoose.Schema({
- offlineId:String,userId:{type:oid,index:true,required:true},title:String,body:String,tag:String,done:Boolean,pinned:Boolean,
+ kind:String,purchase:String,movement:String,offlineId:String,userId:{type:oid,index:true,required:true},title:String,body:String,tag:String,done:Boolean,pinned:Boolean,
  repeat:{type:String,default:"none"},tasks:[{text:String,checked:Boolean}],files:[{name:String,data:String}],
  due:Date,advance:Number,alertAt:Date,alertId:oid,sent:Boolean
 },{timestamps:true,optimisticConcurrency:true});
 schema.index({userId:1,offlineId:1},{unique:true,partialFilterExpression:{offlineId:{$type:'string'}}});
 schema.index({done:1,sent:1,alertAt:1});
 export const Note=mongoose.model('PersonalNote',schema,'appunti_notes');
-const data=z.object({
+export const noteInput=z.object({
+ kind:z.enum(['note','document','warranty']).optional(),
+ purchase:z.union([z.literal(''),z.iso.date()]).optional(),
+ movement:z.string().regex(/^[a-f0-9]{24}$/i).optional(),
  title:z.string().trim().min(1).max(120),body:z.string().max(12000).default(''),
  tag:z.string().trim().max(36).default(''),done:z.boolean().default(false),pinned:z.boolean().default(false),
  repeat:z.enum(['none','daily','weekly','monthly']).default('none'),
  tasks:z.array(z.object({text:z.string().trim().min(1).max(200),checked:z.boolean()})).max(80).default([]),
  files:z.array(z.object({name:z.string().max(120),data:z.string().regex(/^data:(application\/pdf|image\/(png|jpeg)|text\/plain);base64,[A-Za-z0-9+/=]+$/)})).max(3).default([]).refine(v=>v.reduce((n,f)=>n+f.data.length,0)<820000),
- due:z.string().datetime().nullable().default(null),advance:z.union([0,15,60,1440].map(n=>z.literal(n))).default(0)
-});
+ due:z.string().datetime().nullable().default(null),advance:z.union([0,15,60,1440,10080,43200].map(n=>z.literal(n))).default(0)
+})
+ .refine(n=>n.kind!=='warranty'||!!n.due)
+ .refine(n=>!n.movement||n.kind==='warranty')
+ .refine(n=>!['warranty','document'].includes(n.kind)||n.repeat==='none')
+ .refine(n=>n.repeat==='none'||n.advance<=1440);
 const router=Router();
 export default router;
 function schedule(note){
@@ -63,7 +70,7 @@ export async function deliverDue(now=new Date(),userId){
    const due=n.due.toLocaleString('it-IT',{timeZone:'Europe/Rome',dateStyle:'short',timeStyle:'short'});
    try{
      await notifyUser(n.userId,{_id:n.alertId,projectKey:'appunti',type:'warning',
-       title:n.due<=now?'Appunto scaduto':'Promemoria appunto',
+       title:n.kind==='warranty'?'Scadenza garanzia':n.kind==='document'?'Scadenza documento':n.due<=now?'Appunto scaduto':'Promemoria appunto',
        message:n.title+' · '+due+' (Italia)',meta:{noteId:String(n._id)}});
    }catch(e){if(e.code!==11000)throw e;}
    const patch={sent:true};
@@ -81,7 +88,7 @@ router.get('/',async(req,res)=>{
  res.json(await Note.find({userId}).sort({pinned:-1,updatedAt:-1}));
 });
 router.post('/',async(req,res)=>{
- const parsed=data.safeParse(req.body);
+ const parsed=noteInput.safeParse(req.body);
  if(!parsed.success||(parsed.data.repeat!=='none'&&!parsed.data.due))return res.status(400).json({message:'Verifica titolo, attività, allegati e scadenza.'});
  if(req.body.offlineId){
    const offlineId=z.uuid().parse(req.body.offlineId),userId=req.user.sub;
@@ -99,7 +106,7 @@ router.param('id',async(req,res,next,id)=>{
  next();
 });
 router.put('/:id',async(req,res)=>{
- const parsed=data.safeParse(req.body);
+ const parsed=noteInput.safeParse(req.body);
  if(!parsed.success||(parsed.data.repeat!=='none'&&!parsed.data.due))return res.status(400).json({message:'Verifica titolo, attività, allegati e scadenza.'});
  const n=req.note,prev=n.alertId;
  const conflict=()=>res.status(409).json({message:'Appunto modificato altrove. Ricarica la pagina.'});

@@ -1,12 +1,18 @@
 <main class="studio notebook">
 <ng-container *ngIf="!editing;else form">
 <div class="cover">
-<small>PERSONALE · SOLO TU</small><h1>Appunti</h1>
-<p>{{open.length}} aperti · {{overdue}} scaduti</p>
-<button class="chosen" [disabled]="busy" (click)="edit()">+ Nuovo appunto</button>
+<small>PERSONALE · SOLO TU</small><h1>{{area==='all'?'Appunti':area==='document'?'Documenti':'Garanzie'}}</h1>
+<p *ngIf="area!=='all'">{{soon}} in scadenza entro 30 giorni</p><p *ngIf="area==='all'">{{open.length}} aperti · {{overdue}} scaduti</p>
+<button class="chosen" [disabled]="busy" (click)="createEntry()">+ {{area==='all'?'Nuovo appunto':area==='document'?'Nuovo documento':'Nuova garanzia'}}</button>
 <svg viewBox="0 0 120 130" aria-hidden="true"><g transform="rotate(10 60 65)"><rect x="21" y="16" width="87" height="111" rx="11" fill="#9482fd"/><rect x="13" y="9" width="87" height="110" rx="10" fill="#ffe195"/><path d="M30 4v14M47 4v14M64 4v14M81 4v14M30 41h52M30 56h40M30 71h24" stroke="#382762" stroke-width="5" stroke-linecap="round"/></g><circle cx="87" cy="94" r="26" fill="#9cf2d5"/><path d="m75 94 8 8 16-18" fill="none" stroke="#173050" stroke-width="5" stroke-linecap="round"/></svg>
 </div>
-<details><summary>Appunti offline · {{offline?'attivi':'disattivati'}}</summary>
+<nav class="archiveTabs" aria-label="Archivio personale">
+<button [class.chosen]="area==='all'" (click)="switchArea('all')">Tutto</button>
+<button [class.chosen]="area==='warranty'" (click)="switchArea('warranty')">Garanzie</button>
+<button [class.chosen]="area==='document'" (click)="switchArea('document')">Documenti</button>
+</nav>
+@if(area!=='all'){<p>Le scadenze compaiono nel Calendario. Scegli quando ricevere l’avviso nel Centro notifiche.</p>}
+<details *ngIf="area==='all'"><summary>Appunti offline · {{offline?'attivi':'disattivati'}}</summary>
 <p>Con la rete assente riapri Appunti e salva le bozze. Al rientro online verranno importate nel tuo account.</p>
 <button (click)="toggleOffline()">{{offline?'Disattiva':'Attiva su questo dispositivo'}}</button>
 @if(drafts().length){<button (click)="sync()">Sincronizza {{drafts().length}} bozze</button>}</details>
@@ -17,6 +23,7 @@
 <div class="cards" [class.linear]="compact">
 <article class="sheet" [class.pinned]="n.pinned" [class.finished]="n.done" *ngFor="let n of visible" [class.late]="late(n)">
 <small>{{n.pinned?'★ IN ALTO · ':''}}{{n.tag||'Personale'}}</small>
+@if(n.kind==='document'||n.kind==='warranty'){<div class="archiveBadge">{{n.kind==='warranty'?'Garanzia':'Documento'}} · {{n.done?'Concluso':status(n.due,now)}}</div>}
 <h2>{{n.title}}</h2><p class="note-text">{{n.body}}</p>
 <p *ngIf="n.tasks?.length">Attività · {{checked(n)}} / {{n.tasks.length}}</p>
 <p *ngIf="n.files?.length">Allegati · {{n.files.length}}</p>
@@ -32,24 +39,33 @@
 </ng-container>
 <ng-template #form>
 @if(!draft._id){<albi-voice hint="Ricordami domani alle 18 di chiamare Matteo. Senza orario uso le 9. Sostituisce titolo, testo e data." (result)="dictate($event)"/>}
-<h1>{{draft._id?'Modifica appunto':'Nuovo appunto'}}</h1>
+<h1>{{archive?(draft.kind==='document'?'Documento':'Garanzia'):(draft._id?'Modifica appunto':'Nuovo appunto')}}</h1>
 <form class="sheet" (ngSubmit)="save()" ngNativeValidate>
 <label>Titolo<input name="title" maxlength="120" required [(ngModel)]="draft.title" placeholder="Es. Rinnovo abbonamento"></label>
+@if(draft.kind==='warranty'){
+<label>Data di acquisto<input name="purchase" type="date" [(ngModel)]="draft.purchase"></label>
+<div class="tools"><label>Durata in mesi<input name="months" type="number" min="1" max="600" [(ngModel)]="months"></label>
+<button type="button" (click)="calculate()">Calcola scadenza</button></div>
+<p>Verifica la durata indicata dal venditore. Puoi anche inserire direttamente la scadenza.</p>
+@if(receiptAvailable){<button [disabled]="busy" type="button" (click)="importReceipt()">Copia scontrino da Spese</button><p>La copia resta qui anche se elimini il movimento originale.</p>}}
 <label>Testo<textarea name="body" rows="5" maxlength="12000" [(ngModel)]="draft.body" placeholder="Aggiungi i dettagli…"></textarea></label>
-<h2>Checklist</h2>
+@if(!archive){<h2>Checklist</h2>
 <div class="tools" *ngFor="let t of draft.tasks;index as i"><label class="pin"><input type="checkbox" [(ngModel)]="t.checked" name="check{{i}}">{{t.text}}</label><button type="button" (click)="draft.tasks.splice(i,1)">Rimuovi</button></div>
 <label>Attività<input name="task" maxlength="200" [(ngModel)]="task" (keydown.enter)="$event.preventDefault();addTask()"></label><button type="button" (click)="addTask()">+ Aggiungi attività</button>
+}
+@if(archive){<p>Per le foto grandi ALBI prova a ridurre le dimensioni. Controlla che il testo sia leggibile. Evita dati sensibili nel titolo, visibile sul calendario e negli avvisi.</p>}
 <label>Allegati · massimo 600 kB totali<input type="file" accept=".pdf,.png,.jpeg,.jpg,.txt" #file (change)="attach(file)"></label>
-<div class="tools" *ngFor="let f of draft.files;index as i"><button type="button" (click)="download(f)">Scarica {{f.name}}</button><button type="button" (click)="draft.files.splice(i,1)">Rimuovi</button></div>
+<div class="tools" *ngFor="let f of draft.files;index as i">@if(f.data.startsWith('data:image/')){<img class="archivePreview" [src]="f.data" [alt]="f.name">}<button type="button" (click)="download(f)">Scarica {{f.name}}</button><button type="button" (click)="draft.files.splice(i,1)">Rimuovi</button></div>
 <label>Etichetta<input name="tag" maxlength="36" [(ngModel)]="draft.tag" placeholder="Es. Casa o lavoro"></label>
-<label>Scadenza facoltativa · ora locale<input name="due" type="datetime-local" [(ngModel)]="local"></label>
-<label *ngIf="local">Ricordami<select name="advance" [(ngModel)]="draft.advance"><option [ngValue]="0">Alla scadenza</option><option [ngValue]="15">15 minuti prima</option><option [ngValue]="60">1 ora prima</option><option [ngValue]="1440">24 ore prima</option></select></label>
-<label *ngIf="local">Ripeti avviso<select [(ngModel)]="draft.repeat" name="repeat"><option value="none">Una sola volta</option><option value="daily">Ogni giorno</option><option value="weekly">Ogni settimana</option><option value="monthly">Ogni mese</option></select></label>
+<label>Scadenza {{draft.kind==='warranty'?'':'facoltativa'}} · ora locale<input name="due" type="datetime-local" [(ngModel)]="local"></label>
+<label *ngIf="local">Ricordami<select name="advance" [(ngModel)]="draft.advance"><option [ngValue]="0">Alla scadenza</option><option [ngValue]="15">15 minuti prima</option><option [ngValue]="60">1 ora prima</option><option [ngValue]="1440">24 ore prima</option>@if(archive){<option [ngValue]="10080">7 giorni prima</option><option [ngValue]="43200">30 giorni prima</option>}</select></label>
+@if(archive&&local){<p>Un avviso per scadenza. Se l’anticipo è già passato, riceverai l’avviso al prossimo controllo.</p>}
+<label *ngIf="local&&!archive">Ripeti avviso<select [(ngModel)]="draft.repeat" name="repeat"><option value="none">Una sola volta</option><option value="daily">Ogni giorno</option><option value="weekly">Ogni settimana</option><option value="monthly">Ogni mese</option></select></label>
 <label class="pin"><input type="checkbox" name="pin"  [(ngModel)]="draft.pinned"> Mantieni in alto</label>
 <p *ngIf="draft.done">Riapri l’appunto per riattivare il promemoria.</p>
-<button class="chosen" [disabled]="busy">Salva appunto</button>
+<button class="chosen" [disabled]="busy">{{archive?"Salva":"Salva appunto"}}</button>
 <button type="button" [disabled]="busy" (click)="editing=false;error=''">Annulla</button>
-<button *ngIf="draft._id" type="button" [disabled]="busy" (click)="remove(draft)">Elimina appunto</button>
+<button *ngIf="draft._id" type="button" [disabled]="busy" (click)="remove(draft)">{{archive?"Elimina scheda":"Elimina appunto"}}</button>
 </form>
 </ng-template>
 <p class="issue" *ngIf="error" role="alert">{{error}}</p></main>
