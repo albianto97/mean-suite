@@ -19,3 +19,9 @@ main :focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .kitchen .dish small{color:var(--suite-action);margin-bottom:5px}
 .kitchen .dose{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--edge)}
 .kitchen a{color:var(--suite-action)}
+.week nav,.meal>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.week nav button,.meal button{width:auto;min-width:42px;min-height:42px;padding:8px;margin:2px 0}
+.meal{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--edge)}
+.meal.current{border-inline-start:4px solid currentColor;padding-left:6px}
+.meal>div+div button{display:block;width:100%;text-align:left;overflow-wrap:anywhere;white-space:normal}
+.week select{max-width:100%}.week p{overflow-wrap:anywhere}

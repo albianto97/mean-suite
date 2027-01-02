@@ -88,7 +88,9 @@
  }</div>}
  <albi-voice [hint]="key==='lista'?'Es. due litri di latte, pane e sei uova':'Indica nome, importo in euro e data. Completa i dettagli nella bozza.'" (result)="dictate($event)"/>
  @if(key==='lista'&&batch.length){
- <section><h2>Da aggiungere a {{b.content.name}}</h2>@if(b.shared){<p>Questa lista è condivisa.</p>}
+ <section><h2>Da aggiungere a {{b.content.name}}</h2>
+ @if(list.length>1){<label>Destinazione<select [ngModel]="b" (ngModelChange)="book=$event;refreshLinks()">
+ @for(target of list;track target.id){<option [ngValue]="target">{{target.content.name}}</option>}</select></label>}@if(b.shared){<p>Questa lista è condivisa.</p>}
  @for(item of batch;track $index){
  <div class="grid"><label>Prodotto<input [(ngModel)]="item.name"></label><label>Quantità · {{item.type}}<input type="number" min="0" [(ngModel)]="item.qty"></label></div>
  <button (click)="batch.splice($index,1)">Rimuovi {{item.name}}</button>}
@@ -97,6 +99,33 @@
  @if(key==="lista"){<button (click)="market=!market">{{market?"Vista completa":"Modalità supermercato"}}</button>}
 
  @if(!single&&key==='serate'){<nav>@if(canUse('dividi')){<button (click)="drafts.open('dividi',b.content.name)">Prepara gruppo spese</button>}<a routerLink="/dadi">Giochi</a><a routerLink="/regali/secret-santa">Secret Santa</a></nav>}
+ @if(key==='ricette'){
+ <section class="week">
+ <h2>Menu settimanale</h2>
+ @let days=weekPlan;
+ <nav><button aria-label="Settimana precedente" (click)="weekOffset=weekOffset-1">‹</button>
+ <strong>{{days[0].date|date:'dd/MM'}} – {{days[6].date|date:'dd/MM/yyyy'}}</strong>
+ <button aria-label="Settimana successiva" (click)="weekOffset=weekOffset+1">›</button></nav>
+ @if(weekOffset){<button (click)="weekOffset=0">Questa settimana</button>}
+ @for(day of days; track day.date){
+ <div class="meal" [class.current]="day.today">
+ <div><strong>{{['Lun','Mar','Mer','Gio','Ven','Sab','Dom'][$index]}} {{day.date.slice(-2)}}</strong>
+ <button [attr.aria-label]="'Aggiungi pasto del '+day.date" (click)="plan(day.date)">＋</button></div>
+ <div>@for(m of day.meals;track m.id){
+ <button (click)="edit(m)">{{m.done?'✓ ':''}}{{m.type}} · {{m.name}}</button>
+ }@empty{<small>Libero</small>}</div>
+ </div>}
+ @if(rows.length){
+ <details><summary>Ripeti una ricetta</summary>
+ <label>Piatto<select #dish>@for(r of rows;track r.id){<option [value]="$index">{{r.name}} · {{r.qty}} porzioni</option>}</select></label>
+ <label>Giorno<select #when>@for(d of days;track d.date){<option [value]="d.date">{{d.date|date:'dd/MM'}}</option>}</select></label>
+ <button (click)="plan(when.value,rows[+dish.value])">Prepara copia</button></details>}
+ @let products=shoppingWeek;
+ <h3>Spesa della settimana · {{products.length}}</h3>
+ <p>{{fridgeReady?'Esclusi i prodotti presenti in Frigo per nome.':'Frigo non disponibile. Sono inclusi tutti gli ingredienti.'}} Solo pasti da preparare. Verifica le quantità.</p>
+ @if(products.length){<p>{{products.join(' · ')}}</p>
+ @if(canUse('lista')){<button class="primary" (click)="shopWeek()">Controlla la lista</button>}}
+ </section>}
  @if(key==='ricette'&&fridgeReady&&suggestions.length){
  <section><h2>Da cucinare prima della scadenza</h2><p>Ingredienti in scadenza entro cinque giorni. Verifica le quantità.</p>
  @for(s of suggestions;track s.r.id){<button (click)="query=s.r.name">{{s.r.name}} · {{missing(s.r).length}} mancanti</button>

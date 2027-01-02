@@ -27,3 +27,14 @@ test('Il lettore scarta subtotali, IVA, righe con importi ambigui e duplicati',(
  assert.deepEqual(receiptAmounts('Subtotale 10,20\nIVA 1,11\nTOTALE € 12,34\nPagato 12.34\nTOTALE 1,11 2,22'),[12.34]);
  assert.deepEqual(receiptAmounts('Totale 1.234,56'),[])
 });
+
+import {weekDates,groceriesForWeek} from './pages/tools/week.ts';
+test('Il menu parte di lunedì anche a capodanno e al cambio di ora',()=>{
+ assert.equal(weekDates('2027-01-03')[0],'2026-12-28');
+ assert.equal(weekDates('2027-01-03',1)[0],'2027-01-04');
+ assert.equal(weekDates('2027-03-28')[6],'2027-03-28');
+});
+test('Spesa settimanale senza doppioni, scorte, pasti conclusi o fuori settimana',()=>{
+ const meal={date:'2027-01-02',person:'Pasta, Ceci; olio',done:false};
+ assert.deepEqual(groceriesForWeek([meal,{...meal,person:'ceci, Sale'},{...meal,person:'Pane',done:true},{...meal,date:'2027-01-04',person:'Uova'}],weekDates(meal.date),['PASTA']),['Ceci','olio','Sale'])
+});

@@ -1,3 +1,4 @@
+import {weekDates,groceriesForWeek} from './week';
 import {Dish,dishes,portion} from './cookbook';
 import {Voice,Drafts} from '../../voice';
 import {parseItalian,groceries} from '../../italian';
@@ -43,6 +44,25 @@ export class BookPage implements OnDestroy{
     return this.active.filter(r=>!r.date||r.date<cutoff.toLocaleDateString('sv-SE'))
   }
   pendingText='';
+  weekOffset=0;
+  get days(){return weekDates(today(),this.weekOffset)}
+  get weekPlan(){
+    return this.days.map(date=>({date,today:date===today(),meals:this.rows.filter(r=>r.date===date)
+      .sort((a,b)=>this.types.indexOf(a.type)-this.types.indexOf(b.type))}))
+  }
+  get shoppingWeek(){
+    return groceriesForWeek(this.rows,this.days,this.fridgeReady?this.pantry.map(p=>p.name):[])
+  }
+  plan(date:string,row?:Row){
+    this.edit();
+    if(row)Object.assign(this.draft!,{name:row.name,qty:row.qty,notes:row.notes,type:row.type,person:row.person});
+    Object.assign(this.draft!,{date});
+    if(!row)this.draft!.type='Cena'
+  }
+  shopWeek(){
+    if(this.canUse('lista')&&this.shoppingWeek.length)
+      this.drafts.open('lista','menu-v1:'+JSON.stringify(this.shoppingWeek))
+  }
   get suggestions(){
     const next=new Date();next.setDate(next.getDate()+5);
     const expiring=this.pantry.filter(p=>p.expiryDate.slice(0,10)<=next.toLocaleDateString('sv-SE'));
@@ -80,7 +100,15 @@ export class BookPage implements OnDestroy{
   batch:ReturnType<typeof groceries>=[];
   canUse(k:string){return !this.single&&(this.user.role==='admin'||this.user.allowedProjects.includes(k))}
   dictate(raw:string){
-    if(this.key==='lista'){this.market=false;this.batch=groceries(raw);return}
+    if(this.key==='lista'){this.market=false;if(raw.startsWith('menu-v1:')){
+      try{
+        const names:unknown=JSON.parse(raw.slice(8));
+        if(Array.isArray(names)&&names.every(n=>typeof n==='string')){
+          this.batch=names.map(name=>({name,qty:1,type:'pz'}));return
+        }
+      }catch{}
+    }
+    this.batch=groceries(raw);return}
     const p=parseItalian(raw);
     this.edit();const r=this.draft!;
     r.name=(p.text||raw).slice(0,100);r.amount=p.amount||0;r.date=p.date;r.notes=raw.slice(0,300);
