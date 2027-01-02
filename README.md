@@ -2,6 +2,12 @@
 
 Dal telefono e dal computer trovi nella home le aree e le app abilitate per il tuo account. [Nomi Cose Città](https://albisuite97.vercel.app/nomi-cose-citta) usa lo stesso frontend, backend e database. Chi riceve un invito può entrare senza account. Chi ha già effettuato l’accesso può salvare un soprannome sul profilo ALBI. In partita il soprannome è libero e non certifica l’identità.
 
+## Menu settimanale · 2 gennaio 2027
+
+In Cucina → Ricettario apri un menu. Usa ＋ per scegliere il pasto del giorno o **Ripeti una ricetta** per copiarla senza modificare l’originale. Puoi cambiare settimana con le frecce.
+
+**Controlla la lista** prepara una bozza per i pasti ancora da cucinare. Il confronto esclude per nome le scorte non scadute e raggruppa i nomi uguali. Controlla quantità e lista di destinazione prima di confermare. Ogni prodotto parte da un pezzo, senza conversioni automatiche di peso o volume. I prodotti ancora da acquistare nella lista scelta vengono saltati.
+
 ## Novità del 1 gennaio 2027
 
 1. **Home**. Il saluto cambia durante la giornata. Consulta il prossimo impegno, mostra solo i preferiti oppure ritrova le app più usate su questo dispositivo.
@@ -25,7 +31,6 @@ La cancellazione autonoma richiede conferma esplicita, password, eventuale secon
 - **Diario** privato con ricerca per data e argomento.
 - **Sondaggi** per scegliere date e attività nel gruppo.
 - **Contatori** con letture, consumi e confronto con le bollette.
-- **Menu settimanale** con ricette pianificate e lista degli ingredienti aggregata.
 
 ## Interfaccia, voce e conferme · 1 gennaio 2027
 
