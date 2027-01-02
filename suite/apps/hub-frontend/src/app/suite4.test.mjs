@@ -38,3 +38,16 @@ test('Spesa settimanale senza doppioni, scorte, pasti conclusi o fuori settimana
  const meal={date:'2027-01-02',person:'Pasta, Ceci; olio',done:false};
  assert.deepEqual(groceriesForWeek([meal,{...meal,person:'ceci, Sale'},{...meal,person:'Pane',done:true},{...meal,date:'2027-01-04',person:'Uova'}],weekDates(meal.date),['PASTA']),['Ceci','olio','Sale'])
 });
+
+import {expiry,archiveStatus} from './pages/appunti/archive.ts';
+test('Garanzie · fine mese, anni bisestili e date non valide',()=>{
+ assert.equal(expiry('2024-02-29',24),'2026-02-28T09:00');
+ assert.equal(expiry('2027-01-31',1),'2027-02-28T09:00');
+ assert.equal(expiry('2027-02-30',1),'');
+ assert.equal(expiry('2027-02-20',0),'');
+});
+test('Documenti · scadenze entro trenta giorni, scadute e assenti',()=>{
+ assert.equal(archiveStatus(null,0),'Senza scadenza');
+ assert.equal(archiveStatus(new Date(30*86400000).toISOString(),0),'Entro 30 giorni');
+ assert.equal(archiveStatus(new Date(0).toISOString(),0),'Scaduto');
+});

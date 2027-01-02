@@ -2,6 +2,14 @@
 
 Dal telefono e dal computer trovi nella home le aree e le app abilitate per il tuo account. [Nomi Cose Città](https://albisuite97.vercel.app/nomi-cose-citta) usa lo stesso frontend, backend e database. Chi riceve un invito può entrare senza account. Chi ha già effettuato l’accesso può salvare un soprannome sul profilo ALBI. In partita il soprannome è libero e non certifica l’identità.
 
+## Garanzie e Documenti · 2 gennaio 2027
+
+Apri [Appunti](https://albisuite97.vercel.app/appunti) e scegli **Garanzie** o **Documenti**. Le schede personali restano visibili anche in **Tutto**. Usa un titolo discreto perché compare nel Calendario e negli avvisi.
+
+- Da **Spese** apri un’uscita, scegli **Garanzia** e, se presente, **Copia scontrino da Spese**. Conferma la durata e premi **Calcola scadenza** oppure imposta la data manualmente. Salva per conservare la copia indipendente dello scontrino. Tornando dallo stesso movimento puoi aggiornare la scheda. Serve l’accesso ad Appunti dalla suite completa.
+- Per i documenti la scadenza è facoltativa. Puoi allegare fino a tre PDF, JPEG, PNG o TXT per circa 600 kB complessivi. Verifica la leggibilità delle foto ridotte. Gli allegati sono personali e inclusi nel backup di Appunti. Non sono una cassaforte cifrata end-to-end.
+- Scegli un solo avviso, anche 7 o 30 giorni prima. Se l’anticipo è passato il promemoria parte al controllo successivo. Le scadenze aperte compaiono nel Calendario. La consegna sul dispositivo dipende dalle impostazioni delle notifiche.
+
 ## Menu settimanale · 2 gennaio 2027
 
 In Cucina → Ricettario apri un menu. Usa ＋ per scegliere il pasto del giorno o **Ripeti una ricetta** per copiarla senza modificare l’originale. Puoi cambiare settimana con le frecce.
@@ -24,8 +32,7 @@ La cancellazione autonoma richiede conferma esplicita, password, eventuale secon
 
 ## Idee future · punto 10
 
-- **Garanzie** con scontrini collegati a Spese e avviso prima della scadenza.
-- **Documenti** con permessi per singolo file e promemoria dei rinnovi.
+- **Documenti** con condivisione facoltativa e permessi per singolo file.
 - **Turni** con rotazioni, scambi e calendario condiviso.
 - **Allenamenti** con programmi, progressi e obiettivi settimanali.
 - **Diario** privato con ricerca per data e argomento.

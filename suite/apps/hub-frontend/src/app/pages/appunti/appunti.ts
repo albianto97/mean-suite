@@ -1,3 +1,4 @@
+import {archiveStatus,expiry} from './archive';
 import {Voice,Drafts} from '../../voice';
 import {parseItalian,groceries} from '../../italian';
 import {UserStore} from '../../core/auth/user-store.service';
@@ -11,11 +12,53 @@ import {ActivatedRoute} from '@angular/router';
 import {environment} from '../../../environments/environment';
 
 type Attachment={name:string,data:string};
-type Note={files:Attachment[],tasks:{text:string,checked:boolean}[],repeat:string,_id?:string,__v?:number,title:string,body:string,tag:string,done:boolean,pinned:boolean,due:string|null,advance:number};
+type Note={kind?:'note'|'document'|'warranty',purchase?:string,movement?:string,files:Attachment[],tasks:{text:string,checked:boolean}[],repeat:string,_id?:string,__v?:number,title:string,body:string,tag:string,done:boolean,pinned:boolean,due:string|null,advance:number};
 const blank=():Note=>({files:[],tasks:[],repeat:'none',title:'',body:'',tag:'',done:false,pinned:false,due:null,advance:0});
 @Component({standalone:true,imports:[Voice,CommonModule,FormsModule],templateUrl:'./appunti.html',styleUrls:['./appunti.css']})
 export class AppuntiPage implements OnDestroy{
  draftsService=inject(Drafts);
+ area:'all'|'document'|'warranty'='all';
+ status=archiveStatus;
+ months=24;
+ receiptAvailable=false;
+ get archive(){return this.draft.kind==='warranty'||this.draft.kind==='document'}
+ get soon(){return this.open.filter(n=>n.kind===this.area&&archiveStatus(n.due,this.now)==='Entro 30 giorni').length}
+ switchArea(area:typeof this.area){
+   this.area=area;this.q='';this.filter='Aperti';
+ }
+ createEntry(){
+   if(this.area==='all'){this.edit();return}
+   this.edit({...blank(),kind:this.area,purchase:'',advance:10080})
+ }
+ calculate(){
+   const value=expiry(this.draft.purchase||'',this.months);
+   if(!value){this.error='Verifica data di acquisto e durata da 1 a 600 mesi.';return}
+   this.local=value;this.error=''
+ }
+ fromPurchase(raw:string){
+   try{
+     const item=JSON.parse(raw.slice(9));
+     if(!/^[a-f0-9]{24}$/i.test(item.id)||!expiry(item.date,1)||typeof item.title!=='string'||!Number.isFinite(item.amount))return false;
+     this.switchArea('warranty');
+     const existing=this.notes.find(n=>n.kind==='warranty'&&n.movement===item.id);
+     this.edit(existing||{...blank(),kind:'warranty',movement:item.id,purchase:item.date,title:item.title.slice(0,120),advance:10080,body:'Acquisto · '+item.amount.toLocaleString('it-IT',{style:'currency',currency:'EUR'})});
+     this.receiptAvailable=!!item.receipt;
+     if(existing)this.error='Garanzia già presente. Puoi aggiornarla qui.';
+     return true
+   }catch{return false}
+ }
+ async importReceipt(){
+   if(this.busy||!this.draft.movement)return;
+   this.busy=true;this.error='';
+   try{
+     const {receipt}=await firstValueFrom(this.http.get<{receipt:string}>(environment.apiBaseUrl+'/api/spese/movements/'+this.draft.movement+'/receipt'));
+     const files=this.draft.files;
+     if(files.some(f=>f.data===receipt)){this.error='Scontrino già allegato.';return}
+     if(files.length>=3||files.reduce((s,f)=>s+f.data.length,receipt.length)>810000){this.error='Spazio insufficiente per lo scontrino.';return}
+     files.push({name:'Scontrino.jpg',data:receipt});
+   }catch{this.error='Scontrino non disponibile.'}finally{this.busy=false}
+ }
+
  dictate(text:string){
    const p=parseItalian(text);
    this.draft.title=(p.text||text).slice(0,90);this.draft.body=text;
@@ -58,7 +101,7 @@ export class AppuntiPage implements OnDestroy{
  late(n:Note){return !n.done&&!!n.due&&Date.parse(n.due)<=this.now}
  get overdue(){return this.open.filter(n=>this.late(n)).length}
  get visible(){
-   return this.notes.filter(n=>(this.filter==='Tutti'||(this.filter==='Conclusi'?n.done:this.filter==='Scaduti'?this.late(n):this.filter==='In agenda'?n.due&&!n.done:!n.done))
+   return this.notes.filter(n=>(this.area==='all'||n.kind===this.area)&&(this.filter==='Tutti'||(this.filter==='Conclusi'?n.done:this.filter==='Scaduti'?this.late(n):this.filter==='In agenda'?n.due&&!n.done:!n.done))
     &&[n.title,n.tag,n.body].join(' ').toLowerCase().includes(this.q.trim().toLowerCase()))
     .sort((a,b)=>Number(b.pinned)-Number(a.pinned)||(a.due?Date.parse(a.due):Infinity)-(b.due?Date.parse(b.due):Infinity));
  }
@@ -69,12 +112,13 @@ export class AppuntiPage implements OnDestroy{
      this.notes=list;this.busy=false;this.now=Date.now();
      const one=list.find(n=>n._id===this.target);this.target=null;
      const text=this.draftsService.take('appunti');
+     if(text?.startsWith('warranty:')&&this.fromPurchase(text))return;
      if(text!==undefined){this.edit();if(text)this.dictate(text)}
      else if(one)this.edit(one);
    },error:this.fail});
  }
  edit(n=blank()){
-   this.task='';this.error='';this.draft={...blank(),...structuredClone(n)};this.editing=true;
+   this.months=24;this.receiptAvailable=!!n.movement;this.task='';this.error='';this.draft={...blank(),...structuredClone(n)};this.editing=true;
    const d=n.due?new Date(n.due):null;
    this.local=d?new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,16):'';
    window.scrollTo(0,0);
@@ -83,6 +127,21 @@ export class AppuntiPage implements OnDestroy{
  addTask(){if(this.task.trim()&&this.draft.tasks.length<80){this.draft.tasks.push({text:this.task.trim(),checked:false});this.task=''}}
  async attach(input:HTMLInputElement){
   const f=input.files?.[0];if(!f)return;input.value='';
+  if(f.type.startsWith('image/')&&f.size>500000&&f.size<=16000000){
+    this.busy=true;
+    try{
+      const image=await createImageBitmap(f);
+      const canvas=document.createElement('canvas'),scale=Math.min(1,1800/Math.max(image.width,image.height));
+      canvas.width=image.width*scale;canvas.height=image.height*scale;
+      const ctx=canvas.getContext('2d')!;ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);image.close();
+      for(const q of [.85,.7,.5]){
+        const data=canvas.toDataURL('image/jpeg',q);
+        if(this.draft.files.length<3&&this.draft.files.reduce((s,x)=>s+x.data.length,data.length)<810000){
+          this.draft.files.push({name:f.name.slice(-115)+'.jpg',data});this.error='';return
+        }
+      }
+    }catch{this.error='Immagine non leggibile.';return}finally{this.busy=false}
+  }
   if(!['image/png','image/jpeg','application/pdf','text/plain'].includes(f.type)||this.draft.files.length>=3||this.draft.files.reduce((s,x)=>s+x.data.length,0)+f.size*1.34>810000){this.error='Allega fino a 3 PDF, PNG, JPEG o TXT, 600 kB complessivi.';return}
   this.busy=true;const r=new FileReader();
   r.onload=()=>{this.draft.files.push({name:f.name.slice(-120),data:String(r.result)});this.busy=false;this.error=''};
@@ -91,6 +150,8 @@ export class AppuntiPage implements OnDestroy{
  download(f:Attachment){const link=document.createElement('a');link.download=f.name;link.href=f.data;link.click()}
  checked(n:Note){return n.tasks?.filter(t=>t.checked).length||0}
  save(){
+   if(this.draft.kind==='warranty'&&!this.local){this.error='Inserisci la scadenza della garanzia.';return}
+   if(this.draft.purchase&&this.local&&this.draft.purchase>this.local.slice(0,10)){this.error='La scadenza precede l’acquisto.';return}
    this.addTask();
    if(!this.local)this.draft.repeat='none';
    if(!this.draft.title.trim()){this.error='Scrivi un titolo.';return}
@@ -106,7 +167,7 @@ export class AppuntiPage implements OnDestroy{
  }
  toggle(n:Note){this.write({...n,done:!n.done})}
  later(n:Note,minutes=60){const d=new Date();if(minutes===1440)d.setDate(d.getDate()+1);else d.setMinutes(d.getMinutes()+minutes);this.write({...n,due:d.toISOString(),advance:0})}
- copy(n:Note){this.edit({...blank(),title:n.title.slice(0,80)+' · copia',body:n.body,tag:n.tag,files:n.files||[],tasks:n.tasks||[]})}
+ copy(n:Note){this.edit({...blank(),kind:n.kind,purchase:n.purchase,title:n.title.slice(0,80)+' · copia',body:n.body,tag:n.tag,files:n.files||[],tasks:n.tasks||[]})}
  remove(n:Note){
    if(!confirm('Eliminare definitivamente questo appunto e il relativo promemoria?'))return;
    this.busy=true;
