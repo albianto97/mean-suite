@@ -51,7 +51,7 @@ export class TopbarComponent {
     const key=this.project?.key;
     if(!key||key==='spese')return links;
     this.sections.register(key,links);
-    return links.filter(l=>l.route.endsWith('/settings')||l.route.endsWith('/settings-ui')||this.sections.show(key,l.route));
+    return this.sections.ordered(key,links).filter(l=>l.route.endsWith('/settings')||l.route.endsWith('/settings-ui')||this.sections.show(key,l.route));
   }
 
   logout() {

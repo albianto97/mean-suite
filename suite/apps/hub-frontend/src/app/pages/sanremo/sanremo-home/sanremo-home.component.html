@@ -1,5 +1,5 @@
 <div class="albi-title plum"><img src="/assets/sanremo.svg" alt="" width="58"><div><small>77° Festival · Teatro Ariston</small><h1>Sanremo 2027</h1></div></div><p class="guide-intro">16–20 febbraio · Rai 1, Rai Radio 2 e RaiPlay</p>
-<div class="launch-grid">
+<div id="festivalActions" class="launch-grid">
 <a routerLink="/sanremo/dashboard"><strong>Vota una serata →</strong><span>Trova le votazioni aperte</span></a>
 <a routerLink="/sanremo/previsioni-advanced"><strong>Pronostici a punti →</strong><span>Prova a indovinare la top 5</span></a>
 <a routerLink="/sanremo/previsioni"><strong>Previsioni →</strong><span>Indica i tuoi favoriti</span></a>
@@ -15,7 +15,7 @@
   <p>PrimaFestival · The Jackal<br>ControFestival · Gialappa’s Band</p>
   <h2>Artisti e canzoni</h2>
   <ng-container *ngIf="cast | async as artists; else source">
-    <article *ngFor="let a of artists"><b>{{a.name}}</b><br>{{a.song}}</article>
+    <article *ngFor="let a of artists">@if(a.imageUrl){<img class="albaPortrait" [src]="a.imageUrl" alt="">}@else{<span class="albaPortrait">{{a.name.slice(0,1).toUpperCase()}}</span>}<b>{{a.name}}</b><br>{{a.song}}</article>
   </ng-container>
   <ng-template #source>Per consultare il cast apri la pagina Rai qui sotto.</ng-template>
   <a href="https://www.report.rai.it/programmi/sanremo/news/2026/12/Rai-Generic-Articolo-Item-e4084a7f-5043-42ea-8cdd-2edd4d0c24bb.html" target="_blank" rel="noopener">Elenco ufficiale Rai ↗</a>

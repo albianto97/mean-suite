@@ -20,8 +20,11 @@
 <header class="albi-title mint"><img src="/assets/casa.svg" alt=""><div><small>{{f.kind||'Gruppi'}}</small><h1>{{f.name||'Crea un gruppo'}}</h1></div></header>
 <section class="sheet" *ngIf="!f.name"><button (click)="load()" [disabled]="busy">Aggiorna inviti</button><p>Condividi solo quello che inserisci qui. Le partite di Ping Pong tra membri alimentano la classifica di famiglia.</p><label>Tipo di gruppo<select [(ngModel)]="kind">@for(k of kinds;track k){<option>{{k}}</option>}</select></label><label>Nome del gruppo<input [(ngModel)]="name" placeholder="Es. Casa Rossi"></label><button class="chosen" [disabled]="busy||!name.trim()" (click)="run('create',{name,kind})">Crea gruppo</button></section>
 <ng-container *ngIf="f.name">
+<div class="kin">@for(m of f.people;track m.uid){<span><b>{{m.name.slice(0,1).toUpperCase()}}</b>{{m.name}}</span>}
+@if(f.own){<button (click)="members.open=true;members.scrollIntoView()">＋ Invita</button>}</div>
+@if(f.rows.length){<details class="sheet"><summary>Ultime aggiunte</summary>@for(r of f.rows.slice(-4).reverse();track $index){<p><b>{{r.title}}</b> · {{who(r.by)}} · {{r.app}}</p>}</details>}
 <div class="actions"><span class="badge">{{f.people.length}} {{f.people.length===1?'persona':'persone'}}</span><button (click)="load()">Aggiorna</button></div>
-<details class="sheet"><summary>Componenti e inviti</summary>
+<details #members class="sheet"><summary>Componenti e inviti</summary>
 <article *ngFor="let m of f.people"><b>{{m.name}} {{m.uid===f.owner?'· Gestore':''}}</b><small>{{m.apps.join(' · ')}}</small>
 <button *ngIf="m.uid!==f.owner&&(f.own||m.uid===f.me)" (click)="run('remove',{uid:m.uid},true)">{{f.own?'Rimuovi':'Lascia famiglia'}}</button></article>
 <ng-container *ngIf="f.own">

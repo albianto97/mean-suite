@@ -210,3 +210,5 @@ main.portal .homeTools h2{color:var(--suite-text)!important;-webkit-text-fill-co
 .portal .journal .dayRow:hover div b{text-decoration:underline}
 .portal .journal .timeline>button:not(.dayRow){margin:12px 0}
 .portal .journal .timeline p{padding:10px 0;color:var(--suite-soft)}
+.personalQuick{display:flex;gap:6px;overflow:auto;padding-bottom:8px}
+.personalQuick button{flex:none}

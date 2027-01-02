@@ -1,9 +1,10 @@
 <div class="albi-title sun"><img src="/assets/valigia.svg" alt="" width="58"><div><small>I miei viaggi</small><h1>Viaggi e valigia</h1></div></div><p class="guide-intro">Indica dove vai e cosa farai. Riceverai una lista di oggetti da spuntare mentre prepari il bagaglio.</p><div class="links-row"><a class="primary" routerLink="/valigia/new">+ Nuovo viaggio</a></div><section class="panel error" *ngIf="errorMessage">{{ errorMessage }}</section>
-<section class="panel" *ngIf="loading">Caricamento valigie...</section>
+<section class="panel shimmer" *ngIf="loading">Caricamento valigie...</section>
 
 <div class="links-row"><button [attr.aria-pressed]="!archive" (click)="archive=false">In corso e prossimi</button><button [attr.aria-pressed]="archive" (click)="archive=true">Archivio</button></div>
 <section class="grid" *ngIf="!loading && upcoming.length; else empty">
   <article class="card" *ngFor="let trip of upcoming">
+ <div class="tripCover" [attr.data-place]="trip.answers.destinationType"><span [style.background]="'conic-gradient(#31e8b3 '+progress(trip)+'%,#433d59 0)'"><b>{{progress(trip)}}%</b></span></div>
     <div class="card-head">
       <h2>{{ trip.answers.title }}</h2>
       <span class="badge" *ngIf="isShared(trip)">Condivisa</span>
@@ -11,7 +12,7 @@
     <p>{{ trip.answers.days }} giorni · {{ trip.answers.destinationType }} · {{ trip.answers.season }}</p>
     <p *ngIf="trip.answers.startDate">Partenza · {{trip.answers.startDate|date:'dd/MM/yyyy'}}</p>
     <div class="progress" role="progressbar" aria-label="Valigia preparata" [attr.aria-valuenow]="progress(trip)"><span [style.width.%]="progress(trip)"></span></div>
-    <p class="small"><b>{{progress(trip)}}%</b> · {{ checked(trip) }}/{{ trip.items.length }} oggetti preparati</p>
+    <p class="small">{{ checked(trip) }}/{{ trip.items.length }} oggetti preparati</p>
     <p class="small" *ngIf="trip.sharedWith?.length">Condivisa con {{ trip.sharedWith?.length }} utenti</p>
     <div class="actions">
       <a [routerLink]="['/valigia', trip._id]">Itinerario e spese</a>
@@ -21,5 +22,5 @@
 </section>
 
 <ng-template #empty>
-  <div class="empty" *ngIf="!loading">{{archive?'Nessun viaggio concluso.':'Nessun viaggio in programma. Crea una valigia o consulta l’archivio.'}}</div>
+  <div class="empty" *ngIf="!loading"><img class="emptyArt" src="/assets/valigia.svg" alt="">{{archive?'Nessun viaggio concluso.':'Nessun viaggio in programma. Crea una valigia o consulta l’archivio.'}}</div>
 </ng-template>

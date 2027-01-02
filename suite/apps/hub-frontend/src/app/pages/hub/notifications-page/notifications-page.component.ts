@@ -20,6 +20,8 @@ export class NotificationsPageComponent implements OnInit{onlyNew=false;state='C
   }
   get apps(){return Array.from(new Set([...this.notifications().map(n=>this.source(n)),this.app].filter(Boolean))).sort((a,b)=>a.localeCompare(b,'it'))}
   reset(){this.query=this.app=this.start=this.end=''}
+  groupApp=false;
+  groupLabel(n:AppNotification){return this.groupApp?this.source(n):new Date(n.createdAt).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
   get shown(){
     const clean=(v:string)=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     const words=clean(this.query).split(/\s+/).filter(Boolean);
@@ -32,6 +34,6 @@ export class NotificationsPageComponent implements OnInit{onlyNew=false;state='C
       }
       const text=clean(n.title+' '+n.message);
       return words.every(w=>text.includes(w))
-    })
+    }).sort((a,b)=>(this.groupApp?this.source(a).localeCompare(this.source(b),'it'):0)||Date.parse(b.createdAt)-Date.parse(a.createdAt))
   }
   private api=inject(NotificationsApiService);auth=inject(AuthService);notifications=signal<AppNotification[]>([]);title='';message='';@HostListener('window:albi-note') onNote(){this.load()} ngOnInit(){this.load();}load(){this.api.list().subscribe({next:r=>{this.state='';this.notifications.set(r.notifications||[])},error:()=>this.state='Caricamento non riuscito. Riprova.'});}markAll(){this.api.markAllRead().subscribe(()=>this.load());}remove(id:string){this.api.delete(id).subscribe(()=>this.notifications.update(v=>v.filter(n=>n._id!==id)));}scan(){this.api.scan().subscribe(()=>this.load());}broadcast(){this.api.broadcast(this.title,this.message).subscribe(()=>{this.title='';this.message='';this.load();});}}

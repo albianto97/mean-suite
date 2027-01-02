@@ -1,3 +1,5 @@
+import {Ease} from '../ease';
+import {catalog} from '../core/projects/catalog';
 import {Component,computed,inject,signal,ViewEncapsulation} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {FormsModule} from '@angular/forms';
@@ -31,6 +33,8 @@ template:`
 <button type="button" (click)="file.click()">{{p.image?'Cambia':'Aggiungi'}} foto</button>
 @if(p.image){<button type="button" (click)="p.image='';status.set('')">Rimuovi</button>}
 </div></div>
+<details><summary>Scegli un avatar</summary>
+@for(face of ['🌞','🦊','🐼','🐱','🐧','🦁','🐝','🐙'];track face){<button type="button" (click)="avatar(face,p)">{{face}}</button>}</details>
 <div class="pair">
 <label>Nome<input maxlength="48" name="first" [(ngModel)]="p.firstName" autocomplete="given-name"></label>
 <label>Cognome<input maxlength="48" name="last" [(ngModel)]="p.lastName" autocomplete="family-name"></label>
@@ -48,6 +52,13 @@ template:`
 </form>
 </section>
 <div>
+<section><h2>La tua home</h2>
+<small>Preferenze di questo dispositivo, salvate subito.</small>
+@for(mode of ease.modes;track mode){<button class="mode" [attr.aria-pressed]="mode===ease.state().mode" (click)="ease.selectMode(mode)">{{mode}}<small>{{mode==='Essenziale'?'Preferiti e app':mode==='Personale'?'Anche azioni rapide e giornata':'Anche avvisi e app più usate'}}</small></button>}
+<label class="check"><input type="checkbox" [checked]="ease.state().compact" (change)="ease.update({compact:!ease.state().compact})"> Vista compatta</label>
+<details><summary>Utilizzo su questo dispositivo</summary>
+@for(v of usage();track v.key){<div class="row">{{v.name}} <b>{{v.count}} aperture</b></div>}@empty{<p>Apri la prima app per iniziare.</p>}
+</details></section>
 <section><h2>Famiglie e gruppi</h2>
 @for(g of summary()?.groups;track g.id){
 <a class="row" routerLink="/famiglia" [queryParams]="{gruppo:g.id}">{{g.name}} <small>{{g.own?'Creatore':'Membro'}} →</small></a>
@@ -81,6 +92,10 @@ template:`
 }@else{Caricamento del profilo…}
 </main>`,
 styles:[`
+.mode{display:block;width:100%;margin:8px 0;text-align:left;border:2px solid transparent}
+.mode[aria-pressed=true]{border-color:var(--suite-action)}
+summary{cursor:pointer;font-weight:650;margin:12px 0}
+
 *{box-sizing:border-box}main{max-width:900px;margin:auto;padding:20px 4px 80px;color:var(--suite-text);overflow-wrap:anywhere}
 h1{font-size:clamp(2rem,5vw,3rem);letter-spacing:-.04em;margin:16px 0}
 .grid{display:grid;gap:16px;align-items:start}section{border:1px solid color-mix(in srgb,var(--suite-text) 12%,transparent);border-radius:22px;padding:clamp(16px,3vw,26px);background:var(--suite-surface)}
@@ -99,6 +114,13 @@ button{display:inline-block;width:auto;margin:2px 6px 4px 0;font-size:.9rem;padd
 @media(min-width:740px){.grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
 `]})
 export class Profile{
+ ease=inject(Ease);
+ usage=computed(()=>Object.entries(this.ease.state().visits).filter(([k])=>Object.hasOwn(catalog,k)).map(([key,count])=>({key,count,name:catalog[key as keyof typeof catalog].name})).sort((a,b)=>b.count-a.count).slice(0,6));
+ avatar(face:string,p:Personal){
+   const c=document.createElement('canvas');c.width=c.height=160;const ctx=c.getContext('2d')!;
+   ctx.fillStyle='#ffe9ba';ctx.fillRect(0,0,160,160);ctx.font='100px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(face,80,81);
+   p.image=c.toDataURL('image/jpeg',.9);this.status.set('Salva il profilo per confermare l’avatar.')
+ }
  exportStatus=signal("");
  download(){this.http.get(this.store.url.replace(/profile$/,"wellbeing/export"),{responseType:"blob"}).subscribe({next:b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="ALBA-personale.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);this.exportStatus.set("Download avviato.")},error:()=>this.exportStatus.set("Esportazione non riuscita.")})}
  store=inject(ProfileStore);

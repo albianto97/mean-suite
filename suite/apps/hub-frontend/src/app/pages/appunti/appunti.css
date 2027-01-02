@@ -26,3 +26,14 @@ textarea{width:100%;display:block;border-radius:14px;background:var(--paper);col
 .archivePreview{width:100%;max-height:340px;object-fit:contain;border-radius:12px}
 .notebook .tools button{overflow-wrap:anywhere;max-width:100%}
 .notebook .cover p{max-width:70%}
+.notebook .cover{padding:14px 16px;margin-bottom:10px}.notebook .cover svg{height:78%;width:22%}
+.notebook .cover h1{margin-top:4px}.notebook .cover p{margin:4px 0}
+.noteOptions{display:flex;gap:10px;margin:8px 0 14px}
+.noteOptions>*{flex:1;min-width:0}
+.notebook .cards:not(.linear){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:10px}
+.notebook .cards article{min-width:0;margin:0;touch-action:pan-y;overflow-wrap:anywhere}
+.notebook .cards article:nth-child(3n+2){--shade:#fd9c43}
+.notebook .cards article:nth-child(3n){--shade:#239e87}
+.notebook .cards .tools button{padding:7px 4px;min-height:38px;font-size:13px}
+.notebook .cards article h2{font-size:17px}
+.notebook .cover .noteCreate{position:fixed;inset:auto 16px calc(18px + env(safe-area-inset-bottom)) auto;z-index:12;max-width:85vw;width:auto;border-radius:40px;padding:14px 18px;box-shadow:0 5px 20px #14102133}

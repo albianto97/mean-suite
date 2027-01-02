@@ -11,7 +11,21 @@ export class Sections{
  register(app:string,links:Item[]){
    this.links.set(app,links.filter(x=>!x.route.endsWith('/settings')&&!x.route.endsWith('/settings-ui')));
  }
- items(app:string){
+ ordered<T extends {route:string}>(app:string,items:T[]){
+   this.revision();
+   let order:string[]=[];
+   try{const a=JSON.parse(localStorage.getItem(this.key(app)+'.order')||'[]');if(Array.isArray(a))order=a}catch{}
+   const rank=(r:string)=>order.includes(r)?order.indexOf(r):999;
+   return [...items].sort((a,b)=>rank(a.route)-rank(b.route))
+ }
+ move(app:string,index:number,step:number){
+   const items=this.items(app).map(i=>i.route),target=index+step;
+   if(target<0||target>=items.length)return;
+   items.splice(target,0,...items.splice(index,1));
+   localStorage.setItem(this.key(app)+'.order',JSON.stringify(items));this.revision.update(n=>n+1)
+ }
+ items(app:string){return this.ordered(app,this.raw(app))}
+ raw(app:string){
    if(keys.some(k=>k===app))return [{route:'Riepilogo',label:'Riepilogo'}];
    if(app==='segnapunti')return ['Storico','Statistiche','Tornei'].map(label=>({label,route:label}));
    if(app==='appunti')return ['In agenda','Scaduti','Conclusi','Tutti'].map(label=>({label,route:label}));

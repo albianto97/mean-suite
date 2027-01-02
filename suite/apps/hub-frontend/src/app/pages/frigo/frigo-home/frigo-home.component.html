@@ -1,6 +1,6 @@
-<div class="page-stack"><div class="card panel list-card"><div class="albi-title mint"><img src="/assets/frigo.svg" alt="" width="58"><div><small>Frigo</small><h1>Prodotti in casa</h1></div></div><p class="guide-intro">Controlla cosa sta per scadere e metti in lista ciò che manca.</p>
-<div class="links-row"><button class="btn primary" (click)="openCreateModal()">Nuovo prodotto</button><a href="/frigo/shopping-list">Da ricomprare</a><a href="/frigo/extra">Scansiona · Consumi e ricette →</a></div>
-        <div class="small" *ngIf="!loaded()">Caricamento...</div>
+<div class="page-stack"><div class="card panel list-card"><div class="albi-title mint"><img src="/assets/frigo.svg" alt="" width="58"><div><small>Frigo</small><h1>Prodotti in casa</h1></div></div>
+<div class="links-row"><button class="btn primary albaAdd" (click)="openCreateModal()">＋ Nuovo prodotto</button><a href="/frigo/shopping-list">Da ricomprare</a><a href="/frigo/extra">Scansiona · Consumi e ricette →</a></div>
+        <div class="small shimmer" *ngIf="!loaded()">Caricamento...</div>
 
         <div class="hr"></div>
 
@@ -60,10 +60,10 @@
         <div class="products" *ngIf="loaded() && products().length">
             <div class="product-row" [attr.data-fresh]="p.status" *ngFor="let p of products()">
                 <div>
-                    <div class="product-title">{{ p.name }}</div>
+                    <div class="product-title"><span aria-hidden="true">{{food(p.name)}} </span>{{ p.name }}</div>
                     @if(!single&&(currentUser()?.role==="admin"||currentUser()?.allowedProjects?.includes("lista"))){<button class="btn" (click)="drafts.open('lista',p.name)">Prepara nella lista spesa</button>}
                     <div class="small">
-                        {{ p.description || 'Nessuna descrizione' }}
+                        {{ p.description }}
                     </div>
 
                     <div class="meta">
@@ -71,7 +71,7 @@
                         <span class="badge" *ngIf="p.minQuantity > 0">Min: {{ p.minQuantity }}</span>
                         <span class="badge" *ngIf="p.category">{{ p.category }}</span>
                         <span class="badge">{{ p.location }}</span>
-                        <span class="badge">Scadenza: {{ p.expiryDate | date:'dd/MM/yyyy' }}</span>
+                        <span class="badge freshDate">Scadenza · {{ p.expiryDate | date:'dd/MM/yyyy' }}</span>
                         <span class="badge status ok" *ngIf="p.status === 'ok'">OK</span>
                         <span class="badge status warning" *ngIf="p.status === 'expiring'">In scadenza</span>
                         <span class="badge status danger" *ngIf="p.status === 'expired'">Scaduto</span>

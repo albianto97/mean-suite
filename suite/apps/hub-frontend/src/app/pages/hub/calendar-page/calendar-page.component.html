@@ -2,7 +2,18 @@
 <main class="agenda-space">
 <header class="albi-title sky"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="9" width="56" height="51" rx="14" fill="#b0d7ff"/><path stroke="#203252" stroke-linecap="round" stroke-width="5" d="M19 5v10M45 5v10M14 24h36M21 40l8 7 14-14" fill="none"/></svg><div><small>Agenda personale</small><h1>Calendario</h1></div></header>
 <div class="links-row"><a routerLink="/famiglia">Agenda della famiglia →</a><button (click)="load()">Aggiorna</button></div>
-<div class="links-row periods"><button *ngFor="let label of filters;index as i" (click)="period=i" [attr.aria-pressed]="period===i">{{label}}</button></div>
+<details class="monthBox" open>
+<summary>Vista mensile</summary>
+<div class="monthNav"><button aria-label="Mese precedente" (click)="monthStep(-1)">‹</button><b>{{month|date:'MM / yyyy'}}</b><button aria-label="Mese successivo" (click)="monthStep(1)">›</button></div>
+<div class="daysGrid">
+@for(k of ['L','M','M','G','V','S','D'];track $index){<small>{{k}}</small>}
+@for(d of calendarMonth;track d.stamp){
+ @if(d.n>0){<button [class.now]="d.today" [attr.aria-label]="(d.stamp|date:'dd/MM/yyyy')+' '+d.apps.join(', ')" [attr.aria-pressed]="selectedDate===d.stamp" (click)="selectedDate=d.stamp">{{d.n}}
+ <span>@for(k of d.apps.slice(0,4);track k){<i [style.background]="dot(k)"></i>}</span></button>}@else{<span></span>}
+}
+</div></details>
+@if(selectedDate){<button (click)="filterBy(0)">Torna a oggi · Mostra tutti</button>}
+<div class="links-row periods"><button *ngFor="let label of filters;index as i" (click)="filterBy(i)" [attr.aria-pressed]="!selectedDate&&period===i">{{label}}</button></div>
 <section class="feed"><details [open]="!!draft"><summary>Google Calendar e nuovi eventi</summary>
 @if(state.ready){
  @if(state.linked){
@@ -18,13 +29,13 @@
  <label>Fine<input type="datetime-local" [(ngModel)]="draft.end"></label>
  <div class="links-row"><button [disabled]="saving||!draft.title.trim()||!draft.start||!draft.end" (click)="send('save',draft)">Salva su entrambi</button><button (click)="draft=null">Annulla</button></div>
 }
-</details></section><p class="guide-intro">{{['Da oggi ai prossimi 90 giorni','Solo oggi','Oggi e i prossimi sei giorni','I sette giorni precedenti'][period]}}</p>
+</details></section>@if(selectedDate){<h2>{{selectedDate|date:'dd/MM/yyyy'}}</h2>}<p *ngIf="!selectedDate" class="guide-intro">{{['Da oggi ai prossimi 90 giorni','Solo oggi','Oggi e i prossimi sei giorni','I sette giorni precedenti'][period]}}</p>
 @if(loading()){<p role="status">Caricamento…</p>}@else{
 @for(day of days; track day.key){
 <h2 class="day-caption">{{day.title}} <small>{{day.events.length}}</small></h2>
 <section class="feed">
 @for(e of day.events;track $index){
-<article class="appointment"><div><small>{{e.projectKey}} @if(['appunti','famiglia','google'].includes(e.projectKey)&&e.date.includes('T')){ · {{e.date|date:'HH:mm'}}}</small><h3>{{e.title}}</h3>@if(e.projectKey==='google'){
+<article class="appointment"><div><small><i class="appDot" [style.background]="dot(e.projectKey)"></i> {{e.projectKey}} @if(['appunti','famiglia','google'].includes(e.projectKey)&&e.date.includes('T')){ · {{e.date|date:'HH:mm'}}}</small><h3>{{e.title}}</h3>@if(e.projectKey==='google'){
 @if(e.date.includes('T')){<button (click)="edit(e)">Modifica</button>}
 <button (click)="send('remove',{id:e.sourceId,etag:$any(e).etag})">Elimina</button>
 }@else{<a [href]="google(e)" target="_blank" rel="noopener noreferrer">+ Google Calendar ↗</a>}</div>

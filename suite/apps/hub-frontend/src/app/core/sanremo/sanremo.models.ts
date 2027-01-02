@@ -4,6 +4,7 @@ export type SanremoNightStatus = 'closed' | 'open' | 'readonly';
 export interface SanremoArtist {
   _id: string;
   name: string;
+  imageUrl?:string;
   song: string;
   nights: number[];
   active: boolean;

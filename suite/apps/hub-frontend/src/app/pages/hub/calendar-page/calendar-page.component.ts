@@ -41,6 +41,45 @@ export class CalendarPageComponent {
   }
   loading = signal(false);
 
+  month=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+  selectedDate=0;
+  monthOpen=true;
+  get calendarMonth(){
+    const m=this.month;
+    const groups=new Map<number,Set<string>>();
+    for(const e of [...this.events(),...this.remote()]){
+      const day=new Date(e.date).setHours(0,0,0,0);
+      if(!groups.has(day))groups.set(day,new Set());
+      groups.get(day)!.add(e.projectKey)
+    }
+    const pad=(m.getDay()+6)%7;
+    return Array.from({length:pad+new Date(m.getFullYear(),m.getMonth()+1,0).getDate()},(_,i)=>{
+      const n=i-pad+1,stamp=new Date(m.getFullYear(),m.getMonth(),n).getTime();
+      return {n,stamp,today:stamp===new Date().setHours(0,0,0,0),apps:[...groups.get(stamp)||[]]}
+    })
+  }
+  monthStep(i:number){
+    const now=new Date();
+    this.month=i?new Date(this.month.getFullYear(),this.month.getMonth()+i,1):new Date(now.getFullYear(),now.getMonth(),1);
+    this.selectedDate=+this.month;
+    this.load()
+  }
+  range(){
+    const from=new Date(),to=new Date();
+    if(this.selectedDate)return {from:this.month,to:new Date(this.month.getFullYear(),this.month.getMonth()+1,0,23,59,59,999)};
+    from.setHours(0,0,0,0);from.setDate(Math.min(from.getDate()-7,1));
+    to.setDate(to.getDate()+90);to.setHours(23,59,59,999);
+    return {from,to}
+  }
+  filterBy(i:number){
+    const reload=!!this.selectedDate;
+    this.period=i;this.selectedDate=0;this.month=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+    if(reload)this.load()
+  }
+  dot(key:string){
+   return ['#d12c52','#235be6','#078063','#ac52bd','#bc6400'][[...key].reduce((n,c)=>n+c.charCodeAt(0),0)%5]
+  }
+  request=0;syncId=0;
   period=0; failed=false;
   filters=['Prossimi','Oggi','7 giorni','Passati'];
   get days(){
@@ -49,7 +88,8 @@ export class CalendarPageComponent {
     const groups=new Map<number,{key:number,title:string,events:CalendarEvent[]}>();
     for(const e of [...this.events(),...this.remote()].sort((a,b)=>Date.parse(a.date)-Date.parse(b.date))){
       const d=new Date(e.date);d.setHours(0,0,0,0);
-      if(this.period===3?d>=today:d<today||this.period===1&&+d!==+today||this.period===2&&d>=end)continue;
+      const past=new Date(today);past.setDate(past.getDate()-7);
+      if(this.selectedDate?+d!==this.selectedDate:this.period===3?d>=today||d<past:d<today||this.period===1&&+d!==+today||this.period===2&&d>=end)continue;
       const title=(+d===+today?'Oggi · ':'')+d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
       if(!groups.has(+d))groups.set(+d,{key:+d,title,events:[]});
       groups.get(+d)!.events.push(e)
@@ -73,9 +113,9 @@ export class CalendarPageComponent {
     this.timer=setInterval(()=>{if(!document.hidden&&this.state.linked&&!this.saving)this.sync()},60000);
   }
   sync(){
-    const from=new Date(),to=new Date();from.setDate(from.getDate()-8);to.setDate(to.getDate()+91);
+    const {from,to}=this.range(),id=++this.syncId;
     this.http.post<{events:CalendarEvent[]}>(this.url+'/list',{from,to}).subscribe({
-      next:r=>{if(this.state.linked)this.remote.set(r.events)},
+      next:r=>{if(this.state.linked&&id===this.syncId)this.remote.set(r.events)},
       error:()=>this.feedback='Sincronizzazione sospesa. Ricollega Google.'
     })
   }
@@ -99,8 +139,8 @@ export class CalendarPageComponent {
     this.http.get<typeof this.state>(this.url).subscribe(s=>{this.state=s;if(s.linked)this.sync();else this.remote.set([])});
     this.loading.set(true);
     this.failed=false;
-    const start=new Date(),end=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-7);
-    end.setDate(end.getDate()+90);end.setHours(23,59,59,999);
-    this.api.events(start.toISOString(),end.toISOString()).subscribe({ next: r => { this.events.set(r.events || []); this.loading.set(false); }, error: () => {this.failed=true;this.events.set([]);this.loading.set(false)} });
+    const {from:start,to:end}=this.range(),id=++this.request;this.syncId++;this.remote.set([]);
+
+    this.api.events(start.toISOString(),end.toISOString()).subscribe({ next: r => { if(id!==this.request)return;this.events.set(r.events || []); this.loading.set(false); }, error: () => {if(id!==this.request)return;this.failed=true;this.events.set([]);this.loading.set(false)} });
   }
 }

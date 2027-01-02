@@ -9,15 +9,22 @@
 <button [disabled]="busy" (click)="retry()">Riprova</button><button [disabled]="busy" (click)="discardLocal()">Scarta copia</button></section>
 }
 @if(key==='ricette'&&!draft){
+ <dialog #cook aria-label="Cucina passo passo">@if(cooking;as dish){
+ <button (click)="cook.close()" style="float:right">Chiudi</button><h2>{{dish.name}}</h2>
+ <details><summary>Ingredienti per {{servings}}</summary>@for(i of portion(dish,servings);track i.name){<p>{{i.name}} · {{i.qty}}</p>}</details>
+ <p>Passaggio {{step+1}} di {{steps.length}}</p><progress [value]="step+1" [max]="steps.length"></progress>
+ <p style="font-size:1.45rem;line-height:1.4">{{steps[step]}}</p>
+ <button [disabled]="!step" (click)="step=step-1">Indietro</button>
+ <button class="primary" (click)="step+1===steps.length?cook.close():step=step+1">{{step+1===steps.length?'Fine':'Avanti →'}}</button>}</dialog>
  <details class="kitchen" [open]="!book">
  <summary>Ricette per te · 9 proposte</summary>
- <p>Adattamenti ALBA da GialloZafferano. I tempi sono indicativi. Il confronto con Frigo controlla i nomi, non le quantità.</p>
+ <p>Immagini illustrative. Adattamenti ALBA da GialloZafferano. I tempi sono indicativi. Il confronto con Frigo controlla i nomi, non le quantità.</p>
  <label>Cerca per piatto o ingrediente<input type="search" [(ngModel)]="foodSearch" placeholder="Es. ceci"></label>
  <label>Porzioni<select [(ngModel)]="servings">@for(n of [2,4,6,8];track n){<option [ngValue]="n">{{n}}</option>}</select></label>
  @for(d of kitchen;track d.slug){
- <details class="dish"><summary><small>{{d.type}} · {{d.minutes}} min @if(fridgeReady){ · {{inStock(d)}} ingredienti in Frigo}</small>{{d.name}}</summary>
+ <details class="dish"><summary><span class="dishPhoto" [style.background-position]="photo(d)"></span><small>{{d.type}} · {{d.minutes}} min @if(fridgeReady){ · {{inStock(d)}} ingredienti in Frigo}</small>{{d.name}}</summary>
  @for(i of portion(d,servings);track i.name){<div class="dose"><span>{{i.name}}</span><b>{{i.qty}}</b></div>}
- <p>{{d.method}}</p><a [href]="urlFor(d)" target="_blank" rel="noopener noreferrer">Ricetta di riferimento ↗</a>
+ <button class="primary" (click)="startCooking(d,cook)">Cucina passo passo</button><p>{{d.method}}</p><a [href]="urlFor(d)" target="_blank" rel="noopener noreferrer">Ricetta di riferimento ↗</a>
  @if(book&&!creating){<button class="primary" (click)="addDish(d)">Prepara nel menu</button>}@else{<p>Crea o seleziona un menu per salvare il piatto.</p>}
  </details>}@empty{<p>Nessun piatto trovato.</p>}
  </details>}
@@ -54,7 +61,7 @@
  @if(list.length){<button (click)="home()">Annulla</button>}</section>
 }@else if(book;as b){
  <div class="fields"><select aria-label="Raccolta" [ngModel]="b" (ngModelChange)="select($event)">@for(x of list;track x.id){<option [ngValue]="x">{{x.content.name}}</option>}</select><button (click)="title=people='';creating=true">＋ Nuova</button></div>
- <button class="primary" (click)="edit()">＋ {{fields[1]}}</button>
+ <button class="primary albaAdd" (click)="edit()">＋ {{fields[1]}}</button>
  @if(key==='abbonamenti'&&auditServices.length){
  <details><summary>Abbonamenti da verificare · {{auditServices.length}}</summary>
  <p>La scadenza manca o è passata da oltre 90 giorni. Verifica se il servizio è ancora attivo.</p>
@@ -72,7 +79,7 @@
  @case('dividi'){<strong>{{money(totalExpenses)}}</strong>
  @let bal=balances(b.content);
  @for(p of b.content.people;track p;let i=$index){<p>{{p}} · {{money(bal.net[i]/100)}}</p>}
- <h2>Chi deve pagare</h2>@for(t of bal.pay;track $index){<p>{{t.from}} → {{t.to}} · {{money(t.amount)}}</p>
+ <h2>Chi deve pagare</h2>@for(t of bal.pay;track $index){<div class="transfer"><b>{{t.from}}</b><span>{{money(t.amount)}}<br>⟶</span><b>{{t.to}}</b></div>
  @if(user.role==='admin'||user.allowedProjects.includes('spese')){
  <button [disabled]="busy" (click)="paid(t.from,t.to,t.amount)">Ho pagato · Salva in Spese</button>}
  <button [disabled]="busy" (click)="settle(t.from,t.to,t.amount)">Segna solo nel gruppo</button>}@empty{<p>Conti in pari.</p>}}

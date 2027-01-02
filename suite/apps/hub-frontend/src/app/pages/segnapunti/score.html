@@ -21,9 +21,10 @@
  <p>Confermando associ il tuo account a questo risultato nella classifica di chi ha creato la partita.</p>
  <button (click)="answerPlayer(r.id,true)">Confermo</button><button (click)="answerPlayer(r.id,false)">Rifiuta</button></section>}
  <details #hall (toggle)="boardOpen=hall.open"><summary>Albo d’oro · tutti i giochi</summary>
+<div class="podium">@for(r of standings.slice(0,3);track r.name;let i=$index){<div>{{['🥇','🥈','🥉'][i]}}<br>{{r.name}}<br>{{r.wins}} vinte</div>}</div>
  <p>Partite concluse in questo archivio. I nomi uguali contano insieme. Per i risultati confermati usa la classifica per account.</p>
  @for(r of standings;track r.name;let i=$index){
- <article><b>{{i+1}}. {{r.name}}</b><p>{{r.wins}} vittorie su {{r.games}} · {{r.opponents.size}} avversari</p>
+ <article><b>{{i+1}}. {{r.name}}</b><p>{{r.wins}} vittorie su {{r.games}} · {{r.games?(r.wins*100/r.games).toFixed(0):0}}% · {{r.opponents.size}} avversari</p>
  @if(r.wins){<small>🏅 Prima vittoria</small>}@if(r.record>=3){<small>🔥 Serie di {{r.record}} vittorie</small>}@if(r.games>=10){<small>🏆 Dieci partite</small>}</article>
  }@empty{<p>Completa una partita per iniziare la classifica.</p>}
  </details>

@@ -2,6 +2,20 @@
 
 **La tua giornata, in un solo posto.**
 
+## Home e schermate mobili · 2 gennaio 2027
+
+In **Profilo** scegli Essenziale (saluto, preferiti e app), Personale (giornata e azioni rapide) o Completa (tutti i riquadri). Essenziale è il punto di partenza per chi non ha preferenze salvate. Modalità compatta, ordine delle sezioni compatibili e statistiche di navigazione restano sul dispositivo per ciascun account.
+
+- **Tombola** mostra il numero corrente, gli ultimi cinque e il tabellone a dieci colonne. Apri la cartella dal basso e usa il menu per PDF, suono e vibrazione, se supportati. Per lo schermo grande scegli TV.
+- **Appunti** offre griglia ed elenco. Scorri una nota verso destra per modificarla o a sinistra per eliminarla. Dopo la conferma hai sei secondi per annullare.
+- **Calendario** consente di selezionare un giorno nel mese. **Avvisi** raggruppa le notifiche per giorno o app. **Famiglia** riunisce membri, inviti e ultime aggiunte.
+- **Frigo** evidenzia le scadenze. **Ricettario** presenta nove immagini illustrative generate per ALBA e una guida passo passo con porzioni. **Valigia** mostra copertine per destinazione e avanzamento. **Dividi spese** indica destinatario e importo per ogni rimborso.
+- **Regali** accetta foto sui nuovi prodotti e stima il budget sul dispositivo dai prezzi disponibili. **Sanremo** usa le iniziali finché l’amministratore non carica e salva i ritratti. Le immagini caricate vengono ritagliate al centro e ridimensionate nel browser. **Segnapunti** mostra podio e percentuali nell’albo d’oro.
+
+### Prossimi interventi
+
+Estendere i gesti e il recupero delle eliminazioni agli altri moduli dopo aver verificato permessi e sincronizzazione dei dati condivisi. Completare il riordino per le sezioni personalizzate di Spese e uniformare i moduli di inserimento, le schermate vuote e gli indicatori di caricamento. Verificare su telefoni fisici vibrazione, audio ed esperienza delle app installate.
+
 ## Novità del 2 gennaio 2027
 
 ALBI diventa ALBA. Restano invariati dominio, accessi, dati e identificativi delle app già installate. La guida PDF e le note dei rilasci precedenti possono ancora riportare il nome originale.

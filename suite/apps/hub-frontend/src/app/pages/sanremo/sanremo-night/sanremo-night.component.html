@@ -23,7 +23,7 @@
 </section>}
 <section class="artist" [id]="artist._id" *ngFor="let artist of night?.artists;index as idx;trackBy:artistKey">
   <div>
-    <h2>{{idx+1}} · {{ artist.name }}</h2>
+    @if(artist.imageUrl){<img class="albaPortrait" [src]="artist.imageUrl" alt="">}@else{<span class="albaPortrait">{{artist.name.slice(0,1).toUpperCase()}}</span>}<h2>{{idx+1}} · {{ artist.name }}</h2>
     <p>{{ night.number === 3 ? 'Brano in gara · ' : '' }}{{ artist.song }}</p>
   </div>
 
