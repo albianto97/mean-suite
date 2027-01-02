@@ -4,6 +4,7 @@ const { Schema } = mongoose;
 
 const SanremoArtistSchema = new Schema({
   name: { type: String, required: true, trim: true },
+  imageUrl: {type:String,default:'',maxlength:100000,match:/^(?:data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2})?$/},
   song: { type: String, default: '', trim: true },
   nights: [{ type: Number, min: 1, max: 5 }],
   active: { type: Boolean, default: true },

@@ -3,7 +3,7 @@
 <div class="cover">
 <small>PERSONALE · SOLO TU</small><h1>{{area==='all'?'Appunti':area==='document'?'Documenti':'Garanzie'}}</h1>
 <p *ngIf="area!=='all'">{{soon}} in scadenza entro 30 giorni</p><p *ngIf="area==='all'">{{open.length}} aperti · {{overdue}} scaduti</p>
-<button class="chosen" [disabled]="busy" (click)="createEntry()">+ {{area==='all'?'Nuovo appunto':area==='document'?'Nuovo documento':'Nuova garanzia'}}</button>
+<button class="chosen noteCreate" [disabled]="busy" (click)="createEntry()">+ {{area==='all'?'Nuovo appunto':area==='document'?'Nuovo documento':'Nuova garanzia'}}</button>
 <svg viewBox="0 0 120 130" aria-hidden="true"><g transform="rotate(10 60 65)"><rect x="21" y="16" width="87" height="111" rx="11" fill="#9482fd"/><rect x="13" y="9" width="87" height="110" rx="10" fill="#ffe195"/><path d="M30 4v14M47 4v14M64 4v14M81 4v14M30 41h52M30 56h40M30 71h24" stroke="#382762" stroke-width="5" stroke-linecap="round"/></g><circle cx="87" cy="94" r="26" fill="#9cf2d5"/><path d="m75 94 8 8 16-18" fill="none" stroke="#173050" stroke-width="5" stroke-linecap="round"/></svg>
 </div>
 <nav class="archiveTabs" aria-label="Archivio personale">
@@ -12,16 +12,16 @@
 <button [class.chosen]="area==='document'" (click)="switchArea('document')">Documenti</button>
 </nav>
 @if(area!=='all'){<p>Le scadenze compaiono nel Calendario. Scegli quando ricevere l’avviso nel Centro notifiche.</p>}
-<details *ngIf="area==='all'"><summary>Appunti offline · {{offline?'attivi':'disattivati'}}</summary>
-<p>Con la rete assente riapri Appunti e salva le bozze. Al rientro online verranno importate nel tuo account.</p>
-<button (click)="toggleOffline()">{{offline?'Disattiva':'Attiva su questo dispositivo'}}</button>
-@if(drafts().length){<button (click)="sync()">Sincronizza {{drafts().length}} bozze</button>}</details>
 <label><input type="search"  placeholder="Cerca nel titolo, testo o etichetta" aria-label="Cerca appunti" [(ngModel)]="q"></label>
-<div class="rail"><button *ngFor="let f of ['Aperti','In agenda','Scaduti','Conclusi','Tutti']" [style.display]="sections.show('appunti',f)?null:'none'" (click)="filter=f"  [class.chosen]="filter===f">{{f}}</button></div>
-<p role="status" *ngIf="!busy&&!visible.length">{{notes.length?'Nessun appunto con questi filtri.':'Qui puoi annotare idee e impegni. Aggiungi una scadenza per ricevere un avviso.'}}</p>
-<button [attr.aria-pressed]="compact" (click)="compact=!compact">{{compact?'Vista a schede':'Vista elenco'}}</button>
+<div class="noteOptions"><select aria-label="Stato" [(ngModel)]="filter"><option>Aperti</option>
+@for(item of sections.items('appunti');track item.route){@if(sections.show('appunti',item.route)){<option>{{item.label}}</option>}}</select>
+<button [attr.aria-pressed]="compact" (click)="compact=!compact">{{compact?'▦ Griglia':'☰ Elenco'}}</button></div>
+@if(busy){<div class="alba-loading" aria-label="Caricamento"></div>}
+@if(pending){<p role="status">Eliminazione tra pochi secondi. <button (click)="cancelRemoval()">Annulla</button></p>}
+<p class="alba-empty" role="status" *ngIf="!busy&&!visible.length"><img src="/assets/appunti.svg" alt="">{{notes.length?'Nessun appunto con questi filtri.':'Qui puoi annotare idee e impegni. Aggiungi una scadenza per ricevere un avviso.'}}</p>
+
 <div class="cards" [class.linear]="compact">
-<article class="sheet" [class.pinned]="n.pinned" [class.finished]="n.done" *ngFor="let n of visible" [class.late]="late(n)">
+<article (touchstart)="startSwipe($event)" (touchend)="swipe($event,n)" class="sheet" [class.pinned]="n.pinned" [class.finished]="n.done" *ngFor="let n of visible" [class.late]="late(n)">
 <small>{{n.pinned?'★ IN ALTO · ':''}}{{n.tag||'Personale'}}</small>
 @if(n.kind==='document'||n.kind==='warranty'){<div class="archiveBadge">{{n.kind==='warranty'?'Garanzia':'Documento'}} · {{n.done?'Concluso':status(n.due,now)}}</div>}
 <h2>{{n.title}}</h2><p class="note-text">{{n.body}}</p>
@@ -32,6 +32,10 @@
 <div class="tools"><button (click)="edit(n)" [disabled]="busy">Modifica</button><button [disabled]="busy" (click)="toggle(n)">{{n.done?'Riapri':'Completa'}}</button>
 <button [disabled]="busy" (click)="copy(n)">Duplica</button></div><details *ngIf="late(n)"><summary>Rinvia</summary><div class="tools"><button (click)="later(n,10)">10 minuti</button><button (click)="later(n)">1 ora</button><button (click)="later(n,1440)">Domani</button></div></details>
 </article></div>
+<details *ngIf="area==='all'"><summary>Appunti offline · {{offline?'attivi':'disattivati'}}</summary>
+<p>Con la rete assente riapri Appunti e salva le bozze. Al rientro online verranno importate nel tuo account.</p>
+<button (click)="toggleOffline()">{{offline?'Disattiva':'Attiva su questo dispositivo'}}</button>
+@if(drafts().length){<button (click)="sync()">Sincronizza {{drafts().length}} bozze</button>}</details>
 <details><summary>Come ricevo gli avvisi?</summary>
 <p>ALBA registra un avviso nel Centro notifiche anche quando esci. Il server verifica le scadenze ogni 30 secondi e recupera quelle arretrate al riavvio.</p>
 <p>Gli avvisi di sistema richiedono un browser compatibile e questa scheda aperta. Per tutelare la tua privacy mostrano solo un messaggio generico.</p>

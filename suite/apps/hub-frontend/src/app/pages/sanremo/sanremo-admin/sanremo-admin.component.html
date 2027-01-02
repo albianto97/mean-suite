@@ -46,7 +46,7 @@
 
   <div class="row">
     <input [(ngModel)]="form.name" placeholder="Nome" />
-    <input [(ngModel)]="form.song" placeholder="Brano" />
+    <input [(ngModel)]="form.song" placeholder="Brano" /><label>Foto<input type="file" accept="image/jpeg,image/webp,image/png" (change)="attachPicture($any($event.target),form)"></label>@if(form.imageUrl?.startsWith('data:image/jpeg;base64,')){<img class="albaPortrait" [src]="form.imageUrl" alt="Anteprima"><button type="button" (click)="form.imageUrl=''">Rimuovi foto</button>}
     <input [(ngModel)]="nightsText" placeholder="Serate es. 1,2,5" />
     <button type="button" (click)="createArtist()">Aggiungi</button>
   </div>
@@ -62,7 +62,7 @@
 
     <tr *ngFor="let artist of artists">
       <td><input [(ngModel)]="artist.name" /></td>
-      <td><input [(ngModel)]="artist.song" /></td>
+      <td><input [(ngModel)]="artist.song" /><label>Foto<input type="file" accept="image/jpeg,image/webp,image/png" (change)="attachPicture($any($event.target),artist)"></label>@if(artist.imageUrl?.startsWith('data:image/jpeg;base64,')){<img class="albaPortrait" [src]="artist.imageUrl" alt="Anteprima"><button type="button" (click)="artist.imageUrl=''">Rimuovi foto</button>}</td>
       <td>
         <input
           [ngModel]="artist.nights.join(',')"

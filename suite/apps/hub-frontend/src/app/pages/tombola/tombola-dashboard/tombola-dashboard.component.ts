@@ -50,7 +50,7 @@ export class TombolaDashboardComponent implements OnInit {
   sync=()=>this.api.activeGame().subscribe(r=>{this.game.set(r.game);this.games.set(r.game?[r.game]:[]);this.reloadSelectedCard()});
   reset=()=>{this.clearSelectedCard();this.loadAll()};
   ngOnInit(){this.loadAll();this.sockets.on('tombola:game-updated',this.sync);this.sockets.on('tombola:game-closed',this.reset);this.sockets.on('tombola:cards',this.reset)}
-  ngOnDestroy(){this.sockets.off('tombola:game-updated',this.sync);this.sockets.off('tombola:game-closed',this.reset);this.sockets.off('tombola:cards',this.reset)}
+  ngOnDestroy(){void this.audio?.close();this.sockets.off('tombola:game-updated',this.sync);this.sockets.off('tombola:game-closed',this.reset);this.sockets.off('tombola:cards',this.reset)}
   @HostListener('document:fullscreenchange') mode(){this.fullscreen.set(!!document.fullscreenElement)}
 
   loadAll(): void {
@@ -77,16 +77,40 @@ export class TombolaDashboardComponent implements OnInit {
 
   resumeGame(g: TombolaGame): void { this.game.set(g); this.reloadSelectedCard(); }
 
-  drawRandom(): void {
-    const g = this.game(); if (!g?._id) return;
-    this.api.draw(g._id).subscribe({ next: (r) => { this.game.set(r.game); this.reloadSelectedCard(); }, error: (err) => this.toast.error(err?.error?.error || 'Errore estrazione') });
+  drawing=false;
+  private preferenceKey='albi.tombola.'+this.auth.getUser()?.sub+'.';
+  sound=localStorage.getItem(this.preferenceKey+'sound')==='on';
+  haptic=localStorage.getItem(this.preferenceKey+'haptic')==='on';
+  vibrateSupported='vibrate' in navigator;
+  private audio?:AudioContext;
+  preference(key:'sound'|'haptic'){
+    this[key]=!this[key];localStorage.setItem(this.preferenceKey+key,this[key]?'on':'off')
   }
-
-  drawManual(): void {
-    const g = this.game(); if (!g?._id || !this.manualNumber) return;
-    this.api.draw(g._id, Number(this.manualNumber)).subscribe({ next: (r) => { this.game.set(r.game); this.manualNumber = null; this.reloadSelectedCard(); }, error: (err) => this.toast.error(err?.error?.error || 'Numero non valido') });
+  pick(n:number){
+    if(!this.isDrawn(n)&&!this.drawing&&this.canDraw()&&confirm('Segnare il '+n+' come estratto?')){
+      this.manualNumber=n;this.drawManual()
+    }
   }
-
+  drawRandom(){this.extract()}
+  drawManual(){if(this.manualNumber)this.extract(Number(this.manualNumber))}
+  private extract(n?:number){
+    const game=this.game();
+    if(!game?._id||this.drawing||!this.canDraw()||!this.remainingNumbers())return;
+    if(n!==undefined&&(!Number.isInteger(n)||n<1||n>90||this.isDrawn(n))){this.toast.error('Scegli un numero libero da 1 a 90');return}
+    this.drawing=true;
+    if(this.sound&&window.AudioContext)try{this.audio??=new AudioContext();void this.audio.resume().catch(()=>{})}catch{}
+    this.api.draw(game._id,n).subscribe({next:r=>{
+      this.drawing=false;
+      if(this.game()?._id!==game._id)return;
+      this.game.set(r.game);this.manualNumber=null;this.reloadSelectedCard();
+      if(this.haptic)navigator.vibrate?.(70);
+      const c=this.audio;
+      if(this.sound&&c?.state==='running'){
+        const o=c.createOscillator(),v=c.createGain();o.connect(v);v.connect(c.destination);
+        o.frequency.value=690;v.gain.value=.09;v.gain.exponentialRampToValueAtTime(.001,c.currentTime+.18);o.start();o.stop(c.currentTime+.19)
+      }
+    },error:err=>{this.drawing=false;this.toast.error(err?.error?.error||'Estrazione non riuscita')}})
+  }
   undo(): void {
     const g = this.game(); if (!g?._id) return;
     this.api.undo(g._id).subscribe({ next: (r) => { this.game.set(r.game); this.reloadSelectedCard(); } });

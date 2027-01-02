@@ -1567,3 +1567,51 @@ html[data-theme][data-palette] body app-root .tombola-page {
 }
 html[data-theme][data-palette] body app-root .tombola-page:not(.fullscreen-mode){background:transparent!important;box-shadow:none!important}
 html[data-theme][data-palette] body app-root .tombola-page .saved-game strong{color:inherit!important}
+html[data-theme][data-palette] body app-root .tombola-page {
+ & .drawStage .drawInfo :is(strong,small){color:#fff!important}
+ & .drawStage .drawInfo button.extract{background:#ffce55!important;color:#221637!important;border:none!important;min-height:46px;font-size:18px}
+ & .drawStage .ball b,.tvBall{color:#241639!important;-webkit-text-fill-color:#241639!important}
+ & .gameSheet button.danger{color:white!important;background:#a92638!important}
+ & .win-message.won{background:#07654e!important;color:white!important}
+}
+html.alba-compact[data-theme][data-palette] body app-root {
+ & .portal .catalog,.grid,.cards,.page-stack{gap:7px!important}
+ & .portal .catalog .entry .tile-main{padding:10px!important;gap:4px!important}
+ & .portal .catalog .copy p,.guide-intro,.portal .open-area{display:none!important}
+ & .portal .catalog .symbol img{height:38px!important;width:36px!important}
+ & :is(.panel,.sheet,.feed article,.stat-card,.albi-title,.guide-card){padding:11px!important}
+ & .portal .helloText{padding-block:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ app-root router-outlet+*:not(script){animation:alba-enter .18s ease-out}
+ dialog[open]{animation:alba-enter .19s ease-out}
+ @keyframes alba-enter{from{opacity:.55;translate:0 6px}to{opacity:1;translate:0 0}}
+ .alba-loading{border-radius:18px;height:76px;background:linear-gradient(100deg,var(--suite-inset) 20%,var(--suite-surface) 44%,var(--suite-inset) 70%);background-size:230% 100%;animation:waiting 1.4s linear infinite}
+ @keyframes waiting{to{background-position:-230% 0}}
+}
+.alba-empty{text-align:center;padding:22px;border-radius:20px;background:var(--suite-surface)}
+.alba-empty img{display:block;width:62px;margin:0 auto 12px}
+html[data-theme][data-palette] body app-root .notebook .cards article.sheet{background:color-mix(in srgb,var(--shade,#9874e5) 14%,var(--suite-surface))!important;padding:13px!important;border-top:4px solid var(--shade,#9874e5)!important}
+html[data-theme][data-palette] body app-root .notebook .cards article.sheet.late{border-top-color:#db4938!important}
+
+.tripCover{background:url(/assets/viaggi.webp) 100% 100%/300% 200%;height:140px;border-radius:19px;display:flex;justify-content:flex-end;align-items:end;padding:12px}.tripCover[data-place=mare]{background-position:0 0}.tripCover[data-place=montagna]{background-position:50% 0}.tripCover[data-place=citta]{background-position:100% 0}.tripCover[data-place=lavoro]{background-position:0 100%}.tripCover[data-place=campagna]{background-position:50% 100%}.tripCover span{padding:5px;border-radius:50%}.tripCover b{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#151531;color:white!important}
+@media(max-width:600px){html body app-root .albaAdd{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));right:16px;z-index:25;border-radius:30px;padding:14px 18px;box-shadow:0 6px 18px #13133138;max-width:85vw}}
+@media(prefers-reduced-motion:no-preference){.shimmer{animation:waitSoft 1s infinite alternate}@keyframes waitSoft{to{opacity:.55}}}
+
+.kin{display:flex;align-items:center;gap:14px;overflow:auto;padding:12px}.kin span{text-align:center;max-width:115px;overflow-wrap:anywhere;font-size:.84rem}.kin b,.albaPortrait{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#403891;color:white!important;margin:0 auto 6px;font-size:1.25rem;object-fit:cover}.kin span:nth-child(even) b{background:#126657}
+.podium{display:flex;align-items:end;gap:6px;padding:18px 0}.podium>div{flex:1;min-width:0;background:#403891;color:white!important;text-align:center;border-radius:16px 16px 6px 6px;padding:12px 4px;overflow-wrap:anywhere}.podium>div:first-child{order:2;background:#ffd86d;color:#251625!important;padding-block:28px}.podium>div:nth-child(2){order:1;padding-block:19px}.podium>div:nth-child(3){order:3}
+
+.wishPhoto{width:clamp(64px,18vw,112px);border-radius:16px;aspect-ratio:1;object-fit:cover}
+html body app-root #festivalActions.launch-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+html body app-root #festivalActions.launch-grid a{padding:14px!important;min-width:0;overflow-wrap:anywhere}
+html body app-root #festivalActions.launch-grid a:first-child{grid-column:1/-1;background:radial-gradient(ellipse at top right,#ae376e,transparent 65%),#272254!important;border-radius:22px;padding:22px}
+html body app-root #festivalActions.launch-grid a:first-child,html body app-root #festivalActions.launch-grid a:first-child *{color:white!important}
+.artist:has(.albaPortrait){border-radius:24px;padding:18px;border:1px solid #91919b77}.artist .albaPortrait{width:78px;height:78px}
+@media(min-width:800px){html body app-root #festivalActions.launch-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+html body app-root #festivalActions a:not(:first-child) strong{font-size:1rem}
+html body app-root #festivalActions a:not(:first-child) span{font-size:.875rem}
+html[data-theme][data-palette] body app-root .product-row[data-fresh] .freshDate{font-weight:800;font-size:1rem}
+html[data-theme][data-palette] body app-root .product-row[data-fresh=expired] .freshDate{background:#ffdbdc!important;color:#751127!important}
+html[data-theme][data-palette] body app-root .product-row[data-fresh=expiring] .freshDate{background:#ffebbe!important;color:#5a3102!important}
+html body app-root .empty .emptyArt{display:block;width:74px;margin:12px auto}
+html body app-root .page-stack:has(.albaAdd){padding-bottom:105px}

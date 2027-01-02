@@ -1,3 +1,4 @@
+import {attachPicture} from '../../../thumbnail';
 import {Voice,Drafts} from '../../../voice';
 import {parseItalian,groceries} from '../../../italian';
 
@@ -9,6 +10,7 @@ import { ToastService } from '../../../ui/toast/toast.service';
 
 @Component({ selector: 'app-regali-my-list', standalone: true, imports:[Voice,CommonModule, FormsModule, CurrencyPipe], templateUrl: './regali-my-list.component.html', styleUrls: ['./regali-my-list.component.css'] })
 export class RegaliMyListComponent implements OnInit {
+  attachPicture=attachPicture;
  dictate(text:string){const p=parseItalian(text);this.draftProduct={...this.draftProduct,name:p.text||text,price:p.amount||0,description:text}}
 
   private api = inject(RegaliAdvancedService); private toast = inject(ToastService);

@@ -2,7 +2,8 @@ import {Injectable,inject,signal,effect,untracked} from '@angular/core';
 import {UserStore} from './core/auth/user-store.service';
 import {Router,NavigationEnd} from '@angular/router';
 import {PROJECTS} from './core/projects/project.config';
-const defaults={simple:false,onlyStars:false,visits:{} as Record<string,number>,large:false,privacy:false,hidden:[] as string[],quick:['spese','appunti','lista'],recent:[] as string[]};
+export type HomeMode='Essenziale'|'Personale'|'Completa';
+const defaults={mode:'Essenziale' as HomeMode,compact:false,simple:true,onlyStars:false,visits:{} as Record<string,number>,large:false,privacy:false,hidden:[] as string[],quick:['spese','appunti','lista'],recent:[] as string[]};
 @Injectable({providedIn:'root'})
 export class Ease{
  user=inject(UserStore).user;
@@ -16,7 +17,14 @@ export class Ease{
       if(k===this.key)return;
       this.key=k;
       let s={...defaults};
-      try{if(k)s={...s,...JSON.parse(localStorage.getItem(k)||'{}')}}catch{}
+      try{
+       const saved=k&&localStorage.getItem(k);
+       if(saved){
+         const old=JSON.parse(saved);
+         s={...s,...old,mode:old.mode??(old.simple?'Essenziale':'Completa')};
+         s.simple=s.mode==='Essenziale';
+       }else if(id&&localStorage.getItem('albi.home.'+id))s={...s,simple:false,mode:'Completa'}
+      }catch{}
       this.state.set(s);this.apply()
     })
    });
@@ -26,7 +34,10 @@ export class Ease{
     if(PROJECTS.some(p=>p.key===k))this.update({visits:{...this.state().visits,[k]:(this.state().visits[k]||0)+1},recent:[k,...this.state().recent.filter(x=>x!==k)].slice(0,4)})
    })
  }
+ readonly modes:HomeMode[]=['Essenziale','Personale','Completa'];
+ selectMode(mode:HomeMode){this.update({mode,simple:mode==='Essenziale'})}
  apply(){
+   document.documentElement.classList.toggle('alba-compact',this.state().compact);
    document.documentElement.classList.toggle('albi-big',this.state().large);
    document.documentElement.classList.toggle('albi-private',this.state().privacy);
  }

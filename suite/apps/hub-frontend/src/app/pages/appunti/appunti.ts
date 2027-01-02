@@ -95,13 +95,13 @@ export class AppuntiPage implements OnDestroy{
    else if(confirm('Solo su un dispositivo personale. Le nuove bozze saranno leggibili in memoria locale fino alla sincronizzazione.'))localStorage.setItem('albi-notes-offline',this.owner);
    this.offline=localStorage.getItem('albi-notes-offline')===this.owner;
  }
- ngOnDestroy(){clearInterval(this.timer);window.removeEventListener('online',this.sync)}
+ ngOnDestroy(){this.cancelRemoval();clearInterval(this.timer);window.removeEventListener('online',this.sync)}
  constructor(){this.load();void this.sync();window.addEventListener('online',this.sync)}
  get open(){return this.notes.filter(n=>!n.done)}
  late(n:Note){return !n.done&&!!n.due&&Date.parse(n.due)<=this.now}
  get overdue(){return this.open.filter(n=>this.late(n)).length}
  get visible(){
-   return this.notes.filter(n=>(this.area==='all'||n.kind===this.area)&&(this.filter==='Tutti'||(this.filter==='Conclusi'?n.done:this.filter==='Scaduti'?this.late(n):this.filter==='In agenda'?n.due&&!n.done:!n.done))
+   return this.notes.filter(n=>n._id!==this.pending?._id&&(this.area==='all'||n.kind===this.area)&&(this.filter==='Tutti'||(this.filter==='Conclusi'?n.done:this.filter==='Scaduti'?this.late(n):this.filter==='In agenda'?n.due&&!n.done:!n.done))
     &&[n.title,n.tag,n.body].join(' ').toLowerCase().includes(this.q.trim().toLowerCase()))
     .sort((a,b)=>Number(b.pinned)-Number(a.pinned)||(a.due?Date.parse(a.due):Infinity)-(b.due?Date.parse(b.due):Infinity));
  }
@@ -168,10 +168,24 @@ export class AppuntiPage implements OnDestroy{
  toggle(n:Note){this.write({...n,done:!n.done})}
  later(n:Note,minutes=60){const d=new Date();if(minutes===1440)d.setDate(d.getDate()+1);else d.setMinutes(d.getMinutes()+minutes);this.write({...n,due:d.toISOString(),advance:0})}
  copy(n:Note){this.edit({...blank(),kind:n.kind,purchase:n.purchase,title:n.title.slice(0,80)+' · copia',body:n.body,tag:n.tag,files:n.files||[],tasks:n.tasks||[]})}
+ pending?:Note;
+ deletion?:ReturnType<typeof setTimeout>;
+ touch?:Touch;
+ startSwipe(e:TouchEvent){this.touch=e.touches.length===1?e.touches[0]:undefined}
+ swipe(e:TouchEvent,n:Note){
+   const a=this.touch,b=e.changedTouches[0];this.touch=undefined;
+   if(!a||!b||this.busy||Math.abs(b.clientY-a.clientY)>35)return;
+   if(b.clientX-a.clientX>85)this.edit(n);
+   if(a.clientX-b.clientX>85)this.remove(n)
+ }
+ cancelRemoval(){clearTimeout(this.deletion);this.pending=undefined}
  remove(n:Note){
-   if(!confirm('Eliminare definitivamente questo appunto e il relativo promemoria?'))return;
-   this.busy=true;
-   this.http.delete(this.base+'/'+n._id).subscribe({next:()=>{this.editing=false;this.load()},error:this.fail});
+   if(this.pending||!n._id||!confirm('Spostare nel cestino? Puoi annullare entro 6 secondi.'))return;
+   this.pending=n;this.editing=false;
+   this.deletion=setTimeout(()=>{
+     this.pending=undefined;
+     this.http.delete(this.base+'/'+n._id).subscribe({next:()=>{this.notes=this.notes.filter(r=>r._id!==n._id)},error:this.fail});
+   },6000)
  }
  async alerts(){
   this.error='';

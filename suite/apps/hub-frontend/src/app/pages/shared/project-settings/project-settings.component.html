@@ -2,9 +2,13 @@
     <header class="albi-title"><img [src]="'/assets/'+projectKey+'.svg'" alt=""><div><small>Impostazioni</small><h1>{{project?.label}}</h1></div></header>
   <div *ngIf="projectKey!=='spese'">
   <h2>Sezioni visibili</h2><p>Personalizza il menu su questo dispositivo.</p>
-  <label class="section-choice" *ngFor="let item of sections.items(projectKey)">
+  <div class="section-choice" *ngFor="let item of sections.items(projectKey);index as i;last as last">
+    @if(item.route.startsWith('/')||projectKey==='appunti'){
+    <button type="button" [disabled]="!i" [attr.aria-label]="'Sposta su '+item.label" (click)="sections.move(projectKey,i,-1)">↑</button>
+    <button type="button" [disabled]="last" [attr.aria-label]="'Sposta giù '+item.label" (click)="sections.move(projectKey,i,1)">↓</button>}
+    <label>
     {{item.label}} <input type="checkbox" role="switch" [checked]="sections.show(projectKey,item.route)" (change)="sections.toggle(projectKey,item.route)">
-  </label></div>
+  </label></div></div>
   <details><summary>Altre preferenze di {{project?.label}}</summary><div class="albi-form-row">
       <label> Ordinamento predefinito
         <select [(ngModel)]="prefs.defaultSort" (ngModelChange)="save()">

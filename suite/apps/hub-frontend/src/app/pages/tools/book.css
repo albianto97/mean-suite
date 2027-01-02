@@ -25,3 +25,8 @@ main :focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .meal.current{border-inline-start:4px solid currentColor;padding-left:6px}
 .meal>div+div button{display:block;width:100%;text-align:left;overflow-wrap:anywhere;white-space:normal}
 .week select{max-width:100%}.week p{overflow-wrap:anywhere}
+
+.dishPhoto{display:block;width:100%;height:clamp(125px,25vw,220px);background:url(/assets/piatti.webp) no-repeat;background-size:300% 300%;border-radius:16px;margin-bottom:10px}
+.dish summary{display:block}dialog{border:none;border-radius:26px;padding:24px;width:min(92vw,500px);background:var(--surface-white,#fff);color:var(--text-on-white,#171725)}dialog::backdrop{background:#12152799}progress{width:100%}
+.transfer{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:8px;overflow-wrap:anywhere;padding:16px;border-radius:18px;background:#8882}.transfer span{background:#242045;color:white;padding:8px;border-radius:14px}
+@media(max-width:600px){dialog{margin:auto auto 0;border-radius:24px 24px 0 0}main{padding-bottom:110px}}

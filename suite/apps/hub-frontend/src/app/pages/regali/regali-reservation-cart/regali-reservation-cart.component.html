@@ -1,5 +1,9 @@
 
 <section class="gift-page">
   <header class="albi-title rose"><img src="/assets/regali.svg" alt=""><div><span class="eyebrow">Regali</span><h1>Le mie prenotazioni</h1><p>Qui trovi i prodotti che hai prenotato dalle liste degli altri utenti.</p></div></header>
+<section class="panel"><label>Budget regali su questo dispositivo (€)<input type="number" min="0" step=".01" [value]="budget||''" (change)="setBudget($any($event.target).value)"></label>
+<p>Acquistati {{estimate(true)|currency:'EUR'}} · Totale con prenotazioni {{estimate()|currency:'EUR'}}</p>
+@if(budget){<progress style="width:100%" [value]="estimate()" [max]="budget" aria-label="Budget impegnato"></progress><b>{{estimate()>budget?'Oltre il budget':'Disponibili'}} {{(estimate()>budget?estimate()-budget:budget-estimate())|currency:'EUR'}}</b>}
+<small>Stima basata sui prezzi indicati nelle liste.</small></section>
   <section class="panel"><div class="empty" *ngIf="!reservations().length">Nessuna prenotazione.</div><div class="reservation-list"><div class="reservation-row" *ngFor="let reservation of reservations()"><div><strong>{{ reservation.product?.name || 'Prodotto eliminato' }}</strong><small>Da lista di {{ ownerName(reservation.productOwner) }}</small></div>@if(!single&&reservation.product&&reservation.status==='bought'&&(user()?.role==='admin'||user()?.allowedProjects?.includes('spese'))){<button class="btn" (click)="gift(reservation)">Bozza in Spese</button>}<span class="badge mine">Qtà {{ reservation.quantity }}</span><span class="badge bought" *ngIf="reservation.status === 'bought'">Acquistato</span><span class="badge reserved" *ngIf="reservation.status !== 'bought'">Prenotato</span></div></div></section>
 </section>

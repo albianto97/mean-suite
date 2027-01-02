@@ -35,6 +35,10 @@ type FrigoForm = {
   styleUrls: ['./frigo-home.component.css'],
 })
 export class FrigoHomeComponent implements OnInit {
+ food(name:string){
+ const labels=[['latte|yogurt','🥛'],['mozzarella|formagg|parmig|ricotta','🧀'],['uova|uovo','🥚'],['pane|pizza','🥖'],['salmon|tonno|pesc[e]|merluzzo','🐟'],['pollo|carne|prosciutto|salame','🍖'],['pomodor|insalata|zucchin|carot','🥗'],['mel[ae]|frutt|banan|aranc','🍎'],['pasta|riso','🍝']];
+ return labels.find(([pattern])=>new RegExp(pattern,'i').test(name))?.[1]||'🛒'
+ }
   drafts=inject(Drafts);
   single=single;
   dictate(text:string){

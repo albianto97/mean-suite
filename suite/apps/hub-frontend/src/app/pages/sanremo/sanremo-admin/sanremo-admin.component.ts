@@ -1,3 +1,4 @@
+import {attachPicture} from '../../../thumbnail';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -12,6 +13,7 @@ import { SanremoArtist, SanremoNight } from '../../../core/sanremo/sanremo.model
   styleUrls: ['./sanremo-admin.component.css'],
 })
 export class SanremoAdminComponent implements OnInit {
+  attachPicture=attachPicture;
   private readonly api = inject(SanremoApiService);
 
   nights: SanremoNight[] = [];

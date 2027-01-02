@@ -11,7 +11,10 @@
 </div></details>
 @if(filtered){<div class="links-row"><span role="status">{{reversed?'La data finale precede quella iniziale.':shown.length+' avvisi trovati'}}</span><button (click)="reset()">Azzera filtri</button></div>}
 <section class="feed">
-@for(n of shown;track n._id){
+<button [attr.aria-pressed]="groupApp" (click)="groupApp=!groupApp">{{groupApp?'Raggruppa per giorno':'Raggruppa per app'}}</button>
+@let rows=shown;
+@for(n of rows;track n._id;let i=$index){
+@if(!i||groupLabel(rows[i-1])!==groupLabel(n)){<h2 style="font-size:18px;margin:18px 0 6px">{{groupLabel(n)|titlecase}}</h2>}
 <article [class.unread]="!n.read"><div class="meta"><small>{{source(n) | titlecase}} · {{n.createdAt|date:'dd/MM/yyyy · HH:mm'}}</small>@if(!n.read){<b class="badge">Nuova</b>}</div>
 <h2>{{n.title}}</h2><p>{{n.message}}</p>
 @if(party(n);as route){<a [href]="route">Apri la serata →</a>}

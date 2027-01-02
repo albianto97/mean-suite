@@ -82,7 +82,12 @@ export class BookPage implements OnDestroy{
    if(!this.savingPreview||this.savingPreview<0)return;
    this.edit(r);this.draft!.qty=Math.round((r.qty+this.savingPreview)*100)/100
   }
-  servings=2;foodSearch='';portion=portion;
+  cooking?:Dish;steps:string[]=[];step=0;
+ photo(d:Dish){const i=dishes.indexOf(d);return (i%3)*50+'% '+Math.floor(i/3)*50+'%'}
+ startCooking(d:Dish,dialog:HTMLDialogElement){
+   this.cooking=d;this.steps=d.method.split(/(?<=[.!?])\s+/);this.step=0;dialog.showModal()
+ }
+ servings=2;foodSearch='';portion=portion;
  urlFor(d:Dish){return 'https://ricette.giallozafferano.it/'+d.slug+'.html'}
  ingredients(d:Dish){return portion(d,this.servings).map(i=>i.name).join(', ')}
  inStock(d:Dish){return portion(d,2).filter(i=>this.pantry.some(p=>norm(p.name)===norm(i.name))).length}

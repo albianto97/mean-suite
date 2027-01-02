@@ -253,3 +253,41 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .tombola-page.fullscreen-mode .fullscreen-board button{min-height:0;min-width:0;padding:0;line-height:1;height:100%}
 .tombola-page.fullscreen-mode .fullscreen-board{min-height:315px}
 @media(min-width:701px){.fullscreen-board button.drawn:not(.latest){border-radius:999px}}
+.tombola-page:not(.fullscreen-mode){gap:12px;width:min(100%,920px);margin:auto}
+.gamebar,.ticketOpen,.lastBalls{display:flex;align-items:center;gap:6px}
+.gamebar :is(h1,h2){margin:0 auto 0 0;letter-spacing:-.05em}
+.gamebar button{padding:10px 12px;min-height:44px}
+.drawStage{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:10px;border-radius:26px;padding:18px 14px;background:radial-gradient(circle at 18% 0%,#674291,transparent 58%),#251e50;box-shadow:0 6px 18px #24145218}
+.drawInfo{display:grid;gap:8px;overflow-wrap:anywhere}
+.drawInfo strong{font-size:clamp(15px,3vw,23px)}
+.lastBalls b{flex:1;max-width:38px;aspect-ratio:1;display:grid;place-items:center;background:#514980;font-size:clamp(12px,3vw,16px);border-radius:50%}
+.lastBalls b:first-child{background:#ffcb54;color:#271b35}
+.ballZone{position:relative;display:grid;place-items:center;isolation:isolate}
+.ball,.tvBall{display:grid;place-items:center;aspect-ratio:1;width:min(84%,165px);border-radius:50%;background:radial-gradient(circle at 35% 20%,#fff5b3,#ffbf31 50%,#dc620a 95%);box-shadow:inset -3px -6px 9px #8e3b0466,0 12px 16px #10072b55;font:900 clamp(34px,10vw,64px)/1 system-ui}
+.ball b{display:grid;place-items:center;background:#fff9e6;color:#231644;border-radius:50%;width:70%;aspect-ratio:1;letter-spacing:-.06em}
+.ballZone i{position:absolute;background:#88ead7;width:11px;height:11px;top:3%;left:5%;border-radius:50%}
+.ballZone i+i{top:84%;left:92%;background:#ff8bae}
+.ballZone i:last-child{top:9%;left:91%;background:#ffdc76;width:6px;height:6px}
+.ticketOpen{justify-content:space-between}
+.gameSheet{position:fixed;inset:auto 0 0;margin:auto;background:var(--suite-surface);color:var(--suite-text);border:none;border-radius:24px 24px 0 0;width:min(100%,490px);max-height:90dvh;padding:18px 16px calc(22px + env(safe-area-inset-bottom))}
+.gameSheet::backdrop{background:#120c29aa}
+.gameSheet[open]{display:grid;gap:12px}
+.gameSheet label{display:flex;align-items:center;gap:8px}
+.gameSheet input[type=checkbox]{width:20px;height:20px}
+.gameSheet .panel{padding:0;border:0!important}
+.tombola-page .board-panel{padding:12px}
+.tombola-page .board-panel h2{margin-bottom:8px}
+.board-panel .board{grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(2px,.85vw,8px)}
+.board-panel .board button{min-height:26px;font-size:clamp(12px,3.8vw,22px);padding:0;border-radius:7px;overflow-wrap:normal}
+.tombola-page .legend{gap:7px;margin-bottom:10px}.legend span{font-size:12px;gap:4px}
+.tvBall{width:62px;font-size:30px}
+@media(min-width:1151px){.fullscreen-toolbar{grid-template-columns:auto 1fr auto auto auto auto}}
+@media(max-width:700px){.fullscreen-toolbar{grid-template-columns:1fr auto;gap:5px}.fullscreen-toolbar :is(.card-toggle,.last-five){grid-column:1/-1}.tvBall{grid-row:1;grid-column:2;width:44px;font-size:24px}}
+@media(prefers-reduced-motion:no-preference){
+ .rolling{animation:alba-spin .6s linear infinite}
+ .ball{animation:alba-pop .55s ease-out}
+ .won{animation:alba-win .8s ease-out}
+ @keyframes alba-spin{to{transform:rotate(360deg)}}
+ @keyframes alba-pop{0%{transform:rotate(-180deg) scale(.5)}70%{transform:scale(1.09)}}
+ @keyframes alba-win{30%{transform:scale(1.025);box-shadow:0 0 0 5px #ffbd42}}
+}
